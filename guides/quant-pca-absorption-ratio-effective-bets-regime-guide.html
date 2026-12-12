@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCA Absorption Ratio &amp; Effective Bets (N_eff) Systemic Fragility Regime Guide</title>
+  <meta name="description" content="Live 8-asset causal PCA Absorption Ratio and Meucci effective independent bets (N_eff) telemetry: rolling 24h-30d correlation coupling, calm vs stress-tail breakdown, and an interactive N_eff calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-pca-absorption-ratio-effective-bets-regime-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "PCA Absorption Ratio & Effective Bets (N_eff) Systemic Fragility Regime Guide",
+  "description": "Live 8-asset causal PCA Absorption Ratio and Meucci effective independent bets (N_eff) telemetry: rolling 24h-30d correlation coupling, calm vs stress-tail breakdown, and an interactive N_eff calculator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / PCA Absorption Ratio &amp; Effective Bets / quant-pca-absorption-ratio-effective-bets-regime-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL PCA REGIME TELEMETRY · 8 ASSETS · 2,199 4H BARS</span>
+      <h1>PCA Absorption Ratio &amp; Effective Independent Bets (<code>N_eff</code>) in Multi-Asset Risk</h1>
+      <p>Holding 8 distinct spot tokens looks diversified on a portfolio spreadsheet until correlation tightens and every position moves along one principal component. Using Kritzman's Absorption Ratio (<code>AR_1 = lambda_1 / sum(lambda)</code>) and Meucci's entropy-based effective bets (<code>N_eff = exp(-sum(p_i * ln(p_i)))</code>) over 2,199 aligned 4h bars (2025-12-10 12:00 to 2026-12-12 00:00 UTC), the live 72h window registers <strong>90.35%</strong> variance absorbed by PC1, compressing 8 assets into just <strong>1.62</strong> effective independent bets (verdict: <code>SYSTEMIC_FRAGILITY_SPIKE</code>).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">72h Absorption Ratio</div><div class="val">90.35%</div><div class="sub">30d baseline: 89.05%</div></div>
+        <div class="kpi"><div class="label">72h Effective Bets</div><div class="val">1.62 / 8</div><div class="sub">Meucci entropy N_eff</div></div>
+        <div class="kpi"><div class="label">Live Regime Verdict</div><div class="val" style="font-size:15px;">SYSTEMIC_FRAGILITY_SPIKE</div><div class="sub">AR shift z-score: +0.35</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.0</div><div class="sub">25,781 prefix vals · eig err 1.93e-11</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Statistical Research Notice:</strong> This page reports live public OHLCV correlation and eigenvalue statistics for quantitative risk research only. It is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Rolling PCA Absorption Ratio &amp; <code>N_eff</code> Across 4 Horizons (<code>pca_regime_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Window</th><th class="num">4h Bars</th><th class="num">AR_1 (PC1)</th><th class="num">AR_2 (PC1+2)</th><th class="num">N_eff (% Retained)</th><th class="num">Mean Off-Diag Corr</th><th class="num">Hist. Pct</th><th>Regime Tag</th></tr></thead>
+        <tbody><tr><td><strong>24h</strong></td><td class='num'>6</td><td class='num'><strong>84.51%</strong></td><td class='num'>92.17%</td><td class='num'><strong>1.84</strong> (23.0%)</td><td class='num'>0.8209</td><td class='num'>44.3%</td><td><code>CRITICAL_MONO_FACTOR</code></td></tr><tr><td><strong>72h</strong></td><td class='num'>18</td><td class='num'><strong>90.35%</strong></td><td class='num'>93.58%</td><td class='num'><strong>1.62</strong> (20.2%)</td><td class='num'>0.8894</td><td class='num'>77.9%</td><td><code>CRITICAL_MONO_FACTOR</code></td></tr><tr><td><strong>168h</strong></td><td class='num'>42</td><td class='num'><strong>88.91%</strong></td><td class='num'>92.12%</td><td class='num'><strong>1.74</strong> (21.7%)</td><td class='num'>0.8729</td><td class='num'>77.2%</td><td><code>CRITICAL_MONO_FACTOR</code></td></tr><tr><td><strong>30d</strong></td><td class='num'>180</td><td class='num'><strong>89.05%</strong></td><td class='num'>92.18%</td><td class='num'><strong>1.72</strong> (21.5%)</td><td class='num'>0.8746</td><td class='num'>100.0%</td><td><code>CRITICAL_MONO_FACTOR</code></td></tr></tbody>
+      </table>
+      <p>Across the trailing history, <code>AR_shift</code> exceeded +1.5 sigma on <strong>9.31%</strong> of valid 4h bars. Strict prefix-invariance verification confirms <code>causal_canary_max_diff = 0.0</code> with eigenvalue trace error bounded at <code>1.93e-11</code>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Calm Normal vs. BTC Stress-Tail Correlation Split &amp; PC1 Asset Loadings</h2>
+      <p>Splitting the full 2,199-bar sample at BTC's empirical bottom decile (<code>q10 = -1.0049%</code> per 4h bar) yields calm mean off-diagonal correlation <strong>0.7187</strong> (<code>N_eff = 2.76</code>) versus stress-tail mean off-diagonal correlation <strong>0.6939</strong> (<code>N_eff = 2.89</code>). Even when single-bar tail dispersion stays near baseline, sustained multi-day rolling co-movement pushes 72h <code>AR_1</code> to <strong>90.35%</strong>. Currently <strong>BNB</strong> carries the heaviest 168h PC1 loading while <strong>BTC</strong> carries the lowest relative loading:</p>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">168h PC1 Loading</th><th class="num">168h Var Share</th><th class="num">30d PC1 Loading</th><th>Factor Role</th></tr></thead>
+        <tbody><tr><td><strong>BNB</strong></td><td class='num'>0.3605</td><td class='num'>13.00%</td><td class='num'>0.3557</td><td><code>CORE_MARKET_FACTOR</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>0.3598</td><td class='num'>12.95%</td><td class='num'>0.3601</td><td><code>CORE_MARKET_FACTOR</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>0.3578</td><td class='num'>12.80%</td><td class='num'>0.3559</td><td><code>CORE_MARKET_FACTOR</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>0.3567</td><td class='num'>12.72%</td><td class='num'>0.3578</td><td><code>CORE_MARKET_FACTOR</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>0.3529</td><td class='num'>12.46%</td><td class='num'>0.3549</td><td><code>HIGH_BETA_FOLLOWER</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>0.3525</td><td class='num'>12.43%</td><td class='num'>0.3569</td><td><code>HIGH_BETA_FOLLOWER</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>0.3445</td><td class='num'>11.86%</td><td class='num'>0.3403</td><td><code>RELATIVE_DIVERSIFIER</code></td></tr><tr><td><strong>BTC</strong></td><td class='num'>0.3433</td><td class='num'>11.78%</td><td class='num'>0.3462</td><td><code>RELATIVE_DIVERSIFIER</code></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Portfolio Effective-Bets (<code>N_eff</code>) &amp; Correlation-Spike Risk Calculator</h2>
+      <p>Model an equal-volatility basket of <code>N</code> assets under an equicorrelation shock <code>rho</code>. Exact eigenvalues are <code>lambda_1 = 1 + (N - 1) * rho</code> and <code>lambda_2..N = 1 - rho</code>:</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="pcaAssets">Number of Equal-Risk Assets (N)</label><input id="pcaAssets" type="number" value="8" min="2" max="50" step="1"></div>
+          <div><label for="pcaCorr">Average Pairwise Correlation (rho)</label><input id="pcaCorr" type="number" value="0.90" min="0.00" max="0.99" step="0.02"></div>
+          <div><label for="pcaVol">Single-Asset Annualized Vol (%)</label><input id="pcaVol" type="number" value="60" min="5" max="200" step="5"></div>
+        </div>
+        <div class="calc-out" id="pcaOut">Computing exact PCA eigenvalues and Meucci N_eff...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Regime Coupling &amp; Factor Risk Offline in Your Own Pipeline</strong>
+        <p>Run causal backtests with AlphaPulse Pro ($29), expose 14 read-only quant tools to Claude/Cursor with QuantMCP Pro v1.1.0 ($39), or unlock all 6 packages in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.1.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access 6-in-1 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Try 6-in-1 Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var n = Math.max(2, Math.min(50, Math.round(parseFloat(document.getElementById('pcaAssets').value) || 8)));
+    var rho = parseFloat(document.getElementById('pcaCorr').value);
+    if (isNaN(rho)) rho = 0.90;
+    rho = Math.max(0.0, Math.min(0.99, rho));
+    var sVol = Math.max(1, parseFloat(document.getElementById('pcaVol').value) || 60);
+    var lam1 = 1.0 + (n - 1) * rho;
+    var lamRest = Math.max(1e-9, 1.0 - rho);
+    var ar1 = lam1 / n;
+    var p1 = lam1 / n;
+    var pr = lamRest / n;
+    var entropy = -(p1 * Math.log(p1) + (n - 1) * (pr > 1e-12 ? pr * Math.log(pr) : 0.0));
+    var nEff = Math.exp(entropy);
+    var retained = (nEff / n) * 100.0;
+    var portVol = sVol * Math.sqrt((1.0 + (n - 1) * rho) / n);
+    var uncoupledVol = sVol / Math.sqrt(n);
+    var volMult = portVol / Math.max(1e-6, uncoupledVol);
+    var tag = ar1 >= 0.80 ? 'CRITICAL_MONO_FACTOR' : (ar1 >= 0.65 ? 'ELEVATED_COUPLING' : 'DIVERSIFIED_REGIME');
+    document.getElementById('pcaOut').textContent =
+      'AR_1: ' + (ar1 * 100.0).toFixed(2) + '% | Effective Bets (N_eff): ' + nEff.toFixed(2) + ' / ' + n +
+      ' (' + retained.toFixed(1) + '% retained) | Equi-Weight Vol: ' + portVol.toFixed(1) + '% (' +
+      volMult.toFixed(2) + 'x uncoupled) | Regime: ' + tag;
+  }
+  ['pcaAssets', 'pcaCorr', 'pcaVol'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

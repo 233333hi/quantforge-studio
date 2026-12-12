@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM API Cost Comparison (28 Models): Gemini, Claude, GPT, DeepSeek &amp; Qwen</title>
+  <meta name="description" content="Live reference table of 28 LLM API rates (uncached input, prompt-cache hit discount, and output per 1M tokens) sourced directly from tokenforge/pricing.py with interactive provider filtering.">
+  <link rel="canonical" href="https://caliperdev.site/guides/llm-api-cost-comparison-gemini-claude-gpt-deepseek.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM API Cost Comparison (28 Models): Gemini, Claude, GPT, DeepSeek & Qwen",
+  "description": "Live reference table of 28 LLM API rates (uncached input, prompt-cache hit discount, and output per 1M tokens) sourced directly from tokenforge/pricing.py with interactive provider filtering.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  },
+  "datePublished": "2026-12-11"
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / AI Agent FinOps &amp; Cost Control / llm-api-cost-comparison-gemini-claude-gpt-deepseek.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE PRICING REGISTRY // 28 MODELS · 7 PROVIDERS</span>
+      <h1>LLM API Cost &amp; Prompt-Cache Comparison: Gemini, Claude, GPT, DeepSeek &amp; Qwen</h1>
+      <p class="lead">Every rate below is loaded directly from <code>global-products/tokenforge-pro/tokenforge/pricing.py</code> (USD per 1,000,000 tokens). Use the provider filter below to compare uncached input, cached-input discount, and output pricing side-by-side.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Built-in Models</div><div class="val">28</div><div class="sub">Plus custom JSON overlay</div></div>
+        <div class="kpi"><div class="label">Providers Covered</div><div class="val">7</div><div class="sub">Google/Anthropic/OpenAI/DeepSeek/Qwen/xAI/Meta</div></div>
+        <div class="kpi"><div class="label">Fuzzy Matching</div><div class="val">O(1)</div><div class="sub">Handles date &amp; vendor prefixes</div></div>
+        <div class="kpi"><div class="label">Runtime Deps</div><div class="val">0</div><div class="sub">Pure Python 3.10+ stdlib</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Filterable Live 28-Model API Pricing &amp; Cache Table</h2>
+      <div class="calc-box" style="margin-bottom:14px;">
+        <div class="calc-grid">
+          <div><label for="provFilter">Filter by Provider</label><select id="provFilter"><option value="all">All Providers</option><option value="anthropic">ANTHROPIC</option><option value="deepseek">DEEPSEEK</option><option value="google">GOOGLE</option><option value="meta">META</option><option value="openai">OPENAI</option><option value="qwen">QWEN</option><option value="xai">XAI</option></select></div>
+          <div><label for="searchModel">Filter by Model Substring</label><input id="searchModel" type="text" placeholder="e.g. flash, sonnet, deepseek, o4"></div>
+        </div>
+        <div class="calc-out" id="provSummary">Showing all 28 models</div>
+      </div>
+      <table id="pricingTable">
+        <thead><tr><th>Model ID</th><th>Provider</th><th class="num">Input / 1M</th><th class="num">Cached / 1M</th><th class="num">Cache Discount</th><th class="num">Output / 1M</th></tr></thead>
+        <tbody><tr data-provider='google'><td><code>gemini-2.5-pro</code></td><td>GOOGLE</td><td class='num'>$1.25</td><td class='num'>$0.3125</td><td class='num'><strong>75.0%</strong></td><td class='num'>$10</td></tr><tr data-provider='google'><td><code>gemini-2.5-flash</code></td><td>GOOGLE</td><td class='num'>$0.15</td><td class='num'>$0.0375</td><td class='num'><strong>75.0%</strong></td><td class='num'>$0.6</td></tr><tr data-provider='google'><td><code>gemini-2.5-flash-lite</code></td><td>GOOGLE</td><td class='num'>$0.075</td><td class='num'>$0.01875</td><td class='num'><strong>75.0%</strong></td><td class='num'>$0.3</td></tr><tr data-provider='google'><td><code>gemini-2.0-flash</code></td><td>GOOGLE</td><td class='num'>$0.1</td><td class='num'>$0.025</td><td class='num'><strong>75.0%</strong></td><td class='num'>$0.4</td></tr><tr data-provider='google'><td><code>gemini-3-pro</code></td><td>GOOGLE</td><td class='num'>$2</td><td class='num'>$0.5</td><td class='num'><strong>75.0%</strong></td><td class='num'>$12</td></tr><tr data-provider='anthropic'><td><code>claude-opus-4-6</code></td><td>ANTHROPIC</td><td class='num'>$15</td><td class='num'>$1.5</td><td class='num'><strong>90.0%</strong></td><td class='num'>$75</td></tr><tr data-provider='anthropic'><td><code>claude-opus-4</code></td><td>ANTHROPIC</td><td class='num'>$15</td><td class='num'>$1.5</td><td class='num'><strong>90.0%</strong></td><td class='num'>$75</td></tr><tr data-provider='anthropic'><td><code>claude-sonnet-4-6</code></td><td>ANTHROPIC</td><td class='num'>$3</td><td class='num'>$0.3</td><td class='num'><strong>90.0%</strong></td><td class='num'>$15</td></tr><tr data-provider='anthropic'><td><code>claude-sonnet-4</code></td><td>ANTHROPIC</td><td class='num'>$3</td><td class='num'>$0.3</td><td class='num'><strong>90.0%</strong></td><td class='num'>$15</td></tr><tr data-provider='anthropic'><td><code>claude-3-7-sonnet</code></td><td>ANTHROPIC</td><td class='num'>$3</td><td class='num'>$0.3</td><td class='num'><strong>90.0%</strong></td><td class='num'>$15</td></tr><tr data-provider='anthropic'><td><code>claude-3-5-sonnet</code></td><td>ANTHROPIC</td><td class='num'>$3</td><td class='num'>$0.3</td><td class='num'><strong>90.0%</strong></td><td class='num'>$15</td></tr><tr data-provider='anthropic'><td><code>claude-3-5-haiku</code></td><td>ANTHROPIC</td><td class='num'>$0.8</td><td class='num'>$0.08</td><td class='num'><strong>90.0%</strong></td><td class='num'>$4</td></tr><tr data-provider='openai'><td><code>gpt-5</code></td><td>OPENAI</td><td class='num'>$2.5</td><td class='num'>$0.625</td><td class='num'><strong>75.0%</strong></td><td class='num'>$10</td></tr><tr data-provider='openai'><td><code>gpt-4.1</code></td><td>OPENAI</td><td class='num'>$2</td><td class='num'>$0.5</td><td class='num'><strong>75.0%</strong></td><td class='num'>$8</td></tr><tr data-provider='openai'><td><code>gpt-4.1-mini</code></td><td>OPENAI</td><td class='num'>$0.4</td><td class='num'>$0.1</td><td class='num'><strong>75.0%</strong></td><td class='num'>$1.6</td></tr><tr data-provider='openai'><td><code>gpt-4.1-nano</code></td><td>OPENAI</td><td class='num'>$0.1</td><td class='num'>$0.025</td><td class='num'><strong>75.0%</strong></td><td class='num'>$0.4</td></tr><tr data-provider='openai'><td><code>gpt-4o</code></td><td>OPENAI</td><td class='num'>$2.5</td><td class='num'>$1.25</td><td class='num'><strong>50.0%</strong></td><td class='num'>$10</td></tr><tr data-provider='openai'><td><code>gpt-4o-mini</code></td><td>OPENAI</td><td class='num'>$0.15</td><td class='num'>$0.075</td><td class='num'><strong>50.0%</strong></td><td class='num'>$0.6</td></tr><tr data-provider='openai'><td><code>o3</code></td><td>OPENAI</td><td class='num'>$10</td><td class='num'>$2.5</td><td class='num'><strong>75.0%</strong></td><td class='num'>$40</td></tr><tr data-provider='openai'><td><code>o4-mini</code></td><td>OPENAI</td><td class='num'>$1.1</td><td class='num'>$0.275</td><td class='num'><strong>75.0%</strong></td><td class='num'>$4.4</td></tr><tr data-provider='deepseek'><td><code>deepseek-chat</code></td><td>DEEPSEEK</td><td class='num'>$0.27</td><td class='num'>$0.07</td><td class='num'><strong>74.1%</strong></td><td class='num'>$1.1</td></tr><tr data-provider='deepseek'><td><code>deepseek-reasoner</code></td><td>DEEPSEEK</td><td class='num'>$0.55</td><td class='num'>$0.14</td><td class='num'><strong>74.5%</strong></td><td class='num'>$2.19</td></tr><tr data-provider='qwen'><td><code>qwen-max</code></td><td>QWEN</td><td class='num'>$1.6</td><td class='num'>$0.4</td><td class='num'><strong>75.0%</strong></td><td class='num'>$6.4</td></tr><tr data-provider='qwen'><td><code>qwen-plus</code></td><td>QWEN</td><td class='num'>$0.4</td><td class='num'>$0.1</td><td class='num'><strong>75.0%</strong></td><td class='num'>$1.2</td></tr><tr data-provider='qwen'><td><code>qwen-turbo</code></td><td>QWEN</td><td class='num'>$0.05</td><td class='num'>$0.015</td><td class='num'><strong>70.0%</strong></td><td class='num'>$0.2</td></tr><tr data-provider='qwen'><td><code>qwen3-coder-plus</code></td><td>QWEN</td><td class='num'>$0.5</td><td class='num'>$0.125</td><td class='num'><strong>75.0%</strong></td><td class='num'>$2</td></tr><tr data-provider='xai'><td><code>grok-3</code></td><td>XAI</td><td class='num'>$3</td><td class='num'>$0.75</td><td class='num'><strong>75.0%</strong></td><td class='num'>$15</td></tr><tr data-provider='meta'><td><code>llama-3.3-70b</code></td><td>META</td><td class='num'>$0.59</td><td class='num'>$0.3</td><td class='num'><strong>49.2%</strong></td><td class='num'>$0.79</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Inspect or Override Rates Locally via CLI</h2>
+      <p>Enterprise negotiated discounts or new model launches can be overlaid via a plain JSON file without editing code:</p>
+      <pre><code># Print all 28 built-in rates and cache discounts
+python -m tokenforge.cli pricing
+
+# Analyze logs with custom enterprise contract pricing JSON
+python -m tokenforge.cli analyze traces.jsonl --pricing custom_rates.json --html finops.html</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div><strong>Turn Static Pricing Tables Into Live Spend Controls</strong><p>TokenForge Pro ($29/$79/$199) pairs this 28-model registry with a 1.1M events/sec log analyzer &amp; local HTTP 429 hard budget proxy.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/tokenforge-pro">Get TokenForge Pro</a>
+        <a class="btn alt" href="./local-llm-budget-circuit-breaker-proxy-architecture.html">Read Proxy Architecture</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive AI Agent FinOps Sandbox: TokenForge Pro + AgentShield Pro</h2><p><a href="https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live TokenForge &lt;5ms Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/tokenforge_live_sandbox.html</code>) or inspect our offline tearsheet at <code>global-products/tokenforge-pro/examples/finops_demo_tearsheet.html</code> (1.1M events/sec verified analyzer + <code>127.0.0.1</code> SQLite WAL HTTP <code>429 BUDGET_CAP_EXCEEDED</code> circuit-breaker): <a href="https://github.com/233333hi/tokenforge-finops" target="_blank" rel="noopener noreferrer">GitHub OSS</a> · <a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29 / $79 / $199)</a> · <a href="https://caliperdev.site/pricing.html#agentops-bundle-team" target="_blank" rel="noopener noreferrer">AgentOps Guard Dual Firewall ($129 / $299)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var sel = document.getElementById('provFilter');
+  var q = document.getElementById('searchModel');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#pricingTable tbody tr'));
+  var out = document.getElementById('provSummary');
+  function applyFilter() {
+    var pv = (sel ? sel.value : 'all').toLowerCase();
+    var kw = (q ? q.value : '').trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function(tr) {
+      var rp = (tr.getAttribute('data-provider') || '').toLowerCase();
+      var txt = (tr.textContent || '').toLowerCase();
+      var ok = (pv === 'all' || rp === pv) && (!kw || txt.indexOf(kw) !== -1);
+      tr.style.display = ok ? '' : 'none';
+      if (ok) shown += 1;
+    });
+    if (out) out.textContent = 'Showing ' + shown + ' of ' + rows.length + ' built-in models from tokenforge/pricing.py';
+  }
+  if (sel) sel.addEventListener('change', applyFilter);
+  if (q) q.addEventListener('input', applyFilter);
+  applyFilter();
+})();
+
+</script>
+</body>
+</html>

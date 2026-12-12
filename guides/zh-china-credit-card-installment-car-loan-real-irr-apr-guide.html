@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 信用卡分期与车贷名义月息换算真实 IRR 年化利率（APR/EAR）纯本地测算指南</title>
+  <meta name="description" content="揭开“月息 0.50%、等本等息”与金融服务费砍头息背后的真实资金成本：为什么 5 万 12 期名义年化 6.00% 实际 IRR 高达 10.896%，附纯浏览器零上传名义月息换算真实 APR/EAR 速算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-china-credit-card-installment-car-loan-real-irr-apr-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2026 信用卡分期与车贷名义月息换算真实 IRR 年化利率（APR/EAR）纯本地测算指南",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "揭开“月息 0.50%、等本等息”与金融服务费砍头息背后的真实资金成本：为什么 5 万 12 期名义年化 6.00% 实际 IRR 高达 10.896%，附纯浏览器零上传名义月息换算真实 APR/EAR 速算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 2026 借贷真实 IRR 年化测算 / zh-china-credit-card-installment-car-loan-real-irr-apr-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">2026 真实借贷成本照妖镜 · 二分法 IRR 数学还原 · 纯浏览器 0 上传</span>
+      <h1>2026 信用卡分期与车贷真实利率：为什么“月息 0.50%”实际年化接近 11%？</h1>
+      <p>办信用卡账单分期、4S 店等本等息车贷或消费分期时，销售口中常说“月费率只要 0.50%，一年乘以 12 才 6%”。之所以差出近一倍，是因为你每个月都在归还本金，平均实际占用的本金只有初始本金的一半多一点，而每期手续费却始终按 <strong>100% 初始全额本金</strong>收取。以 <strong>5 万元分 12 期、名义月费率 0.50%</strong> 为例，每月需还 <strong>¥4,416.67</strong>，总手续费 <strong>¥3,000</strong>，用现金流内部收益率（IRR）还原后的真实单利年化 APR 高达 <strong>10.896%</strong>（复利 EAR <strong>11.457%</strong>，是表面 6.00% 的 <strong>1.82 倍</strong>）；如果再被收一笔 ¥4,000 前置金融服务费（砍头息），10 万元 12 期月息 0.75% 的真实年化会直接飙到 <strong>24.121%</strong>，远超民间借贷司法保护参考红线（<strong>15.4%</strong>）。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">5万12期 0.50%/月</div><div class="val">6.00% -&gt; 10.896%</div><div class="sub">复利 EAR 11.457% (真实倍率 1.82x)</div></div>
+        <div class="kpi"><div class="label">10万+4千砍头息</div><div class="val">24.121% APR</div><div class="sub">远超 15.4% 司法保护参考线</div></div>
+        <div class="kpi"><div class="label">等额本息对照</div><div class="val">名义 = 真实 APR</div><div class="sub">按剩余未还本金计息不虚高</div></div>
+        <div class="kpi"><div class="label">云端上传字节</div><div class="val">0 B</div><div class="sub">纯本机 IRR 求解，负债零泄露</div></div>
+      </div>
+      <div class="notice"><strong>【借贷利率测算边界与国内直连提示 · #160】</strong>本工具仅在浏览器本地执行现金流内部收益率（IRR）数学还原测算，不上传任何借贷与财务数据，不构成信贷产品推荐或金融司法裁决依据；具体贷款合同利率、违约金及民间借贷利率司法保护上限（LPR 4倍动态参考）请以中国人民银行与最高人民法院最新公告为准。 访问国内零上传工具中心与爱发电主页请保持 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 2026 常见消费信贷 3 种计息方式真实年化对照表</h2>
+      <table>
+        <thead><tr><th>还款方式</th><th>计息基数</th><th>典型场景</th><th>真实 IRR 与宣传利率关系</th></tr></thead>
+        <tbody>
+          <tr><td><strong>等本等息（固定月费率）</strong></td><td>始终按 100% 初始借款额收月费</td><td>信用卡账单分期、汽车金融等本等息</td><td>真实年化约为表面年化的 <strong>1.8x–2.0x</strong></td></tr>
+          <tr><td><strong>等额本息（按剩余本金）</strong></td><td>仅按当期剩余未还本金计息</td><td>银行正规按揭房贷、合规消费贷</td><td>无前置费时真实 APR 严格等于合同年利率</td></tr>
+          <tr><td><strong>含前置服务费 / 砍头息</strong></td><td>放款即扣服务费/GPS 费，但按全额还本息</td><td>部分车贷渠道、三方助贷产品</td><td>实际到手本金变少，真实 IRR 暴涨至 <strong>2.2x+</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 交互式 2026 名义月息 / 砍头息换算真实 IRR 年化利率速算器（纯本机运行）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="irPrincipal">合同借款本金（元）</label><input id="irPrincipal" type="number" value="50000" min="1000" max="2000000" step="1000"></div>
+          <div><label for="irMonths">分期总期数（月）</label><input id="irMonths" type="number" value="12" min="3" max="120" step="3"></div>
+          <div><label for="irMonthlyPct">宣传名义月费率（%）</label><input id="irMonthlyPct" type="number" value="0.50" min="0.05" max="3.0" step="0.05"></div>
+          <div><label for="irUpfrontFee">前置服务费 / 砍头息（元）</label><input id="irUpfrontFee" type="number" value="0" min="0" max="200000" step="500"></div>
+        </div>
+        <div class="calc-out" id="irOut">正在本地通过 100 步二分法求解真实月 IRR、APR、EAR 与红线状态...</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">如需同屏对比等本等息、等额本息、先息后本三种方案并导出 SVG 图表、CSV 明细与分享长图，请直接打开免费页面 <a href="https://caliperdev.site/cn-tools/loan_irr_truth_cn.html" target="_blank" rel="noopener noreferrer">2026 信用卡分期/车贷真实 IRR 年化利率照妖镜</a>。</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>打开完整版 2026 真实 IRR 年化利率照妖镜（纯本机运行，0 字节上传）</strong>
+        <p>支持信用卡/车贷/消费贷多预设一键测算、15.4% 司法红线预警与明细导出，欢迎直连体验全部 24 款中文零上传工具。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/loan_irr_truth_cn.html" target="_blank" rel="noopener noreferrer">打开真实 IRR 照妖镜</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">24 合 1 零上传中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电主页 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var P = Math.max(500, parseFloat(document.getElementById('irPrincipal').value) || 50000);
+    var n = Math.min(240, Math.max(2, Math.round(parseFloat(document.getElementById('irMonths').value) || 12)));
+    var mPct = Math.max(0.01, parseFloat(document.getElementById('irMonthlyPct').value) || 0.50);
+    var upfront = Math.min(P * 0.5, Math.max(0, parseFloat(document.getElementById('irUpfrontFee').value) || 0));
+
+    var netCash = Math.max(100, P - upfront);
+    var monthlyPay = P / n + P * (mPct / 100.0);
+    var nomApr = mPct * 12.0;
+
+    var lo = 0.0, hi = 1.0;
+    for (var iter = 0; iter < 100; iter++) {
+      var mid = 0.5 * (lo + hi);
+      var pv = mid > 1e-12 ? monthlyPay * (1.0 - Math.pow(1.0 + mid, -n)) / mid : monthlyPay * n;
+      if (pv > netCash) lo = mid; else hi = mid;
+    }
+    var r = 0.5 * (lo + hi);
+    var realApr = r * 12.0 * 100.0;
+    var realEar = (Math.pow(1.0 + r, 12.0) - 1.0) * 100.0;
+    var mult = nomApr > 0 ? (realApr / nomApr) : 0.0;
+    var totalCost = monthlyPay * n - netCash;
+    var flag = realApr >= 15.4 ? '触发 15.4% 司法红线预警' : '低于 15.4% 参考线';
+
+    document.getElementById('irOut').textContent =
+      '名义年化: ' + nomApr.toFixed(2) + '% -> 真实IRR年化APR: ' + realApr.toFixed(3) +
+      '% (复利EAR: ' + realEar.toFixed(3) + '%, ' + mult.toFixed(2) + '倍) | 实付总成本: ¥' +
+      Math.round(totalCost).toLocaleString() + ' | ' + flag;
+  }
+  ['irPrincipal', 'irMonths', 'irMonthlyPct', 'irUpfrontFee'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

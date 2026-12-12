@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="QuantMCP Pro v1.2.0 Capabilities & Benchmark Sheet — 18 read-only zero-lookahead quantitative research MCP tools for Claude Desktop, Cursor, Antigravity & Codex.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Cpolyline points='5,22 11,16 16,18 22,9 27,11' fill='none' stroke='%230b5fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='9' r='2.5' fill='%2322c58b'/%3E%3C/svg%3E">
+<title>QuantMCP Pro // Capabilities &amp; Benchmark Sheet</title>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #14171c; --muted: #575f6e;
+    --line: #ded9ce; --accent: #0b5fff; --pos: #0d8a55; --warn: #c47600; --code-bg: #efece4;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1116; --card: #161a22; --ink: #eef1f6; --muted: #939ba8;
+    --line: #282f3c; --accent: #4d8dff; --pos: #22c58b; --warn: #f59e0b; --code-bg: #1d232f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.48; padding: 24px 18px 60px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+           border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .eyebrow { font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em;
+             text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.025em; }
+  .sub { color: var(--muted); font-size: 0.87rem; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 7px 12px;
+         border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; text-decoration: none; }
+  .btn:hover { border-color: var(--ink); }
+  .btn-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .kpi .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: ui-monospace, monospace; }
+  .kpi .val { font-size: 1.12rem; font-weight: 800; margin-top: 3px; font-family: ui-monospace, monospace; white-space: nowrap; }
+  .pos { color: var(--pos); } .acc { color: var(--accent); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.07em;
+              color: var(--muted); font-family: ui-monospace, monospace; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .two-col { display: grid; grid-template-columns: 1.18fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 840px) { .two-col { grid-template-columns: 1fr; } }
+  pre { margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+        font-family: ui-monospace, monospace; font-size: 0.78rem; overflow-x: auto; color: var(--ink); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  input[type="search"] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+                         background: var(--bg); color: var(--ink); font-family: ui-monospace, monospace; font-size: 0.81rem; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  th { text-align: left; font-family: ui-monospace, monospace; font-size: 0.71rem; text-transform: uppercase;
+       letter-spacing: 0.05em; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 7px 6px; }
+  td { border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  .mono { font-family: ui-monospace, monospace; }
+  svg { width: 100%; height: auto; display: block; }
+  footer { margin-top: 22px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">QUANTMCP PRO v1.2.0 // OFFLINE READ-ONLY QUANT RESEARCH MCP SERVER</div>
+      <h1>18-Tool Zero-Lookahead Quantitative MCP Capabilities &amp; Benchmarks</h1>
+      <div class="sub">JSON-RPC 2.0 stdio server for Claude Desktop, Cursor, Antigravity &amp; Codex &mdash; zero cloud SaaS upload, zero live trade execution, offline QMCP Ed25519 license.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="const r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';">Dark / Light</button>
+      <a class="btn btn-active" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener">Get QuantMCP Pro ($39 / $99 / $249) &rarr;</a>
+    </div>
+  </header>
+
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <div class="two-col">
+    <section class="panel">
+      <h2><span>01 // Warm Tool Dispatch Latency (ms)</span><span id="latMeta">-</span></h2>
+      <svg id="svgLatency" viewBox="0 0 500 280" role="img" aria-label="Warm MCP tool latency chart"></svg>
+    </section>
+
+    <section class="panel">
+      <h2><span>02 // 1-Click Copy MCP Client Config</span><span id="copyStat">Ready</span></h2>
+      <div class="tabs">
+        <button class="btn btn-active" id="tab_claude" onclick="selectClient('claude')">Claude Desktop</button>
+        <button class="btn" id="tab_cursor" onclick="selectClient('cursor')">Cursor</button>
+        <button class="btn" id="tab_antigravity" onclick="selectClient('antigravity')">Antigravity</button>
+        <button class="btn" id="tab_generic" onclick="selectClient('generic')">Generic MCP</button>
+      </div>
+      <div id="clientNote" style="font-size:0.79rem;color:var(--muted);margin-bottom:8px;"></div>
+      <pre id="configPre"></pre>
+      <div style="margin-top:10px;">
+        <button class="btn btn-active" onclick="copyConfig()">Copy JSON Snippet</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2><span>03 // 18 Read-Only Quant Research MCP Tools</span><span id="toolCount">-</span></h2>
+    <input id="toolSearch" type="search" placeholder="Filter tool name, parameter, or capability (e.g., hrp_weights, kelly_leverage, pca_absorption, cash_carry_basis)..." oninput="renderTools()">
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Tool Name</th><th>Description</th><th>Warm ms</th><th>Input Parameters</th></tr>
+        </thead>
+        <tbody id="toolsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <strong>QuantMCP Pro</strong> &middot; Strictly read-only quantitative research software. Zero live order execution, zero telemetry, zero external CDN dependencies. Not financial advice.
+  </footer>
+</div>
+
+<script type="application/json" id="qmcp-data">{"generated_at_utc":"2026-12-12T07:14:32.459332+00:00","benchmark":{"ok":true,"tools_benchmarked":18,"warm_p50_ms":0.0549,"warm_max_ms":0.1493,"tools":[{"tool":"run_causal_backtest","ok":true,"cold_ms":6.321,"warm_ms":0.0516},{"tool":"compare_15_strategies","ok":true,"cold_ms":52.158,"warm_ms":0.1032},{"tool":"verify_zero_lookahead","ok":true,"cold_ms":30.119,"warm_ms":0.0277},{"tool":"calc_black_scholes_greeks_iv","ok":true,"cold_ms":0.069,"warm_ms":0.0123},{"tool":"calc_funding_carry_breakeven","ok":true,"cold_ms":0.162,"warm_ms":0.0126},{"tool":"scan_live_funding_arb","ok":true,"cold_ms":1.351,"warm_ms":0.1493},{"tool":"scan_l2_orderbook_slippage","ok":true,"cold_ms":1.36,"warm_ms":0.1096},{"tool":"scan_cointegration_pairs","ok":true,"cold_ms":0.606,"warm_ms":0.0771},{"tool":"scan_defi_institutional_yields","ok":true,"cold_ms":0.649,"warm_ms":0.0581},{"tool":"scan_gpu_spot_deals","ok":true,"cold_ms":0.715,"warm_ms":0.0721},{"tool":"compute_deflated_sharpe","ok":true,"cold_ms":0.083,"warm_ms":0.0116},{"tool":"compute_sqrt_market_impact","ok":true,"cold_ms":0.059,"warm_ms":0.0102},{"tool":"compute_variance_ratio_regime","ok":true,"cold_ms":0.459,"warm_ms":0.1002},{"tool":"compute_tail_coexceedance","ok":true,"cold_ms":0.282,"warm_ms":0.0901},{"tool":"compute_hrp_weights","ok":true,"cold_ms":0.189,"warm_ms":0.0216},{"tool":"compute_kelly_leverage_curve","ok":true,"cold_ms":0.362,"warm_ms":0.0633},{"tool":"compute_pca_absorption_ratio","ok":true,"cold_ms":0.135,"warm_ms":0.0138},{"tool":"compute_cash_carry_basis","ok":true,"cold_ms":0.172,"warm_ms":0.047}]},"tools":[{"name":"run_causal_backtest","description":"Run any of the 18 strictly causal AlphaPulse (3 OSS + 15 Pro) strategies with fees, slippage, funding drag & Risk-Free Excess Sharpe.","inputSchema":{"type":"object","properties":{"strategy":{"type":"string","default":"adaptive_donchian_atr"},"n_bars":{"type":"integer","default":600,"minimum":120,"maximum":17520},"fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":3.0},"rf_rate_pct":{"type":"number","default":4.101},"seed":{"type":"integer","default":42}}}},{"name":"compare_15_strategies","description":"Benchmark all 15 institutional AlphaPulse Pro strategies head-to-head with correlation matrix, Excess Sharpe, and causal Risk-Parity portfolio.","inputSchema":{"type":"object","properties":{"n_bars":{"type":"integer","default":500,"minimum":150,"maximum":8760},"fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":3.0},"rf_rate_pct":{"type":"number","default":4.101},"seed":{"type":"integer","default":42}}}},{"name":"verify_zero_lookahead","description":"Run dual mathematical zero-lookahead proof (prefix truncation + +/-50% future-shock perturbation) on any AlphaPulse strategy.","inputSchema":{"type":"object","properties":{"strategy":{"type":"string","default":"regime_switching_ensemble"},"n_bars":{"type":"integer","default":400,"minimum":120,"maximum":4000},"seed":{"type":"integer","default":42}}}},{"name":"calc_black_scholes_greeks_iv","description":"Pure-stdlib Black-Scholes option pricing, analytical Greeks (Delta/Gamma/Vega/Theta/Rho), put-call parity check (<1e-10), and Newton/Bisection IV inversion.","inputSchema":{"type":"object","required":["spot","strike","tte_years"],"properties":{"spot":{"type":"number"},"strike":{"type":"number"},"tte_years":{"type":"number"},"rate":{"type":"number","default":0.04101},"vol":{"type":"number"},"market_price":{"type":"number"},"option_type":{"type":"string","enum":["call","put"],"default":"call"},"div_yield":{"type":"number","default":0.0}}}},{"name":"calc_funding_carry_breakeven","description":"Calculate two-leg Spot+Perp delta-neutral funding carry APR, round-trip fee/slippage breakeven hours/days, and US T-Bill excess carry.","inputSchema":{"type":"object","required":["funding_rate_per_interval"],"properties":{"funding_rate_per_interval":{"type":"number"},"interval_hours":{"type":"number","default":8.0},"entry_fee_bps":{"type":"number","default":5.0},"exit_fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":3.0},"spot_perp_basis_bps":{"type":"number","default":0.0},"rf_rate_pct":{"type":"number","default":4.101},"notional_usd":{"type":"number","default":10000.0}}}},{"name":"scan_live_funding_arb","description":"Read live cached cross-exchange perpetual funding arbitrage & cash-and-carry opportunities (graceful offline fallback when standalone).","inputSchema":{"type":"object","properties":{"min_apr_pct":{"type":"number","default":10.0},"limit":{"type":"integer","default":8,"minimum":1,"maximum":50}}}},{"name":"scan_l2_orderbook_slippage","description":"Read live cached L2 orderbook liquidity, Kyle's lambda, top-5 OBI, and $10k/$100k/$500k execution slippage across venues.","inputSchema":{"type":"object","properties":{"symbol":{"type":"string","default":""},"notional_usd":{"type":"number","default":100000.0},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"scan_cointegration_pairs","description":"Read live cached strictly causal stat-arb cointegration pairs (ADF t-stat, Ornstein-Uhlenbeck half-life, Hurst exponent & Z-score).","inputSchema":{"type":"object","properties":{"cointegrated_only":{"type":"boolean","default":false},"max_hurst":{"type":"number","default":0.5},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"scan_defi_institutional_yields","description":"Read live cached DeFiLlama institutional yields (TVL >= $5M) enriched with live US Treasury T-Bill risk-free excess spread.","inputSchema":{"type":"object","properties":{"min_tvl_usd":{"type":"number","default":5000000.0},"category":{"type":"string","default":"all"},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"scan_gpu_spot_deals","description":"Read live cached multi-cloud GPU spot arbitrage offers (RTX 4090 / 5090 / A100 / H100 $/hr & $/GB-VRAM).","inputSchema":{"type":"object","properties":{"gpu_filter":{"type":"string","default":""},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"compute_deflated_sharpe","description":"Bailey & Lopez de Prado Deflated Sharpe Ratio (DSR), Mertens non-normal sigma_SR, PSR(0), expected max Sharpe across N trials, and Minimum Track Record Length (MinTRL).","inputSchema":{"type":"object","properties":{"observed_sharpe":{"type":"number"},"returns":{"type":"array","items":{"type":"number"}},"n_obs":{"type":"integer","default":252,"minimum":4},"skewness":{"type":"number","default":0.0},"kurtosis":{"type":"number","default":3.0},"n_trials":{"type":"integer","default":10,"minimum":1},"periods_per_year":{"type":"number","default":252.0},"sharpe_is_annualized":{"type":"boolean","default":true},"sr_variance":{"type":"number"},"sr_benchmark":{"type":"number","default":0.0},"confidence_level":{"type":"number","default":0.95},"rf_per_period":{"type":"number","default":0.0}}}},{"name":"compute_sqrt_market_impact","description":"Almgren-Chriss square-root market impact model (half_spread + Y * sigma * sqrt(Q / ADV)) with dollar impact cost, 5-tier capacity curve, and exact AUM break-even.","inputSchema":{"type":"object","required":["order_notional_usd","adv_usd"],"properties":{"order_notional_usd":{"type":"number"},"adv_usd":{"type":"number"},"daily_vol_pct":{"type":"number","default":3.5},"half_spread_bps":{"type":"number","default":2.0},"impact_coeff_y":{"type":"number","default":0.7},"fee_bps":{"type":"number","default":4.0},"gross_edge_bps":{"type":"number","default":25.0},"daily_turnover_x":{"type":"number","default":0.5},"max_participation_pct":{"type":"number","default":10.0}}}},{"name":"compute_variance_ratio_regime","description":"Lo-MacKinlay (1988) heteroskedasticity-robust Variance Ratio VR(q) and Z*(q) across lags (default q=1,2,4,8; VR(1)==1.0) classifying TRENDING_MOMENTUM, MEAN_REVERTING, or RANDOM_WALK_NOISE.","inputSchema":{"type":"object","properties":{"prices":{"type":"array","items":{"type":"number"}},"returns":{"type":"array","items":{"type":"number"}},"lags":{"type":"array","items":{"type":"integer"},"default":[1,2,4,8]},"alpha_z":{"type":"number","default":1.96}}}},{"name":"compute_tail_coexceedance","description":"Normal-body vs stress-tail correlation breakdown and conditional lower-tail co-crash probability P(Y<=q10 | X<=q10) with co-crash lift ratio and hedge vs contagion verdict.","inputSchema":{"type":"object","required":["returns_x","returns_y"],"properties":{"returns_x":{"type":"array","items":{"type":"number"}},"returns_y":{"type":"array","items":{"type":"number"}},"tail_quantile":{"type":"number","default":0.1},"asset_x":{"type":"string","default":"ASSET_X"},"asset_y":{"type":"string","default":"ASSET_Y"}}}},{"name":"compute_hrp_weights","description":"Pure-stdlib Lopez de Prado (2016) Hierarchical Risk Parity (single-linkage clustering, quasi-diagonal seriation & recursive inverse-variance bisection; exact simplex sum == 1.0).","inputSchema":{"type":"object","properties":{"returns_matrix":{"type":"object"},"covariance_matrix":{"type":"array","items":{"type":"array","items":{"type":"number"}}},"assets":{"type":"array","items":{"type":"string"}}}}},{"name":"compute_kelly_leverage_curve","description":"Exact compound log-growth g(L)=mean(ln(1+L*r_t)) across leverage grid, Gaussian Kelly f*=mu/sigma^2, exact concave L*, Half/Quarter Kelly, and single-bar ruin ceiling L_ruin=-1/min(r_t).","inputSchema":{"type":"object","required":["returns"],"properties":{"returns":{"type":"array","items":{"type":"number"}},"leverage_grid":{"type":"array","items":{"type":"number"},"default":[0.0,0.25,0.5,1.0,1.5,2.0,3.0,5.0]},"periods_per_year":{"type":"number","default":252.0}}}},{"name":"compute_pca_absorption_ratio","description":"Pure-stdlib Jacobi symmetric eigensolver computing Kritzman (2011) Absorption Ratio (AR_1, AR_2), eigenvalue sum identity == N, and Meucci effective independent bets N_eff.","inputSchema":{"type":"object","properties":{"returns_matrix":{"type":"object"},"correlation_matrix":{"type":"array","items":{"type":"array","items":{"type":"number"}}},"assets":{"type":"array","items":{"type":"string"}}}}},{"name":"compute_cash_carry_basis","description":"Multi-tenor futures cash-and-carry annualized basis ((F-S)/S)*(365/DTE)*100, Maker/Taker round-trip fee drag vs risk-free hurdle, break-even fee bps, and contango/backwardation regime.","inputSchema":{"type":"object","required":["spot_price"],"properties":{"spot_price":{"type":"number"},"futures_price":{"type":"number"},"dte_days":{"type":"number"},"contracts":{"type":"array","items":{"type":"object"}},"maker_fee_bps":{"type":"number","default":2.0},"taker_fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":2.0},"rf_rate_pct":{"type":"number","default":4.101}}}}],"configs":{"claude":{"client":"claude","note":"Paste into Claude Desktop `claude_desktop_config.json` -> `mcpServers`.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}},"cursor":{"client":"cursor","note":"Paste into Cursor `.cursor/mcp.json` or global `~/.cursor/mcp.json`.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}},"antigravity":{"client":"antigravity","note":"Paste into Antigravity `mcp_config.json` -> `mcpServers`.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}},"generic":{"client":"generic","note":"Standard JSON-RPC 2.0 stdio MCP server definition.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}}}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('qmcp-data').textContent);
+let ACTIVE_CLIENT = 'claude';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderKpisAndChart() {
+  const bm = DATA.benchmark || {};
+  const rows = bm.tools || [];
+  const kpis = [
+    { lbl: 'MCP Tools Exposed', val: String(DATA.tools.length) + ' / ' + String(DATA.tools.length), cls: 'acc' },
+    { lbl: 'Warm Median Latency', val: Number(bm.warm_p50_ms || 0).toFixed(3) + ' ms', cls: 'pos' },
+    { lbl: 'Warm Max Latency', val: Number(bm.warm_max_ms || 0).toFixed(3) + ' ms', cls: 'pos' },
+    { lbl: 'Protocol', val: 'JSON-RPC 2.0', cls: '' },
+    { lbl: 'Live Order Execution', val: 'DISABLED (0)', cls: 'pos' },
+    { lbl: 'Pricing Tiers', val: '$39 / $99 / $249', cls: '' }
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k =>
+    '<div class="kpi"><div class="lbl">' + esc(k.lbl) + '</div><div class="val ' + k.cls + '">' + esc(k.val) + '</div></div>'
+  ).join('');
+
+  document.getElementById('latMeta').textContent = 'Target < 5.0 ms';
+  const maxMs = Math.max(0.1, ...rows.map(r => Number(r.warm_ms || 0)));
+  const rowH = 30;
+  document.getElementById('svgLatency').setAttribute('viewBox', '0 0 470 ' + Math.max(140, rows.length * rowH + 14));
+  let svg = '';
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const y = 8 + i * rowH;
+    const w = Math.max(6, Math.round((Number(r.warm_ms || 0) / maxMs) * 185));
+    svg +=
+      '<text x="2" y="' + (y + 15) + '" font-family="ui-monospace,Consolas,monospace" font-size="11.2" font-weight="700" fill="currentColor">' + esc(r.tool) + '</text>' +
+      '<rect x="210" y="' + (y + 4) + '" width="185" height="15" rx="3" fill="var(--line)" opacity="0.6" />' +
+      '<rect x="210" y="' + (y + 4) + '" width="' + w + '" height="15" rx="3" fill="#0d8a55" />' +
+      '<text x="403" y="' + (y + 15) + '" font-family="ui-monospace,Consolas,monospace" font-size="11.2" font-weight="700" fill="currentColor">' + Number(r.warm_ms || 0).toFixed(3) + ' ms</text>';
+  }
+  document.getElementById('svgLatency').innerHTML = svg;
+}
+
+function selectClient(c) {
+  ACTIVE_CLIENT = c;
+  ['claude', 'cursor', 'antigravity', 'generic'].forEach(k => {
+    document.getElementById('tab_' + k).className = 'btn' + (k === c ? ' btn-active' : '');
+  });
+  const cfg = DATA.configs[c] || {};
+  document.getElementById('clientNote').textContent = cfg.note || '';
+  document.getElementById('configPre').textContent = JSON.stringify({ mcpServers: cfg.mcpServers || {} }, null, 2);
+}
+
+function copyConfig() {
+  const txt = document.getElementById('configPre').textContent || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+  document.getElementById('copyStat').textContent = 'Copied ' + ACTIVE_CLIENT + ' snippet!';
+}
+
+function renderTools() {
+  const q = (document.getElementById('toolSearch').value || '').trim().toLowerCase();
+  const warmMap = Object.create(null);
+  ((DATA.benchmark && DATA.benchmark.tools) || []).forEach(r => { warmMap[r.tool] = r.warm_ms; });
+
+  const list = (DATA.tools || []).filter(t => {
+    if (!q) return true;
+    const hay = (t.name + ' ' + t.description + ' ' + Object.keys((t.inputSchema && t.inputSchema.properties) || {}).join(' ')).toLowerCase();
+    return hay.includes(q);
+  });
+  document.getElementById('toolCount').textContent = list.length + ' / ' + DATA.tools.length + ' shown';
+  document.getElementById('toolsBody').innerHTML = list.map(t => {
+    const props = Object.keys((t.inputSchema && t.inputSchema.properties) || {}).join(', ');
+    const wms = warmMap[t.name] !== undefined ? Number(warmMap[t.name]).toFixed(3) + ' ms' : '-';
+    return '<tr>' +
+      '<td class="mono"><strong>' + esc(t.name) + '</strong></td>' +
+      '<td>' + esc(t.description) + '</td>' +
+      '<td class="mono pos">' + esc(wms) + '</td>' +
+      '<td class="mono" style="color:var(--muted);">' + esc(props) + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
+renderKpisAndChart();
+selectClient('claude');
+renderTools();
+</script>
+</body>
+</html>

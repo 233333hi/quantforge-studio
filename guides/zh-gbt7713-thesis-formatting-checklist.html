@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GB/T 7713 学术论文与工程报告规范排版 8 项交互自检清单（附 57ms 本地脚本实测）</title>
+  <meta name="description" content="覆盖中英字体映射、三级标题大纲、可刷新目录域、图表编号连续性与 GB/T 7714 参考文献规范的论文排版自检清单，实测 57.23ms 自动修复。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-gbt7713-thesis-formatting-checklist.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "GB/T 7713 学术论文与工程报告规范排版 8 项交互自检清单（附 57ms 本地脚本实测）",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "覆盖中英字体映射、三级标题大纲、可刷新目录域、图表编号连续性与 GB/T 7714 参考文献规范的论文排版自检清单，实测 57.23ms 自动修复。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 中文实战指南 / zh-gbt7713-thesis-formatting-checklist.html</div>
+    
+    <section class="hero">
+      <span class="badge">GB/T 7713 &amp; GB/T 7714 实测指南</span>
+      <h1>学术论文与工程报告规范排版 8 项自检清单</h1>
+      <p class="lead">80% 的论文初稿退回集中在空格缩进、字体混杂、目录断链和图表跳号。用下面这份交互式清单逐项核查，或直接用本地确定性脚本 <strong>57.23 ms</strong> 一键完成排版修复（质量分实测 <code>46 -&gt; 96</code>）。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">单篇处理实测</div><div class="val">57.23 ms</div><div class="sub">SLA 目标 &lt; 5000 ms</div></div>
+        <div class="kpi"><div class="label">规范质检评分</div><div class="val">46 -&gt; 96</div><div class="sub">自动输出 QC 验收书</div></div>
+        <div class="kpi"><div class="label">数据隐私模式</div><div class="val">100% 本地</div><div class="sub">不上传云端大模型</div></div>
+      </div>
+      <div class="notice"><strong>合规说明：</strong>AutoFulfill <code>doc-formatter</code> 仅提供文档格式规范化与质检工具服务，绝不改写论文正文原意，不提供任何论文代写服务。</div>
+    </section>
+    <section class="panel">
+      <h2>1. 交稿前必查 8 项格式规范（点击勾选自测）</h2>
+      <ul class="checklist">
+        <li><input type="checkbox" class="zh-chk" id="z1"><label for="z1"><strong>标题层级无跳级</strong>：严格遵循 Heading 1 -&gt; 2 -&gt; 3，杜绝一级标题直接跳三级</label></li>
+        <li><input type="checkbox" class="zh-chk" id="z2"><label for="z2"><strong>中英文字体规范映射</strong>：正文宋体、标题黑体，西文与数字统一 Times New Roman</label></li>
+        <li><input type="checkbox" class="zh-chk" id="z3"><label for="z3"><strong>清除手敲空格缩进</strong>：改为 Word 标准段落首行缩进 2 字符与固定行距</label></li>
+        <li><input type="checkbox" class="zh-chk" id="z4"><label for="z4"><strong>目录域支持右键一键刷新</strong>：确认不是手打目录文字，页码可随内容同步更新</label></li>
+        <li><input type="checkbox" class="zh-chk" id="z5"><label for="z5"><strong>图/表编号连续且配对</strong>：自动核查 图 1-1、表 2-1 是否存在重复或跳号</label></li>
+        <li><input type="checkbox" class="zh-chk" id="z6"><label for="z6"><strong>表格采用学术三线表样式</strong>：避免跨页断行与默认网格边框杂乱</label></li>
+        <li><input type="checkbox" class="zh-chk" id="z7"><label for="z7"><strong>参考文献符合 GB/T 7714 序号连贯</strong>：检查 [1][2] 序号与全半角标点一致性</label></li>
+        <li><input type="checkbox" class="zh-chk" id="z8"><label for="z8"><strong>UTF-8 编码与跨平台零乱码</strong>：Windows 与 Mac Word 打开均显示一致</label></li>
+      </ul>
+      <div class="calc-out" id="zhScore">当前自检完成度：0%（已确认 0 / 8 项规范）</div>
+    </section>
+    <section class="panel">
+      <h2>2. 透明服务与本地工具档位（爱发电 / 闲鱼）</h2>
+      <table><thead><tr><th>档位名称</th><th>标准 SKU</th><th class='num'>价格</th><th>核心交付说明</th></tr></thead><tbody><tr><td><strong>AutoFulfill 24h 单次极速交付</strong></td><td><code>cn-autofulfill-single</code></td><td class='num'><strong>¥19.9</strong></td><td>10秒搞定国标论文排版 / 百万级脏数据清洗看板 / 源码脱敏商业打包</td></tr><tr><td><strong>独立开发者效率与桌面极客工具包</strong></td><td><code>cn-toolkit-49</code></td><td class='num'><strong>¥49.0</strong></td><td>15 款 Windows 桌面实用挂件 + 10 款爆款 H5 落地页源码 + 3 次自动交付额度</td></tr><tr><td><strong>AlphaBrief CN 实时情报月卡</strong></td><td><code>cn-alphabrief-pro</code></td><td class='num'><strong>¥99.0</strong></td><td>每日零水文 GitHub 商业拆解 + 资金费率/基差量化研究 + 开源现金赏金 + 30 款 H5 源码</td></tr><tr><td><strong>量化研究 + 自动化全栈专业包 (CN)</strong></td><td><code>cn-pro-bundle-199</code></td><td class='num'><strong>¥199.0</strong></td><td>75 款 Web+桌面全套商用源码 + 3 款旗舰 Android 源码与 APK + AutoFulfill 本地离线引擎</td></tr><tr><td><strong>QuantForge × 源构工坊 全栈 VIP 超级年卡</strong></td><td><code>cn-vip-annual-299</code></td><td class='num'><strong>¥299.0</strong></td><td>全年解锁 105 SKU 源码合集 + 365 天实时情报 Pro + AutoFulfill 全引擎 + 科普可视化脚本库</td></tr></tbody></table>
+    </section>
+    <div class="cta-strip">
+      <div><strong>想省下 3 小时熬夜手调格式？</strong><p>支持闲鱼 ¥9.9 体验单、爱发电 ¥19.9 极速全套交付（附赠程序员简历站 H5 源码）或 ¥199 带走本地离线 CLI 无限次运行。</p></div>
+      <a class="btn" href="https://afdian.com/a/caliperdev">前往爱发电主页</a>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.zh-chk'));
+  var out = document.getElementById('zhScore');
+  if (!out) return;
+  function update() {
+    var done = boxes.filter(function(b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    out.textContent = '当前自检完成度：' + pct + '%（已确认 ' + done + ' / ' + boxes.length + ' 项规范）';
+  }
+  boxes.forEach(function(b) { b.addEventListener('change', update); });
+  update();
+})();
+
+</script>
+</body>
+</html>

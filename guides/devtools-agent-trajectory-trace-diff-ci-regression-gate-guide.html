@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Agent Trajectory Trace-Diff, Retry-Loop Detection &amp; CI Regression Gates with tracediff-oss</title>
+  <meta name="description" content="Diff baseline vs candidate AI agent JSONL and OpenTelemetry GenAI traces offline at 2.6M+ spans/sec, catch tool retry-loop thrashing and disallowed shell calls via LCS edit distance with MIT tracediff-oss.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-agent-trajectory-trace-diff-ci-regression-gate-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Offline Agent Trajectory Trace-Diff, Retry-Loop Detection & CI Regression Gates with tracediff-oss",
+  "description": "Diff baseline vs candidate AI agent JSONL and OpenTelemetry GenAI traces offline at 2.6M+ spans/sec, catch tool retry-loop thrashing and disallowed shell calls via LCS edit distance with MIT tracediff-oss.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // TRACEDIFF OSS</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Agent Trajectory CI Trace-Diff / devtools-agent-trajectory-trace-diff-ci-regression-gate-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // TRACEDIFF OSS v1.0.0 · 2.6M+ SPANS/SEC · 0 EXTERNAL DEPS</span>
+      <h1>Offline Agent Trajectory Trace-Diff, Retry-Loop Detection &amp; CI Regression Gates</h1>
+      <p>Prompt edits and model upgrades rarely break unit tests outright; instead they silently double token usage through stuck tool retry loops, reorder critical tool calls, or trigger unapproved shell actions in pull requests. Pure-stdlib MIT <code>tracediff-oss v1.0.0</code> diffs <code>baseline_trace.jsonl</code> against <code>candidate_trace.jsonl</code> (including OpenTelemetry GenAI spans) at <strong>2,638,898+ spans/sec</strong> completely offline, computes exact LCS tool-sequence edit distance, enforces strict <code>--allow-tools</code> allowlists, flags consecutive retry thrashing, and returns deterministic CI exit codes (<code>0</code> PASS / <code>1</code> REGRESSION) with zero cloud trace uploads.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Offline Diff Throughput</div><div class="val">2.6M+ spans/s</div><div class="sub">2,638,898+ spans/sec pure stdlib</div></div>
+        <div class="kpi"><div class="label">Sequence Engine</div><div class="val">Exact LCS</div><div class="sub">Added, removed &amp; reordered tool calls</div></div>
+        <div class="kpi"><div class="label">Safety &amp; Loop Gates</div><div class="val">Allowlist + &gt;=3</div><div class="sub">Blocks retry loops &amp; rogue shell calls</div></div>
+        <div class="kpi"><div class="label">Cloud Trace Upload</div><div class="val">0 Bytes</div><div class="sub">Air-gapped CI · 0 runtime deps</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Four Deterministic CI Trajectory Checks Run Locally on Every Pull Request</h2>
+      <table>
+        <thead><tr><th>CI Gate Rule</th><th>Exact Trigger Condition</th><th>Severity</th><th>CI Exit Action</th></tr></thead>
+        <tbody>
+          <tr><td><strong><code>LCS Tool Sequence Diff</code></strong></td><td>Computes exact Longest Common Subsequence over baseline vs candidate tool chains (JSONL &amp; OTel GenAI)</td><td>INFO / MED</td><td>Prints added, removed &amp; reordered diff chips</td></tr>
+          <tr><td><strong><code>RETRY_LOOP_THRASHING</code></strong></td><td>Detects <code>&gt;= 3</code> consecutive identical <code>(tool, args_hash)</code> invocations inside one agent run</td><td>HIGH</td><td>Fails PR gate (<code>exit 1</code>) before merge</td></tr>
+          <tr><td><strong><code>UNAUTHORIZED_TOOL_CALL</code></strong></td><td>Candidate invokes any tool outside explicit <code>--allow-tools</code> policy (e.g., raw shell or external upload)</td><td>CRITICAL</td><td>Immediate hard fail (<code>exit 1</code>)</td></tr>
+          <tr><td><strong><code>TOKEN_AND_P95_BUDGET</code></strong></td><td>Token delta exceeds <code>--max-token-delta-pct</code> or p95 latency exceeds <code>--max-latency-delta-pct</code></td><td>HIGH</td><td>Projects per-1,000-run USD cost jump across 8 tiers</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Clone pure-stdlib MIT tracediff-oss v1.0.0 and gate agent trace regressions offline in CI:
+git clone https://github.com/233333hi/tracediff-oss.git
+python -m tracediff.cli diff baseline_trace.jsonl candidate_trace.jsonl --allow-tools search_repo,read_file,edit_patch,run_pytest --max-token-delta-pct 25</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Agent Retry-Loop &amp; Cost-Spike Impact Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="tdBaseTok">Baseline Tokens per Agent Run</label><input id="tdBaseTok" type="number" value="12000" min="500" max="500000" step="500"></div>
+          <div><label for="tdRetryLoops">Extra Consecutive Retry Calls</label><input id="tdRetryLoops" type="number" value="4" min="0" max="30" step="1"></div>
+          <div><label for="tdTokPerRetry">Tokens Burned per Retry Call</label><input id="tdTokPerRetry" type="number" value="3600" min="100" max="100000" step="200"></div>
+          <div><label for="tdRuns">Monthly Production Runs</label><input id="tdRuns" type="number" value="5000" min="10" max="1000000" step="500"></div>
+          <div><label for="tdRate">Blended Token Rate ($ / 1M tok)</label><input id="tdRate" type="number" value="4.00" min="0.05" max="30.00" step="0.25"></div>
+          <div><label for="tdCapPct">CI Token-Delta Cap (%)</label><input id="tdCapPct" type="number" value="25" min="1" max="200" step="5"></div>
+        </div>
+        <div class="calc-out" id="tdOut">Computing candidate token regression %, monthly USD cost spike, and deterministic CI exit status...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect MIT tracediff-oss v1.0.0 or Run Offline CI Scorecards with TraceDiff Pro</strong>
+        <p>Test retry-loop thrashing, disallowed shell calls, and clean refactor diffs in our zero-upload browser workbench, clone MIT tracediff-oss, or grab TraceDiff Pro ($29/$69/$179) for CI HTML scorecards.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/tracediff-oss" target="_blank" rel="noopener noreferrer">MIT tracediff-oss v1.0.0</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/tracediff_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open TraceDiff Sandbox</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/tracediff-pro" target="_blank" rel="noopener noreferrer">TraceDiff Pro ($29)</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var baseTok = Math.max(100, parseFloat(document.getElementById('tdBaseTok').value) || 12000);
+    var loops = Math.max(0, Math.round(parseFloat(document.getElementById('tdRetryLoops').value) || 0));
+    var tokPerRetry = Math.max(0, parseFloat(document.getElementById('tdTokPerRetry').value) || 3600);
+    var runs = Math.max(1, parseFloat(document.getElementById('tdRuns').value) || 5000);
+    var rate = Math.max(0.01, parseFloat(document.getElementById('tdRate').value) || 4.0);
+    var capPct = Math.max(1, parseFloat(document.getElementById('tdCapPct').value) || 25);
+
+    var candTok = Math.round(baseTok + loops * tokPerRetry);
+    var deltaPct = ((candTok - baseTok) / baseTok) * 100.0;
+    var baseUsd = (baseTok / 1000000.0) * runs * rate;
+    var candUsd = (candTok / 1000000.0) * runs * rate;
+    var extraUsd = Math.max(0.0, candUsd - baseUsd);
+    var loopStatus = loops >= 3 ? 'RETRY_LOOP_THRASHING' : 'NO_LOOP';
+    var gate = (deltaPct > capPct || loops >= 3) ? 'CI_REGRESSION (EXIT 1)' : 'CI_PASS (EXIT 0)';
+
+    document.getElementById('tdOut').textContent =
+      'Baseline: ' + Math.round(baseTok).toLocaleString() + ' tok -> Candidate: ' + candTok.toLocaleString() +
+      ' tok (+' + deltaPct.toFixed(1) + '% vs ' + capPct.toFixed(0) + '% cap) | Monthly Spend: $' +
+      baseUsd.toFixed(2) + ' -> $' + candUsd.toFixed(2) + ' (+$' + extraUsd.toFixed(2) + '/mo) | ' +
+      loopStatus + ' | Gate: ' + gate;
+  }
+  ['tdBaseTok', 'tdRetryLoops', 'tdTokPerRetry', 'tdRuns', 'tdRate', 'tdCapPct'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

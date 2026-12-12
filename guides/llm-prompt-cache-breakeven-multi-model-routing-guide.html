@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Prompt-Cache Break-Even, TTL Eviction Drag &amp; 3-Tier Multi-Model Routing Guide</title>
+  <meta name="description" content="Compute exact Anthropic 5m/1h vs OpenAI/Gemini/DeepSeek prompt-cache break-even turns, measure TTL eviction drag, cut monthly inference spend by 70.9% via 3-tier routing, and enforce local HTTP 429 runaway-loop caps.">
+  <link rel="canonical" href="https://caliperdev.site/guides/llm-prompt-cache-breakeven-multi-model-routing-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM Prompt-Cache Break-Even, TTL Eviction Drag & 3-Tier Multi-Model Routing Guide",
+  "description": "Compute exact Anthropic 5m/1h vs OpenAI/Gemini/DeepSeek prompt-cache break-even turns, measure TTL eviction drag, cut monthly inference spend by 70.9% via 3-tier routing, and enforce local HTTP 429 runaway-loop caps.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // LOCAL DEVELOPER FINOPS &amp; CI GUIDES</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Activate &amp; Verify</a><a href="./index.html">All Guides</a><a href="https://caliperdev.site/terms.html">Terms</a><a href="https://caliperdev.site/refund.html">14-Day Refund</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Prompt-Cache &amp; Multi-Model Routing / llm-prompt-cache-breakeven-multi-model-routing-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV LLM FINOPS ENGINEERING · PURE PYTHON 3.10+ STDLIB · v1.1.0</span>
+      <h1>Prompt-Cache Break-Even Turns, TTL Eviction Drag &amp; 3-Tier Multi-Model Cost Routing</h1>
+      <p>Shipping AI coding agents without local token accounting creates two silent invoice leaks: teams pay prompt-cache write surcharges on prefixes that expire before break-even, and teams send routine JSON reformatting prompts to top-tier frontier endpoints priced 60x higher than small models. Measuring exact cache hit ratios, TTL eviction drag, and 3-tier task routing locally cuts a naive all-Opus workload from <strong>$4,129/mo to $1,200/mo (-70.9%)</strong> while local HTTP <code>429</code> loop caps stop runaway agent retries before daily limits blow out.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">5m Cache Break-Even</div><div class="val">0.28 Reads</div><div class="sub">Pays back on Turn 2 (1.25x / 0.10x)</div></div>
+        <div class="kpi"><div class="label">1h Cache Break-Even</div><div class="val">1.11 Reads</div><div class="sub">Pays back on Turn 3 (2.00x / 0.10x)</div></div>
+        <div class="kpi"><div class="label">3-Tier Routing Cut</div><div class="val">-70.9%</div><div class="sub">55% T1 / 35% T2 / 10% T3 split</div></div>
+        <div class="kpi"><div class="label">429 Loop Blast Cut</div><div class="val">-94.9%</div><div class="sub">Stops stuck retries at iter #5</div></div>
+      </div>
+      <div class="notice"><strong>Standalone Local Developer Software:</strong> Browse all offline CaliperDev engineering utilities on <a href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">caliperdev.site/devtools.html</a> and inspect signed license keys or ZIP SHA-256 checksums locally on <a href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">caliperdev.site/activate.html</a>. Zero cloud telemetry; 14-day refund policy.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Provider Prompt-Cache Break-Even Math &amp; TTL Eviction Drag</h2>
+      <p>Whenever a provider charges a cache write multiplier <code>W &gt; 1.0</code> and discounts subsequent cache reads to <code>R &lt; 1.0</code>, the exact number of cached reads required to recover the initial write surcharge is <code>Reads_BE = (W - 1.0) / (1.0 - R)</code>. Any idle pause exceeding the cache TTL evicts the prefix and forces a fresh write surcharge mid-session:</p>
+      <table>
+        <thead><tr><th>Provider Cache Tier</th><th class="num">Write Mult</th><th class="num">Read Mult</th><th class="num">Break-Even Reads</th><th>Payback Turn</th><th>Operational Takeaway</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Anthropic 5m Ephemeral</strong></td><td class="num">1.25x</td><td class="num">0.10x</td><td class="num"><strong>0.28 reads</strong></td><td>Turn 2</td><td>High win for rapid multi-turn tool calls; watch 5-minute human review pauses.</td></tr>
+          <tr><td><strong>Anthropic 1h Extended</strong></td><td class="num">2.00x</td><td class="num">0.10x</td><td class="num"><strong>1.11 reads</strong></td><td>Turn 3</td><td>Worth the 2.0x write fee only when sessions span 3+ turns across long pauses.</td></tr>
+          <tr><td><strong>OpenAI / Gemini / DeepSeek</strong></td><td class="num">1.00x</td><td class="num">0.25x</td><td class="num"><strong>0.00 reads</strong></td><td>Immediate</td><td>Zero upfront write penalty; keep static system instructions strictly at prompt index 0.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 3-Tier Task Routing &amp; Local HTTP 429 Runaway-Loop Protection</h2>
+      <ul>
+        <li><strong>Tier 1 (55% of calls: Classification, Extraction &amp; Lint Fixes):</strong> Route to low-cost fast endpoints (Flash / Mini / DeepSeek) instead of burning top frontier tokens on boilerplate diffs.</li>
+        <li><strong>Tier 2 (35% of calls: Standard Implementation &amp; Unit Tests):</strong> Route to balanced mid-tier coding endpoints (Sonnet / Pro) with deterministic EvalBench CI checks gating merges.</li>
+        <li><strong>Tier 3 (10% of calls: Complex Architecture &amp; Root-Cause Debugging):</strong> Reserve top frontier endpoints strictly for escalated multi-file reasoning.</li>
+        <li><strong>Local HTTP 429 Circuit-Breaker:</strong> Run TokenForge Pro v1.1.0 + AgentOps Guard on <code>127.0.0.1</code> with SQLite WAL spend ledgers so an infinite retry loop halts at a $2 session cap instead of burning $33+ per stuck worker.</li>
+      </ul>
+      <pre><code># Audit local JSONL logs and inspect 3-tier routing savings offline (MIT OSS v1.1.0):
+python -m tokenforge.cli optimize-routing --daily-tasks 1000 --prefix-tokens 16000 --turns 8</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Prompt-Cache Break-Even &amp; 3-Tier Routing Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="cfWriteMult">Cache Write Multiplier (e.g. 1.25, 2.0, 1.0)</label><input id="cfWriteMult" type="number" value="1.25" min="1.0" max="3.0" step="0.05"></div>
+          <div><label for="cfTurns">Turns per Session</label><input id="cfTurns" type="number" value="8" min="1" max="100" step="1"></div>
+          <div><label for="cfHit">Cache Hit Rate (%)</label><input id="cfHit" type="number" value="80" min="0" max="100" step="5"></div>
+          <div><label for="cfTasksDay">Agent Tasks per Day (5k tok/task)</label><input id="cfTasksDay" type="number" value="1000" min="50" max="50000" step="50"></div>
+        </div>
+        <div class="calc-out" id="cfOut">Computing cache break-even turns and 3-tier monthly routing spend...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Test Prompt-Cache &amp; 3-Tier Routing Interactively in Your Browser</strong>
+        <p>Try TokenForge v1.1.0 sandbox offline, grab the MIT core on GitHub, or unlock full SQLite WAL HTTP 429 guardrails via itch.io.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open TokenForge Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/tokenforge-finops/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">GitHub OSS v1.1.0</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">AgentOps Guard ($129)</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Activate &amp; SHA-256</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var w = Math.max(1.0, parseFloat(document.getElementById('cfWriteMult').value) || 1.25);
+    var turns = Math.max(1, Math.round(parseFloat(document.getElementById('cfTurns').value) || 8));
+    var hitPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('cfHit').value) || 80));
+    var tasks = Math.max(10, parseFloat(document.getElementById('cfTasksDay').value) || 1000);
+    var r = w > 1.0 ? 0.10 : 0.25;
+    var beReads = Math.max(0.0, w - 1.0) / Math.max(0.01, 1.0 - r);
+    var beTurn = beReads <= 0.0001 ? 1 : (Math.ceil(beReads) + 1);
+    var hitFrac = hitPct / 100.0;
+    var uncachedUnits = turns;
+    var cachedUnits = w + Math.max(0, turns - 1) * (hitFrac * r + (1.0 - hitFrac) * 1.0);
+    var cacheSavePct = ((uncachedUnits - cachedUnits) / uncachedUnits) * 100.0;
+    var monthlyMTok = (tasks * 30.0 * 5000.0) / 1000000.0;
+    var naiveUsd = monthlyMTok * 24.0;
+    var routedRate = 0.55 * 0.40 + 0.35 * 4.50 + 0.10 * 24.0;
+    var routedUsd = monthlyMTok * routedRate;
+    var routeSavePct = ((naiveUsd - routedUsd) / naiveUsd) * 100.0;
+    document.getElementById('cfOut').textContent =
+      'Cache Break-Even: ' + beReads.toFixed(2) + ' reads (Turn ' + beTurn + ') | ' +
+      turns + '-Turn Prefix Saving: ' + (cacheSavePct >= 0 ? '+' : '') + cacheSavePct.toFixed(1) + '% | ' +
+      '3-Tier Monthly Spend: $' + naiveUsd.toFixed(2) + ' -> $' + routedUsd.toFixed(2) +
+      ' (-' + routeSavePct.toFixed(1) + '%, saving $' + (naiveUsd - routedUsd).toFixed(2) + '/mo)';
+  }
+  ['cfWriteMult', 'cfTurns', 'cfHit', 'cfTasksDay'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

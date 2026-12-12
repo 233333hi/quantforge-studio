@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>绿联 NAS 零上云隐私工具箱 v2.2：7 合 1 离线引擎与 46ms 万行脱敏实测</title>
+  <meta name="description" content="无需独显、常驻内存低于 150 MB 的家用与绿联 NAS 开源方案 LocalVault AI NAS v2.2.0：10/10 零外联引擎实测（7,748 行源码 0 网络导入、0 外连 Socket），内置 46.36ms 万行可逆脱敏与 SMB 自动收件箱。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-ugreen-localvault-nas-7in1-zero-egress-privacy-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "绿联 NAS 零上云隐私工具箱 v2.2：7 合 1 离线引擎与 46ms 万行脱敏实测",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "无需独显、常驻内存低于 150 MB 的家用与绿联 NAS 开源方案 LocalVault AI NAS v2.2.0：10/10 零外联引擎实测（7,748 行源码 0 网络导入、0 外连 Socket），内置 46.36ms 万行可逆脱敏与 SMB 自动收件箱。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 绿联 NAS v2.2 零外联实操 / zh-ugreen-localvault-nas-7in1-zero-egress-privacy-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LOCALVAULT AI NAS v2.2.0 · 10 合 1 零外联 · &lt;150 MB 内存</span>
+      <h1>家用与绿联 NAS 不配独显怎么跑隐私办公自动化：LocalVault v2.2（7 合 1 零上云实测）</h1>
+      <p>很多人买了绿联 DXP2800 / DXP4800 或 N100 家用小主机，想在局域网里处理合同、简历、报销单、十万行乱码表格以及给 AI 喂文档前的敏感字段脱敏，却发现动辄 16 GB 显存的大模型容器根本跑不动。<strong>LocalVault AI NAS v2.2.0</strong>（MIT 开源）把 7 个高频隐私办公引擎全部写成纯 Python 离线确定性程序，不联网、不装显卡驱动，峰值内存压在 <strong>&lt;150 MB</strong>。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">零外联验证引擎</div><div class="val">10 / 10</div></div>
+        <div class="kpi"><div class="lbl">万行文本脱敏实测</div><div class="val">46.36 ms</div></div>
+        <div class="kpi"><div class="lbl">网络库 / 外连 Socket</div><div class="val">0 / 0</div></div>
+        <div class="kpi"><div class="lbl">核心审计代码量</div><div class="val">7,748 LOC</div></div>
+      </div>
+      <div class="notice"><strong>【网络访问与合规边界 · #160】</strong>访问国内站点（绿联官网、爱发电、闲鱼、小红书、知乎）及中文隐私工具页时，请走 <strong><code>DIRECT</code> 国内直连</strong>。合同初筛边界：本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。 报销核对模块仅作本地表格核对，<strong>不联网查验税务局发票真伪，不构成税务认证</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. v2.2.0 新增引擎 #7：46.36 ms 万行可逆脱敏与本地映射隔离</h2>
+      <ul>
+        <li><strong>六类敏感字段一次扫清：</strong>纯标准库引擎 <code>privacy_redact_cn.py</code>（455 行代码、0 外部依赖）按顺序识别手机号、18 位证件号格式、银行卡格式、邮箱、常见 API 密钥前缀和自定义公司/人名，统一替换成 <code>[手机_1]</code>、<code>[自定义_1]</code> 等带编号占位符。</li>
+        <li><strong>单次扫描无损还原 + 映射表硬隔离：</strong>10,000 行压力测试独立复测耗时 <strong>46.36 ms</strong>，单次 O(N) 还原与原文逐字一致；对照文件 <code>redaction_map.json</code> 严格保存在 NAS 本地隔离目录 <code>local_vault/</code>，绝不会混进对外交付压缩包。</li>
+        <li><strong>SMB 拖拽即用：</strong>家人或同事在电脑上把文件直接拖进 NAS 共享文件夹 <code>/data/inbox/redact/</code>，不用碰命令行，不到 1 秒就能在 <code>/data/outbox/</code> 拿到脱敏成品和 SHA-256 校验单。</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>2. 实时 10/10 零外联取证表（同步 `ZERO_EGRESS_AUDIT.json` · `PASSED_ZERO_CLOUD_EGRESS`）</h2>
+      <p>每次发版自动执行静态 AST 导入扫描与运行时外连陷阱校验，确认所有 10 个核心引擎均保持 0 网络库导入、0 外连 Socket、0 字节云端上传：</p>
+      <table>
+        <thead><tr><th>引擎源码文件</th><th class="num">代码行数</th><th class="num">网络库导入</th><th class="num">外连 Socket</th><th class="num">实测耗时</th><th>实测摘要</th></tr></thead>
+        <tbody><tr><td><code>doc_formatter.py</code></td><td class="num">1,029</td><td class="num">0</td><td class="num">0</td><td class="num">216.42 ms</td><td>score 46-&gt;96</td></tr><tr><td><code>excel_forge.py</code></td><td class="num">910</td><td class="num">0</td><td class="num">0</td><td class="num">589.32 ms</td><td>rows 2050-&gt;2000</td></tr><tr><td><code>repo_pack_studio.py</code></td><td class="num">445</td><td class="num">0</td><td class="num">0</td><td class="num">59.43 ms</td><td>packed=2 files, zip=23230B</td></tr><tr><td><code>resume_ats_forge.py</code></td><td class="num">601</td><td class="num">0</td><td class="num">0</td><td class="num">61.01 ms</td><td>ATS score 96/100</td></tr><tr><td><code>contract_audit_cn.py</code></td><td class="num">1,007</td><td class="num">0</td><td class="num">0</td><td class="num">34.22 ms</td><td>rules=38 findings=23</td></tr><tr><td><code>reimburse_audit_cn.py</code></td><td class="num">908</td><td class="num">0</td><td class="num">0</td><td class="num">29.88 ms</td><td>rows=7 total=¥1829.50 dups=1 vat_err=1 cap=2</td></tr><tr><td><code>privacy_redact_cn.py</code></td><td class="num">455</td><td class="num">0</td><td class="num">0</td><td class="num">43.09 ms</td><td>hits=6 unique=6 roundtrip=True</td></tr><tr><td><code>bonus_tax_batch_cn.py</code></td><td class="num">694</td><td class="num">0</td><td class="num">0</td><td class="num">26.04 ms</td><td>emp=12 trapped=7 saved=¥229854</td></tr><tr><td><code>freelance_quote_batch_cn.py</code></td><td class="num">854</td><td class="num">0</td><td class="num">0</td><td class="num">24.33 ms</td><td>proj=10 gross=¥275800 wh=¥54780 net_ref=¥40757</td></tr><tr><td><code>invoice_dedup_batch_cn.py</code></td><td class="num">845</td><td class="num">0</td><td class="num">0</td><td class="num">15.00 ms</td><td>rows=15 clean=13 dups=2 saved=¥2907</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. 交互式 7 合 1 本地脱敏耗时与 NAS 内存估算</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="lvLines">待脱敏文档总行数（如合同/日志/CSV）</label><input id="lvLines" type="number" value="10000" min="100" max="500000" step="1000"></div>
+          <div><label for="lvRam">你的 NAS 内存规格 (GB)</label><select id="lvRam"><option value="4">4 GB (DXP2800 / 入门 ARM)</option><option value="8" selected>8 GB (DXP4800 / N100)</option><option value="16">16 GB (DXP6800 Pro)</option></select></div>
+        </div>
+        <div class="calc-out" id="lvOut">正在估算本地耗时与内存占比...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>查看 v2.2.0 公开源码、评委互动路演页或浏览器免安装试用版</strong>
+        <p>不想先装 Docker，也可以先在浏览器打开零上传脱敏打码工具试效果（断网照样跑），需要私有化离线部署直接拉取 MIT 仓库。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/localvault-ai-nas/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer">GitHub v2.2.0 Release</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">免费浏览器脱敏打码器</a>
+        <a class="btn alt" href="https://caliperdev.site/reports/ugreen_judge_pitch_deck.html" target="_blank" rel="noopener noreferrer">UGREEN 互动路演页</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">8 合 1 零上传中心</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var lines = Math.max(100, parseInt(document.getElementById('lvLines').value, 10) || 10000);
+    var ramGb = parseFloat(document.getElementById('lvRam').value) || 8;
+    var estMs = Math.max(4, Math.round((lines / 10000.0) * 46.36));
+    var estRamMb = Math.min(148, Math.round(92 + (lines / 100000.0) * 18));
+    var pct = (estRamMb / (ramGb * 1024.0)) * 100.0;
+    document.getElementById('lvOut').textContent =
+      '预计纯 CPU 脱敏耗时: ~' + estMs + ' ms (' + lines.toLocaleString() +
+      ' 行) | 预计容器常驻内存: ~' + estRamMb + ' MB (占 ' + ramGb + ' GB 总内存 ' + pct.toFixed(1) +
+      '%) | 外连云端流量: 0 字节 (7/7 零外联引擎)';
+  }
+  ['lvLines', 'lvRam'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

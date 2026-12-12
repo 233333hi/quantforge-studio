@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Offer 总包税后与五险一金/真实时薪对比精算器 — 100% 浏览器离线零上传，支持 3 份 Offer 横向精算中国 7 级累进个税、双边公积金、年终奖计税与真实税后时薪，并一键导出高清 PNG 对比卡">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/offer_compare_cn.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='800' fill='%235EEAD4'%3E%C2%A5%3C/text%3E%3C/svg%3E">
+<title>Offer 总包税后 &amp; 五险一金 / 真实时薪对比精算器 · 免费零上传</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309; --blue:#1D4ED8;
+    --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.55;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 24px;
+    border-bottom:4px solid var(--teal);
+  }
+  .hdr-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:14px;
+  }
+  header h1 { margin:0 0 5px; font-size:23px; font-weight:800; }
+  .sub { font-size:13px; color:#CBD5E1; }
+  .hdr-right { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:700; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 54px; }
+
+  .toolbar-card {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:14px 18px; box-shadow:5px 5px 0 var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+    margin-bottom:20px;
+  }
+  .btn-group { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+  button {
+    border:none; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  button:hover { opacity:.92; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-navy { background:var(--navy); color:#fff; }
+  .btn-share { background:var(--coral); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); border:1px solid var(--border); }
+  .deduct-inline {
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12.5px; color:var(--navy); font-weight:700;
+  }
+  .deduct-inline input, .deduct-inline select {
+    padding:6px 8px; border:1.5px solid var(--border); border-radius:7px; font-size:12.5px;
+    background:#FAF9F5; color:var(--ink); font-weight:700;
+  }
+
+  .offers-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    gap:16px; margin-bottom:22px;
+  }
+  .offer-card {
+    background:var(--card); border:2px solid var(--border); border-top:5px solid var(--navy);
+    border-radius:14px; padding:16px 18px; transition:border-color .15s, opacity .15s;
+  }
+  .offer-card.offer-0 { border-top-color:#C2410C; }
+  .offer-card.offer-1 { border-top-color:#0F766E; }
+  .offer-card.offer-2 { border-top-color:#1D4ED8; }
+  .offer-card.is-winner { border-color:var(--teal); box-shadow:5px 5px 0 rgba(15,118,110,.22); }
+  .offer-card.is-disabled { opacity:.55; }
+  .offer-head {
+    display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;
+  }
+  .offer-name {
+    flex:1; font-size:14.5px; font-weight:800; color:var(--navy);
+    border:1px solid transparent; border-bottom:1.5px dashed var(--border);
+    padding:4px 6px; background:transparent; width:100%;
+  }
+  .offer-name:focus { outline:none; border-color:var(--teal); background:#FAF9F5; border-radius:6px; }
+  .winner-badge {
+    background:#0F766E; color:#fff; font-size:11px; font-weight:800;
+    padding:3px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .form-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:9px 10px;
+  }
+  .fld label {
+    display:block; font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:3px;
+  }
+  .fld input, .fld select {
+    width:100%; padding:7px 9px; border:1.5px solid var(--border); border-radius:7px;
+    font-size:13px; background:#FCFBF8; color:var(--ink); font-weight:600;
+  }
+  .fld input:focus, .fld select:focus { outline:none; border-color:var(--teal); background:#fff; }
+  .mini-result {
+    margin-top:12px; padding:10px 12px; background:#FAF9F5; border:1px solid var(--border);
+    border-radius:10px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center;
+  }
+  .mr-k { font-size:11px; color:var(--muted); font-weight:700; }
+  .mr-v { font-size:15.5px; font-weight:800; color:var(--navy); margin-top:2px; }
+  .mr-v.hi { color:var(--teal); }
+  .mr-v.coral { color:var(--coral); }
+
+  .panel {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:18px 20px; box-shadow:6px 6px 0 var(--navy); margin-bottom:22px;
+  }
+  .panel h2 {
+    margin:0 0 12px; font-size:16.5px; color:var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;
+  }
+  .kpi-strip {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+    gap:12px; margin-bottom:16px;
+  }
+  .kpi-box {
+    background:#FAF9F5; border:1.5px solid var(--border); border-radius:10px; padding:12px 14px;
+  }
+  .kpi-box.lead { background:#F0FDFA; border-color:#99F6E4; }
+  .kpi-box .k { font-size:11.5px; color:var(--muted); font-weight:700; }
+  .kpi-box .v { font-size:21px; font-weight:800; color:var(--navy); margin-top:3px; }
+  .kpi-box.lead .v { color:var(--teal); }
+  .kpi-box .s { font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+  .chart-wrap {
+    background:#FCFBF8; border:1px solid var(--border); border-radius:10px;
+    padding:12px; overflow-x:auto; margin-bottom:16px;
+  }
+  table { width:100%; border-collapse:collapse; font-size:12.8px; }
+  th, td { padding:9px 10px; border-bottom:1px solid #ECE7DD; text-align:right; }
+  th:first-child, td:first-child { text-align:left; font-weight:700; color:var(--navy); }
+  th { background:#FAF9F5; color:var(--navy); font-weight:800; font-size:12px; }
+  tr.best-row td { background:#F0FDFA; font-weight:700; }
+
+  .share-card-box {
+    margin-top:16px; background:#FAF9F5; border:1.5px dashed var(--navy);
+    border-radius:12px; padding:14px 16px;
+  }
+  .share-card-head {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:8px; font-size:12.5px; color:var(--navy); font-weight:700;
+  }
+  .share-dl-link { color:var(--teal); font-weight:800; text-decoration:none; }
+  .share-card-canvas {
+    width:100%; max-width:340px; height:auto; display:block; margin:10px auto 0;
+    border:2px solid var(--navy); border-radius:10px; box-shadow:4px 4px 0 rgba(16,38,62,.16);
+  }
+
+  .funnel-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:14px; margin-bottom:20px;
+  }
+  .funnel-card {
+    background:#fff; border:1.5px solid var(--border); border-left:5px solid var(--teal);
+    border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;
+  }
+  .funnel-card.coral { border-left-color:var(--coral); }
+  .funnel-card.blue { border-left-color:var(--blue); }
+  .funnel-card h3 { margin:0 0 4px; font-size:14.5px; color:var(--navy); }
+  .funnel-card p { margin:0; font-size:12.5px; color:var(--muted); }
+  .funnel-link {
+    display:inline-block; background:var(--navy); color:#fff; text-decoration:none;
+    padding:7px 12px; border-radius:7px; font-size:12.5px; font-weight:700; text-align:center;
+  }
+  .funnel-link.teal { background:var(--teal); }
+  footer {
+    text-align:center; color:var(--muted); font-size:12px; line-height:1.7;
+    background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:12px 16px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>05 / Offer 总包税后 &amp; 五险一金 / 真实时薪对比精算器</h1>
+        <div class="sub">横向对比 3 份校招/跳槽 Offer · 中国现行 7 级超额累进个税 + 城市封顶双边公积金 + 真实税后时薪一键出图</div>
+      </div>
+      <div class="hdr-right">
+        <a class="nav-back" href="index.html">← 返回 8 合 1 免费工具中心</a>
+        <span class="privacy-pill">100% 浏览器离线 · 薪资隐私绝不上传</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="toolbar-card">
+      <div class="btn-group">
+        <button id="btnSample" class="btn-teal" type="button">载入 3 Offer 经典对比样例</button>
+        <button id="btnToggleC" class="btn-ghost" type="button">隐藏/开启 Offer C</button>
+        <button id="btnShareCard" class="btn-share" type="button">生成分享体检卡 (PNG)</button>
+      </div>
+      <div class="deduct-inline">
+        <label for="globalDeduct">月均专项附加扣除(元):</label>
+        <input id="globalDeduct" type="number" min="0" max="12000" step="100" value="1500" style="width:92px;">
+        <label for="globalBonusMode">年终奖计税:</label>
+        <select id="globalBonusMode">
+          <option value="separate" selected>单独计税（推荐/现行优惠）</option>
+          <option value="combined">并入综合所得计税</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="offers-grid" id="offersGrid">
+      <!-- Offer A -->
+      <article class="offer-card offer-0" id="card-0">
+        <div class="offer-head">
+          <input class="offer-name" id="name-0" value="Offer A · 互联网大厂核心组 (996高包)">
+          <span class="winner-badge" id="win-0" hidden>时薪冠军 ★</span>
+        </div>
+        <div class="form-grid">
+          <div class="fld"><label>城市社保/公积金上限</label><select id="city-0"></select></div>
+          <div class="fld"><label>月薪 Base (元/月)</label><input id="base-0" type="number" min="0" step="500" value="28000"></div>
+          <div class="fld"><label>发薪月数 (如 15 薪)</label><input id="months-0" type="number" min="12" max="24" step="0.5" value="15"></div>
+          <div class="fld"><label>额外签字/年终奖金 (元)</label><input id="bonus-0" type="number" min="0" step="1000" value="0"></div>
+          <div class="fld"><label>股票/RSU 年化账面 (元)</label><input id="rsu-0" type="number" min="0" step="5000" value="60000"></div>
+          <div class="fld"><label>股票折现安全系数 (%)</label><input id="rsuPct-0" type="number" min="0" max="100" step="5" value="70"></div>
+          <div class="fld"><label>公积金个人比例 (%)</label><input id="hfPct-0" type="number" min="5" max="12" step="1" value="12"></div>
+          <div class="fld"><label>每周实际工时 (含加班/通勤)</label><input id="hours-0" type="number" min="20" max="90" step="1" value="60"></div>
+        </div>
+        <div class="mini-result">
+          <div><div class="mr-k">税后纯现金/年</div><div class="mr-v" id="mrNet-0">--</div></div>
+          <div><div class="mr-k">含双边公积金/年</div><div class="mr-v hi" id="mrReal-0">--</div></div>
+          <div><div class="mr-k">真实时薪 (含公积金)</div><div class="mr-v coral" id="mrHour-0">--</div></div>
+        </div>
+      </article>
+
+      <!-- Offer B -->
+      <article class="offer-card offer-1" id="card-1">
+        <div class="offer-head">
+          <input class="offer-name" id="name-1" value="Offer B · 外企研发中心 (WLB均衡)">
+          <span class="winner-badge" id="win-1" hidden>时薪冠军 ★</span>
+        </div>
+        <div class="form-grid">
+          <div class="fld"><label>城市社保/公积金上限</label><select id="city-1"></select></div>
+          <div class="fld"><label>月薪 Base (元/月)</label><input id="base-1" type="number" min="0" step="500" value="25000"></div>
+          <div class="fld"><label>发薪月数 (如 13 薪)</label><input id="months-1" type="number" min="12" max="24" step="0.5" value="13"></div>
+          <div class="fld"><label>额外签字/年终奖金 (元)</label><input id="bonus-1" type="number" min="0" step="1000" value="20000"></div>
+          <div class="fld"><label>股票/RSU 年化账面 (元)</label><input id="rsu-1" type="number" min="0" step="5000" value="40000"></div>
+          <div class="fld"><label>股票折现安全系数 (%)</label><input id="rsuPct-1" type="number" min="0" max="100" step="5" value="85"></div>
+          <div class="fld"><label>公积金个人比例 (%)</label><input id="hfPct-1" type="number" min="5" max="12" step="1" value="12"></div>
+          <div class="fld"><label>每周实际工时 (含加班/通勤)</label><input id="hours-1" type="number" min="20" max="90" step="1" value="41"></div>
+        </div>
+        <div class="mini-result">
+          <div><div class="mr-k">税后纯现金/年</div><div class="mr-v" id="mrNet-1">--</div></div>
+          <div><div class="mr-k">含双边公积金/年</div><div class="mr-v hi" id="mrReal-1">--</div></div>
+          <div><div class="mr-k">真实时薪 (含公积金)</div><div class="mr-v coral" id="mrHour-1">--</div></div>
+        </div>
+      </article>
+
+      <!-- Offer C -->
+      <article class="offer-card offer-2" id="card-2">
+        <div class="offer-head">
+          <input class="offer-name" id="name-2" value="Offer C · AI 独角兽核心岗 (成长冲刺)">
+          <span class="winner-badge" id="win-2" hidden>时薪冠军 ★</span>
+        </div>
+        <div class="form-grid">
+          <div class="fld"><label>城市社保/公积金上限</label><select id="city-2"></select></div>
+          <div class="fld"><label>月薪 Base (元/月)</label><input id="base-2" type="number" min="0" step="500" value="26000"></div>
+          <div class="fld"><label>发薪月数 (如 14 薪)</label><input id="months-2" type="number" min="12" max="24" step="0.5" value="14"></div>
+          <div class="fld"><label>额外签字/年终奖金 (元)</label><input id="bonus-2" type="number" min="0" step="1000" value="15000"></div>
+          <div class="fld"><label>股票/RSU 年化账面 (元)</label><input id="rsu-2" type="number" min="0" step="5000" value="80000"></div>
+          <div class="fld"><label>股票折现安全系数 (%)</label><input id="rsuPct-2" type="number" min="0" max="100" step="5" value="50"></div>
+          <div class="fld"><label>公积金个人比例 (%)</label><input id="hfPct-2" type="number" min="5" max="12" step="1" value="10"></div>
+          <div class="fld"><label>每周实际工时 (含加班/通勤)</label><input id="hours-2" type="number" min="20" max="90" step="1" value="52"></div>
+        </div>
+        <div class="mini-result">
+          <div><div class="mr-k">税后纯现金/年</div><div class="mr-v" id="mrNet-2">--</div></div>
+          <div><div class="mr-k">含双边公积金/年</div><div class="mr-v hi" id="mrReal-2">--</div></div>
+          <div><div class="mr-k">真实时薪 (含公积金)</div><div class="mr-v coral" id="mrHour-2">--</div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>精算结论 · 税后现金 / 双边公积金 / 真实时薪横向透视</span>
+        <span id="calcElapsed" style="font-size:12px;color:var(--teal);font-weight:700;">本地精算耗时 0.1 ms</span>
+      </h2>
+
+      <div class="kpi-strip">
+        <div class="kpi-box lead">
+          <div class="k">真实时薪性价比冠军</div>
+          <div class="v" id="kpiBestHourName">--</div>
+          <div class="s" id="kpiBestHourSub">--</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k">最高真实年收益 (税后+双边公积金)</div>
+          <div class="v" id="kpiBestRealVal">--</div>
+          <div class="s" id="kpiBestRealSub">--</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k">年度时薪最大差距</div>
+          <div class="v" id="kpiHourGap">--</div>
+          <div class="s" id="kpiHoursDiffSub">--</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k">个税与五险一金透视</div>
+          <div class="v" id="kpiTaxSpan">--</div>
+          <div class="s" id="kpiTaxSub">按中国现行 7 级累进个税口径测算</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <svg id="offerSvgChart" viewBox="0 0 920 260" width="100%" height="260" role="img" aria-label="3 份 Offer 税后总收益与真实时薪对比柱状图"></svg>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Offer 方案</th>
+              <th>税前折现总包</th>
+              <th>个人五险一金/年</th>
+              <th>双边公积金/年</th>
+              <th>年度个税 (税率)</th>
+              <th>税后纯现金 (月均)</th>
+              <th>含双边公积金真实年包</th>
+              <th>真实时薪 (纯现金 / 含公积金)</th>
+            </tr>
+          </thead>
+          <tbody id="compareTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="shareCardBox" class="share-card-box" hidden>
+        <div class="share-card-head">
+          <span id="shareCardStatus">已离线生成 900×1200 高清 PNG Offer 对比卡</span>
+          <a id="shareCardDownload" class="share-dl-link" download="offer_compare_score_card.png" href="#">再次下载 PNG ↓</a>
+        </div>
+        <canvas id="shareCardCanvas" class="share-card-canvas" width="900" height="1200" aria-label="Offer 税后时薪对比分享卡预览"></canvas>
+      </div>
+    </section>
+
+    <section class="funnel-grid">
+      <div class="funnel-card">
+        <div>
+          <h3>想把简历 ATS 匹配分拉到 90+ 冲刺更高总包 Offer？</h3>
+          <p>用免费离线简历体检定位缺失 JD 技能，或 ¥19.9 一键生成 3 套打印级 A4 简历（Resume-ATS-Forge）。</p>
+        </div>
+        <a class="funnel-link teal" href="resume_ats_free.html">去免费体检简历 ATS →</a>
+      </div>
+      <div class="funnel-card coral">
+        <div>
+          <h3>签 Offer / 劳动合同 / 竞业协议前先扫一遍 38 条暗坑</h3>
+          <p>离线排查试用期社保、无补偿竞业、单方降薪调岗等条款（非法律意见），¥29.9 解锁 .docx 完整批注报告。</p>
+        </div>
+        <a class="funnel-link" href="contract_check_free.html">去免费扫雷合同条款 →</a>
+      </div>
+      <div class="funnel-card blue">
+        <div>
+          <h3>应届生毕业论文国标排版急救 &amp; 全栈效率包</h3>
+          <p>57ms 自动修复标点、三线表与 GB/T 7714 参考文献（¥9.9起），访问爱发电请保持国内直连网络。</p>
+        </div>
+        <a class="funnel-link" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电 ¥19.9 解锁全自动交付 →</a>
+      </div>
+    </section>
+
+    <footer>
+      <strong>测算口径与合规说明：</strong>本精算器 100% 在您本地浏览器离线运行（零云端上传、零薪资留存），采用公开现行中国综合所得 7 级超额累进税率（年起征点 ¥60,000）与常见城市社保/公积金缴存上限近似值，<strong>仅作 Offer 横向对比参考，不构成正式税务筹划或法律意见</strong>；实际发薪与扣缴请以企业 HR 及当地税务社保最新政策为准。访问爱发电/闲鱼/小红书请保持国内直连。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  const CITY_PRESETS = {
+    beijing:   { label: "北京 (社保/公积金上限 ¥35,283)", ssCap: 35283, hfCap: 35283, ssRate: 10.5, defaultHf: 12 },
+    shanghai:  { label: "上海 (社保/公积金上限 ¥36,921)", ssCap: 36921, hfCap: 36921, ssRate: 10.5, defaultHf: 12 },
+    shenzhen:  { label: "深圳 (社保上限 ¥31,938 / 公积金 ¥41,286)", ssCap: 31938, hfCap: 41286, ssRate: 10.5, defaultHf: 10 },
+    hangzhou:  { label: "杭州 (社保上限 ¥24,930 / 公积金 ¥39,530)", ssCap: 24930, hfCap: 39530, ssRate: 10.5, defaultHf: 12 },
+    guangzhou: { label: "广州 (社保上限 ¥27,501 / 公积金 ¥39,579)", ssCap: 27501, hfCap: 39579, ssRate: 10.5, defaultHf: 12 },
+    chengdu:   { label: "成都 (社保上限 ¥22,938 / 公积金 ¥31,380)", ssCap: 22938, hfCap: 31380, ssRate: 10.5, defaultHf: 10 },
+    custom:    { label: "通用二线 (上限 ¥24,000)", ssCap: 24000, hfCap: 24000, ssRate: 10.5, defaultHf: 8 }
+  };
+
+  const DEFAULT_OFFERS = [
+    { name: "Offer A · 互联网大厂核心组 (996高包)", city: "beijing",  base: 28000, months: 15, bonus: 0,     rsu: 60000, rsuPct: 70, hfPct: 12, hours: 60 },
+    { name: "Offer B · 外企研发中心 (WLB均衡)",     city: "shanghai", base: 25000, months: 13, bonus: 20000, rsu: 40000, rsuPct: 85, hfPct: 12, hours: 41 },
+    { name: "Offer C · AI 独角兽核心岗 (成长冲刺)", city: "shenzhen", base: 26000, months: 14, bonus: 15000, rsu: 80000, rsuPct: 50, hfPct: 10, hours: 52 }
+  ];
+
+  let includeOfferC = true;
+  let lastComparison = null;
+
+  function calcAnnualIIT(taxable) {
+    const t = Math.max(0, Number(taxable) || 0);
+    if (t <= 0) return 0;
+    if (t <= 36000) return t * 0.03;
+    if (t <= 144000) return t * 0.10 - 2520;
+    if (t <= 300000) return t * 0.20 - 16920;
+    if (t <= 420000) return t * 0.25 - 31920;
+    if (t <= 660000) return t * 0.30 - 52920;
+    if (t <= 960000) return t * 0.35 - 85920;
+    return t * 0.45 - 181920;
+  }
+
+  function calcSeparateBonusTax(bonus) {
+    const b = Math.max(0, Number(bonus) || 0);
+    if (b <= 0) return 0;
+    const m = b / 12.0;
+    if (m <= 3000) return b * 0.03;
+    if (m <= 12000) return b * 0.10 - 210;
+    if (m <= 25000) return b * 0.20 - 1410;
+    if (m <= 35000) return b * 0.25 - 2660;
+    if (m <= 55000) return b * 0.30 - 4410;
+    if (m <= 80000) return b * 0.35 - 7160;
+    return b * 0.45 - 15160;
+  }
+
+  function calcOffer(cfg) {
+    const cityKey = CITY_PRESETS[cfg.city] ? cfg.city : "beijing";
+    const preset = CITY_PRESETS[cityKey];
+    const monthlyBase = Math.max(0, Number(cfg.monthlyBase) || 0);
+    const salaryMonths = Math.max(12, Number(cfg.salaryMonths) || 12);
+    const extraBonus = Math.max(0, Number(cfg.extraBonus) || 0);
+    const rsuAnnual = Math.max(0, Number(cfg.rsuAnnual) || 0);
+    const rsuHaircutPct = Math.max(0, Math.min(100, Number(cfg.rsuHaircutPct ?? 70)));
+    const hfPct = Math.max(0, Math.min(12, Number(cfg.housingFundPct ?? preset.defaultHf)));
+    const specialDeductMonthly = Math.max(0, Number(cfg.specialDeductionMonthly ?? 1500));
+    const bonusTaxMode = cfg.bonusTaxMode === "combined" ? "combined" : "separate";
+    const weeklyHours = Math.max(1, Number(cfg.weeklyHours) || 40);
+    const workWeeks = Math.max(1, Number(cfg.workWeeks) || 50);
+
+    const regularAnnualSalary = monthlyBase * 12;
+    const totalBonus = Math.max(0, salaryMonths - 12) * monthlyBase + extraBonus;
+    const rsuAdjusted = rsuAnnual * (rsuHaircutPct / 100.0);
+    const grossTotal = regularAnnualSalary + totalBonus + rsuAdjusted;
+
+    const ssBase = Math.min(monthlyBase, preset.ssCap);
+    const hfBase = Math.min(monthlyBase, preset.hfCap);
+    const personalSS = ssBase * (preset.ssRate / 100.0) * 12;
+    const personalHF = hfBase * (hfPct / 100.0) * 12;
+    const personalFiveOne = personalSS + personalHF;
+    const bilateralHF = personalHF * 2;
+    const annualSpecialDeduct = specialDeductMonthly * 12;
+
+    let annualTax = 0;
+    if (bonusTaxMode === "separate") {
+      const compTaxable = Math.max(0, regularAnnualSalary + rsuAdjusted - 60000 - personalFiveOne - annualSpecialDeduct);
+      annualTax = calcAnnualIIT(compTaxable) + calcSeparateBonusTax(totalBonus);
+    } else {
+      const compTaxable = Math.max(0, grossTotal - 60000 - personalFiveOne - annualSpecialDeduct);
+      annualTax = calcAnnualIIT(compTaxable);
+    }
+
+    const netAnnualCash = Math.max(0, grossTotal - personalFiveOne - annualTax);
+    const netMonthlyAvg = netAnnualCash / 12.0;
+    const realAnnualValue = netAnnualCash + bilateralHF;
+    const annualHours = weeklyHours * workWeeks;
+    const hourlyCash = netAnnualCash / annualHours;
+    const hourlyWithHF = realAnnualValue / annualHours;
+    const effectiveTaxRatePct = grossTotal > 0 ? (annualTax / grossTotal) * 100.0 : 0;
+
+    return {
+      name: String(cfg.name || "Offer"),
+      city: cityKey,
+      cityLabel: preset.label.split(" ")[0],
+      weeklyHours: weeklyHours,
+      annualHours: annualHours,
+      grossTotal: Math.round(grossTotal),
+      personalFiveOne: Math.round(personalFiveOne),
+      bilateralHF: Math.round(bilateralHF),
+      annualTax: Math.round(annualTax),
+      effectiveTaxRatePct: Number(effectiveTaxRatePct.toFixed(1)),
+      netAnnualCash: Math.round(netAnnualCash),
+      netMonthlyAvg: Math.round(netMonthlyAvg),
+      realAnnualValue: Math.round(realAnnualValue),
+      hourlyCash: Number(hourlyCash.toFixed(1)),
+      hourlyWithHF: Number(hourlyWithHF.toFixed(1))
+    };
+  }
+
+  function compareOffers(offerConfigs) {
+    const t0 = performance.now();
+    const results = offerConfigs.map(calcOffer);
+    let bestHourIdx = 0;
+    let bestRealIdx = 0;
+    results.forEach(function (r, idx) {
+      if (r.hourlyWithHF > results[bestHourIdx].hourlyWithHF) bestHourIdx = idx;
+      if (r.realAnnualValue > results[bestRealIdx].realAnnualValue) bestRealIdx = idx;
+    });
+    const hoursList = results.map(function (r) { return r.hourlyWithHF; });
+    const hourGap = hoursList.length ? Number((Math.max.apply(null, hoursList) - Math.min.apply(null, hoursList)).toFixed(1)) : 0;
+    const workHoursList = results.map(function (r) { return r.annualHours; });
+    const annualWorkDiff = workHoursList.length ? (Math.max.apply(null, workHoursList) - Math.min.apply(null, workHoursList)) : 0;
+    return {
+      results: results,
+      bestHourIdx: bestHourIdx,
+      bestRealIdx: bestRealIdx,
+      hourGap: hourGap,
+      annualWorkDiff: annualWorkDiff,
+      elapsedMs: Math.max(0.1, Number((performance.now() - t0).toFixed(2)))
+    };
+  }
+
+  function fmtWan(v) {
+    return "¥" + (v / 10000).toFixed(2) + "万";
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function initCitySelects() {
+    for (let i = 0; i < 3; i++) {
+      const sel = document.getElementById("city-" + i);
+      sel.innerHTML = Object.keys(CITY_PRESETS).map(function (k) {
+        return '<option value="' + k + '">' + CITY_PRESETS[k].label + "</option>";
+      }).join("");
+      sel.value = DEFAULT_OFFERS[i].city;
+    }
+  }
+
+  function readOfferInputs() {
+    const deduct = Number(document.getElementById("globalDeduct").value) || 0;
+    const bonusMode = document.getElementById("globalBonusMode").value;
+    const count = includeOfferC ? 3 : 2;
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      arr.push({
+        name: document.getElementById("name-" + i).value.trim() || ("Offer " + String.fromCharCode(65 + i)),
+        city: document.getElementById("city-" + i).value,
+        monthlyBase: Number(document.getElementById("base-" + i).value) || 0,
+        salaryMonths: Number(document.getElementById("months-" + i).value) || 12,
+        extraBonus: Number(document.getElementById("bonus-" + i).value) || 0,
+        rsuAnnual: Number(document.getElementById("rsu-" + i).value) || 0,
+        rsuHaircutPct: Number(document.getElementById("rsuPct-" + i).value) || 0,
+        housingFundPct: Number(document.getElementById("hfPct-" + i).value) || 0,
+        weeklyHours: Number(document.getElementById("hours-" + i).value) || 40,
+        workWeeks: 50,
+        specialDeductionMonthly: deduct,
+        bonusTaxMode: bonusMode
+      });
+    }
+    return arr;
+  }
+
+  function renderSvgChart(comp) {
+    const svg = document.getElementById("offerSvgChart");
+    const items = comp.results;
+    const colors = ["#C2410C", "#0F766E", "#1D4ED8"];
+    const maxReal = Math.max(100000, Math.max.apply(null, items.map(function (r) { return r.realAnnualValue; })));
+    const maxHour = Math.max(50, Math.max.apply(null, items.map(function (r) { return r.hourlyWithHF; })));
+
+    let html = '<rect x="0" y="0" width="920" height="260" fill="#FCFBF8" rx="8"/>';
+    html += '<text x="20" y="28" font-size="14" font-weight="800" fill="#10263E">左：含双边公积金真实年收益（税后纯现金 + 双边公积金）</text>';
+    html += '<text x="500" y="28" font-size="14" font-weight="800" fill="#10263E">右：真实税后时薪（元 / 小时，含双边公积金）</text>';
+    html += '<line x1="470" y1="16" x2="470" y2="244" stroke="#DDD8CE" stroke-dasharray="4 4"/>';
+
+    items.forEach(function (r, i) {
+      const y = 54 + i * 66;
+      const col = colors[i % colors.length];
+      const wReal = Math.max(16, Math.round((r.realAnnualValue / maxReal) * 320));
+      const wCash = Math.max(12, Math.round((r.netAnnualCash / maxReal) * 320));
+      const wHour = Math.max(16, Math.round((r.hourlyWithHF / maxHour) * 280));
+      const shortName = escHtml(r.name.length > 28 ? r.name.slice(0, 28) + "…" : r.name);
+
+      html += '<text x="20" y="' + y + '" font-size="12.5" font-weight="700" fill="#0F172A">' + shortName + "</text>";
+      html += '<rect x="20" y="' + (y + 8) + '" width="320" height="22" rx="6" fill="#ECE8DF"/>';
+      html += '<rect x="20" y="' + (y + 8) + '" width="' + wReal + '" height="22" rx="6" fill="' + col + '" opacity="0.35"/>';
+      html += '<rect x="20" y="' + (y + 8) + '" width="' + wCash + '" height="22" rx="6" fill="' + col + '"/>';
+      html += '<text x="348" y="' + (y + 24) + '" font-size="12.5" font-weight="800" fill="#10263E">' + fmtWan(r.realAnnualValue) + "</text>";
+
+      html += '<text x="500" y="' + y + '" font-size="12.5" font-weight="700" fill="#0F172A">' + r.weeklyHours + 'h/周 · ' + escHtml(r.cityLabel) + "</text>";
+      html += '<rect x="500" y="' + (y + 8) + '" width="280" height="22" rx="6" fill="#ECE8DF"/>';
+      html += '<rect x="500" y="' + (y + 8) + '" width="' + wHour + '" height="22" rx="6" fill="' + col + '"/>';
+      html += '<text x="790" y="' + (y + 24) + '" font-size="13" font-weight="800" fill="' + col + '">¥' + r.hourlyWithHF.toFixed(1) + "/h</text>";
+    });
+
+    svg.innerHTML = html;
+  }
+
+  function renderAll() {
+    const configs = readOfferInputs();
+    const comp = compareOffers(configs);
+    lastComparison = comp;
+
+    document.getElementById("calcElapsed").textContent = "本地精算耗时 " + comp.elapsedMs + " ms · 零上传";
+    document.getElementById("card-2").classList.toggle("is-disabled", !includeOfferC);
+
+    for (let i = 0; i < 3; i++) {
+      const card = document.getElementById("card-" + i);
+      const badge = document.getElementById("win-" + i);
+      if (i < comp.results.length) {
+        const r = comp.results[i];
+        document.getElementById("mrNet-" + i).textContent = fmtWan(r.netAnnualCash);
+        document.getElementById("mrReal-" + i).textContent = fmtWan(r.realAnnualValue);
+        document.getElementById("mrHour-" + i).textContent = "¥" + r.hourlyWithHF.toFixed(1) + "/h";
+        const isWin = i === comp.bestHourIdx;
+        card.classList.toggle("is-winner", isWin);
+        badge.hidden = !isWin;
+      } else {
+        card.classList.remove("is-winner");
+        badge.hidden = true;
+      }
+    }
+
+    const bestH = comp.results[comp.bestHourIdx];
+    const bestR = comp.results[comp.bestRealIdx];
+    const taxes = comp.results.map(function (r) { return r.annualTax; });
+    const minTax = Math.min.apply(null, taxes);
+    const maxTax = Math.max.apply(null, taxes);
+
+    document.getElementById("kpiBestHourName").textContent = bestH.name.split("·")[0].trim() + " · ¥" + bestH.hourlyWithHF.toFixed(1) + "/h";
+    document.getElementById("kpiBestHourSub").textContent = bestH.name + "（纯现金 ¥" + bestH.hourlyCash.toFixed(1) + "/h）";
+    document.getElementById("kpiBestRealVal").textContent = fmtWan(bestR.realAnnualValue);
+    document.getElementById("kpiBestRealSub").textContent = bestR.name.split("·")[0].trim() + " · 税后纯现金 " + fmtWan(bestR.netAnnualCash) + " + 双边公积金 " + fmtWan(bestR.bilateralHF);
+    document.getElementById("kpiHourGap").textContent = "相差 ¥" + comp.hourGap.toFixed(1) + "/h";
+    document.getElementById("kpiHoursDiffSub").textContent = "年度工时最多相差 " + comp.annualWorkDiff + " 小时（约 " + Math.round(comp.annualWorkDiff / 8) + " 个工作日）";
+    document.getElementById("kpiTaxSpan").textContent = fmtWan(minTax) + " ~ " + fmtWan(maxTax);
+
+    renderSvgChart(comp);
+
+    const tbody = document.getElementById("compareTableBody");
+    tbody.innerHTML = comp.results.map(function (r, idx) {
+      const cls = idx === comp.bestHourIdx ? ' class="best-row"' : "";
+      const star = idx === comp.bestHourIdx ? " ★" : "";
+      return "<tr" + cls + ">" +
+        "<td>" + escHtml(r.name) + star + "</td>" +
+        "<td>" + fmtWan(r.grossTotal) + "</td>" +
+        "<td>" + fmtWan(r.personalFiveOne) + "</td>" +
+        "<td>" + fmtWan(r.bilateralHF) + "</td>" +
+        "<td>" + fmtWan(r.annualTax) + " (" + r.effectiveTaxRatePct + "%)</td>" +
+        "<td>" + fmtWan(r.netAnnualCash) + " (¥" + r.netMonthlyAvg.toLocaleString("zh-CN") + "/月)</td>" +
+        "<td><strong>" + fmtWan(r.realAnnualValue) + "</strong></td>" +
+        "<td>¥" + r.hourlyCash.toFixed(1) + " / <strong>¥" + r.hourlyWithHF.toFixed(1) + "/h</strong></td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const chars = Array.from(String(text || ""));
+    const out = [];
+    let line = "";
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === "\n") { out.push(line); line = ""; continue; }
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        out.push(line);
+        line = ch;
+        if (out.length >= maxLines) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && out.length < maxLines) out.push(line);
+    if (out.length === maxLines && chars.length > out.join("").length) {
+      out[maxLines - 1] = out[maxLines - 1].slice(0, Math.max(1, out[maxLines - 1].length - 1)) + "…";
+    }
+    return out;
+  }
+
+  function renderOfferShareCard(canvas, comp) {
+    const ctx = canvas.getContext("2d");
+    const W = 900, H = 1200;
+    const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+    const MONO = 'Consolas,"Courier New",monospace';
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#10263E";
+    drawRoundRect(ctx, 42, 42, 836, 1132, 18);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#10263E";
+    ctx.stroke();
+
+    ctx.save();
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.clip();
+
+    // Header
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 32, 836, 162);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(32, 194, 836, 7);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("SOURCEFORGE STUDIO · 100% OFFLINE OFFER CALCULATOR", 66, 76);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 35px " + FONT;
+    ctx.fillText("Offer 总包税后 & 真实时薪对比精算卡", 66, 130);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 18px " + FONT;
+    ctx.fillText("中国现行 7 级超额累进个税 + 城市双边公积金 + 真实工时性价比透视", 66, 168);
+
+    // Winner Hero Banner
+    const win = comp.results[comp.bestHourIdx];
+    ctx.fillStyle = "#F0FDFA";
+    drawRoundRect(ctx, 66, 224, 768, 152, 14);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#0F766E";
+    ctx.stroke();
+
+    ctx.fillStyle = "#0F766E";
+    drawRoundRect(ctx, 90, 246, 196, 36, 18);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 18px " + FONT;
+    ctx.fillText("真实时薪性价比冠军", 107, 270);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 28px " + FONT;
+    wrapLines(ctx, win.name, 480, 1).forEach(function (ln) { ctx.fillText(ln, 90, 320); });
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 17px " + FONT;
+    ctx.fillText("税后年现金 " + fmtWan(win.netAnnualCash) + " · 含双边公积金 " + fmtWan(win.realAnnualValue) + " · " + win.weeklyHours + "h/周", 90, 354);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#C2410C";
+    ctx.font = "800 46px " + FONT;
+    ctx.fillText("¥" + win.hourlyWithHF.toFixed(1), 806, 310);
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "700 18px " + FONT;
+    ctx.fillText("元 / 小时 (含公积金)", 806, 344);
+    ctx.textAlign = "left";
+
+    // 4 KPI Tiles
+    const bestReal = comp.results[comp.bestRealIdx];
+    const kpis = [
+      { label: "最高真实时薪", value: "¥" + win.hourlyWithHF.toFixed(0) + "/h", alert: false },
+      { label: "最高年真实收益", value: fmtWan(bestReal.realAnnualValue).replace("¥", ""), alert: false },
+      { label: "最大时薪差距", value: "¥" + comp.hourGap.toFixed(0) + "/h", alert: comp.hourGap >= 20 },
+      { label: "年度工时差", value: comp.annualWorkDiff + "h", alert: comp.annualWorkDiff >= 300 }
+    ];
+    const kw = 182, kgap = 14, kx0 = 66, ky0 = 398;
+    kpis.forEach(function (k, i) {
+      const x = kx0 + i * (kw + kgap);
+      ctx.fillStyle = "#F8F7F3";
+      drawRoundRect(ctx, x, ky0, kw, 108, 12);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#DCD6CA";
+      ctx.stroke();
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 16px " + FONT;
+      ctx.fillText(k.label, x + 16, ky0 + 34);
+      ctx.fillStyle = k.alert ? "#C2410C" : "#10263E";
+      ctx.font = "800 30px " + FONT;
+      ctx.fillText(String(k.value), x + 16, ky0 + 82);
+    });
+
+    // Visual 3-Offer Bars Box
+    ctx.fillStyle = "#FAF9F5";
+    drawRoundRect(ctx, 66, 530, 768, 376, 14);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#DCD6CA";
+    ctx.stroke();
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(66, 530, 8, 376);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 22px " + FONT;
+    ctx.fillText("各 Offer 税后真实年包 vs 真实时薪横向拆解", 94, 572);
+
+    const barColors = ["#C2410C", "#0F766E", "#1D4ED8"];
+    const maxHour = Math.max(50, Math.max.apply(null, comp.results.map(function (r) { return r.hourlyWithHF; })));
+    comp.results.forEach(function (r, idx) {
+      const y = 616 + idx * 96;
+      const col = barColors[idx % barColors.length];
+      const tag = idx === comp.bestHourIdx ? " ★ 时薪最高" : "";
+      ctx.fillStyle = "#10263E";
+      ctx.font = "800 19px " + FONT;
+      ctx.fillText((r.name.length > 32 ? r.name.slice(0, 32) + "…" : r.name) + tag, 94, y);
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 15px " + FONT;
+      ctx.fillText("税前 " + fmtWan(r.grossTotal) + " · 个税 " + fmtWan(r.annualTax) + " · 税后现金 " + fmtWan(r.netAnnualCash) + " · 含公积金 " + fmtWan(r.realAnnualValue), 94, y + 26);
+
+      ctx.fillStyle = "#E5E1D8";
+      drawRoundRect(ctx, 94, y + 38, 560, 24, 8);
+      ctx.fill();
+      const bw = Math.max(24, Math.round((r.hourlyWithHF / maxHour) * 560));
+      ctx.fillStyle = col;
+      drawRoundRect(ctx, 94, y + 38, bw, 24, 8);
+      ctx.fill();
+
+      ctx.fillStyle = col;
+      ctx.font = "800 20px " + FONT;
+      ctx.fillText("¥" + r.hourlyWithHF.toFixed(1) + "/h", 670, y + 57);
+    });
+
+    // Reference disclaimer box
+    ctx.fillStyle = "#FFFBEB";
+    drawRoundRect(ctx, 66, 926, 768, 86, 10);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#FDE68A";
+    ctx.stroke();
+    ctx.fillStyle = "#92400E";
+    ctx.font = "700 15.5px " + FONT;
+    wrapLines(ctx, "测算参考声明：本卡片由本地浏览器 Canvas 离线绘制，薪资数据零上传；基于中国公开现行 7 级累进个税与常见城市五险一金上限测算，仅作 Offer 对比参考，实际扣缴以企业与税务口径为准。", 732, 3).forEach(function (ln, idx) {
+      ctx.fillText(ln, 84, 954 + idx * 24);
+    });
+
+    // Viral Footer
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 1034, 836, 130);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 21px " + FONT;
+    ctx.fillText("源构工坊 · 免费 5 合 1 零上传浏览器体检箱（论文 / CSV / 简历 / 合同 / Offer）", 66, 1076);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("https://caliperdev.site/cn-tools/index.html", 66, 1114);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "600 15px " + FONT;
+    ctx.fillText("支持国内直连访问 · 100% 本地浏览器离线精算 · 零注册零云端留存", 66, 1146);
+    ctx.restore();
+    return canvas.toDataURL("image/png");
+  }
+
+  function exportShareCard() {
+    if (!lastComparison) renderAll();
+    const canvas = document.getElementById("shareCardCanvas");
+    const dataUrl = renderOfferShareCard(canvas, lastComparison);
+    window.__lastShareCardDataUrl = dataUrl;
+    const box = document.getElementById("shareCardBox");
+    box.hidden = false;
+    document.getElementById("shareCardDownload").href = dataUrl;
+    document.getElementById("shareCardStatus").textContent = "已离线生成 900×1200 高清 PNG（" + Math.round(dataUrl.length / 1024) + " KB）· 可直接发小红书/朋友圈";
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "offer_compare_score_card.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return dataUrl;
+  }
+
+  function loadDefaultSamples() {
+    includeOfferC = true;
+    document.getElementById("globalDeduct").value = "1500";
+    document.getElementById("globalBonusMode").value = "separate";
+    DEFAULT_OFFERS.forEach(function (d, i) {
+      document.getElementById("name-" + i).value = d.name;
+      document.getElementById("city-" + i).value = d.city;
+      document.getElementById("base-" + i).value = String(d.base);
+      document.getElementById("months-" + i).value = String(d.months);
+      document.getElementById("bonus-" + i).value = String(d.bonus);
+      document.getElementById("rsu-" + i).value = String(d.rsu);
+      document.getElementById("rsuPct-" + i).value = String(d.rsuPct);
+      document.getElementById("hfPct-" + i).value = String(d.hfPct);
+      document.getElementById("hours-" + i).value = String(d.hours);
+    });
+    renderAll();
+  }
+
+  initCitySelects();
+  document.getElementById("btnSample").addEventListener("click", loadDefaultSamples);
+  document.getElementById("btnToggleC").addEventListener("click", function () {
+    includeOfferC = !includeOfferC;
+    renderAll();
+  });
+  document.getElementById("btnShareCard").addEventListener("click", exportShareCard);
+
+  document.querySelectorAll("input, select").forEach(function (el) {
+    el.addEventListener("input", renderAll);
+    el.addEventListener("change", renderAll);
+  });
+
+  window.__calcOffer = calcOffer;
+  window.__compareOffers = compareOffers;
+  window.__exportShareCard = exportShareCard;
+
+  loadDefaultSamples();
+})();
+</script>
+</body>
+</html>

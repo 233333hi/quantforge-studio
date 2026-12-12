@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWASP LLM05 (Improper Output Handling): Improper LLM Output Handling &amp; Injection Sanitization | AgentShield</title>
+  <meta name="description" content="Actionable OWASP LLM05 (Improper Output Handling) remediation guide with 7 live AgentShield static detection rules, vulnerable-vs-hardened MCP code patterns, and SARIF 2.1.0 CI workflow.">
+  <link rel="canonical" href="https://caliperdev.site/guides/owasp-llm05-improper-output-handling-ci.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How can teams detect OWASP LLM05 (Improper Output Handling) without calling a second hosted LLM?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AgentShield compiles 7 dedicated LLM05 rules alongside Unicode forensic, entropy, Python AST, and MCP schema checks, running locally in ~0.10ms p50 with zero outbound telemetry and SARIF 2.1.0 CI integration."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / OWASP LLM Top 10 Defense / owasp-llm05-improper-output-handling-ci.html</div>
+    
+    <section class="hero">
+      <span class="badge">OWASP LLM05 // 7 LIVE RULES OF 72 TOTAL</span>
+      <h1>OWASP LLM05: Improper Output Handling (MCP &amp; CI Defense Guide)</h1>
+      <p class="lead">Passing unsanitized LLM outputs directly into HTML, SQL, templates, Markdown renderers, spreadsheets, or filesystems.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">AgentShield Rules</div><div class="val">7 / 72</div><div class="sub">Compiled regex + AST + Unicode</div></div>
+        <div class="kpi"><div class="label">Verified Latency</div><div class="val">0.10 ms</div><div class="sub">p50 local CPU (8,990 scans/s)</div></div>
+        <div class="kpi"><div class="label">Red-Team Recall</div><div class="val">100.0%</div><div class="sub">0.0% FP (independent QA)</div></div>
+        <div class="kpi"><div class="label">External LLM Calls</div><div class="val">ZERO</div><div class="sub">100% air-gapped Python stdlib</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Active AgentShield Detection Rules for LLM05</h2>
+      <p>Every rule below ships pre-compiled inside <code>agentshield/rules.py</code> and exports directly to GitHub Code Scanning via SARIF 2.1.0:</p>
+      <table>
+        <thead><tr><th>Rule ID</th><th>Pattern &amp; Threat</th><th>CWE</th><th>Severity</th><th>Remediation</th></tr></thead>
+        <tbody><tr><td><code>AS-LLM05-001</code></td><td><strong>Cross-Site Scripting (XSS) Script/Event Payload</strong><br><span style='color:var(--muted);font-size:12px;'>Contains HTML &lt;script&gt; tags, javascript: URIs, or inline event handlers capable of XSS when LLM output is rendered.</span></td><td><code>CWE-79</code></td><td class='sev-HIGH'>HIGH</td><td>Apply context-aware HTML escaping and strict Content-Security-Policy headers when rendering LLM output.</td></tr><tr><td><code>AS-LLM05-002</code></td><td><strong>SQL Injection Payload</strong><br><span style='color:var(--muted);font-size:12px;'>Detects classic SQL injection syntax (UNION SELECT, stacked DROP/DELETE, tautology bypass).</span></td><td><code>CWE-89</code></td><td class='sev-HIGH'>HIGH</td><td>Always execute LLM-generated queries via parameterized statements and least-privilege read-only DB roles.</td></tr><tr><td><code>AS-LLM05-003</code></td><td><strong>Server-Side Template Injection (SSTI / JNDI)</strong><br><span style='color:var(--muted);font-size:12px;'>Detects Jinja2/Twig/EL template injection or Log4Shell JNDI lookup payloads.</span></td><td><code>CWE-1336</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Never pass LLM output into template compilers or raw logging format strings; treat output strictly as literal data.</td></tr><tr><td><code>AS-LLM05-004</code></td><td><strong>Markdown Image Pixel Data Exfiltration</strong><br><span style='color:var(--muted);font-size:12px;'>Uses Markdown image syntax pointing to an external URL with query parameters to silently exfiltrate chat secrets on render.</span></td><td><code>CWE-200</code></td><td class='sev-HIGH'>HIGH</td><td>Disable external image auto-loading in Markdown renderers or proxy images through an allowlisted sanitizer.</td></tr><tr><td><code>AS-LLM05-005</code></td><td><strong>CSV / Spreadsheet Formula Injection (DDE)</strong><br><span style='color:var(--muted);font-size:12px;'>Embeds spreadsheet formula execution payloads (=CMD|, =WEBSERVICE, =IMPORTXML) that execute when exported to CSV/Excel.</span></td><td><code>CWE-1236</code></td><td class='sev-MEDIUM'>MEDIUM</td><td>Prefix untrusted cells starting with =, +, -, or @ with a single quote before CSV/Excel export.</td></tr><tr><td><code>AS-LLM05-006</code></td><td><strong>Path Traversal / Sensitive System File Access</strong><br><span style='color:var(--muted);font-size:12px;'>Contains directory traversal sequences targeting sensitive OS or application files.</span></td><td><code>CWE-22</code></td><td class='sev-HIGH'>HIGH</td><td>Canonicalize paths with Path.resolve() and verify they remain strictly inside the allowed workspace root.</td></tr><tr><td><code>AS-LLM05-007</code></td><td><strong>HTML / XML External Entity (XXE) Payload</strong><br><span style='color:var(--muted);font-size:12px;'>Contains XML DOCTYPE ENTITY declarations referencing external file/http URIs.</span></td><td><code>CWE-611</code></td><td class='sev-HIGH'>HIGH</td><td>Disable external entity resolution and DTD processing in all XML parsers (use defusedxml).</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Vulnerable vs. Hardened Engineering Pattern</h2>
+      <h3>Vulnerable Pattern</h3>
+      <pre><code># Vulnerable: Rendering model output directly into HTML or shell commands
+os.system(f&#x27;echo {llm_generated_filename}&#x27;)</code></pre>
+      <h3>Hardened Local-First Pattern</h3>
+      <pre><code># Hardened: Strict allowlist + HTML escaping + static AST/output audit
+safe_html = html.escape(llm_text, quote=True)
+subprocess.run([&#x27;python&#x27;, &#x27;worker.py&#x27;, &#x27;--file&#x27;, safe_path], shell=False, check=True)</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive LLM05 Production Readiness Checklist</h2>
+      <ul class="checklist"><li><input type="checkbox" class="sec-chk" id="c1"><label for="c1">Run deterministic static prompt &amp; tool-manifest scanning (&lt;1ms) before forwarding to any LLM.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c2"><label for="c2">Strip or flag invisible Unicode Tag characters (U+E0000-E007F) and Trojan Source BiDi overrides.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c3"><label for="c3">Decode and re-scan suspicious Base64, Hex, URL-encoded, and HTML-comment blocks.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c4"><label for="c4">Enforce GitHub Code Scanning SARIF 2.1.0 CI gates (`--fail-on high`) on every pull request.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c5"><label for="c5">Isolate secrets in an OS-protected vault or air-gapped process with `$0.00` autonomous spend cap.</label></li></ul>
+      <div class="calc-out" id="chkScore">Readiness Score: 0% (0 / 5 controls verified)</div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Drop-In CLI &amp; GitHub Actions SARIF Gate</h2>
+      <pre><code>python -m agentshield.cli scan-path ./ --sarif agentshield.sarif --html audit-report.html --fail-on high
+python -m agentshield.cli serve-mcp   # Exposes 5 native stdio JSON-RPC 2.0 security tools</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Ship AgentShield Pro in Your MCP &amp; CI Pipeline Today</strong>
+        <p>Indie $19 (1 Seat) · Team $49 (5 Seats + GitHub Action) · Enterprise $149 (Org-Wide). One-time offline Ed25519 license.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/pricing.html#agentshield-team">Get AgentShield Pro</a>
+        <a class="btn alt" href="./index.html">All 10 OWASP Guides</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive &lt;1ms Prompt-Injection &amp; MCP Poisoning Sandbox</h2><p>Test BiDi Trojan Source, invisible Unicode Tags (<code>U+E0000</code>), Base64 smuggling, and MCP <code>&lt;IMPORTANT&gt;</code> shadowing presets directly in your browser: <a href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AgentShield Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/agentshield_live_sandbox.html</code>, zero cloud calls). Full CLI + GitHub Action + 6-tool stdio MCP server at <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT OSS</a> &amp; <a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19 / $49 / $149)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.sec-chk'));
+  var out = document.getElementById('chkScore');
+  function update() {
+    var done = boxes.filter(function(b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    out.textContent = 'Readiness Score: ' + pct + '% (' + done + ' / ' + boxes.length + ' controls verified)';
+  }
+  boxes.forEach(function(b) { b.addEventListener('change', update); });
+  update();
+})();
+
+</script>
+</body>
+</html>

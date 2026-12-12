@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>独立开发外包报价防跑单与劳务报酬个税预扣/退税精算指南（2026）</title>
+  <meta name="description" content="独立开发者与自由职业者接单必看：讲清劳务报酬 20%/30%/40% 预扣阶梯、次年综合所得汇算退税与补税差额、30%/40%/30% 里程碑防跑单条款，附本地零上传报价单与劳务个税快算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-freelance-labor-tax-withholding-quote-anti-ghosting-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "独立开发外包报价防跑单与劳务报酬个税预扣/退税精算指南（2026）",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "独立开发者与自由职业者接单必看：讲清劳务报酬 20%/30%/40% 预扣阶梯、次年综合所得汇算退税与补税差额、30%/40%/30% 里程碑防跑单条款，附本地零上传报价单与劳务个税快算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 独立开发报价与劳务个税指南 / zh-freelance-labor-tax-withholding-quote-anti-ghosting-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">独立开发外包避坑 · 劳务报酬预扣与汇算精算 · 纯浏览器 0 上传</span>
+      <h1>独立开发 / 自由职业接外包怎么报价：算清劳务报酬预扣税、次年退税差额与 4 条防跑单底线</h1>
+      <p>很多独立开发者第一次按个人劳务接单都会被扣税吓一跳：明明谈好税前 <code>¥30,000</code> 开发费，甲方财务打款时却先扣掉 <code>¥5,200</code>（实际预扣率 <code>17.33%</code>）。核心原因在于现行个人劳务报酬预扣实行 <strong>20% / 30% / 40% 三级超额累进预扣</strong>，但次年 3-6 月汇算清缴时会按 <strong>80% 并入综合所得</strong>重新按 7 档年税率多退少补。签单前不算清税后净到手、不约定里程碑验收和尾款交源码，极易干完活发现时薪腰斩甚至被无限改需求跑单。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">¥10,000 预扣个税</div><div class="val">¥1,600</div><div class="sub">80% 应税额 × 20%</div></div>
+        <div class="kpi"><div class="label">¥30,000 预扣个税</div><div class="val">¥5,200</div><div class="sub">跳入 30% 档扣 2,000</div></div>
+        <div class="kpi"><div class="label">¥80,000 预扣个税</div><div class="val">¥18,600</div><div class="sub">跳入 40% 档扣 7,000</div></div>
+        <div class="kpi"><div class="label">防跑单里程碑</div><div class="val">30/40/30</div><div class="sub">尾款到账再交付源码</div></div>
+      </div>
+      <div class="notice"><strong>【税务与法律边界提示 · 国内直连 #160】</strong>本工具仅按公开劳务报酬预扣率与常见外包排期模板做本地试算与文档排版，不构成正式税务或法律意见；大额签约与纳税申报请以自然人电子税务局及专业律师为准。访问中文零上传隐私工具、爱发电与闲鱼时请走 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 劳务报酬单次预扣预缴速查表（20% / 30% / 40% 阶梯）</h2>
+      <p>单次收入不超过 <code>¥800</code> 免预扣；<code>¥800 - ¥4,000</code> 减除 800 元后按 <code>20%</code> 预扣；超过 <code>¥4,000</code> 先扣除 20% 费用（即按 <code>80%</code> 作为预扣应纳税所得额），再按以下三级累进税率预扣：</p>
+      <table>
+        <thead><tr><th>单次税前劳务费（元）</th><th>减除费用后应纳税所得额</th><th class="num">预扣率 / 速算扣除</th><th class="num">当次预扣个税（元）</th><th class="num">当次预扣后到手（元）</th></tr></thead>
+        <tbody>
+          <tr><td><code>¥800</code> 及以下</td><td>¥0</td><td class="num">免预扣</td><td class="num">¥0.00</td><td class="num">¥800.00</td></tr>
+          <tr><td><code>¥3,500</code></td><td>¥2,700（减 800）</td><td class="num">20% / 0</td><td class="num">¥540.00</td><td class="num">¥2,960.00</td></tr>
+          <tr><td><code>¥10,000</code></td><td>¥8,000（× 80%）</td><td class="num">20% / 0</td><td class="num">¥1,600.00</td><td class="num">¥8,400.00</td></tr>
+          <tr><td><code>¥30,000</code></td><td>¥24,000（× 80%）</td><td class="num">30% / 2,000</td><td class="num"><strong>¥5,200.00</strong></td><td class="num">¥24,800.00</td></tr>
+          <tr><td><code>¥80,000</code></td><td>¥64,000（× 80%）</td><td class="num">40% / 7,000</td><td class="num"><strong>¥18,600.00</strong></td><td class="num">¥61,400.00</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 独立开发接单 4 条防跑单硬条款</h2>
+      <ul>
+        <li><strong>30% / 40% / 30% 分期里程碑：</strong>签约先收 30% 定金才建仓写代码，核心功能演示通过收 40% 中期款，最终交付收 30% 尾款，绝不接受“全部做完再统一结算”。</li>
+        <li><strong>免费修改上限封顶（2 轮）：</strong>报价单明确写清需求边界与最多 2 轮文字级小改动，新增页面或变更架构一律按追加人天另行报价。</li>
+        <li><strong>5 个工作日静默验收条款：</strong>演示环境交付后甲方超过 5 个工作日未书面提出明确缺陷清单，自动视为本阶段验收通过并触发付款。</li>
+        <li><strong>尾款到账交完整源码与部署权限：</strong>演示阶段提供测试域名与录屏，收到最终尾款后再推送 Git 仓库与生产环境密钥。</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. 交互式劳务报酬预扣与次年汇算退/补税快算器（纯本机运行）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="fqGross">本笔税前劳务费（元）</label><input id="fqGross" type="number" value="30000" min="0" max="2000000" step="500"></div>
+          <div><label for="fqOtherBase">不含本笔的年度应纳税所得额（元，已扣 6 万及五险专项）</label><input id="fqOtherBase" type="number" value="120000" min="0" max="3000000" step="5000"></div>
+          <div><label for="fqHours">预计总投入工时（小时，含沟通返工）</label><input id="fqHours" type="number" value="100" min="1" max="5000" step="5"></div>
+        </div>
+        <div class="calc-out" id="fqOut">正在本地试算预扣个税、次年汇算差额与真实时薪...</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">需要生成带人民币大写、30%/40%/30% 日期排期、微信发客户话术的正式 A4 打印报价单，请直接打开完整版离线工具 <a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单与劳务个税精算器</a>（0 字节上传）。</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>一键生成 A4 正式外包报价单 &amp; 体验国内 10 件套零上传隐私工具箱</strong>
+        <p>免费离线生成带防跑单条款的正式报价单与微信报价话术，全部计算 0 字节离开本机。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">打开外包报价单工具</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">10 件套零上传中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电主页 (DIRECT)</a>
+        <a class="btn alt" href="https://www.goofish.com" target="_blank" rel="noopener noreferrer">闲鱼正规服务 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var ANN_BRACKETS = [
+    [36000, 0.03, 0],
+    [144000, 0.10, 2520],
+    [300000, 0.20, 16920],
+    [420000, 0.25, 31920],
+    [660000, 0.30, 52920],
+    [960000, 0.35, 85920],
+    [Infinity, 0.45, 181920]
+  ];
+  function calcAnnual(x) {
+    if (x <= 0) return 0;
+    for (var i = 0; i < ANN_BRACKETS.length; i++) {
+      if (x <= ANN_BRACKETS[i][0]) return x * ANN_BRACKETS[i][1] - ANN_BRACKETS[i][2];
+    }
+    return 0;
+  }
+  function calcLaborWithholding(fee) {
+    if (fee <= 800) return 0;
+    if (fee <= 4000) return (fee - 800) * 0.20;
+    var taxable = fee * 0.80;
+    if (taxable <= 20000) return taxable * 0.20;
+    if (taxable <= 50000) return taxable * 0.30 - 2000;
+    return taxable * 0.40 - 7000;
+  }
+  function upd() {
+    var fee = Math.max(0, parseFloat(document.getElementById('fqGross').value) || 0);
+    var otherBase = Math.max(0, parseFloat(document.getElementById('fqOtherBase').value) || 0);
+    var hours = Math.max(1, parseFloat(document.getElementById('fqHours').value) || 100);
+    var withheld = calcLaborWithholding(fee);
+    var annualAdded = fee * 0.80;
+    var finalDelta = calcAnnual(otherBase + annualAdded) - calcAnnual(otherBase);
+    var refundDiff = withheld - finalDelta;
+    var finalNet = fee - finalDelta;
+    var hourlyNet = finalNet / hours;
+    var diffLabel = refundDiff >= 0
+      ? ('预计次年汇算退税 ¥' + refundDiff.toFixed(2))
+      : ('预计次年汇算补税 ¥' + Math.abs(refundDiff).toFixed(2));
+    document.getElementById('fqOut').textContent =
+      '当次预扣个税 ¥' + withheld.toFixed(2) + ' (当次到手 ¥' + (fee - withheld).toFixed(2) +
+      ') | 汇算新增个税 ¥' + finalDelta.toFixed(2) + ' | ' + diffLabel +
+      ' | 最终税后到手 ¥' + finalNet.toFixed(2) + ' (真实时薪 ¥' + hourlyNet.toFixed(2) + '/h)';
+  }
+  ['fqGross', 'fqOtherBase', 'fqHours'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

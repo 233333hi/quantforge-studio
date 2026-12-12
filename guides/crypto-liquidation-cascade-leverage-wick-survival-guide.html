@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Margin-Call Liquidation Cascade &amp; Intraday Wick Leverage Caps</title>
+  <meta name="description" content="Empirical 3-sigma and 5-sigma Garman-Klass intraday wick survival leverage caps across 8 crypto majors: BTC 12.82x / 7.70x vs AVAX cascade score 71.7/100, plus an interactive leverage-survival calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/crypto-liquidation-cascade-leverage-wick-survival-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Crypto Margin-Call Liquidation Cascade & Intraday Wick Leverage Caps",
+  "description": "Empirical 3-sigma and 5-sigma Garman-Klass intraday wick survival leverage caps across 8 crypto majors: BTC 12.82x / 7.70x vs AVAX cascade score 71.7/100, plus an interactive leverage-survival calculator.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Liquidation Stress Analytics / crypto-liquidation-cascade-leverage-wick-survival-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE MARGIN-CALL STRESS ANALYTICS · 8 CRYPTO MAJORS · READ-ONLY RESEARCH</span>
+      <h1>Why 20x Perpetual Leverage Fails Intraday Wicks: 3-Sigma &amp; 5-Sigma Garman-Klass Survival Caps</h1>
+      <p>Backtests built on close-to-close returns hide the exact event that forces margin liquidation: an intraday wick breaching <code>(1 / L) - mmr</code> before the 4-hour candle closes. Using Garman-Klass OHLC range volatility and observed 2,199-bar adverse wicks, we compute objective 3-sigma (<code>1 / (3 * gk_daily_vol)</code>) and 5-sigma (<code>1 / (5 * gk_daily_vol)</code>) survival leverage ceilings alongside a 4-pillar cascade risk score.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Highest Cascade Risk</div><div class="val">AVAX (71.7)</div></div>
+        <div class="kpi"><div class="lbl">BTC 3s / 5s Safe Cap</div><div class="val">12.82x / 7.70x</div></div>
+        <div class="kpi"><div class="lbl">Universe Mean 3s / 5s</div><div class="val">9.95x / 5.97x</div></div>
+        <div class="kpi"><div class="lbl">HIGH / ELEVATED Split</div><div class="val">2 / 6</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Statistical Research Disclaimer:</strong> Data loaded from <code>liquidation_stress_report.json + regime_microstructure_report.json</code> (context: <code>HIGH_VOL_STRESS</code>, Fear &amp; Greed <code>7</code>, BTC ATM IV <code>34.36%</code>, 25d put-call skew <code>2.45%</code>, isolated <code>mmr=0.50%</code>). Strictly read-only risk analytics; <strong>not financial advice</strong> and zero live trading or leverage execution.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Wick Survival Leverage Caps &amp; Cascade Risk Scores</h2>
+      <p>Each asset is scored from <code>0</code> to <code>100</code> across four observable stress pillars: funding crowding (25%), Garman-Klass range volatility (30%), 4h tail co-exceedance (25%), and orderbook/Amihud depth thinness (20%). Notice that the 3-sigma to 5-sigma survival cap ratio is strictly <code>5/3 = 1.667x</code>, and observed historical liquidation probability rises monotonically across <code>2x, 3x, 5x, 10x, 20x</code> isolated tiers:</p>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">GK Daily Vol</th><th class="num">3s / 5s Safe Cap</th><th class="num">Max 4h Wick</th><th class="num">20x Liq (4h / 24h)</th><th class="num">Cascade Score</th><th>Risk Tier</th></tr></thead>
+        <tbody><tr><td><strong>AVAX</strong></td><td class="num">4.05%</td><td class="num">8.22x / 4.93x</td><td class="num">15.92%</td><td class="num">4.50% / 37.8%</td><td class="num"><strong>71.7</strong></td><td><code>HIGH_CASCADE_RISK</code></td></tr><tr><td><strong>LINK</strong></td><td class="num">3.82%</td><td class="num">8.72x / 5.23x</td><td class="num">15.91%</td><td class="num">3.64% / 35.5%</td><td class="num"><strong>68.7</strong></td><td><code>HIGH_CASCADE_RISK</code></td></tr><tr><td><strong>DOGE</strong></td><td class="num">3.86%</td><td class="num">8.63x / 5.18x</td><td class="num">20.45%</td><td class="num">3.82% / 33.5%</td><td class="num"><strong>62.4</strong></td><td><code>ELEVATED</code></td></tr><tr><td><strong>SOL</strong></td><td class="num">3.70%</td><td class="num">9.02x / 5.41x</td><td class="num">16.30%</td><td class="num">3.14% / 31.8%</td><td class="num"><strong>58.6</strong></td><td><code>ELEVATED</code></td></tr><tr><td><strong>XRP</strong></td><td class="num">3.62%</td><td class="num">9.20x / 5.52x</td><td class="num">16.64%</td><td class="num">3.32% / 27.5%</td><td class="num"><strong>57.5</strong></td><td><code>ELEVATED</code></td></tr><tr><td><strong>BNB</strong></td><td class="num">2.55%</td><td class="num">13.09x / 7.85x</td><td class="num">17.49%</td><td class="num">0.86% / 13.4%</td><td class="num"><strong>54.3</strong></td><td><code>ELEVATED</code></td></tr><tr><td><strong>ETH</strong></td><td class="num">3.37%</td><td class="num">9.88x / 5.93x</td><td class="num">16.06%</td><td class="num">3.09% / 26.2%</td><td class="num"><strong>53.5</strong></td><td><code>ELEVATED</code></td></tr><tr><td><strong>BTC</strong></td><td class="num">2.60%</td><td class="num">12.82x / 7.70x</td><td class="num">13.91%</td><td class="num">1.32% / 13.5%</td><td class="num"><strong>50.0</strong></td><td><code>ELEVATED</code></td></tr></tbody>
+      </table>
+      <p><strong>Key statistical observation:</strong> Even on BTC (the deepest pair in the universe), isolated <code>20x</code> leverage sits far above the 5-sigma survival cap (<code>7.70x</code>), exposing a position to a <code>4.50%</code> adverse wick wipeout threshold. On thinner high-beta assets such as <strong>AVAX</strong>, empirical 24-hour wipeout frequency at <code>20x</code> climbs above one-third of rolling windows.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Intraday Wick Leverage-Survival Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="lsAsset">Asset (Live GK Daily Vol &amp; 5-Sigma Cap)</label><select id="lsAsset"><option value="AVAX" selected>AVAX (GK daily 4.05%, 5s cap 4.93x)</option><option value="LINK">LINK (GK daily 3.82%, 5s cap 5.23x)</option><option value="DOGE">DOGE (GK daily 3.86%, 5s cap 5.18x)</option><option value="SOL">SOL (GK daily 3.70%, 5s cap 5.41x)</option><option value="XRP">XRP (GK daily 3.62%, 5s cap 5.52x)</option><option value="BNB">BNB (GK daily 2.55%, 5s cap 7.85x)</option><option value="ETH">ETH (GK daily 3.37%, 5s cap 5.93x)</option><option value="BTC">BTC (GK daily 2.60%, 5s cap 7.70x)</option></select></div>
+          <div><label for="lsLev">Hypothetical Isolated Leverage (1x - 50x)</label><input id="lsLev" type="number" value="10" min="1" max="50" step="0.5"></div>
+          <div><label for="lsMmr">Maintenance Margin Rate (%)</label><input id="lsMmr" type="number" value="0.50" min="0.1" max="5" step="0.1"></div>
+        </div>
+        <div class="calc-out" id="lsOut">Computing intraday wick survival margin...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Your Own Risk Parameters Offline (Pure Python Stdlib, 14-Day Refund)</strong>
+        <p>Run strict prefix-invariance backtests in AlphaPulse Pro ($29+), call local quantitative MCP tools in QuantMCP Pro ($39+), or inspect all 6 developer tools inside one zero-signup browser sandbox.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">6-in-1 All-Access Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var ASSETS = [{"asset": "AVAX", "gkDailyPct": 4.0544, "safe3s": 8.221, "safe5s": 4.933, "max4hWick": 15.924, "p4h20x": 4.5, "p24h20x": 37.813, "score": 71.7, "tier": "HIGH_CASCADE_RISK"}, {"asset": "LINK", "gkDailyPct": 3.8244, "safe3s": 8.716, "safe5s": 5.23, "max4hWick": 15.906, "p4h20x": 3.636, "p24h20x": 35.49, "score": 68.65, "tier": "HIGH_CASCADE_RISK"}, {"asset": "DOGE", "gkDailyPct": 3.8614, "safe3s": 8.632, "safe5s": 5.179, "max4hWick": 20.451, "p4h20x": 3.818, "p24h20x": 33.531, "score": 62.37, "tier": "ELEVATED"}, {"asset": "SOL", "gkDailyPct": 3.6968, "safe3s": 9.017, "safe5s": 5.41, "max4hWick": 16.305, "p4h20x": 3.136, "p24h20x": 31.845, "score": 58.57, "tier": "ELEVATED"}, {"asset": "XRP", "gkDailyPct": 3.6228, "safe3s": 9.201, "safe5s": 5.521, "max4hWick": 16.643, "p4h20x": 3.318, "p24h20x": 27.471, "score": 57.51, "tier": "ELEVATED"}, {"asset": "BNB", "gkDailyPct": 2.5472, "safe3s": 13.086, "safe5s": 7.852, "max4hWick": 17.488, "p4h20x": 0.864, "p24h20x": 13.44, "score": 54.3, "tier": "ELEVATED"}, {"asset": "ETH", "gkDailyPct": 3.3725, "safe3s": 9.884, "safe5s": 5.93, "max4hWick": 16.059, "p4h20x": 3.091, "p24h20x": 26.242, "score": 53.53, "tier": "ELEVATED"}, {"asset": "BTC", "gkDailyPct": 2.5992, "safe3s": 12.824, "safe5s": 7.695, "max4hWick": 13.906, "p4h20x": 1.318, "p24h20x": 13.531, "score": 49.97, "tier": "ELEVATED"}];
+  var BY_SYM = {};
+  ASSETS.forEach(function(a) { BY_SYM[a.asset] = a; });
+  function upd() {
+    var sym = document.getElementById('lsAsset').value;
+    var a = BY_SYM[sym] || ASSETS[0];
+    var lev = Math.max(1.0, Math.min(50.0, parseFloat(document.getElementById('lsLev').value) || 10.0));
+    var mmr = Math.max(0.1, Math.min(5.0, parseFloat(document.getElementById('lsMmr').value) || 0.50));
+    var liqDropPct = Math.max(0.1, (100.0 / lev) - mmr);
+    var sigmaDist = a.gkDailyPct > 0 ? (liqDropPct / a.gkDailyPct) : 0;
+    var verdict = lev <= a.safe5s
+      ? 'WITHIN 5-SIGMA CAP (defensive)'
+      : (lev <= a.safe3s ? 'BETWEEN 5s AND 3s CAP (tail-exposed)' : 'EXCEEDS 3-SIGMA WICK CAP (high wipeout risk)');
+    document.getElementById('lsOut').textContent =
+      a.asset + ' @ ' + lev.toFixed(1) + 'x: Est. adverse move to liquidation = ' + liqDropPct.toFixed(2) +
+      '% (' + sigmaDist.toFixed(2) + 'x GK daily vol; max observed 4h wick ' + a.max4hWick.toFixed(2) +
+      '%) | Caps: 3s=' + a.safe3s.toFixed(2) + 'x, 5s=' + a.safe5s.toFixed(2) + 'x | ' + verdict;
+  }
+  ['lsAsset', 'lsLev', 'lsMmr'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

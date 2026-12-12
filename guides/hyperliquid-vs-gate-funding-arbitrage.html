@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hyperliquid vs Gate.io Perpetual Funding Rates &amp; Carry Math (Live Snapshot)</title>
+  <meta name="description" content="Live normalized perpetual funding-rate comparison for Hyperliquid (1h (24x/day)) vs Gate.io (8h (3x/day)). Includes real cross-exchange spreads, break-even holding calculator, and zero-lookahead Python CLI.">
+  <link rel="canonical" href="https://caliperdev.site/guides/hyperliquid-vs-gate-funding-arbitrage.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do you normalize perpetual funding rates between Hyperliquid and Gate.io?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hyperliquid uses 1h (24x/day) (rate * 24 * 365) while Gate.io uses 8h (3x/day) (rate * 3 * 365). Both must be scaled to annualized APR using their native settlement intervals before ranking spreads."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many days does two-leg perpetual funding carry take to break even?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Both legs pay maker/taker fees and slippage on entry and exit (4 leg executions total). At 24 bps round-trip friction and 15% APR spread (4.11 bps/day), minimum break-even holding time is 5.84 days before basis variance."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Exchange Funding Comparisons / hyperliquid-vs-gate-funding-arbitrage.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE MARKET DATA // 4,106 PERP CONTRACTS SCANNED</span>
+      <h1>Hyperliquid vs Gate.io Perpetual Funding-Rate &amp; Carry Comparison</h1>
+      <p class="lead">Comparing 1h vs 8h settlement cadence across mid-cap and major perpetuals without annualization bias. Snapshot captured live from public read-only APIs at <code>2026-12-12T07:12:02.690754+00:00</code>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Hyperliquid Interval</div><div class="val">1h (24x/day)</div><div class="sub">rate * 24 * 365</div></div>
+        <div class="kpi"><div class="label">Gate.io Interval</div><div class="val">8h (3x/day)</div><div class="sub">rate * 3 * 365</div></div>
+        <div class="kpi"><div class="label">Round-Trip 2-Leg Cost</div><div class="val">24 bps</div><div class="sub">At 4bps fee + 2bps slip/leg</div></div>
+        <div class="kpi"><div class="label">API Keys Needed</div><div class="val">ZERO</div><div class="sub">Public failover scanner</div></div>
+      </div>
+      <div class="notice"><strong>Research &amp; Analytics Notice:</strong> All funding rates, spreads, and calculators on this page are strictly statistical market research tools. Zero live order execution; not financial or investment advice.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Major-Asset Normalized Funding Heatmap (Annualized APR)</h2>
+      <p>Rates are normalized to identical annualized APR percentages using each venue's native settlement frequency so 1-hour and 8-hour perpetual venues compare cleanly without 8x distortion.</p>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Hyperliquid APR</th><th class="num">Gate.io APR</th><th class="num">Absolute Spread</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>+10.95%</td><td class='num'>+10.29%</td><td class='num'>0.66%</td></tr><tr><td><strong>ETH</strong></td><td class='num'>+10.95%</td><td class='num'>-4.54%</td><td class='num'>15.49%</td></tr><tr><td><strong>SOL</strong></td><td class='num'>+10.95%</td><td class='num'>+2.86%</td><td class='num'>8.09%</td></tr><tr><td><strong>XRP</strong></td><td class='num'>-6.51%</td><td class='num'>+0.09%</td><td class='num'>6.60%</td></tr><tr><td><strong>DOGE</strong></td><td class='num'>-2.58%</td><td class='num'>+5.48%</td><td class='num'>8.06%</td></tr><tr><td><strong>SUI</strong></td><td class='num'>+8.42%</td><td class='num'>-5.11%</td><td class='num'>13.53%</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Live Cross-Exchange Funding Carry Dislocations (Filtered Snapshot)</h2>
+      <table>
+        <thead><tr><th>Symbol</th><th>Long Leg</th><th>Short Leg</th><th class="num">Gross APR</th><th class="num">Net 14d APR</th><th class="num">Min 24h Vol</th></tr></thead>
+        <tbody><tr><td><strong>BTW</strong></td><td>GATE (-4380.0%)</td><td>OKX (-2190.0%)</td><td class='num'><strong>2190.0%</strong></td><td class='num'>+2183.7%</td><td class='num'>$313.5M</td></tr><tr><td><strong>BARD</strong></td><td>GATE (-3533.4%)</td><td>BITGET (-351.6%)</td><td class='num'><strong>3181.8%</strong></td><td class='num'>+3175.6%</td><td class='num'>$10.0M</td></tr><tr><td><strong>RIVER</strong></td><td>BITGET (+9.2%)</td><td>GATE (+127.1%)</td><td class='num'><strong>117.9%</strong></td><td class='num'>+111.7%</td><td class='num'>$22.6M</td></tr><tr><td><strong>EIGEN</strong></td><td>KUCOIN (-74.2%)</td><td>GATE (+10.9%)</td><td class='num'><strong>85.2%</strong></td><td class='num'>+78.9%</td><td class='num'>$5.6M</td></tr><tr><td><strong>FIGHT</strong></td><td>BITGET (+10.6%)</td><td>GATE (+118.3%)</td><td class='num'><strong>107.7%</strong></td><td class='num'>+101.5%</td><td class='num'>$10.9M</td></tr><tr><td><strong>GIGGLE</strong></td><td>KUCOIN (-64.4%)</td><td>GATE (+10.9%)</td><td class='num'><strong>75.3%</strong></td><td class='num'>+69.1%</td><td class='num'>$8.4M</td></tr><tr><td><strong>WOO</strong></td><td>GATE (-86.9%)</td><td>BITGET (-8.7%)</td><td class='num'><strong>78.3%</strong></td><td class='num'>+72.0%</td><td class='num'>$5.7M</td></tr><tr><td><strong>XMR</strong></td><td>GATE (-48.4%)</td><td>HYPERLIQUID (+10.9%)</td><td class='num'><strong>59.4%</strong></td><td class='num'>+53.1%</td><td class='num'>$26.4M</td></tr></tbody>
+      </table>
+      <h3>Top Live Spot-Perp Basis Divergences</h3>
+      <table>
+        <thead><tr><th>Symbol</th><th>Exchange</th><th class="num">Basis (bps)</th><th class="num">Funding APR</th><th class="num">24h Vol</th></tr></thead>
+        <tbody><tr><td><strong>BTW</strong></td><td>KUCOIN</td><td class='num'>-854.6 bps</td><td class='num'>-4380.0%</td><td class='num'>$10.3M</td></tr><tr><td><strong>BTW</strong></td><td>GATE</td><td class='num'>-767.2 bps</td><td class='num'>-4380.0%</td><td class='num'>$30600.9M</td></tr><tr><td><strong>BTW</strong></td><td>BITGET</td><td class='num'>-659.6 bps</td><td class='num'>-2190.0%</td><td class='num'>$62.8M</td></tr><tr><td><strong>BARD</strong></td><td>BITGET</td><td class='num'>-616.0 bps</td><td class='num'>-351.6%</td><td class='num'>$10.0M</td></tr><tr><td><strong>BARD</strong></td><td>GATE</td><td class='num'>-524.2 bps</td><td class='num'>-3533.4%</td><td class='num'>$99.0M</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Two-Leg Carry Break-Even Calculator</h2>
+      <p>Every delta-neutral carry entry/exit incurs fees and slippage on <strong>both legs</strong> (entry + exit = 4 leg executions). Calculate the exact minimum holding days required before net carry turns positive:</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="apr">Gross Funding Spread APR (%)</label><input id="apr" type="number" value="25" step="1"></div>
+          <div><label for="fee">Taker/Maker Fee per Leg (bps)</label><input id="fee" type="number" value="4" step="0.5"></div>
+          <div><label for="slip">Estimated Slippage per Leg (bps)</label><input id="slip" type="number" value="2" step="0.5"></div>
+          <div><label for="hold">Planned Holding Horizon (days)</label><input id="hold" type="number" value="14" step="1"></div>
+        </div>
+        <div class="calc-out" id="calcOut">Calculating...</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Reproduce Live Scans Locally in 10 Seconds (MIT OSS CLI)</h2>
+      <pre><code>pip install -e .
+python -m alphapulse.cli funding-scan --symbols BTC,ETH,SOL
+python -m alphapulse.cli backtest --strategy funding_carry_basic --symbol BTC-USDT --verify-lookahead --html tearsheet.html</code></pre>
+      <p>Need automated scheduled cloud scraping into JSON/CSV/Webhooks? Deploy our ready-to-run <strong>crypto-funding-basis-scanner</strong> Apify Store Actor ($39/mo or $79 self-host source bundle) covering OKX, Gate.io, Bitget, Hyperliquid, Deribit, and Kraken Futures with automatic 451/403 skip.</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Funding Carry Without Silent Lookahead Bias</strong>
+        <p>AlphaPulse OSS Core is MIT Free ($0). Pro Suite ($29 / $79 / $199 one-time) adds 12 strategies, Walk-Forward OOS &amp; 500x Monte Carlo.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/pricing.html">Explore AlphaPulse Pro</a>
+        <a class="btn alt" href="https://caliperdev.site/calculators.html">Open Full Calculators</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive Zero-Setup Sandbox: Try AlphaPulse Live in Browser</h2><p>Test real 4h BTC/ETH/SOL OHLCV &amp; funding carry interactively (&lt;15ms client-side causal recompute, zero signup): <a href="https://caliperdev.site/playgrounds/alphapulse_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AlphaPulse Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/alphapulse_live_sandbox.html</code>) or explore <a href="https://github.com/233333hi/alphapulse-quant" target="_blank" rel="noopener noreferrer">MIT OSS Repo</a> &amp; <a href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29 / $79 / $199)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>Apify Cloud &amp; Store Referral</strong>: <a href="https://console.apify.com" rel="noopener noreferrer" target="_blank">Deploy Cloud Funding Scanner on Apify (Free $5/mo Starter Tier)</a> <span style="color:var(--muted);font-size:12px;">(Payoneer -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function recalc() {
+    var apr = parseFloat(document.getElementById('apr').value) || 0;
+    var fee = parseFloat(document.getElementById('fee').value) || 0;
+    var slip = parseFloat(document.getElementById('slip').value) || 0;
+    var hold = Math.max(1, parseFloat(document.getElementById('hold').value) || 1);
+    var rtBps = 4 * (fee + slip);
+    var dailyBps = (apr * 100) / 365.0;
+    var breakeven = dailyBps > 0 ? (rtBps / dailyBps) : Infinity;
+    var netBps = dailyBps * hold - rtBps;
+    var netApr = (netBps / hold) * 3.65;
+    var beStr = isFinite(breakeven) ? breakeven.toFixed(2) + ' days' : 'Never (APR <= 0)';
+    document.getElementById('calcOut').textContent =
+      'Round-Trip 2-Leg Friction: ' + rtBps.toFixed(1) + ' bps | Daily Gross Carry: ' +
+      dailyBps.toFixed(2) + ' bps/day | Break-Even Horizon: ' + beStr +
+      ' | Est. Net ' + hold + 'd Carry: ' + (netBps >= 0 ? '+' : '') + netBps.toFixed(1) +
+      ' bps (' + (netApr >= 0 ? '+' : '') + netApr.toFixed(2) + '% ann.)';
+  }
+  ['apr','fee','slip','hold'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', recalc);
+  });
+  recalc();
+})();
+
+</script>
+</body>
+</html>

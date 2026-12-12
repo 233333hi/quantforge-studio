@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CaliperDev — Local Python DevSecOps, AI Agent Safety &amp; CI Testing Tools</title>
+  <meta name="description" content="CaliperDev (caliperdev.site): Eleven local-first Python developer tools for AI agent security (AgentShield Pro), CI testing (EvalBench Pro), token telemetry (TokenForge Pro), policy proxying (AgentOps Guard), prompt diffing (PromptDiff Pro), stdio MCP fuzzing (MCPBench Pro), RAG grounding audits (RAGAudit Pro), log deduplication (LogShrink Pro), JSON-Schema validation (SchemaGuard Pro), AST repo context packing (ContextTrim Pro), and agent trajectory diffing (TraceDiff Pro)." />
+  <meta property="og:title" content="CaliperDev — Local Python DevSecOps, AI Agent Safety &amp; CI Testing Tools" />
+  <meta property="og:description" content="Downloadable pure-Python CLI tools, stdio MCP servers, and CI pipeline gates with offline license keys and a 14-day refund policy." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://caliperdev.site/devtools.html" />
+  <link rel="canonical" href="https://caliperdev.site/devtools.html" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='800' font-size='15' fill='%23F6F4EF'%3ECD%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "CaliperDev",
+    "url": "https://caliperdev.site/devtools.html",
+    "email": "support@caliperdev.site",
+    "description": "Independent software studio building local-first Python developer tools for AI agent security scanning, deterministic CI prompt regression testing, and LLM API cost telemetry.",
+    "sameAs": [
+      "https://github.com/233333hi",
+      "https://github.com/233333hi/agentshield-mcp",
+      "https://github.com/233333hi/evalbench-oss",
+      "https://github.com/233333hi/promptdiff-oss",
+      "https://github.com/233333hi/mcpbench-oss",
+      "https://github.com/233333hi/ragaudit-oss",
+      "https://github.com/233333hi/logshrink-oss",
+      "https://github.com/233333hi/schemaguard-oss",
+      "https://github.com/233333hi/contexttrim-oss",
+      "https://github.com/233333hi/tracediff-oss",
+      "https://glama.ai/mcp/servers/233333hi/agentshield-mcp"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="devtools.html">
+        <span class="brand-mark">CD</span>
+        <span>CaliperDev</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="devtools.html" class="active">DevTools</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#delivery">Delivery</a>
+        <a href="activate.html">Activate</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="support.html">Support</a>
+        <a href="refund.html">14-Day Refund</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="sec-index">01 / CaliperDev (caliperdev.site) · Developer &amp; AI Engineering Software</div>
+          <h1>Local Python Tools for AI Agent Safety, CI Testing &amp; Token Telemetry</h1>
+          <p class="lead">
+            <strong>CaliperDev</strong> builds standalone Python developer utilities for engineering teams shipping LLM workflows and MCP servers.
+            Every tool runs directly on your workstation or CI runner with zero third-party runtime packages, zero cloud accounts, offline signed license verification, and a plain 14-day refund policy.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#pricing">View Plans ($19 – $599)</a>
+            <a class="btn btn-ink" href="#devtools-suite-bundle">10-in-1 Suite ($99 · Save 57%)</a>
+            <a class="btn btn-outline" href="#delivery">How Digital Delivery Works</a>
+          </div>
+        </div>
+
+        <aside class="spec-sheet" aria-label="Software specifications">
+          <div class="spec-sheet-title">
+            <span>CALIPERDEV // DEVTOOLS SPEC</span>
+            <span class="badge-teal">LOCAL-FIRST</span>
+          </div>
+          <div class="spec-row"><span>Runtime Stack</span><span class="spec-val">Pure Python 3.10+ Stdlib</span></div>
+          <div class="spec-row"><span>Delivery Format</span><span class="spec-val">Instant ZIP + Signed Key</span></div>
+          <div class="spec-row"><span>License Check</span><span class="spec-val">100% Offline Verification</span></div>
+          <div class="spec-row"><span>Billing &amp; Tax Invoices</span><span class="spec-val">MoR (Paddle / Freemius)</span></div>
+          <div class="spec-row"><span>Refund Policy</span><span class="spec-val">14-Day Full Refund</span></div>
+          <div class="spec-row"><span>Setup Diagnostics</span><span class="spec-val">doctor.py (&lt;1s CLI)</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="wrap">
+        <div class="sec-index">02 / Featured New Release + 10-in-1 Super-Bundle + Ten Core Developer Toolkits</div>
+        <h2>Built for CI Runners, Security Audits &amp; Local Engineering Teams</h2>
+        <p class="lead">Each tool ships as inspectable Python source with unit tests, CLI commands, and HTML/SARIF/JUnit report generators. No hosted SaaS subscription is required.</p>
+
+        <div class="card featured" id="devtools-suite-bundle" style="margin-bottom:24px;border-width:2px;">
+          <div class="card-num"><span>10-IN-1 DEVTOOLS SUPER-BUNDLE // DEVTOOLS PRO SUITE v1.1.0 (PREFIX: DVTS)</span><span class="badge-accent">SAVE 57% ($131 OFF) · BEST VALUE</span></div>
+          <div class="grid-2" style="align-items:center;gap:20px;">
+            <div>
+              <h3 style="margin-top:4px;">DevTools Pro Suite v1.1.0 — Indie ($99) · Team 5-Seat ($249) · Org ($599)</h3>
+              <p class="muted" style="margin-bottom:10px;">Bundles all ten local-first Python CLIs (<strong>AgentShield Pro</strong>, <strong>EvalBench Pro</strong>, <strong>TokenForge Pro</strong>, <strong>AgentOps Guard</strong>, <strong>PromptDiff Pro</strong>, <strong>MCPBench Pro</strong>, <strong>RAGAudit Pro</strong>, <strong>LogShrink Pro</strong>, <strong>SchemaGuard Pro</strong>, and <strong>ContextTrim Pro</strong>) under one unified <code>devtools_suite</code> CLI and one offline <code>DVTS</code> license key instead of paying $230 individually.</p>
+              <div class="btn-row">
+                <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/devtools-suite-pro" target="_blank" rel="noopener noreferrer">Buy Indie Suite ($99 · Save 57%)</a>
+                <a class="btn btn-ink btn-sm" href="support.html?sku=devtools-suite-team">Team ($249) / Org ($599) Invoice</a>
+                <a class="btn btn-outline btn-sm" href="activate.html">Verify DVTS Key &amp; SHA-256</a>
+              </div>
+            </div>
+            <ul class="clean" style="margin:0;">
+              <li>All 10 pure-Python stdlib developer engines + unified <code>devtools_suite</code> CLI (<code>doctor</code>, <code>benchmark-all</code>, <code>self-test</code>, <code>bundle-manifest</code>, <code>verify-license</code>)</li>
+              <li><strong>Save 57%</strong> on Indie ($99 vs $230 retail) · Team 5-Seat ($249, save 73%) · Org Unlimited ($599, save 66%)</li>
+              <li>Standalone printable HTML Executive Value Scorecard + zero third-party runtime packages</li>
+              <li>One lifetime offline <code>DVTS-ed1</code> / <code>DVTS-v1</code> signed key · Zero telemetry · 14-day full refund</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card featured" id="tracediff" style="margin-bottom:24px;border-width:2px;">
+          <div class="card-num"><span>NEW RELEASE SPOTLIGHT // TRACEDIFF PRO v1.0.0 (PREFIX: TRDF)</span><span class="badge-teal">NEW v1.0.0 · 2.6M+ SPANS/SEC</span></div>
+          <div class="grid-2" style="align-items:center;gap:20px;">
+            <div>
+              <h3 style="margin-top:4px;">TraceDiff Pro v1.0.0 — Offline Agent Trajectory &amp; Tool-Call Diff CI Gate ($29 / $69 / $179)</h3>
+              <p class="muted" style="margin-bottom:10px;">Compare baseline and candidate JSONL or OpenTelemetry GenAI agent traces locally at <strong>2.6M+ spans per second</strong> with zero cloud upload. Computes exact LCS tool-sequence edit distance, catches retry-loop thrashing, enforces tool allowlists, and gates token or p95 latency spikes in CI.</p>
+              <div class="btn-row">
+                <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/tracediff-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($29)</a>
+                <a class="btn btn-ink btn-sm" href="playgrounds/tracediff_live_sandbox.html">Try Live Sandbox</a>
+                <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/tracediff-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+                <a class="btn btn-outline btn-sm" href="support.html?sku=tracediff-team">Team ($69) / Org ($179)</a>
+              </div>
+            </div>
+            <ul class="clean" style="margin:0;">
+              <li>Exact LCS tool-call sequence diff (added, removed, and reordered calls) across JSONL &amp; OpenTelemetry GenAI spans</li>
+              <li>Automatic consecutive retry-loop detector (&ge; 3 repeated calls) plus strict unauthorized-tool allowlist CI gate (exit code <code>1</code>)</li>
+              <li>Configurable token &amp; p95 latency regression limits, 8-model USD monthly spend deltas &amp; printable HTML Trajectory Diff Scorecard</li>
+              <li>Offline <code>TRDF-ed1</code> / <code>TRDF-v1</code> signed key · Pure Python 3.10+ stdlib · Zero telemetry · 14-day full refund</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:20px;">
+          <article class="card featured" id="agentshield">
+            <div class="card-num"><span>TOOL 01 // DEVSECOPS</span><span class="badge-teal">CLI + MCP + SARIF</span></div>
+            <h3>AgentShield Pro — OWASP LLM Security Firewall</h3>
+            <p class="muted">Sub-millisecond static scanner, 6-tool stdio MCP server, and CI policy gate that catches prompt injection, Unicode smuggling, MCP tool poisoning, and accidental secret leaks before an AI agent executes a tool call.</p>
+            <ul class="clean">
+              <li>72 compiled static rules covering OWASP LLM Top-10 risks (0.094 ms median scan)</li>
+              <li>Operator Attribution trace auditor separating human runs from runaway scripts</li>
+              <li>Native SARIF 2.1.0 output for GitHub Code Scanning plus standalone HTML reports</li>
+              <li>Offline <code>ASHLD</code> signed license key + bundled <code>doctor.py</code> check</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($19)</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+            </div>
+          </article>
+
+          <article class="card featured" id="evalbench">
+            <div class="card-num"><span>TOOL 02 // CI REGRESSION GATE</span><span class="badge-teal">JUNIT XML + PR DIFF</span></div>
+            <h3>EvalBench Pro — Deterministic CI Testing Suite</h3>
+            <p class="muted">Run fast baseline-versus-candidate prompt regression checks in GitHub Actions or local pre-commit hooks without paying per-call LLM-judge fees. Benchmarked at 385,870+ assertions per second on pure Python stdlib.</p>
+            <ul class="clean">
+              <li>12 deterministic evaluators: JSON schema, regex, exact match, numeric bounds, latency SLA, citation checks, and tool-call order</li>
+              <li>Automated exit code <code>1</code> gate on regressions with JUnit XML and PR Markdown diff tables</li>
+              <li>Interactive offline HTML comparison tearsheets for code review</li>
+              <li>Offline <code>EVALP</code> signed license key + zero external dependencies</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($29)</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/evalbench-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+            </div>
+          </article>
+
+          <article class="card" id="tokenforge">
+            <div class="card-num"><span>TOOL 03 // API COST TELEMETRY</span><span class="badge">LOOPBACK PROXY</span></div>
+            <h3>TokenForge Pro — LLM API Token Telemetry &amp; Caps</h3>
+            <p class="muted">Parse OpenAI, Anthropic, Gemini, and MCP JSONL execution logs locally at 50,000+ events per second and enforce hard per-session or daily API spend limits on loopback <code>127.0.0.1</code> before runaway agent loops burn quota.</p>
+            <ul class="clean">
+              <li>28+ model and prompt-cache rate tables kept locally in editable JSON</li>
+              <li>Returns HTTP <code>429 BUDGET_CAP_EXCEEDED</code> immediately when a local session limit trips</li>
+              <li>Highlights prompt-cache misses, oversized tool responses, and retry loops in HTML reports</li>
+              <li>Offline <code>TFORGE</code> signed license key + SQLite WAL local ledger</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($29)</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=tokenforge-pro">Request Team Invoice</a>
+            </div>
+          </article>
+
+          <article class="card" id="agentops">
+            <div class="card-num"><span>TOOL 04 // UNIFIED LOCAL PROXY</span><span class="badge-accent">TEAM BUNDLE</span></div>
+            <h3>AgentOps Guard — Local Security &amp; Policy Proxy</h3>
+            <p class="muted">Combines AgentShield Pro security inspection and TokenForge Pro API rate limits behind one local <code>127.0.0.1</code> developer proxy so engineering teams get both HTTP <code>403</code> injection blocking and HTTP <code>429</code> spend caps in a single process.</p>
+            <ul class="clean">
+              <li>Dual-gate loopback middleware with automatic PII/secret scrubbing in audit logs</li>
+              <li>Includes full local source archives for AgentShield Pro + TokenForge Pro + unified CLI</li>
+              <li>Paper-industrial HTML telemetry report for engineering security reviews</li>
+              <li>Offline <code>AGOPS</code> 5-seat team license + 14-day refund protection</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">Buy Team 5-Seat ($129)</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=agentops-bundle-org">Org License Inquiry</a>
+            </div>
+          </article>
+
+          <article class="card featured" id="promptdiff">
+            <div class="card-num"><span>TOOL 05 // CI PROMPT &amp; SCHEMA DIFF</span><span class="badge-teal">NEW v1.0.0 · PURE STDLIB</span></div>
+            <h3>PromptDiff Pro — Offline CI Prompt Regression &amp; Tool-Schema Diff</h3>
+            <p class="muted">Compare v1 and v2 system prompts or tool schemas locally in CI at 1,000+ diffs per second with zero API calls. Catches removed safety guardrails, dropped output contracts, breaking JSON tool parameters, and monthly token spend jumps before merge.</p>
+            <ul class="clean">
+              <li>8-model monthly API spend-delta estimator covering Claude, GPT, Gemini, and DeepSeek rate tables</li>
+              <li>Exit code <code>1</code> CI gate on removed refusal, redaction, sanitization, or required schema fields</li>
+              <li>Printable HTML A/B diff report plus copy-ready GitHub PR Markdown tables</li>
+              <li>Offline <code>PDIFF</code> signed license key + zero external runtime dependencies</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/promptdiff-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($19)</a>
+              <a class="btn btn-ink btn-sm" href="playgrounds/promptdiff_live_sandbox.html">Try Live Workbench</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/promptdiff-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=promptdiff-team">Team ($49) / Org ($129)</a>
+            </div>
+          </article>
+
+          <article class="card featured" id="mcpbench">
+            <div class="card-num"><span>TOOL 06 // STDIO MCP BENCHMARK &amp; FUZZ</span><span class="badge-teal">NEW v1.0.0 · PURE STDLIB</span></div>
+            <h3>MCPBench Pro — Offline Stdio MCP Compliance, Fuzz &amp; Latency Benchmarker</h3>
+            <p class="muted">Audit any local stdio JSON-RPC 2.0 MCP server in CI before release. Spawns your server in a clean subprocess, checks 10 JSON-Schema rules, runs 5 adversarial fuzz categories, measures cold and warm latency percentiles, and enforces a 0–100 CI score gate.</p>
+            <ul class="clean">
+              <li>10-rule tool-schema hygiene audit plus 5 fuzz probes (wrong JSON types, oversized payloads, path traversal, and null bytes)</li>
+              <li>Sub-millisecond cold &amp; warm p50/p95/p99 latency profiling with guaranteed zero-orphan child-process cleanup</li>
+              <li>Printable light/dark HTML compliance scorecard and automated exit code <code>1</code> CI regression gate</li>
+              <li>Offline <code>MCPB</code> signed license key + zero external runtime dependencies</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/mcpbench-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($29)</a>
+              <a class="btn btn-ink btn-sm" href="playgrounds/mcpbench_live_sandbox.html">Try Live Sandbox</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/mcpbench-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=mcpbench-team">Team ($79) / Org ($199)</a>
+            </div>
+          </article>
+
+          <article class="card featured" id="ragaudit">
+            <div class="card-num"><span>TOOL 07 // RAG RETRIEVAL &amp; GROUNDING CI</span><span class="badge-teal">NEW v1.0.0 · PURE STDLIB</span></div>
+            <h3>RAGAudit Pro — Offline RAG Recall, Citation &amp; Context-Poisoning Gate</h3>
+            <p class="muted">Audit retrieval pipelines and generated answers locally in CI at 3,600+ checks per second with zero LLM API calls. Measures Recall@K, Precision@K, MRR, and nDCG@K while catching chunk bloat, dangling citations, ungrounded numbers, and hidden prompt overrides.</p>
+            <ul class="clean">
+              <li>Closed-form Recall@K, Precision@K, MRR, and nDCG@K scoring plus near-duplicate chunk waste checks</li>
+              <li>Exit code <code>1</code> CI gate on unsupported numeric claims, missing chunk IDs, or poisoned retrieved text</li>
+              <li>GitHub PR Markdown summary tables plus printable light/dark HTML audit scorecards</li>
+              <li>Offline <code>RAGA</code> signed license key + zero external runtime dependencies</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/ragaudit-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($29)</a>
+              <a class="btn btn-ink btn-sm" href="playgrounds/ragaudit_live_sandbox.html">Try Live Sandbox</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/ragaudit-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=ragaudit-team">Team ($79) / Org ($199)</a>
+            </div>
+          </article>
+
+          <article class="card featured" id="logshrink">
+            <div class="card-num"><span>TOOL 08 // LOG COMPRESSION &amp; REDACTION</span><span class="badge-teal">NEW v1.0.0 · PURE STDLIB</span></div>
+            <h3>LogShrink Pro — Offline Log Deduplicator, Secret Scrubber &amp; Token Saver</h3>
+            <p class="muted">Shrink massive CI, container, and server logs locally before pasting into an AI coding assistant. Collapses repeating lines into frequency-ranked templates, folds noisy retry loops, redacts API keys and PII, and keeps every unique error line intact.</p>
+            <ul class="clean">
+              <li>Deterministic template clustering with exact occurrence counts plus first and last sample preservation</li>
+              <li>Pre-LLM secret scrubber redacting Bearer tokens, API keys, JWTs, passwords, emails, and phone numbers</li>
+              <li>8-model token and cost savings estimator with compact Markdown digests and printable HTML scorecards</li>
+              <li>Offline <code>LGSH</code> signed license key + zero external runtime dependencies</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/logshrink-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($19)</a>
+              <a class="btn btn-ink btn-sm" href="playgrounds/logshrink_live_sandbox.html">Try Live Sandbox</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/logshrink-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=logshrink-team">Team ($49) / Org ($129)</a>
+            </div>
+          </article>
+
+          <article class="card featured" id="schemaguard">
+            <div class="card-num"><span>TOOL 09 // JSON-SCHEMA &amp; TOOL LINTER</span><span class="badge-teal">NEW v1.0.0 · PURE STDLIB</span></div>
+            <h3>SchemaGuard Pro — Offline JSON-Schema Validator, Tool Linter &amp; JSON Repair</h3>
+            <p class="muted">Validate LLM JSON payloads locally at 122,000+ checks per second with exact JSON-Path error pins, lint tool schemas for OpenAI Strict, Anthropic, and Gemini compatibility, and repair broken fenced or truncated output deterministically.</p>
+            <ul class="clean">
+              <li>Recursive JSON-Schema contract validator with exact JSON-Path diagnostics (<code>$.items[2].score</code>) and strict bool vs integer checks</li>
+              <li>3-provider strict tool-schema linter auditing OpenAI Strict Mode, Anthropic Tool Use, and Gemini FunctionDeclaration pitfalls</li>
+              <li>6-pass broken-JSON auto-repairer (markdown fences, trailing commas, single quotes, truncated braces) plus printable HTML scorecard</li>
+              <li>Offline <code>SCHG</code> signed license key + zero external runtime dependencies</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/schemaguard-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($19)</a>
+              <a class="btn btn-ink btn-sm" href="playgrounds/schemaguard_live_sandbox.html">Try Live Sandbox</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/schemaguard-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=schemaguard-team">Team ($49) / Org ($129)</a>
+            </div>
+          </article>
+
+          <article class="card featured" id="contexttrim">
+            <div class="card-num"><span>TOOL 10 // AST REPO CONTEXT PACKER</span><span class="badge-teal">NEW v1.0.0 · PURE STDLIB</span></div>
+            <h3>ContextTrim Pro — Offline AST-Aware Repo Context Packer &amp; Token Knapsack</h3>
+            <p class="muted">Pack multi-file repositories into strict LLM context budgets locally at 1.65M+ lines per second with zero cloud upload. Uses Python AST skeletons, import-graph centrality ranking, exact 0/1 token-budget knapsack packing, and 7-class secret redaction.</p>
+            <ul class="clean">
+              <li>Python AST skeleton, compact, and full packing modes preserving class signatures, function headers, and docstrings</li>
+              <li>Exact 0/1 token-budget knapsack (8k / 32k / 128k windows) weighted by import-graph centrality so used tokens stay under cap</li>
+              <li>7-class pre-LLM secret and PII scrubber plus printable HTML Context Budget Scorecard and 8-model API savings estimate</li>
+              <li>Offline <code>CTXT</code> signed license key + zero external runtime dependencies</li>
+            </ul>
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/contexttrim-pro" target="_blank" rel="noopener noreferrer">Buy Indie ($19)</a>
+              <a class="btn btn-ink btn-sm" href="playgrounds/contexttrim_live_sandbox.html">Try Live Sandbox</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/233333hi/contexttrim-oss" target="_blank" rel="noopener noreferrer">MIT Core on GitHub</a>
+              <a class="btn btn-outline btn-sm" href="support.html?sku=contexttrim-team">Team ($49) / Org ($129)</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="wrap">
+        <div class="sec-index">03 / Clear One-Time Commercial Licensing (USD)</div>
+        <h2>Straightforward Pricing — No Recurring Subscription Traps</h2>
+        <p class="lead">Every commercial tier is a one-time software purchase with a lifetime offline signed license key. Invoices and global VAT/sales-tax handling are provided through our Merchant of Record checkout partners.</p>
+
+        <div class="table-wrap">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Product &amp; Edition</th>
+                <th>Seats</th>
+                <th>One-Time Price</th>
+                <th>What Is Included</th>
+                <th>Checkout</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DevTools Pro Suite — Indie (10-in-1)</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$99</strong> USD</td>
+                <td>All 10 pure-Python developer tools ($230 retail, save 57%), unified <code>devtools_suite</code> CLI v1.1.0, HTML Executive Scorecard, offline <code>DVTS</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/devtools-suite-pro" target="_blank" rel="noopener noreferrer">Buy $99</a></td>
+              </tr>
+              <tr>
+                <td><strong>DevTools Pro Suite — Team / Org (10-in-1)</strong></td>
+                <td class="mono">5 / Unlimited</td>
+                <td class="mono"><strong>$249 / $599</strong> USD</td>
+                <td>Shared CI/CD runner and air-gapped organization rights across all 10 developer tools (save 66–73%), offline <code>DVTS</code> key, formal MoR invoice</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=devtools-suite-team">Order $249–$599</a></td>
+              </tr>
+              <tr>
+                <td><strong>AgentShield Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$19</strong> USD</td>
+                <td>72 OWASP LLM rules, 6-tool stdio MCP server, CLI, SARIF 2.1.0 &amp; HTML reports, offline <code>ASHLD</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">Buy $19</a></td>
+              </tr>
+              <tr>
+                <td><strong>AgentShield Pro — Team</strong></td>
+                <td class="mono">5 seats</td>
+                <td class="mono"><strong>$49</strong> USD</td>
+                <td>5 developer seats, GitHub Action CI gate, Operator Attribution trace auditor, custom rule thresholds</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=agentshield-team">Order $49</a></td>
+              </tr>
+              <tr>
+                <td><strong>EvalBench Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$29</strong> USD</td>
+                <td>12 deterministic CI evaluators, baseline vs candidate A/B CLI, JUnit XML &amp; HTML diff tearsheet, offline <code>EVALP</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">Buy $29</a></td>
+              </tr>
+              <tr>
+                <td><strong>EvalBench Pro — Pro</strong></td>
+                <td class="mono">1 seat + CI</td>
+                <td class="mono"><strong>$79</strong> USD</td>
+                <td>Includes all Indie features plus GitHub PR Markdown diff generator and integrated security/cost evaluators</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=evalbench-pro">Order $79</a></td>
+              </tr>
+              <tr>
+                <td><strong>EvalBench Pro — Team</strong></td>
+                <td class="mono">5 seats</td>
+                <td class="mono"><strong>$199</strong> USD</td>
+                <td>5 commercial seats, org-wide CI runner rights, custom evaluator templates, priority support</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=evalbench-team">Order $199</a></td>
+              </tr>
+              <tr>
+                <td><strong>TokenForge Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$29</strong> USD</td>
+                <td>28+ model rate tables, 50k+ events/s JSONL log parser, loopback <code>127.0.0.1</code> cap proxy, offline <code>TFORGE</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">Buy $29</a></td>
+              </tr>
+              <tr>
+                <td><strong>TokenForge Pro — Pro / Team</strong></td>
+                <td class="mono">1 / 5 seats</td>
+                <td class="mono"><strong>$79 / $199</strong> USD</td>
+                <td>SQLite WAL daily/session caps, HTTP 429 guardrails, multi-agent fleet telemetry, custom rate overlays</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=tokenforge-pro">Order $79–$199</a></td>
+              </tr>
+              <tr>
+                <td><strong>AgentOps Guard — Team</strong></td>
+                <td class="mono">5 seats</td>
+                <td class="mono"><strong>$129</strong> USD</td>
+                <td>Unified local security + token-cap proxy combining AgentShield Pro &amp; TokenForge Pro, offline <code>AGOPS</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">Buy $129</a></td>
+              </tr>
+              <tr>
+                <td><strong>PromptDiff Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$19</strong> USD</td>
+                <td>Offline CI prompt &amp; tool-schema regression diff, 8-model spend delta, HTML A/B &amp; PR Markdown tables, offline <code>PDIFF</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/promptdiff-pro" target="_blank" rel="noopener noreferrer">Buy $19</a></td>
+              </tr>
+              <tr>
+                <td><strong>PromptDiff Pro — Team / Org</strong></td>
+                <td class="mono">5 / 20 seats</td>
+                <td class="mono"><strong>$49 / $129</strong> USD</td>
+                <td>Multi-seat CI runner rights, guardrail removal gates, breaking tool-schema checks, custom policy thresholds</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=promptdiff-team">Order $49–$129</a></td>
+              </tr>
+              <tr>
+                <td><strong>MCPBench Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$29</strong> USD</td>
+                <td>Stdio JSON-RPC 2.0 MCP handshake &amp; 10-rule schema auditor, 5-category fuzz suite, p50/p95/p99 latency report, offline <code>MCPB</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/mcpbench-pro" target="_blank" rel="noopener noreferrer">Buy $29</a></td>
+              </tr>
+              <tr>
+                <td><strong>MCPBench Pro — Team / Org</strong></td>
+                <td class="mono">5 / 20 seats</td>
+                <td class="mono"><strong>$79 / $199</strong> USD</td>
+                <td>Multi-seat CI runner rights, 0–100 automated exit-code gate, printable compliance scorecards, zero-orphan subprocess harness</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=mcpbench-team">Order $79–$199</a></td>
+              </tr>
+              <tr>
+                <td><strong>RAGAudit Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$29</strong> USD</td>
+                <td>Offline Recall@K, Precision@K, MRR &amp; nDCG@K scoring, chunk bloat &amp; citation grounding CI gate, offline <code>RAGA</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/ragaudit-pro" target="_blank" rel="noopener noreferrer">Buy $29</a></td>
+              </tr>
+              <tr>
+                <td><strong>RAGAudit Pro — Team / Org</strong></td>
+                <td class="mono">5 / 20 seats</td>
+                <td class="mono"><strong>$79 / $199</strong> USD</td>
+                <td>Multi-seat CI runner rights, context-poisoning scanner, PR Markdown tables &amp; printable HTML audit scorecards</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=ragaudit-team">Order $79–$199</a></td>
+              </tr>
+              <tr>
+                <td><strong>LogShrink Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$19</strong> USD</td>
+                <td>Offline template log deduplication, retry folding, pre-LLM secret/PII scrubbing &amp; token savings scorecard, offline <code>LGSH</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/logshrink-pro" target="_blank" rel="noopener noreferrer">Buy $19</a></td>
+              </tr>
+              <tr>
+                <td><strong>LogShrink Pro — Team / Org</strong></td>
+                <td class="mono">5 / 20 seats</td>
+                <td class="mono"><strong>$49 / $129</strong> USD</td>
+                <td>Multi-seat CI &amp; developer rights, 8-model cost delta estimator, compact LLM Markdown digests &amp; zero-error-loss logs</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=logshrink-team">Order $49–$129</a></td>
+              </tr>
+              <tr>
+                <td><strong>SchemaGuard Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$19</strong> USD</td>
+                <td>Offline JSON-Schema validator (122k+/s), 3-provider strict tool linter, 6-pass JSON auto-repairer &amp; HTML scorecard, offline <code>SCHG</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/schemaguard-pro" target="_blank" rel="noopener noreferrer">Buy $19</a></td>
+              </tr>
+              <tr>
+                <td><strong>SchemaGuard Pro — Team / Org</strong></td>
+                <td class="mono">5 / Unlimited</td>
+                <td class="mono"><strong>$49 / $129</strong> USD</td>
+                <td>Multi-seat CI &amp; air-gapped runner rights, OpenAI/Anthropic/Gemini schema lint gates &amp; deterministic audit trails</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=schemaguard-team">Order $49–$129</a></td>
+              </tr>
+              <tr>
+                <td><strong>ContextTrim Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$19</strong> USD</td>
+                <td>Offline AST-aware repo context packer (1.65M+ LOC/s), 0/1 token-budget knapsack, 7-class secret scrubber &amp; HTML scorecard, offline <code>CTXT</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/contexttrim-pro" target="_blank" rel="noopener noreferrer">Buy $19</a></td>
+              </tr>
+              <tr>
+                <td><strong>ContextTrim Pro — Team / Org</strong></td>
+                <td class="mono">5 / Unlimited</td>
+                <td class="mono"><strong>$49 / $129</strong> USD</td>
+                <td>Multi-seat CI &amp; local engineering rights, import-graph centrality ranking, 8-model token savings &amp; air-gapped repo redaction</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=contexttrim-team">Order $49–$129</a></td>
+              </tr>
+              <tr>
+                <td><strong>TraceDiff Pro — Indie</strong></td>
+                <td class="mono">1 seat</td>
+                <td class="mono"><strong>$29</strong> USD</td>
+                <td>Offline agent trajectory &amp; LCS tool-call diff (2.6M+ spans/s), retry-loop detector, allowlist CI gate &amp; HTML scorecard, offline <code>TRDF</code> key</td>
+                <td><a class="btn btn-primary btn-sm" href="https://lllooo165.itch.io/tracediff-pro" target="_blank" rel="noopener noreferrer">Buy $29</a></td>
+              </tr>
+              <tr>
+                <td><strong>TraceDiff Pro — Team / Org</strong></td>
+                <td class="mono">5 / Unlimited</td>
+                <td class="mono"><strong>$69 / $179</strong> USD</td>
+                <td>Multi-seat CI &amp; air-gapped runner rights, OpenTelemetry GenAI span diffing, token/p95 regression caps &amp; 8-model cost deltas</td>
+                <td><a class="btn btn-outline btn-sm" href="support.html?sku=tracediff-team">Order $69–$179</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="delivery">
+      <div class="wrap">
+        <div class="sec-index">04 / Instant Digital Delivery, Support &amp; Refund Guarantee</div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. Instant ZIP + Offline License Key</h3>
+            <p class="muted">Right after payment completes, you receive an instant download link for the pure-Python release archive, SHA-256 checksum manifest, and a digitally signed offline license key (<code>ASHLD</code>, <code>EVALP</code>, <code>TFORGE</code>, <code>AGOPS</code>, <code>PDIFF</code>, <code>MCPB</code>, <code>RAGA</code>, <code>LGSH</code>, <code>SCHG</code>, <code>CTXT</code>, <code>TRDF</code>, or <code>DVTS</code>) that verifies locally with zero phone-home tracking.</p>
+          </div>
+          <div class="card">
+            <h3>2. 1-Command Setup Verification</h3>
+            <p class="muted">Every release pack includes our zero-dependency <code>doctor.py</code> CLI diagnostic script so you can check Python paths, UTF-8 encoding, permissions, and license signatures in under one second, verify keys &amp; ZIP SHA-256 checksums locally at <a href="activate.html">caliperdev.site/activate.html</a>, or reach bilingual support at <a href="support.html">caliperdev.site/support.html</a> / <a href="mailto:support@caliperdev.site">support@caliperdev.site</a>.</p>
+          </div>
+          <div class="card">
+            <h3>3. 14-Day Full Refund Policy</h3>
+            <p class="muted">If a tool does not run as documented or does not fit your engineering workflow, request a full refund within 14 calendar days with no hoops. Read our full <a href="refund.html">14-Day Refund Policy</a>, <a href="terms.html">Terms of Service</a>, and <a href="privacy.html">Privacy Policy</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+        <span>&copy; 2026 CaliperDev (caliperdev.site) · Support: <a style="display:inline;" href="mailto:support@caliperdev.site">support@caliperdev.site</a></span>
+        <span>
+          <a style="display:inline;margin-right:14px;" href="activate.html">Activate &amp; SHA-256</a>
+          <a style="display:inline;margin-right:14px;" href="changelog.html">Changelog</a>
+          <a style="display:inline;margin-right:14px;" href="support.html">Support</a>
+          <a style="display:inline;margin-right:14px;" href="terms.html">Terms</a>
+          <a style="display:inline;margin-right:14px;" href="privacy.html">Privacy</a>
+          <a style="display:inline;" href="refund.html">14-Day Refund Policy</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

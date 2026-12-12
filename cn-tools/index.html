@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="源构工坊免费本地隐私工具箱：论文排版自检、CSV 脏数据体检、ATS 简历诊断、合同风险体检、Offer 税后时薪精算、报销发票核对、证件照防盗水印、AI 与发帖前脱敏打码、2026 年终奖计税避坑器、外包报价单与劳务个税精算器、2026 房贷提前还款测算器、2026 电子发票台账查重核验器、2026 二手数码硬通货差价与验机折价测算器、2026 买房 vs 租房与首付机会成本测算器、2026 社保公积金与退休养老金测算器、2026 自由职业劳务报酬与个体户开票算账器、2026 离职赔偿 N+1/2N 与免税额测算器、2026 电车 vs 油车 5 年养车成本算账器、2026 定期/大额存单阶梯存款测算器、2026 租房押金扣费与水电差价核对器、2026 信用卡分期与消费贷真实 IRR 年化利率照妖镜、2026 装修防增项超支预算与分阶段付款核对器、2026 商转公省息与公积金组合贷测算器、2026 加班费 1.5x/2x/3x 与真实时薪核对器、2026 职工医保住院/门诊报销起付线与实付自费测算器、2026 买房与二手房过户契税增值税个税全套算账器，26 合 1 浏览器离线零上传">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/index.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%235EEAD4'%3E%E6%BA%90%3C/text%3E%3C/svg%3E">
+<title>源构工坊 · 26 合 1 零上传免费本地隐私效率工具中心</title>
+<style>
+  :root { --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569; --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --blue:#1D4ED8; --amber:#B45309; --border:#DDD8CE; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header { background:var(--navy); color:#fff; padding:30px 24px; border-bottom:4px solid var(--teal); }
+  .hdr-in { max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+  header h1 { margin:0 0 6px; font-size:28px; }
+  .pill { background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45); color:#A7F3D0; padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:700; }
+  .wrap { max-width:1240px; margin:0 auto; padding:28px 20px 56px; }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; margin-bottom:26px; }
+  @media (max-width: 680px) { .grid { grid-template-columns:1fr; } }
+  .tool-card {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px; padding:19px;
+    box-shadow:5px 5px 0 var(--navy); display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .tool-card.featured-full {
+    grid-column:1 / -1; background:linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 100%);
+    border-color:var(--teal); box-shadow:6px 6px 0 var(--navy);
+  }
+  .featured-inner {
+    display:grid; grid-template-columns:1.5fr 1fr; gap:18px; align-items:center;
+  }
+  @media (max-width: 760px) { .featured-inner { grid-template-columns:1fr; } }
+  .tag { display:inline-block; background:var(--teal); color:#fff; font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:999px; margin-bottom:10px; }
+  .tag.coral { background:var(--coral); }
+  .tag.blue { background:var(--blue); }
+  .tag.amber { background:var(--amber); }
+  .tag.purple { background:#6D28D9; }
+  .tag.rose { background:#BE123C; }
+  .tag.emerald { background:#047857; }
+  .tag.indigo { background:#4338CA; }
+  .tag.crimson { background:#B91C1C; }
+  .tag.sky { background:#0369A1; }
+  .tag.slate { background:#0F766E; }
+  .tag.bronze { background:#9A3412; }
+  .tag.cyan { background:#0E7490; }
+  .tag.forest { background:#166534; }
+  .tag.navy2 { background:#1E3A5F; }
+  .tag.ochre { background:#A16207; }
+  .tag.maroon { background:#9F1239; }
+  .tag.pine { background:#115E59; }
+  .tag.steel { background:#1E40AF; }
+  .tag.rust { background:#9A3412; }
+  .tag.plum { background:#7E22CE; }
+  .tag.ocean { background:#0369A1; }
+  .tag.jade { background:#0F766E; }
+  .tag.copper { background:#B45309; }
+  .tag.mint { background:#047857; }
+  .tag.cobalt { background:#1D4ED8; }
+  .tool-card h2 { margin:0 0 9px; font-size:17.5px; color:var(--navy); line-height:1.35; }
+  .tool-card p { font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 14px; }
+  .stat-line { font-size:11.5px; color:var(--navy); font-weight:700; background:#FAF9F5; border:1px solid var(--border); border-radius:8px; padding:7px 8px; margin-bottom:14px; }
+  .btn { display:block; background:var(--navy); color:#fff; text-decoration:none; padding:11px 16px; border-radius:8px; font-size:13.5px; font-weight:700; text-align:center; }
+  .cta-banner {
+    background:#fff; border:2px solid var(--teal); border-radius:14px; padding:22px 26px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;
+  }
+  .cta-btn { background:var(--teal); color:#fff; text-decoration:none; padding:11px 20px; border-radius:8px; font-size:14px; font-weight:700; white-space:nowrap; }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:28px; line-height:1.7; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>源构工坊 · 26 合 1 免费本地隐私效率工具中心</h1>
+        <div style="font-size:14px;opacity:.86;">免注册 · 免登录 · 100% 浏览器内存离线计算 · 支持一键导出 900×1200 高清 PNG 分享体检卡 · 隐私数据绝不上传</div>
+      </div>
+      <span class="pill">26 款本地离线工具 · caliperdev.site</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="grid">
+      <article class="tool-card">
+        <div>
+          <span class="tag">GB/T 7713 &amp; 7714</span>
+          <h2>01 / 国标论文排版自检体检器</h2>
+          <p>粘贴论文 Markdown / 摘要 / 参考文献，即时输出 0–100 规范评分与中英文标点、标题跳号、图表断层、漏引文献精确缺陷清单。</p>
+          <div class="stat-line">进阶版：AutoFulfill 57ms 自动修复导出三线表 .docx（¥9.9起）</div>
+        </div>
+        <a class="btn" href="thesis_preflight_free.html">立即免费体检论文 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag coral">FileReader 零上传</span>
+          <h2>02 / CSV 脏数据极速体检器</h2>
+          <p>拖入或粘贴 CSV/TSV，纯本地即时输出重复行、字段缺失热力图、日期/货币污染提示与 IQR 异常值统计审计。</p>
+          <div class="stat-line">进阶版：ExcelForge 0.92秒清洗 10 万行出 BI 看板（¥19.9）</div>
+        </div>
+        <a class="btn" href="csv_doctor_free.html">立即免费体检表格 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag blue">校招 / 社招 ATS</span>
+          <h2>03 / 中英文 ATS 简历诊断</h2>
+          <p>浏览器离线对比目标岗位 JD 与您的简历，即时输出 ATS 匹配评分、缺失高权重技能词标签与 STAR 量化影响力审计。</p>
+          <div class="stat-line">进阶版：Resume-ATS-Forge 18.5ms 生成 3 套 A4 简历（¥19.9）</div>
+        </div>
+        <a class="btn" href="resume_ats_free.html">立即免费诊断简历 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag amber">38 条风险规则 · 非法律意见</span>
+          <h2>04 / 合同风险条款离线体检</h2>
+          <p>针对外包、商业、劳动与租房合同，本地扫描 6 大类常见失衡条款（背靠背付款/背景IP/无限责任/竞业补偿等）并附平衡改写参考。</p>
+          <div class="stat-line">进阶版：支持 Word (.docx) 完整打印批注报告（¥29.9起）</div>
+        </div>
+        <a class="btn" href="contract_check_free.html">立即免费体检合同 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag purple">校招 / 跳槽必算 · PNG 对比卡</span>
+          <h2>05 / Offer 税后总包 &amp; 真实时薪精算器</h2>
+          <p>横向对比最多 3 份 Offer：月薪、月数、年终奖单独/合并计税、RSU 折现、城市双边公积金与每周工时，秒出真实税后时薪与 SVG 对比图。</p>
+          <div class="stat-line">顺手搭配：简历 ATS 提分 + 入职合同 38 条防坑体检（零上传）</div>
+        </div>
+        <a class="btn" href="offer_compare_cn.html">立即精算对比 Offer →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag rose">财务报销自检 · A4 打印封面</span>
+          <h2>06 / 报销单与发票明细核对器</h2>
+          <p>提交报销前本地先过一遍：自动校验税前金额与增值税价税合计（容差 ±¥0.02）、揪出重复发票号、提醒超差标费用，一键出干净 CSV 与带人民币大写的 A4 报销封面。</p>
+          <div class="stat-line">离线算术整理与查重，不联网查验税务局真伪，不构成税务认证</div>
+        </div>
+        <a class="btn" href="invoice_reimburse_cn.html">立即核对报销明细 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag emerald">租房 / 入职防盗 · Canvas</span>
+          <h2>07 / 证件合同离线防盗水印</h2>
+          <p>发身份证或合同扫描件前在本地铺满用途与日期斜向水印，支持租房/背调/业务模板，一键导出高清 PNG/JPG。</p>
+          <div class="stat-line">全程浏览器离线 Canvas 渲染，断网照样用</div>
+        </div>
+        <a class="btn" href="id_watermark_free.html">立即离线加水印 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag indigo">发 AI 前 / 发帖前防泄密</span>
+          <h2>08 / 文本脱敏与截图打码器</h2>
+          <p>发给 AI 前一键屏蔽手机号、身份证、银行卡、邮箱、密钥与公司名（支持可逆还原），发帖前直接框选截图打马赛克。</p>
+          <div class="stat-line">映射表仅留浏览器内存 · 0 字节上传云端</div>
+        </div>
+        <a class="btn" href="privacy_redact_free.html">立即本地脱敏打码 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag crimson">2026 年终奖 · 6 大红区预警</span>
+          <h2>09 / 年终奖计税与盲区避坑器</h2>
+          <p>本地对比全年一次性奖金单独计税与合并计税，自动求解最优拆分点，实时预警「多发 1 元反而少拿几千元」的 6 大跳档红区。</p>
+          <div class="stat-line">纯公开速算扣除表试算 · 导 900×1200 避坑卡</div>
+        </div>
+        <a class="btn" href="year_end_bonus_tax_cn.html">立即精算年终奖税 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag sky">独立开发 / 外包接单 · A4 报价单</span>
+          <h2>10 / 外包报价单与劳务个税精算器</h2>
+          <p>本地试算劳务报酬单次预扣个税（20%/30%/40%）与次年汇算退补税差额，内置 30/40/30 防跑单里程碑、2 轮改稿上限、一键微信报价话术与 A4 正式打印报价单。</p>
+          <div class="stat-line">公开劳务预扣率本地试算 · 一键打印 PDF 报价单</div>
+        </div>
+        <a class="btn" href="freelance_quote_cn.html">立即生成报价单 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag slate">2026 房贷必算 · 缩短年限 vs 减少月供</span>
+          <h2>11 / 2026 房贷提前还款与 LPR 重定价测算器</h2>
+          <p>支持商业贷款、公积金与组合贷，对比等额本息与等额本金、LPR 重定价及一次性/分次提前还款的真实省息与现金流差额，支持 SVG 曲线与 UTF-8 CSV 导出。</p>
+          <div class="stat-line">纯浏览器数学测算 · 结清期末剩余本金校验 ¥0.00</div>
+        </div>
+        <a class="btn" href="mortgage_prepay_cn.html">立即测算提前还贷 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag bronze">财务月结 · 20 位数电票 + 12+8 查重</span>
+          <h2>12 / 2026 电子发票台账纯本地查重与税额核验</h2>
+          <p>本地直读 CSV/TSV 发票台账，双格式精准揪出重复报销发票、校核 ±¥0.02 税额与价税合计误差、提醒缺失销方税号，自动按税率汇总并生成人民币大写与去重干净台账。</p>
+          <div class="stat-line">0 字节上传财务明细 · 一键导出 UTF-8 去重干净 CSV</div>
+        </div>
+        <a class="btn" href="invoice_dedup_audit_cn.html">立即本地查重核验 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag cyan">闲鱼 / 好价差价 · 8 步验机清单</span>
+          <h2>13 / 2026 二手数码硬通货差价与验机折价测算器</h2>
+          <p>覆盖 Mac mini M4、RTX 显卡、绿联/群晖 NAS、iPad/Switch、索尼微单，精确扣减 0.6% 平台费、顺丰保价运费、验机缓冲与成色折价，自动求安全收购天花板并生成防「到手刀」闲鱼文案。</p>
+          <div class="stat-line">双约束安全天花板（净利 ≥ ¥150 且折扣 ≥ 15%）· 支持 900×1200 PNG 测算卡</div>
+        </div>
+        <a class="btn" href="electronics_flip_cn.html">立即精算数码差价与验机 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag forest">2026 置业必算 · 首付机会成本</span>
+          <h2>14 / 2026 买房 vs 租房与首付机会成本测算器</h2>
+          <p>逐月对称现金流模拟：对比首付、契税中介、房贷月供、物业维护与房价涨幅，对照租房+首付复利理财净资产曲线，自动求解买房反超平衡年，支持 5/10/20/30 年切换与 UTF-8 CSV 导出。</p>
+          <div class="stat-line">纯浏览器数学情景模拟 · 联动房贷提前还款测算器与 900×1200 报告卡</div>
+        </div>
+        <a class="btn" href="rent_vs_buy_cn.html">立即对比买房 vs 租房 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag navy2">五险一金 · 退休养老金公式</span>
+          <h2>15 / 2026 社保公积金与退休养老金测算器</h2>
+          <p>一键明细拆分个人与企业五险一金月缴额与双边公积金入账，严格按国发 38 号基础养老金 + 个人账户养老金（139/170/101 计发月数）测算退休月领，内置杭州/上海/成都预设与 CSV/PNG 导出。</p>
+          <div class="stat-line">纯本地公式模拟 · 0 字节上传薪资参保数据</div>
+        </div>
+        <a class="btn" href="social_pension_cn.html">立即测算社保与养老金 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag ochre">副业接单 · 汇算退补税对比</span>
+          <h2>16 / 2026 自由职业劳务报酬与个体户开票算账器</h2>
+          <p>精确对比劳务报酬单笔预扣（20%/30%/40%）、次年 7 级年度综合所得汇算清缴退补税，以及个体户小规模季度 30 万免征增值税参考成本，内置三档预设、SVG 对比图与 CSV/PNG 导出。</p>
+          <div class="stat-line">一键算出次年退税/补税额 · 三路径净到手对比</div>
+        </div>
+        <a class="btn" href="freelance_tax_cn.html">立即算清自由职业税负 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag maroon">劳动合同法 · 3 倍社平双封顶</span>
+          <h2>17 / 2026 离职赔偿 N / N+1 / 2N 与免税额测算器</h2>
+          <p>严格按劳动合同法第 47/87 条与财税 164 号计算工龄系数 N、高薪 3 倍社平双封顶（基数封顶 + 12 年上限）、代通知金 +1、未休年假 200% 折算及 3 倍社平免税额超额计税后的真实到手净额。</p>
+          <div class="stat-line">纯本地公式模拟 · 0 字节上传薪资与劳动数据</div>
+        </div>
+        <a class="btn" href="severance_n1_cn.html">立即测算离职赔偿 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag pine">2026 购车必算 · 盈亏平衡里程</span>
+          <h2>18 / 2026 电车 vs 油车全周期养车成本与折旧算账器</h2>
+          <p>计入 2026 新能源购置税减半征收上限（¥15,000 减税帽）、家充/快充混合电价 vs 油费、保险保养与残值折旧，自动求解年度盈亏平衡里程并支持 3–10 年堆叠对比图与 CSV/PNG 导出。</p>
+          <div class="stat-line">一键求年度平衡里程 · 覆盖购置税/能耗/保费/残值折旧</div>
+        </div>
+        <a class="btn" href="ev_vs_ice_cn.html">立即对比电车 vs 油车 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag steel">稳健储蓄 · 阶梯防罚息</span>
+          <h2>19 / 2026 定期 / 大额存单阶梯存款利息测算器</h2>
+          <p>对比 3 年单笔整存、1/2/3 年阶梯存款法与 12 存单月度滚动法的满期累计收益，量化中途急用时的活期罚息保护差额与单行 50 万存款保险分散提示，支持 SVG 图表与 CSV/PNG 导出。</p>
+          <div class="stat-line">3/6/9 年滚存对比 · 量化提前支取活期罚息保护</div>
+        </div>
+        <a class="btn" href="deposit_ladder_cn.html">立即测算阶梯存款 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag rust">租房防坑 · 8 步录视频清单</span>
+          <h2>20 / 2026 租房押金扣费与水电差价核对算账器</h2>
+          <p>计算押一付三资金占用成本与城中村/商水商电年度隐性多付差价，退租时一键剔除正常自然折旧溢价精算应退押金，内置 8 步入住退租防坑录视频勾选清单与 A4 打印核对单。</p>
+          <div class="stat-line">揪出高价水电刺客 · 精算应退押金 + 8 步留证清单</div>
+        </div>
+        <a class="btn" href="lease_audit_cn.html">立即核对租房押金 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag plum">借贷照妖镜 · IRR 真实年化</span>
+          <h2>21 / 2026 信用卡分期与消费贷真实 IRR 年化利率照妖镜</h2>
+          <p>用精准月度 IRR 现金流方程还原信用卡分期、车贷等本等息及砍头息手续费背后的真实单利 APR 与复利 EAR，自动对比 15.4% 民间借贷司法保护红线并输出 3 种还款方式差额。</p>
+          <div class="stat-line">一键戳穿 0.5% 月息假象 · 支持 SVG 对比图与 CSV/PNG 导出</div>
+        </div>
+        <a class="btn" href="loan_irr_truth_cn.html">立即还原真实年化 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag ocean">装修防增项 · 30/30/30/10 付款</span>
+          <h2>22 / 2026 装修防增项超支预算与分阶段付款核对器</h2>
+          <p>把装修总预算精准拆进硬装、主材、全屋定制、家电软装、10%–15% 防增项备用金与设计监理六大账户，同步生成 30/30/30/10 验收节点付款表、5% 闭口增项红线与 8 项合同避坑清单。</p>
+          <div class="stat-line">六大科目自动配平 · 4 节点防跑路付款表 + 8 项合同自查</div>
+        </div>
+        <a class="btn" href="renovation_budget_cn.html">立即拆算装修预算 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag jade">2026 房贷省息 · 商转公回本周期</span>
+          <h2>23 / 2026 商转公省息与公积金组合贷纯本地测算器</h2>
+          <p>精确对比纯商贷与全额商转公、公积金组合贷（等额本息与等额本金双口径），一键算出月供降幅、总省息、扣减过桥垫资担保费后的净省息与精确回本周期（月）。</p>
+          <div class="stat-line">内置杭州/上海/二线预设 · 支持 SVG 省息图与 CSV/PNG 导出</div>
+        </div>
+        <a class="btn" href="provident_loan_cn.html">立即测算商转公省息 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag copper">劳动法第 44 条 · 21.75 天/174h</span>
+          <h2>24 / 2026 加班费 1.5x / 2x / 3x 与真实时薪核对器</h2>
+          <p>严格按劳动法 21.75 天与 174 小时法定折算口径计算工作日 1.5 倍、周末 2 倍（可扣减等效补休）及法定假日 3 倍应付总额，直观还原真实时薪稀释度与年度欠薪差额。</p>
+          <div class="stat-line">明晰 1.5x/3.0x 不可调休红线 · 支持 SVG 图与 CSV/PNG 导出</div>
+        </div>
+        <a class="btn" href="overtime_audit_cn.html">立即核对加班费与时薪 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag mint">职工医保 · 起付线与大病二次报销</span>
+          <h2>25 / 2026 职工医保住院/门诊报销与实付自费测算器</h2>
+          <p>按甲类 100%、乙类先行自付、丙类全自费拆解医疗账单，扣除起付线并在年度封顶线内计算基本统筹报销与大病医保二次报销，精确还原个人掏钱总额与真实综合报销率。</p>
+          <div class="stat-line">内置三级手术/二级住院/门诊预设 · 支持 SVG 资金图与 CSV/PNG</div>
+        </div>
+        <a class="btn" href="medical_reimburse_cn.html">立即测算医保报销 →</a>
+      </article>
+
+      <article class="tool-card">
+        <div>
+          <span class="tag cobalt">2026 140㎡ 契税新政 · 满二满五</span>
+          <h2>26 / 2026 买房/二手房过户契税、增值税与个税算账器</h2>
+          <p>严格按 2026 住房契税 140㎡ 分界新政（首套/二套 1% 起）、二手房满二年免征 5.3% 增值税、满五唯一免征个税与核定 1% vs 差额 20% 对照，一键拆清买卖双方全套税费。</p>
+          <div class="stat-line">精确算清满二满五省税额 · 支持 SVG 税费图与 CSV/PNG 导出</div>
+        </div>
+        <a class="btn" href="house_transfer_tax_cn.html">立即算清过户税费 →</a>
+      </article>
+    </section>
+
+    <section class="cta-banner">
+      <div>
+        <h3 style="margin:0 0 6px;font-size:17px;color:var(--navy);">需要 24 小时全自动一键成品交付，或 105 款商业源码 + 绿联 NAS 私有部署？</h3>
+        <div style="font-size:13.5px;color:var(--muted);">访问源构工坊爱发电主页（¥19.9–¥29.9 单次交付 / ¥49 极客包 / ¥99 情报月卡 / ¥199 全栈包 / ¥299 VIP 年卡 / ¥499–¥999 企业离线版）</div>
+      </div>
+      <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电立即解锁 →</a>
+    </section>
+
+    <footer>
+      源构工坊 × QuantForge（官方域名：<strong>https://caliperdev.site/cn-tools/index.html</strong>）· 全部 26 款免费工具支持另存为单 HTML 断网永久使用 · 访问爱发电/闲鱼请保持国内直连<br>
+      * 合同体检说明：本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。<br>
+      * 报销核对说明：仅作本地离线表格整理与算术查重，不联网查验税务局发票真伪，不构成税务认证或法定财务凭证。<br>
+      * 年终奖试算说明：本工具依据公开个税速算扣除表做本地试算，不构成正式税务筹划或申报意见，实际扣缴以自然人电子税务局 / 个税 App 为准。<br>
+      * 外包报价与劳务试算说明：本工具仅按公开劳务报酬预扣率与常见外包排期模板做本地试算与文档排版，不构成正式税务或法律意见；大额签约与纳税申报请以自然人电子税务局及专业律师为准。<br>
+      * 房贷测算说明：本工具仅在浏览器本地执行纯数学测算，不上传任何财务数据；实际月供、罚息及违约金规则以放款银行借款合同及官方手机银行测算结果为准，不构成财务或信贷建议。<br>
+      * 电子发票台账核验说明：本工具仅在浏览器本地执行发票号码查重与算术核验，不上传任何票据数据，不替代国家税务总局全国增值税发票查验平台的真伪查验，具体入账与抵扣请以主管财务及税务机关规定为准。<br>
+      * 二手数码差价测算说明：本工具仅在浏览器本地执行二手数码价差与费用测算，不上传任何交易数据，不构成投资或商品估价保证；实际成交价以平台实时行情与实机成色为准。<br>
+      * 买房 vs 租房测算说明：本工具仅在浏览器本地执行数学复利与现金流情景模拟，不上传任何家庭财务数据，不构成房产交易或投资建议；实际房价波动、税费政策及理财收益具有不确定性，请审慎决策。<br>
+      * 社保公积金与养老金测算说明：本工具仅在浏览器本地执行社保公积金与养老金数学公式模拟，不上传任何薪资与个人参保数据，不构成社保经办机构核算承诺；各地缴费基数上下限、缴费比例、记账利率及社平工资以当地人社局与公积金中心最新公告为准。<br>
+      * 自由职业与个体户算税说明：本工具仅在浏览器本地按公开个人所得税法及小规模纳税人税收政策口径进行数学测算，不上传任何收入与开票数据，不构成正式税务筹划或涉税鉴证意见；实际预扣预缴、年度汇算清缴与小规模免税政策执行请以国家税务总局及个人所得税 App 核算为准。<br>
+      * 离职赔偿测算说明：本工具仅在浏览器本地按《中华人民共和国劳动合同法》及财税〔2018〕164号公开口径进行数学测算，不上传任何薪资与劳动关系数据，不构成正式法律意见或仲裁结论；实际赔偿基数、当地社平口径及纳税申报请以当地人社仲裁机构、税务机关及执业律师意见为准。<br>
+      * 电车 vs 油车养车算账说明：本工具仅在浏览器本地执行电车与油车全周期养车成本数学测算，不上传任何购车与财务数据，不构成购车推荐或二手车保值承诺；实际车价、2026购置税减免政策、电价油价、保费及残值率请以税务机关、保险公司与当地行情为准。<br>
+      * 阶梯存款测算说明：本工具仅在浏览器本地执行银行定期存款与大额存单利息数学测算，不上传任何家庭储蓄数据，不构成存款产品推荐或银行挂牌利率承诺；实际执行利率、提前支取计息规则及存款保险限额请以各商业银行最新官方公告为准。<br>
+      * 租房押金与水电核对说明：本工具仅在浏览器本地执行租房押金、水电差价与退租结算数学核对，不上传任何租约与账单数据，不构成正式法律意见或物业计费仲裁结论；具体民水民电标准、房屋正常损耗界定及押金退还争议请以当地发改委水电价公告、租赁合同及住建部门调解为准。<br>
+      * 真实 IRR 年化利率还原说明：本工具仅在浏览器本地执行现金流内部收益率（IRR）数学还原测算，不上传任何借贷与财务数据，不构成信贷产品推荐或金融司法裁决依据；具体贷款合同利率、违约金及民间借贷利率司法保护上限（LPR 4倍动态参考）请以中国人民银行与最高人民法院最新公告为准。<br>
+      * 装修预算与分阶段付款核对说明：本工具仅在浏览器本地执行家庭装修预算拆分与节点付款比例数学测算，不上传任何户型与报价单数据，不构成装饰公司工程报价或施工质量保证；具体材料单价、增项变更协议及施工验收标准请以书面装修合同及国家住宅装饰装修工程施工规范为准。<br>
+      * 商转公与公积金组合贷测算说明：本工具仅在浏览器本地执行商业房贷与公积金贷款（含商转公与组合贷）的纯数学利息及回本周期测算，不上传任何房产与贷款数据，不构成信贷审批承诺或财务建议；各地公积金最高贷款额度、首套/二套利率及商转公办理条件、过桥垫资费用请以当地住房公积金管理中心及放款银行最新公告为准。<br>
+      * 加班费与真实时薪核对说明：本工具仅在浏览器本地按《中华人民共和国劳动法》第四十四条及原劳动部 21.75 天/月（174 小时/月）公开折算口径执行加班费与时薪数学核对，不上传任何考勤与薪资数据，不构成正式法律意见或劳动仲裁裁决结论；各地加班基数约定、综合计算工时制/不定时工作制审批及调休规则请以书面劳动合同、当地人社部门及执业律师意见为准。<br>
+      * 职工医保报销测算说明：本工具仅在浏览器本地按公开职工基本医疗保险与大病保险报销规则做数学费用模拟，不上传任何就医与账单数据，不构成医保经办机构结算承诺或诊疗建议；各地医保目录甲乙丙分类、起付标准、分段报销比例及年度封顶线请以参保地医疗保障局最新政策及医院医保结算单为准。<br>
+      * 房产过户税费算账说明：本工具仅在浏览器本地按公开 2026 住房交易契税新政（140㎡ 分界）、二手房增值税满二免征及个人所得税满五唯一政策口径执行税费数学测算，不上传任何房产与交易数据，不构成税务机关核税结论或房产交易建议；实际计税核定价、各地非普宅衔接细则及中介费率请以不动产登记中心与主管税务机关核算为准。
+    </footer>
+  </div>
+</body>
+</html>

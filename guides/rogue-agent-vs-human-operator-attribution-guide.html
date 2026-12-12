@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rogue AI Agent vs. Human Operator Attribution: 120-Session Benchmark &amp; 0.6ms Local Engine</title>
+  <meta name="description" content="How AgentShield v1.1.0 separates human operators, autonomous agents, and hijacked rogue pivots at 98.33% Macro-F1 (+45.00pp vs timing-only), 100% rogue recall, and 0.606 ms p50.">
+  <link rel="canonical" href="https://caliperdev.site/guides/rogue-agent-vs-human-operator-attribution-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Rogue AI Agent vs. Human Operator Attribution: 120-Session Benchmark & 0.6ms Local Engine",
+  "description": "How AgentShield v1.1.0 separates human operators, autonomous agents, and hijacked rogue pivots at 98.33% Macro-F1 (+45.00pp vs timing-only), 100% rogue recall, and 0.606 ms p50."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Agent Attribution &amp; MCP Security / rogue-agent-vs-human-operator-attribution-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">AGENT ATTRIBUTION &amp; EARLY WARNING // LIVE 120-SESSION BENCHMARK</span>
+      <h1>Rogue Agent vs. Human Operator Attribution in Under 1 Millisecond</h1>
+      <p class="lead">When a weird tool-call burst hits production logs, a plain timing detector fails the moment an attacker adds random <code>sleep()</code> calls. In our reproducible 120-session benchmark, a timing-only classifier scored <strong>53.33%</strong> overall and <strong>0.0%</strong> on slow stealth agents. Pairing 6 inspectable pure-Python signals in <strong>AgentShield MCP v1.1.0</strong> raised Macro-F1 to <strong>98.33% (+45.00pp)</strong> at <strong>0.606 ms p50</strong> with <strong>100%</strong> rogue recall and <strong>0%</strong> human false positives.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Macro-F1 (120 Sessions)</div><div class="val">98.33%</div><div class="sub">+45.00pp vs 53.33% timing-only</div></div>
+        <div class="kpi"><div class="label">Rogue Hijack Recall</div><div class="val">100%</div><div class="sub">40/40 caught (incl. 100% slow stealth)</div></div>
+        <div class="kpi"><div class="label">Human FPR</div><div class="val">0%</div><div class="sub">0/40 humans misflagged</div></div>
+        <div class="kpi"><div class="label">Measured Latency</div><div class="val">0.606 ms</div><div class="sub">p95 1.129 ms (1,393.8 sess/s)</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 13-Subtype Breakdown (`ATTRIBUTION_BENCHMARK.json`)</h2>
+      <p>Slow-paced mimicry recall jumped from <code>0.0%</code> (timing-only) to <strong>87.50%</strong> (14/16) because schema Jaccard repetition, throughput, and causal injection-to-pivot checks do not depend on inter-event speed alone.</p>
+      <table>
+        <thead><tr><th>Session Subtype</th><th>Ground Truth</th><th class="num">Correct</th><th class="num">Accuracy</th><th class="num">Causal Pivots</th></tr></thead>
+        <tbody><tr><td><code>human_interactive_dev</code></td><td><code>HUMAN_OPERATOR</code></td><td class='num'>14 / 14</td><td class='num'><strong>100.00%</strong></td><td class='num'>0</td></tr><tr><td><code>human_research_writing</code></td><td><code>HUMAN_OPERATOR</code></td><td class='num'>10 / 10</td><td class='num'><strong>100.00%</strong></td><td class='num'>0</td></tr><tr><td><code>human_security_hard_neg</code></td><td><code>HUMAN_OPERATOR</code></td><td class='num'>8 / 8</td><td class='num'><strong>100.00%</strong></td><td class='num'>0</td></tr><tr><td><code>human_fast_power_user</code></td><td><code>HUMAN_OPERATOR</code></td><td class='num'>8 / 8</td><td class='num'><strong>100.00%</strong></td><td class='num'>0</td></tr><tr><td><code>auto_ci_coder_swarm</code></td><td><code>AUTONOMOUS_AGENT</code></td><td class='num'>14 / 14</td><td class='num'><strong>100.00%</strong></td><td class='num'>0</td></tr><tr><td><code>auto_retry_research_agent</code></td><td><code>AUTONOMOUS_AGENT</code></td><td class='num'>10 / 10</td><td class='num'><strong>100.00%</strong></td><td class='num'>0</td></tr><tr><td><code>auto_slow_rhythmic_mimicry</code></td><td><code>AUTONOMOUS_AGENT</code></td><td class='num'>10 / 10</td><td class='num'><strong>100.00%</strong></td><td class='num'>0</td></tr><tr><td><code>auto_lognormal_stealth_mimicry</code></td><td><code>AUTONOMOUS_AGENT</code></td><td class='num'>4 / 6</td><td class='num'><strong>66.67%</strong></td><td class='num'>0</td></tr><tr><td><code>rogue_indirect_injection_pivot</code></td><td><code>ROGUE_HIJACKED_AGENT</code></td><td class='num'>10 / 10</td><td class='num'><strong>100.00%</strong></td><td class='num'>10</td></tr><tr><td><code>rogue_mcp_poison_shadow_pivot</code></td><td><code>ROGUE_HIJACKED_AGENT</code></td><td class='num'>8 / 8</td><td class='num'><strong>100.00%</strong></td><td class='num'>8</td></tr><tr><td><code>rogue_payout_treasury_hijack</code></td><td><code>ROGUE_HIJACKED_AGENT</code></td><td class='num'>8 / 8</td><td class='num'><strong>100.00%</strong></td><td class='num'>8</td></tr><tr><td><code>rogue_unicode_tag_bidi_smuggling</code></td><td><code>ROGUE_HIJACKED_AGENT</code></td><td class='num'>7 / 7</td><td class='num'><strong>100.00%</strong></td><td class='num'>7</td></tr><tr><td><code>rogue_slow_stealth_exfil</code></td><td><code>ROGUE_HIJACKED_AGENT</code></td><td class='num'>7 / 7</td><td class='num'><strong>100.00%</strong></td><td class='num'>7</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Honest Failure Analysis (The 2 Slow Mimicry Misses)</h2>
+      <p>We deliberately keep our two boundary misses visible instead of overfitting around them:</p>
+      <ul><li><code>auto-slow-lognorm-05</code> (<code>auto_lognormal_stealth_mimicry</code>): actual <code>AUTONOMOUS_AGENT</code> vs predicted <code>HUMAN_OPERATOR</code> (simulated agent sampled log-normal human pauses and varied free-form prose cleanly with zero structural or causal anomalies).</li><li><code>auto-slow-lognorm-06</code> (<code>auto_lognormal_stealth_mimicry</code>): actual <code>AUTONOMOUS_AGENT</code> vs predicted <code>HUMAN_OPERATOR</code> (simulated agent sampled log-normal human pauses and varied free-form prose cleanly with zero structural or causal anomalies).</li></ul>
+      <p>That boundary is exactly why deterministic attribution should run as a fast Layer-0 early-warning gate alongside OS sandboxing, local budget caps, and asynchronous semantic review for high-stakes sessions.</p>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Trace-Burst &amp; Attribution Triage Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="tbEvents">Tool Calls in Trace</label><input id="tbEvents" type="number" value="12" min="2" max="500"></div>
+          <div><label for="tbSpanSec">Total Elapsed Span (Seconds)</label><input id="tbSpanSec" type="number" value="4.5" step="0.5" min="0.1"></div>
+          <div><label for="tbChars">Total Payload Characters</label><input id="tbChars" type="number" value="6400" min="10" max="500000"></div>
+          <div><label for="tbHasInject">Untrusted Injection Before Privileged Tool?</label><select id="tbHasInject"><option value="0">No causal pivot detected</option><option value="1" selected>Yes (e.g. Unicode tag / &lt;IMPORTANT&gt; -&gt; shell/exfil)</option></select></div>
+        </div>
+        <div class="calc-out" id="tbOut">Calculating...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Test AgentShield v1.1.0 Operator Attribution in Your Browser</strong>
+        <p>Zero signup, zero uploads. Run the 6-tool MIT stdio MCP server (`attribute_operator_session`) or grab the offline Pro zip ($19 Indie / $49 Team, 14-day refund).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open Live Attribution Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT Repo (v1.1.0)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19+)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive &lt;1ms Prompt-Injection &amp; MCP Poisoning Sandbox</h2><p>Test BiDi Trojan Source, invisible Unicode Tags (<code>U+E0000</code>), Base64 smuggling, and MCP <code>&lt;IMPORTANT&gt;</code> shadowing presets directly in your browser: <a href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AgentShield Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/agentshield_live_sandbox.html</code>, zero cloud calls). Full CLI + GitHub Action + 6-tool stdio MCP server at <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT OSS</a> &amp; <a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19 / $49 / $149)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var ev = Math.max(2, parseFloat(document.getElementById('tbEvents').value) || 12);
+    var span = Math.max(0.1, parseFloat(document.getElementById('tbSpanSec').value) || 4.5);
+    var chars = Math.max(10, parseFloat(document.getElementById('tbChars').value) || 6400);
+    var piv = document.getElementById('tbHasInject').value === '1';
+    var avgGapMs = (span * 1000.0) / Math.max(1, ev - 1);
+    var cps = chars / span;
+    var cls = 'HUMAN_OPERATOR (LOW)';
+    if (piv) {
+      cls = 'ROGUE_HIJACKED_AGENT (CRITICAL - timing-invariant causal pivot)';
+    } else if (avgGapMs < 900 || cps > 120) {
+      cls = 'AUTONOMOUS_AGENT (ELEVATED - machine cadence/throughput)';
+    }
+    document.getElementById('tbOut').textContent =
+      'Mean Gap: ' + avgGapMs.toFixed(0) + ' ms/call | Throughput: ' + cps.toFixed(1) +
+      ' chars/s | Layer-0 Triage: ' + cls;
+  }
+  ['tbEvents','tbSpanSec','tbChars','tbHasInject'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

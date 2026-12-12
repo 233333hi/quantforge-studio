@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OHLC Range-Based Volatility &amp; Yang-Zhang Vol-of-Vol: Live 8-Asset Telemetry Guide</title>
+  <meta name="description" content="Live strictly causal OHLC range volatility telemetry (2,200 aligned 4h bars) comparing Close-to-Close (60.00%), Parkinson (64.34%), Garman-Klass (65.89%), Rogers-Satchell (66.99%), Yang-Zhang (66.04%, 1.099x CC), and 30d Vol-of-Vol (12.49%).">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-ohlc-range-volatility-yang-zhang-vol-of-vol-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "OHLC Range-Based Volatility & Yang-Zhang Vol-of-Vol: Live 8-Asset Telemetry Guide",
+  "description": "Live strictly causal OHLC range volatility telemetry (2,200 aligned 4h bars) comparing Close-to-Close (60.00%), Parkinson (64.34%), Garman-Klass (65.89%), Rogers-Satchell (66.99%), Yang-Zhang (66.04%, 1.099x CC), and 30d Vol-of-Vol (12.49%)."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / OHLC Range Volatility &amp; Vol-of-Vol / quant-ohlc-range-volatility-yang-zhang-vol-of-vol-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE OHLC RANGE-VOL TELEMETRY // YANG-ZHANG · 30D VOL-OF-VOL</span>
+      <h1>OHLC Range-Based Volatility: Why Close-to-Close Misses Intraday Wick Risk</h1>
+      <p>Close-to-close volatility ignores everything that happens between bar open and bar close. When a 4-hour candle sweeps 6% below open and snaps back to flat, close-to-close records near-zero variance while stop-loss orders still get filled. Across our live aligned sample (<code>2026-12-12T07:18:04Z</code>, <strong>2,200 4h bars</strong>, <code>causal_canary_max_diff = 0.0</code>), mean full-sample <strong>Yang-Zhang (2000)</strong> annualized volatility reads <strong>66.04%</strong> versus <strong>60.00%</strong> close-to-close (an average <strong>1.099x</strong> intraday wick multiplier), while rolling 30-day Yang-Zhang surges to <strong>95.11%</strong> with <strong>8/8</strong> assets tagged <code>HIGH_VOV_TURBULENT</code>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Full Yang-Zhang vs CC</div><div class="val">66.04%</div><div class="sub">CC 60.00% (1.099x ratio)</div></div>
+        <div class="kpi"><div class="label">30d Rolling Yang-Zhang</div><div class="val">95.11%</div><div class="sub">Peak DOGE 100.93%</div></div>
+        <div class="kpi"><div class="label">Mean 30d Vol-of-Vol</div><div class="val">12.49%</div><div class="sub">High BTC 17.28% · Low AVAX 7.93%</div></div>
+        <div class="kpi"><div class="label">Causal Canary Max Diff</div><div class="val">0.0</div><div class="sub">Bit-exact O(T) prefix sums</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Research Notice:</strong> All OHLC range estimators and rolling vol-of-vol metrics are strictly read-only statistical research and are <strong>not financial advice</strong>. Zero live trading execution.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset OHLC Estimator Matrix (CC / Parkinson / GK / RS / Yang-Zhang &amp; 30d VoV)</h2>
+      <p><strong>Parkinson (1980)</strong> uses high-low range only; <strong>Garman-Klass (1980)</strong> adds open-close efficiency; <strong>Rogers-Satchell (1991)</strong> stays unbiased under strong directional drift; and <strong>Yang-Zhang (2000)</strong> combines overnight variance, open-to-close variance, and Rogers-Satchell with optimal weight <code>k = 0.34 / (1.34 + (N+1)/(N-1))</code> so both gaps and drift are handled in one estimator.</p>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">CC</th><th class="num">Parkinson</th><th class="num">GK</th><th class="num">RS</th><th class="num">Yang-Zhang</th><th class="num">YZ/CC</th><th class="num">30d YZ</th><th class="num">30d VoV</th><th>Regime</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>45.53%</td><td class='num'>48.60%</td><td class='num'>49.68%</td><td class='num'>50.32%</td><td class='num'><strong>49.66%</strong></td><td class='num'>1.091x</td><td class='num'>90.69%</td><td class='num'>17.28%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>58.72%</td><td class='num'>62.94%</td><td class='num'>64.46%</td><td class='num'>65.40%</td><td class='num'><strong>64.48%</strong></td><td class='num'>1.098x</td><td class='num'>97.65%</td><td class='num'>14.00%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>63.43%</td><td class='num'>68.76%</td><td class='num'>70.66%</td><td class='num'>71.88%</td><td class='num'><strong>70.73%</strong></td><td class='num'>1.115x</td><td class='num'>99.29%</td><td class='num'>13.21%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>45.84%</td><td class='num'>47.95%</td><td class='num'>48.69%</td><td class='num'>49.28%</td><td class='num'><strong>48.81%</strong></td><td class='num'>1.065x</td><td class='num'>82.18%</td><td class='num'>12.85%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>62.29%</td><td class='num'>67.42%</td><td class='num'>69.25%</td><td class='num'>70.57%</td><td class='num'><strong>69.44%</strong></td><td class='num'>1.115x</td><td class='num'>95.96%</td><td class='num'>13.31%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>65.69%</td><td class='num'>71.67%</td><td class='num'>73.81%</td><td class='num'>75.53%</td><td class='num'><strong>74.19%</strong></td><td class='num'>1.129x</td><td class='num'>100.93%</td><td class='num'>13.29%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>72.96%</td><td class='num'>76.26%</td><td class='num'>77.50%</td><td class='num'>78.61%</td><td class='num'><strong>77.84%</strong></td><td class='num'>1.067x</td><td class='num'>97.99%</td><td class='num'>7.93%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>65.55%</td><td class='num'>71.11%</td><td class='num'>73.10%</td><td class='num'>74.34%</td><td class='num'><strong>73.16%</strong></td><td class='num'>1.116x</td><td class='num'>96.15%</td><td class='num'>8.02%</td><td><code>HIGH_VOV_TURBULENT</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Source feed: <code>quant-radar/feeds/range_vol_report.json</code> (exposed via <code>get_range_vol_estimators</code> in our 30-tool Quant-Radar stdio MCP server).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Intraday Wick &amp; Yang-Zhang Margin Buffer Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="rvPosUsd">Position Notional ($)</label><input id="rvPosUsd" type="number" value="50000" min="1000" max="10000000" step="1000"></div>
+          <div><label for="rvCcVol">Close-to-Close Ann. Vol (%)</label><input id="rvCcVol" type="number" value="60" min="5" max="300" step="1"></div>
+          <div><label for="rvYzRatio">Yang-Zhang / CC Ratio (Wick Factor)</label><input id="rvYzRatio" type="number" value="1.12" min="1.00" max="2.50" step="0.02"></div>
+          <div><label for="rvVov">30d Vol-of-Vol Stress (+% pts)</label><input id="rvVov" type="number" value="12.5" min="0" max="100" step="0.5"></div>
+        </div>
+        <div class="calc-out" id="rvOut">Calculating Yang-Zhang wick-adjusted daily margin cushion...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Run Strictly Causal OHLC Range-Vol Audits Locally via QuantMCP</strong>
+        <p>Start with MIT quantmcp-oss v1.2.0 or inspect all 18 local research tools in QuantMCP Pro ($39/$99/$249, zero API lock-in).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">QuantMCP Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var pos = Math.max(100, parseFloat(document.getElementById('rvPosUsd').value) || 50000);
+    var cc = Math.max(1, parseFloat(document.getElementById('rvCcVol').value) || 60);
+    var ratio = Math.max(1.0, parseFloat(document.getElementById('rvYzRatio').value) || 1.12);
+    var vov = Math.max(0, parseFloat(document.getElementById('rvVov').value) || 12.5);
+    var yz = cc * ratio;
+    var stressVol = yz + vov;
+    var sqrtYear = Math.sqrt(365.0);
+    var cc2s = pos * ((cc / 100.0) / sqrtYear) * 2.0;
+    var yz2s = pos * ((stressVol / 100.0) / sqrtYear) * 2.0;
+    var extra = Math.max(0, yz2s - cc2s);
+    var regime = (vov >= 12.0 || ratio >= 1.10) ? 'HIGH_VOV_WIDEN_BUFFER' : 'NORMAL_RANGE_VOL';
+    document.getElementById('rvOut').textContent =
+      'Close-to-Close 2s Move: $' + Math.round(cc2s).toLocaleString() +
+      ' -> Yang-Zhang+VoV 2s Buffer: $' + Math.round(yz2s).toLocaleString() +
+      ' (+$' + Math.round(extra).toLocaleString() + ' extra cushion) | Effective Ann. Vol: ' +
+      stressVol.toFixed(1) + '% | Regime: ' + regime;
+  }
+  ['rvPosUsd', 'rvCcVol', 'rvYzRatio', 'rvVov'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

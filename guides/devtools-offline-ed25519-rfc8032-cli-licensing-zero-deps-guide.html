@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline RFC 8032 Ed25519 CLI License Verification in Pure Python Stdlib (Zero Deps)</title>
+  <meta name="description" content="Ship air-gapped enterprise Python CLIs with zero-dependency RFC 8032 Ed25519 public-key license verification: no phone-home HTTP servers, no C compiler wheels, sub-millisecond startup, and zero telemetry.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-offline-ed25519-rfc8032-cli-licensing-zero-deps-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Offline RFC 8032 Ed25519 CLI License Verification in Pure Python Stdlib (Zero Deps)",
+  "description": "Ship air-gapped enterprise Python CLIs with zero-dependency RFC 8032 Ed25519 public-key license verification: no phone-home HTTP servers, no C compiler wheels, sub-millisecond startup, and zero telemetry.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // OFFLINE ED25519 LICENSING</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Offline RFC 8032 Ed25519 Licensing / devtools-offline-ed25519-rfc8032-cli-licensing-zero-deps-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // PURE-STDLIB RFC 8032 ED25519 LICENSING</span>
+      <h1>Offline RFC 8032 Ed25519 CLI License Verification with Zero Dependencies</h1>
+      <p>Enterprise security teams routinely run developer CLIs inside air-gapped CI runners behind strict outbound firewalls. Any tool that phones home to an activation API breaks builds on day one and creates unnecessary procurement friction. Implementing RFC 8032 Ed25519 public-key signature verification directly in pure standard-library Python lets your CLI embed a 32-byte public verifying key, validate signed tier payloads in milliseconds, and ship zero compiled native wheels or outbound network calls.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Third-Party Wheels</div><div class="val">0 Packages</div><div class="sub">Pure Python stdlib hashlib + big ints</div></div>
+        <div class="kpi"><div class="label">Public Key Size</div><div class="val">32 Bytes</div><div class="sub">Embedded read-only in client CLI</div></div>
+        <div class="kpi"><div class="label">Outbound HTTP Calls</div><div class="val">0 Sockets</div><div class="sub">Works inside air-gapped CI runners</div></div>
+        <div class="kpi"><div class="label">Signature Size</div><div class="val">64 Bytes</div><div class="sub">Compact Base32/URL-safe token</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Why Pure-Stdlib Ed25519 Beats Online Activation Servers for Developer CLIs</h2>
+      <table>
+        <thead><tr><th>Architecture Choice</th><th>Air-Gapped CI Support</th><th>Compiled Binary Deps</th><th>Client Secret Exposure</th><th>Ops Overhead</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Online Phone-Home API</strong></td><td>Fails behind strict firewall</td><td>Low (HTTPS client)</td><td>API token abuse risk</td><td>High (uptime SLA + proxy tickets)</td></tr>
+          <tr><td><strong>Client-Side Shared HMAC</strong></td><td>Works offline</td><td>Zero</td><td>Shared secret sits in client</td><td>Medium (key rotation burden)</td></tr>
+          <tr><td><strong>Pure-Stdlib RFC 8032 Ed25519</strong></td><td><strong>100% air-gapped native</strong></td><td><strong>Zero (pure Python)</strong></td><td><strong>None (public key verifies only)</strong></td><td><strong>Zero server uptime required</strong></td></tr>
+        </tbody>
+      </table>
+      <pre><code># Pure-Python Curve25519 modular inverse using built-in three-argument pow():
+P = (1 &lt;&lt; 255) - 19
+def mod_inv(x: int) -&gt; int:
+    return pow(x % P, P - 2, P)
+
+# Token layout: &lt;PREFIX&gt;-ed1.&lt;base64url(json_payload)&gt;.&lt;base64url(64B_ed25519_sig)&gt;
+# Client verifies sig against embedded 32-byte public key + SHA-512 (hashlib.sha512).</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Offline License Rollout &amp; Support-Ticket Savings Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="edSeats">Air-Gapped Enterprise Seats</label><input id="edSeats" type="number" value="250" min="5" max="50000" step="25"></div>
+          <div><label for="edTixMo">Monthly Firewall / Activation Support Tickets</label><input id="edTixMo" type="number" value="18" min="1" max="500" step="1"></div>
+          <div><label for="edCostTix">Loaded Engineering Cost per Ticket ($)</label><input id="edCostTix" type="number" value="45" min="10" max="500" step="5"></div>
+          <div><label for="edSrvMo">License Server Monthly Cloud Hosting ($)</label><input id="edSrvMo" type="number" value="120" min="0" max="10000" step="20"></div>
+        </div>
+        <div class="calc-out" id="edOut">Computing annual license-ops and support-ticket savings...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect CaliperDev Pure-Stdlib DevTools &amp; Offline Key Verifier</strong>
+        <p>Every CaliperDev tool (PromptDiff Pro, MCPBench Pro, AgentShield Pro, EvalBench Pro, TokenForge Pro, AgentOps Guard) ships zero-telemetry offline activation and SHA-256 checksums.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a class="btn alt" href="https://github.com/233333hi/promptdiff-oss" target="_blank" rel="noopener noreferrer">MIT promptdiff-oss</a>
+        <a class="btn alt" href="https://github.com/233333hi/mcpbench-oss" target="_blank" rel="noopener noreferrer">MIT mcpbench-oss</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var seats = Math.max(1, Math.round(parseFloat(document.getElementById('edSeats').value) || 250));
+    var tix = Math.max(0, parseFloat(document.getElementById('edTixMo').value) || 18);
+    var costTix = Math.max(1, parseFloat(document.getElementById('edCostTix').value) || 45);
+    var srvMo = Math.max(0, parseFloat(document.getElementById('edSrvMo').value) || 120);
+    var moTix = tix * costTix;
+    var moTotal = moTix + srvMo;
+    var yrTotal = moTotal * 12.0;
+    var perSeat = yrTotal / seats;
+    document.getElementById('edOut').textContent =
+      'Monthly Ops Eliminated: $' + Math.round(moTotal).toLocaleString() + '/mo ($' + Math.round(moTix).toLocaleString() +
+      ' tickets + $' + Math.round(srvMo).toLocaleString() + ' hosting) | Annual Savings: $' +
+      Math.round(yrTotal).toLocaleString() + '/yr ($' + perSeat.toFixed(2) + '/seat/yr) | Phone-Home Calls: 0';
+  }
+  ['edSeats', 'edTixMo', 'edCostTix', 'edSrvMo'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

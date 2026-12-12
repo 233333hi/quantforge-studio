@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barndorff-Nielsen &amp; Shephard (2004) Realized Variance vs Bipower Variation Jump Guide</title>
+  <meta name="description" content="Live strictly causal BNS (2004) realized variance vs bipower variation jump-diffusion decomposition across 8 crypto assets: continuous vs discrete jump variance share and a jump-gap stop sizing calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-bns-realized-variance-bipower-variation-jump-diffusion-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Barndorff-Nielsen & Shephard (2004) Realized Variance vs Bipower Variation Jump Guide",
+  "description": "Live strictly causal BNS (2004) realized variance vs bipower variation jump-diffusion decomposition across 8 crypto assets: continuous vs discrete jump variance share and a jump-gap stop sizing calculator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / BNS Jump-Diffusion Decomposition / quant-bns-realized-variance-bipower-variation-jump-diffusion-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL BNS (2004) JUMP-DIFFUSION · 8 ASSETS · 2,199 4H RETURNS</span>
+      <h1>Realized Variance vs. Bipower Variation: Separating Continuous Vol from Discrete Jumps</h1>
+      <p>Standard realized volatility blends smooth diffusive price noise with sudden discontinuous liquidation gaps. Applying Barndorff-Nielsen &amp; Shephard's (2004) bipower variation decomposition (<code>RV = sum(r_t^2)</code>, <code>BV = (pi/2)*(M/(M-1))*sum(|r_t|*|r_{t-1}|)</code>, <code>J = max(0, RV - BV)</code>, <code>C = min(RV, BV)</code>) strictly causally across 2,199 aligned 4h returns separates mean total realized vol of <strong>60.02%</strong> into <strong>56.32%</strong> continuous diffusive vol and <strong>20.51%</strong> discrete jump vol (mean jump variance share <strong>11.80%</strong> full-sample / <strong>6.56%</strong> trailing 30d). Across the universe, the strictly pre-bar detector logged <strong>272</strong> discrete <code>&gt;3.5-sigma</code> jumps (<code>+126</code> up / <code>-146</code> down), led by <strong>ETH (19.03%)</strong> vs lowest <strong>XRP (8.80%)</strong>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Mean Jump Var Share</div><div class="val">11.80%</div><div class="sub">30d rolling mean: 6.56%</div></div>
+        <div class="kpi"><div class="label">Continuous vs Jump Vol</div><div class="val">56.32% / 20.51%</div><div class="sub">Total RV vol: 60.02%</div></div>
+        <div class="kpi"><div class="label">Discrete &gt;3.5s Jumps</div><div class="val">272 (+126/-146)</div><div class="sub">5 mixed · 3 diffusive</div></div>
+        <div class="kpi"><div class="label">C+J=RV &amp; Causal Err</div><div class="val">0.0 / 0.0</div><div class="sub">Exact additivity &amp; prefix lock</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Jump-Diffusion Research Notice:</strong> All BNS realized variance, bipower variation, and discrete jump counts are live public OHLCV statistics for quantitative risk research only. This guide is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset BNS (2004) Jump-Diffusion Scorecard (<code>jump_bipower_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Total RV Vol</th><th class="num">Cont. Vol</th><th class="num">Jump Vol</th><th class="num">Full Jump Share</th><th class="num">30d Jump Share</th><th class="num">Jumps (+Up/-Dn)</th><th class="num">Max Z</th><th class="num">Largest Jump</th><th>Regime</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>45.55%</td><td class='num'>42.88%</td><td class='num'>15.37%</td><td class='num'><strong>11.38%</strong></td><td class='num'>0.00%</td><td class='num'>37 (+16/-21)</td><td class='num'>13.66</td><td class='num'>-6.76%</td><td><code>MIXED_JUMP_DIFFUSION</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>58.73%</td><td class='num'>52.85%</td><td class='num'>25.62%</td><td class='num'><strong>19.03%</strong></td><td class='num'>11.09%</td><td class='num'>47 (+17/-30)</td><td class='num'>13.06</td><td class='num'>-8.67%</td><td><code>MIXED_JUMP_DIFFUSION</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>63.45%</td><td class='num'>60.22%</td><td class='num'>19.96%</td><td class='num'><strong>9.90%</strong></td><td class='num'>0.08%</td><td class='num'>33 (+16/-17)</td><td class='num'>7.96</td><td class='num'>-7.33%</td><td><code>DIFFUSIVE_CONTINUOUS</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>45.86%</td><td class='num'>43.59%</td><td class='num'>14.26%</td><td class='num'><strong>9.66%</strong></td><td class='num'>15.61%</td><td class='num'>37 (+17/-20)</td><td class='num'>9.53</td><td class='num'>-10.88%</td><td><code>MIXED_JUMP_DIFFUSION</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>62.31%</td><td class='num'>59.51%</td><td class='num'>18.48%</td><td class='num'><strong>8.80%</strong></td><td class='num'>0.00%</td><td class='num'>31 (+18/-13)</td><td class='num'>10.24</td><td class='num'>+10.58%</td><td><code>DIFFUSIVE_CONTINUOUS</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>65.71%</td><td class='num'>62.67%</td><td class='num'>19.76%</td><td class='num'><strong>9.04%</strong></td><td class='num'>8.40%</td><td class='num'>28 (+14/-14)</td><td class='num'>8.78</td><td class='num'>-13.06%</td><td><code>DIFFUSIVE_CONTINUOUS</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>72.97%</td><td class='num'>67.17%</td><td class='num'>28.51%</td><td class='num'><strong>15.26%</strong></td><td class='num'>11.11%</td><td class='num'>37 (+19/-18)</td><td class='num'>7.75</td><td class='num'>+11.99%</td><td><code>MIXED_JUMP_DIFFUSION</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>65.55%</td><td class='num'>61.71%</td><td class='num'>22.08%</td><td class='num'><strong>11.35%</strong></td><td class='num'>6.18%</td><td class='num'>22 (+9/-13)</td><td class='num'>7.96</td><td class='num'>-9.23%</td><td><code>MIXED_JUMP_DIFFUSION</code></td></tr></tbody>
+      </table>
+      <p>Every asset satisfies exact variance conservation <code>C + J == RV</code> (<code>max_var_additivity_err = 0.0</code>), <code>0 &lt;= jump_share &lt;= 1.0</code>, and strictly pre-bar local volatility scaling verified by an adversarial future-shock canary (<code>causal_canary_max_diff = 0.0</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Jump-Risk Stop-Slippage &amp; Position Sizing Calculator</h2>
+      <p>Tight percentage stop-losses assume continuous Brownian paths. When a discrete jump gaps straight past your stop level, realized loss exceeds planned stop risk:</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="jbNotional">Position Notional ($ USD)</label><input id="jbNotional" type="number" value="100000" min="1000" max="50000000" step="5000"></div>
+          <div><label for="jbStopPct">Planned Stop Distance (%)</label><input id="jbStopPct" type="number" value="2.0" min="0.2" max="50" step="0.5"></div>
+          <div><label for="jbJumpShock">Discrete Single-Bar Jump Shock (%)</label><input id="jbJumpShock" type="number" value="8.0" min="0.5" max="80" step="0.5"></div>
+          <div><label for="jbJumpShare">Asset BNS Jump Variance Share (%)</label><input id="jbJumpShare" type="number" value="19.0" min="0" max="100" step="1"></div>
+        </div>
+        <div class="calc-out" id="jbOut">Computing jump-gap stop slippage and jump-safe notional sizing...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Jump Risk, HRP Weights &amp; Causal Backtests Offline</strong>
+        <p>Expose 18 pure-stdlib read-only quant tools in QuantMCP Pro v1.2.0 ($39), test strategies in AlphaPulse Pro v1.1.0 ($29), or unlock all 6 suites in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.2.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro v1.1.0 ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access v1.1.0 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Try 6-in-1 Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var notional = Math.max(100, parseFloat(document.getElementById('jbNotional').value) || 100000);
+    var stopPct = Math.max(0.1, parseFloat(document.getElementById('jbStopPct').value) || 2.0);
+    var jumpPct = Math.max(0.1, parseFloat(document.getElementById('jbJumpShock').value) || 8.0);
+    var jShare = Math.max(0, Math.min(100, parseFloat(document.getElementById('jbJumpShare').value) || 19.0));
+    var plannedUsd = notional * (stopPct / 100.0);
+    var effDrop = Math.max(stopPct, jumpPct);
+    var gapUsd = notional * (effDrop / 100.0);
+    var slipUsd = Math.max(0.0, gapUsd - plannedUsd);
+    var safeNotional = plannedUsd / (effDrop / 100.0);
+    var tag = jShare >= 15.0 ? 'ELEVATED_JUMP_GAP_RISK' : (jShare >= 10.0 ? 'MIXED_JUMP_DIFFUSION' : 'DIFFUSIVE_CONTINUOUS');
+    document.getElementById('jbOut').textContent =
+      'Planned Stop Risk: $' + Math.round(plannedUsd).toLocaleString() + ' -> Jump-Gap Loss: $' +
+      Math.round(gapUsd).toLocaleString() + ' (+$' + Math.round(slipUsd).toLocaleString() +
+      ' gap slippage) | Jump-Safe Max Notional: $' + Math.round(safeNotional).toLocaleString() +
+      ' | Regime: ' + tag;
+  }
+  ['jbNotional', 'jbStopPct', 'jbJumpShock', 'jbJumpShare'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

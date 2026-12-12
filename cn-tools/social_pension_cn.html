@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 社保公积金缴存与退休养老金纯本地测算器 · 源构工坊 16 合 1</title>
+<meta name="description" content="100% 浏览器纯本地离线运行的 2026 中国社保公积金五险一金明细与退休养老金测算器：按国发38号基础养老金+个人账户养老金公式精算，内置杭州/上海/成都预设、SVG结构图、UTF-8 CSV与900x1200测算卡导出，0字节上传。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310263E'/%3E%3Ccircle cx='32' cy='28' r='13' fill='none' stroke='%235EEAD4' stroke-width='4.5'/%3E%3Cpath d='M16 50c3-8 10-12 16-12s13 4 16 12' fill='none' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --navy: #10263E;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --coral: #BE123C;
+    --coral-soft: #FFF1F2;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #D9D5C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    background-image: radial-gradient(#d8d3c5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 21px; font-weight: 800; letter-spacing: 0.2px; }
+  .topbar .sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pill.privacy { background: rgba(15,118,110,0.28); color: #5EEAD4; border: 1px solid #0F766E; }
+  .pill.link { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+  .pill.link:hover { background: rgba(255,255,255,0.2); }
+
+  .wrap { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+  .disclaimer-top {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #92400E;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 5px 5px 0 var(--navy);
+    margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #99F6E4;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--navy); color: #fff; }
+  .chip-btn.age.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: #FCFBF8;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--teal); background: #fff; }
+  .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
+
+  .hero-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 2px solid var(--teal);
+    background: var(--teal-soft);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-title { font-size: 18px; font-weight: 800; color: var(--navy); }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi .s { font-size: 12px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+  .kpi.blue { background: var(--blue-soft); border-color: #93C5FD; }
+  .kpi.amber { background: var(--amber-soft); border-color: #FCD34D; }
+  .kpi.coral { background: var(--coral-soft); border-color: #FECDD3; }
+
+  .svg-box {
+    background: #FCFBF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.teal { background: var(--teal); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .status-msg { font-size: 12.5px; color: var(--teal); font-weight: 700; }
+
+  .tbl-wrap { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #F1EFE8;
+    color: var(--navy);
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1.5px solid var(--border);
+    font-weight: 800;
+  }
+  td {
+    padding: 8px 11px;
+    border-bottom: 1px solid #ECEAE2;
+    font-variant-numeric: tabular-nums;
+  }
+  tr.sum-row td { background: #F0FDFA; font-weight: 800; color: var(--navy); }
+
+  .partner-bar {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .direct-note {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 12.5px;
+    color: #78350F;
+    margin-bottom: 16px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 960px) {
+    .layout-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .btn-row, .partner-bar, .toolbar { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>2026 社保公积金缴存与退休养老金纯本地测算器</h1>
+        <div class="sub">个人与企业五险一金月缴明细 · 国发 38 号基础养老金 + 个人账户养老金精算 · 双边公积金月入账</div>
+      </div>
+      <div class="nav-pills">
+        <span class="pill privacy">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="pill link" href="offer_compare_cn.html">联动：Offer 税后对比</a>
+        <a class="pill link" href="index.html">返回 16 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top">
+      公式测算声明：本工具仅在浏览器本地执行社保公积金与养老金数学公式模拟，不上传任何薪资与个人参保数据，不构成社保经办机构核算承诺；各地缴费基数上下限、缴费比例、记账利率及社平工资以当地人社局与公积金中心最新公告为准。
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 参保参数配置与五险一金 / 退休养老金即时精算</h2>
+        <span class="badge" id="citySummaryBadge">测算就绪</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="hangzhou_18k">杭州 ¥18,000（公积金 12%）</button>
+          <button type="button" class="chip-btn" data-preset="shanghai_25k">上海 ¥25,000（公积金 7%）</button>
+          <button type="button" class="chip-btn" data-preset="chengdu_12k">成都 ¥12,000（公积金 10%）</button>
+        </div>
+        <div class="btn-group" id="retireAgeBar">
+          <button type="button" class="chip-btn age" data-age="55">55岁退 (170月)</button>
+          <button type="button" class="chip-btn age active" data-age="60">60岁退 (139月)</button>
+          <button type="button" class="chip-btn age" data-age="63">63岁退 (117月)</button>
+          <button type="button" class="chip-btn age" data-age="65">65岁退 (101月)</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="grossSalary">税前月薪 (元 CNY)</label>
+              <input id="grossSalary" type="number" min="2000" step="500" value="18000">
+            </div>
+            <div class="field">
+              <label for="socialBase">社保缴费基数 (元/月)</label>
+              <input id="socialBase" type="number" min="2000" step="500" value="18000">
+            </div>
+            <div class="field">
+              <label for="hfBase">公积金缴费基数 (元/月)</label>
+              <input id="hfBase" type="number" min="2000" step="500" value="18000">
+            </div>
+            <div class="field">
+              <label for="hfRatePct">公积金双边比例 (5% 至 12%)</label>
+              <select id="hfRatePct">
+                <option value="5">5%（最低标准）</option>
+                <option value="7">7%（上海常见）</option>
+                <option value="8">8%</option>
+                <option value="10">10%</option>
+                <option value="12" selected>12%（顶格双边）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="localAvgWage">当地上年度社平月工资 (元)</label>
+              <input id="localAvgWage" type="number" min="3000" step="100" value="8310">
+              <span class="hint">用于计算平均缴费指数（国家区间 0.6 至 3.0）</span>
+            </div>
+            <div class="field">
+              <label for="currentAge">当前年龄 (岁)</label>
+              <input id="currentAge" type="number" min="18" max="64" step="1" value="30">
+            </div>
+            <div class="field">
+              <label for="retireAge">预计退休年龄 (岁)</label>
+              <input id="retireAge" type="number" min="50" max="65" step="1" value="60">
+            </div>
+            <div class="field">
+              <label for="paidYears">已累计缴费年限 (年)</label>
+              <input id="paidYears" type="number" min="0" max="40" step="1" value="5">
+            </div>
+            <div class="field">
+              <label for="existingAcct">已有个人养老账户余额 (元)</label>
+              <input id="existingAcct" type="number" min="0" step="2000" value="48000">
+            </div>
+            <div class="field">
+              <label for="acctInterestPct">个人账户记账年利率假设 (%)</label>
+              <input id="acctInterestPct" type="number" min="0" max="8" step="0.1" value="2.6">
+            </div>
+            <div class="field">
+              <label for="wageGrowthPct">社平与基数年均增速假设 (%)</label>
+              <input id="wageGrowthPct" type="number" min="0" max="8" step="0.5" value="2.0">
+              <span class="hint">设为 0% 可按今日不变购买力口径评估</span>
+            </div>
+            <div class="field">
+              <label for="empMedPct">个人医疗保险比例 (%)</label>
+              <input id="empMedPct" type="number" min="0" max="5" step="0.5" value="2.0">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即更新测算</button>
+            <button type="button" class="btn" id="btnExportCsv">导出缴费与养老明细 CSV</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 测算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 PDF</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-box">
+            <div>
+              <div class="hero-title" id="heroPensionTitle">预计退休首月养老金：¥0</div>
+              <div class="hero-sub" id="heroPensionSub">基础养老金 ¥0 + 个人账户养老金 ¥0</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">累计缴费 / 计发月数</div>
+              <div style="font-size:19px;font-weight:800;color:var(--teal);" id="heroYearsDivisor">35 年 / 139 月</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k">个人每月五险一金扣款</div>
+              <div class="v" id="kpiEmpTotal">¥0</div>
+              <div class="s" id="kpiEmpSub">扣款后税前月薪 ¥0</div>
+            </div>
+            <div class="kpi blue">
+              <div class="k">单位每月五险一金支出</div>
+              <div class="v" id="kpiCoTotal">¥0</div>
+              <div class="s" id="kpiCoSub">企业用工总成本 ¥0</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">双边公积金每月入账</div>
+              <div class="v" id="kpiHfTotal">¥0</div>
+              <div class="s" id="kpiHfSub">个人 + 单位全年入账 ¥0</div>
+            </div>
+            <div class="kpi coral">
+              <div class="k">退休时个人养老账户累计余额</div>
+              <div class="v" id="kpiAcctEnd">¥0</div>
+              <div class="s" id="kpiIndexSub">缴费指数 0.00 · 替代率 0%</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="pensionSvg" viewBox="0 0 560 250" width="100%" height="250" role="img" aria-label="每月五险一金个人与单位分摊结构及退休养老金构成图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / 每月五险一金个人 vs 单位精准分项明细表</h2>
+        <span class="badge" id="tblBadge">养老 8%/16% · 医疗 2%/9% · 失业 0.5%/0.5%</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>险种项目</th>
+              <th style="text-align:right;">缴费基数 (元)</th>
+              <th style="text-align:right;">个人比例</th>
+              <th style="text-align:right;">个人月缴 (元)</th>
+              <th style="text-align:right;">单位比例</th>
+              <th style="text-align:right;">单位月缴 (元)</th>
+              <th style="text-align:right;">月度合计 (元)</th>
+            </tr>
+          </thead>
+          <tbody id="ssTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">跳槽谈薪、年终奖避坑或自由职业算税？一键直达全套纯本地财务效率工具</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">搭配使用 Offer 税后总包对比、自由职业算账器，或前往爱发电解锁 24 小时自动交付商业工具包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="freelance_tax_cn.html">自由职业算账器 (#16)</a>
+        <a class="btn ghost" href="year_end_bonus_tax_cn.html">年终奖避坑测算 (#09)</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>)、各地人社局 / 住房公积金官网或闲鱼/小红书/知乎时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接失败。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">16 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="offer_compare_cn.html" style="color:var(--navy);font-weight:700;">Offer 税后对比</a> ·
+      <a href="freelance_tax_cn.html" style="color:var(--navy);font-weight:700;">自由职业算税</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a><br>
+      免责声明：本工具仅在浏览器本地执行社保公积金与养老金数学公式模拟，不上传任何薪资与个人参保数据，不构成社保经办机构核算承诺；各地缴费基数上下限、缴费比例、记账利率及社平工资以当地人社局与公积金中心最新公告为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行社保公积金与养老金数学公式模拟，不上传任何薪资与个人参保数据，不构成社保经办机构核算承诺；各地缴费基数上下限、缴费比例、记账利率及社平工资以当地人社局与公积金中心最新公告为准。";
+
+  var DIVISOR_TABLE = { 50: 195, 55: 170, 60: 139, 63: 117, 65: 101 };
+
+  var PRESETS = {
+    hangzhou_18k: {
+      id: "hangzhou_18k",
+      label: "杭州 ¥18,000（公积金 12%）",
+      gross_salary_cny: 18000,
+      social_base_cny: 18000,
+      hf_base_cny: 18000,
+      local_avg_wage_cny: 8310,
+      emp_pension_pct: 8.0,
+      co_pension_pct: 16.0,
+      emp_med_pct: 2.0,
+      co_med_pct: 9.0,
+      emp_unemp_pct: 0.5,
+      co_unemp_pct: 0.5,
+      co_injury_pct: 0.4,
+      hf_rate_pct: 12.0,
+      current_age: 30,
+      retire_age: 60,
+      paid_years_so_far: 5,
+      existing_personal_acct_cny: 48000,
+      acct_interest_pct: 2.6,
+      wage_growth_pct: 2.0
+    },
+    shanghai_25k: {
+      id: "shanghai_25k",
+      label: "上海 ¥25,000（公积金 7%）",
+      gross_salary_cny: 25000,
+      social_base_cny: 25000,
+      hf_base_cny: 25000,
+      local_avg_wage_cny: 12307,
+      emp_pension_pct: 8.0,
+      co_pension_pct: 16.0,
+      emp_med_pct: 2.0,
+      co_med_pct: 9.0,
+      emp_unemp_pct: 0.5,
+      co_unemp_pct: 0.5,
+      co_injury_pct: 0.4,
+      hf_rate_pct: 7.0,
+      current_age: 32,
+      retire_age: 60,
+      paid_years_so_far: 7,
+      existing_personal_acct_cny: 96000,
+      acct_interest_pct: 2.6,
+      wage_growth_pct: 2.0
+    },
+    chengdu_12k: {
+      id: "chengdu_12k",
+      label: "成都 ¥12,000（公积金 10%）",
+      gross_salary_cny: 12000,
+      social_base_cny: 12000,
+      hf_base_cny: 12000,
+      local_avg_wage_cny: 7480,
+      emp_pension_pct: 8.0,
+      co_pension_pct: 16.0,
+      emp_med_pct: 2.0,
+      co_med_pct: 9.0,
+      emp_unemp_pct: 0.5,
+      co_unemp_pct: 0.5,
+      co_injury_pct: 0.4,
+      hf_rate_pct: 10.0,
+      current_age: 28,
+      retire_age: 60,
+      paid_years_so_far: 3,
+      existing_personal_acct_cny: 22000,
+      acct_interest_pct: 2.6,
+      wage_growth_pct: 2.0
+    }
+  };
+
+  var currentPresetId = "hangzhou_18k";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function round4(n) {
+    if (!Number.isFinite(n)) return 0;
+    return Math.round((n + 1e-12) * 10000) / 10000;
+  }
+
+  function numVal(v, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function getDivisorMonths(retireAge) {
+    var age = Math.round(retireAge);
+    if (DIVISOR_TABLE[age]) return DIVISOR_TABLE[age];
+    if (age <= 50) return 195;
+    if (age <= 55) return 170;
+    if (age <= 60) return 139;
+    if (age <= 63) return 117;
+    return 101;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    return "¥" + v.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtWan(n) {
+    var v = round2(n);
+    if (Math.abs(v) >= 10000) return "¥" + (v / 10000).toFixed(2) + " 万";
+    return fmtCny(v);
+  }
+
+  function calculate(params) {
+    var p = params || {};
+    var gross = Math.max(0, numVal(p.gross_salary_cny, 18000));
+    var sBase = Math.max(0, numVal(p.social_base_cny, gross));
+    var hfBase = Math.max(0, numVal(p.hf_base_cny, gross));
+    var avgWage = Math.max(1000, numVal(p.local_avg_wage_cny, 8310));
+
+    var empPenPct = Math.max(0, numVal(p.emp_pension_pct, 8.0));
+    var coPenPct = Math.max(0, numVal(p.co_pension_pct, 16.0));
+    var empMedPct = Math.max(0, numVal(p.emp_med_pct, 2.0));
+    var coMedPct = Math.max(0, numVal(p.co_med_pct, 9.0));
+    var empUnempPct = Math.max(0, numVal(p.emp_unemp_pct, 0.5));
+    var coUnempPct = Math.max(0, numVal(p.co_unemp_pct, 0.5));
+    var coInjPct = Math.max(0, numVal(p.co_injury_pct, 0.4));
+    var hfPct = Math.max(5, Math.min(12, numVal(p.hf_rate_pct, 12.0)));
+
+    var curAge = Math.max(18, Math.min(64, Math.round(numVal(p.current_age, 30))));
+    var retAge = Math.max(curAge, Math.min(65, Math.round(numVal(p.retire_age, 60))));
+    var paidYrs = Math.max(0, Math.min(45, numVal(p.paid_years_so_far, 5)));
+    var existAcct = Math.max(0, numVal(p.existing_personal_acct_cny, 48000));
+    var acctIntPct = Math.max(0, Math.min(12, numVal(p.acct_interest_pct, 2.6)));
+    var wageGrPct = Math.max(0, Math.min(12, numVal(p.wage_growth_pct, 2.0)));
+
+    var empPen = round2(sBase * empPenPct / 100);
+    var empMed = round2(sBase * empMedPct / 100);
+    var empUnemp = round2(sBase * empUnempPct / 100);
+    var empHf = round2(hfBase * hfPct / 100);
+    var empTotal = round2(empPen + empMed + empUnemp + empHf);
+
+    var coPen = round2(sBase * coPenPct / 100);
+    var coMed = round2(sBase * coMedPct / 100);
+    var coUnemp = round2(sBase * coUnempPct / 100);
+    var coInj = round2(sBase * coInjPct / 100);
+    var coHf = round2(hfBase * hfPct / 100);
+    var coTotal = round2(coPen + coMed + coUnemp + coInj + coHf);
+
+    var hfMonthlyTotal = round2(empHf + coHf);
+    var hfAnnualTotal = round2(hfMonthlyTotal * 12);
+    var preTaxAfterSs = round2(Math.max(0, gross - empTotal));
+    var totalLaborCost = round2(gross + coTotal);
+
+    var futureYears = Math.max(0, retAge - curAge);
+    var totalContribYears = round2(paidYrs + futureYears);
+    var rawIdx = sBase / avgWage;
+    var avgIdx = round4(Math.max(0.6, Math.min(3.0, rawIdx)));
+    var divisorMonths = getDivisorMonths(retAge);
+
+    var acctBal = existAcct;
+    var futureEmpPrincipal = 0;
+    for (var y = 1; y <= futureYears; y++) {
+      var yrDeposit = empPen * 12 * Math.pow(1 + wageGrPct / 100, y - 1);
+      futureEmpPrincipal += yrDeposit;
+      acctBal = acctBal * (1 + acctIntPct / 100) + yrDeposit;
+    }
+    var retireAvgWage = round2(avgWage * Math.pow(1 + wageGrPct / 100, futureYears));
+    var acctEnd = round2(acctBal);
+
+    var basicPensionM = round2(retireAvgWage * ((1 + avgIdx) / 2) * totalContribYears * 0.01);
+    var personalPensionM = round2(acctEnd / divisorMonths);
+    var totalPensionM = round2(basicPensionM + personalPensionM);
+    var replacementVsSalaryPct = gross > 0 ? round2((totalPensionM / gross) * 100) : 0;
+    var totalEmpPrincipal = round2(existAcct + futureEmpPrincipal);
+    var paybackYears = totalPensionM > 0 ? round2(totalEmpPrincipal / (totalPensionM * 12)) : 0;
+
+    var items = [
+      { name: "养老保险", base: round2(sBase), emp_pct: empPenPct, emp_m: empPen, co_pct: coPenPct, co_m: coPen, total_m: round2(empPen + coPen) },
+      { name: "医疗保险", base: round2(sBase), emp_pct: empMedPct, emp_m: empMed, co_pct: coMedPct, co_m: coMed, total_m: round2(empMed + coMed) },
+      { name: "失业保险", base: round2(sBase), emp_pct: empUnempPct, emp_m: empUnemp, co_pct: coUnempPct, co_m: coUnemp, total_m: round2(empUnemp + coUnemp) },
+      { name: "工伤保险", base: round2(sBase), emp_pct: 0, emp_m: 0, co_pct: coInjPct, co_m: coInj, total_m: coInj },
+      { name: "住房公积金", base: round2(hfBase), emp_pct: hfPct, emp_m: empHf, co_pct: hfPct, co_m: coHf, total_m: hfMonthlyTotal }
+    ];
+
+    return {
+      params: {
+        gross_salary_cny: gross,
+        social_base_cny: sBase,
+        hf_base_cny: hfBase,
+        local_avg_wage_cny: avgWage,
+        emp_pension_pct: empPenPct,
+        co_pension_pct: coPenPct,
+        emp_med_pct: empMedPct,
+        co_med_pct: coMedPct,
+        emp_unemp_pct: empUnempPct,
+        co_unemp_pct: coUnempPct,
+        co_injury_pct: coInjPct,
+        hf_rate_pct: hfPct,
+        current_age: curAge,
+        retire_age: retAge,
+        paid_years_so_far: paidYrs,
+        existing_personal_acct_cny: existAcct,
+        acct_interest_pct: acctIntPct,
+        wage_growth_pct: wageGrPct
+      },
+      emp_pension_m: empPen,
+      emp_med_m: empMed,
+      emp_unemp_m: empUnemp,
+      emp_hf_m: empHf,
+      emp_total_m: empTotal,
+      co_pension_m: coPen,
+      co_med_m: coMed,
+      co_unemp_m: coUnemp,
+      co_injury_m: coInj,
+      co_hf_m: coHf,
+      co_total_m: coTotal,
+      hf_monthly_deposit_cny: hfMonthlyTotal,
+      hf_annual_deposit_cny: hfAnnualTotal,
+      pre_tax_after_ss_m: preTaxAfterSs,
+      total_labor_cost_m: totalLaborCost,
+      future_years: futureYears,
+      total_contrib_years: totalContribYears,
+      avg_contrib_index: avgIdx,
+      divisor_months: divisorMonths,
+      retire_local_avg_wage_cny: retireAvgWage,
+      personal_acct_at_retire_cny: acctEnd,
+      basic_pension_m: basicPensionM,
+      personal_pension_m: personalPensionM,
+      total_pension_m: totalPensionM,
+      replacement_vs_salary_pct: replacementVsSalaryPct,
+      emp_principal_payback_years: paybackYears,
+      items: items,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = document.getElementById("pensionSvg");
+    var W = 560, H = 250;
+    var bars = [
+      { label: "个人月缴", val: res.emp_total_m, color: "#10263E" },
+      { label: "单位月缴", val: res.co_total_m, color: "#1D4ED8" },
+      { label: "双边公积金", val: res.hf_monthly_deposit_cny, color: "#B45309" },
+      { label: "基础养老金", val: res.basic_pension_m, color: "#0F766E" },
+      { label: "个人账户养老金", val: res.personal_pension_m, color: "#0D9488" },
+      { label: "首月养老金合计", val: res.total_pension_m, color: "#BE123C" }
+    ];
+    var maxV = 1000;
+    for (var i = 0; i < bars.length; i++) {
+      if (bars[i].val > maxV) maxV = bars[i].val;
+    }
+    var left = 114, right = 94, barArea = W - left - right;
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">月度五险一金分摊 vs 预计退休首月养老金构成（元/月）</text>';
+
+    for (var j = 0; j < bars.length; j++) {
+      var b = bars[j];
+      var y = 38 + j * 33;
+      var bw = Math.max(4, (b.val / maxV) * barArea);
+      out += '<text x="' + (left - 10) + '" y="' + (y + 15) + '" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">' + b.label + '</text>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + barArea + '" height="20" rx="5" fill="#EDEBE3"/>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="20" rx="5" fill="' + b.color + '"/>';
+      out += '<text x="' + (left + barArea + 8) + '" y="' + (y + 15) + '" font-size="11.5" font-weight="800" fill="' + b.color + '">¥' + Math.round(b.val).toLocaleString("zh-CN") + '</text>';
+    }
+    svg.innerHTML = out;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    var p = PRESETS[currentPresetId];
+    document.getElementById("citySummaryBadge").textContent = (p ? p.label : "自定义参数") + " · 指数 " + res.avg_contrib_index.toFixed(2);
+    document.getElementById("heroPensionTitle").textContent = "预计退休首月养老金：" + fmtCny(res.total_pension_m);
+    document.getElementById("heroPensionSub").textContent = "基础养老金 " + fmtCny(res.basic_pension_m) + " + 个人账户养老金 " + fmtCny(res.personal_pension_m);
+    document.getElementById("heroYearsDivisor").textContent = res.total_contrib_years + " 年 / " + res.divisor_months + " 月";
+
+    document.getElementById("kpiEmpTotal").textContent = fmtCny(res.emp_total_m);
+    document.getElementById("kpiEmpSub").textContent = "扣五险一金后税前月薪 " + fmtCny(res.pre_tax_after_ss_m);
+    document.getElementById("kpiCoTotal").textContent = fmtCny(res.co_total_m);
+    document.getElementById("kpiCoSub").textContent = "企业月用工总成本 " + fmtCny(res.total_labor_cost_m);
+    document.getElementById("kpiHfTotal").textContent = fmtCny(res.hf_monthly_deposit_cny);
+    document.getElementById("kpiHfSub").textContent = "双边全年公积金入账 " + fmtCny(res.hf_annual_deposit_cny);
+    document.getElementById("kpiAcctEnd").textContent = fmtWan(res.personal_acct_at_retire_cny);
+    document.getElementById("kpiIndexSub").textContent = "缴费指数 " + res.avg_contrib_index.toFixed(2) + " · 相对现薪 " + res.replacement_vs_salary_pct.toFixed(1) + "%";
+
+    renderSvg(res);
+
+    var html = "";
+    for (var i = 0; i < res.items.length; i++) {
+      var it = res.items[i];
+      html += "<tr>";
+      html += "<td><strong>" + it.name + "</strong></td>";
+      html += '<td style="text-align:right;">' + fmtCny(it.base) + "</td>";
+      html += '<td style="text-align:right;">' + it.emp_pct.toFixed(1) + "%</td>";
+      html += '<td style="text-align:right;font-weight:700;color:#10263E;">' + fmtCny(it.emp_m) + "</td>";
+      html += '<td style="text-align:right;">' + it.co_pct.toFixed(1) + "%</td>";
+      html += '<td style="text-align:right;font-weight:700;color:#1D4ED8;">' + fmtCny(it.co_m) + "</td>";
+      html += '<td style="text-align:right;font-weight:800;color:#0F766E;">' + fmtCny(it.total_m) + "</td>";
+      html += "</tr>";
+    }
+    html += '<tr class="sum-row">';
+    html += "<td>月度五险一金合计</td>";
+    html += '<td style="text-align:right;">月薪 ' + fmtCny(res.params.gross_salary_cny) + "</td>";
+    html += '<td style="text-align:right;">' + (res.params.emp_pension_pct + res.params.emp_med_pct + res.params.emp_unemp_pct + res.params.hf_rate_pct).toFixed(1) + "%</td>";
+    html += '<td style="text-align:right;">' + fmtCny(res.emp_total_m) + "</td>";
+    html += '<td style="text-align:right;">' + (res.params.co_pension_pct + res.params.co_med_pct + res.params.co_unemp_pct + res.params.co_injury_pct + res.params.hf_rate_pct).toFixed(1) + "%</td>";
+    html += '<td style="text-align:right;">' + fmtCny(res.co_total_m) + "</td>";
+    html += '<td style="text-align:right;">' + fmtCny(round2(res.emp_total_m + res.co_total_m)) + "</td>";
+    html += "</tr>";
+    document.getElementById("ssTableBody").innerHTML = html;
+  }
+
+  function readForm() {
+    return {
+      gross_salary_cny: Number(document.getElementById("grossSalary").value),
+      social_base_cny: Number(document.getElementById("socialBase").value),
+      hf_base_cny: Number(document.getElementById("hfBase").value),
+      local_avg_wage_cny: Number(document.getElementById("localAvgWage").value),
+      emp_pension_pct: 8.0,
+      co_pension_pct: 16.0,
+      emp_med_pct: Number(document.getElementById("empMedPct").value),
+      co_med_pct: 9.0,
+      emp_unemp_pct: 0.5,
+      co_unemp_pct: 0.5,
+      co_injury_pct: 0.4,
+      hf_rate_pct: Number(document.getElementById("hfRatePct").value),
+      current_age: Number(document.getElementById("currentAge").value),
+      retire_age: Number(document.getElementById("retireAge").value),
+      paid_years_so_far: Number(document.getElementById("paidYears").value),
+      existing_personal_acct_cny: Number(document.getElementById("existingAcct").value),
+      acct_interest_pct: Number(document.getElementById("acctInterestPct").value),
+      wage_growth_pct: Number(document.getElementById("wageGrowthPct").value)
+    };
+  }
+
+  function syncAgeButtons(age) {
+    var btns = document.querySelectorAll(".chip-btn.age");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", Number(btns[i].getAttribute("data-age")) === Number(age));
+    }
+  }
+
+  function loadPreset(id) {
+    var pr = PRESETS[id];
+    if (!pr) return null;
+    currentPresetId = id;
+    document.getElementById("grossSalary").value = pr.gross_salary_cny;
+    document.getElementById("socialBase").value = pr.social_base_cny;
+    document.getElementById("hfBase").value = pr.hf_base_cny;
+    document.getElementById("localAvgWage").value = pr.local_avg_wage_cny;
+    document.getElementById("hfRatePct").value = String(pr.hf_rate_pct);
+    document.getElementById("currentAge").value = pr.current_age;
+    document.getElementById("retireAge").value = pr.retire_age;
+    document.getElementById("paidYears").value = pr.paid_years_so_far;
+    document.getElementById("existingAcct").value = pr.existing_personal_acct_cny;
+    document.getElementById("acctInterestPct").value = pr.acct_interest_pct;
+    document.getElementById("wageGrowthPct").value = pr.wage_growth_pct;
+    document.getElementById("empMedPct").value = pr.emp_med_pct;
+
+    var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < pBtns.length; i++) {
+      pBtns[i].classList.toggle("active", pBtns[i].getAttribute("data-preset") === id);
+    }
+    syncAgeButtons(pr.retire_age);
+    var res = calculate(pr);
+    renderUI(res);
+    return res;
+  }
+
+  function buildCsv(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var lines = ["项目,缴费基数(元),个人比例(%),个人月缴(元),单位比例(%),单位月缴(元),月度合计(元)"];
+    for (var i = 0; i < r.items.length; i++) {
+      var it = r.items[i];
+      lines.push([it.name, it.base.toFixed(2), it.emp_pct.toFixed(1), it.emp_m.toFixed(2), it.co_pct.toFixed(1), it.co_m.toFixed(2), it.total_m.toFixed(2)].join(","));
+    }
+    lines.push(["五险一金月度合计", r.params.gross_salary_cny.toFixed(2), "", r.emp_total_m.toFixed(2), "", r.co_total_m.toFixed(2), round2(r.emp_total_m + r.co_total_m).toFixed(2)].join(","));
+    lines.push(["预计基础养老金(元/月)", r.retire_local_avg_wage_cny.toFixed(2), "", r.basic_pension_m.toFixed(2), "", "", r.basic_pension_m.toFixed(2)].join(","));
+    lines.push(["预计个人账户养老金(元/月)", r.personal_acct_at_retire_cny.toFixed(2), "", r.personal_pension_m.toFixed(2), "", "", r.personal_pension_m.toFixed(2)].join(","));
+    lines.push(["预计退休首月养老金合计(元/月)", String(r.divisor_months), "", r.total_pension_m.toFixed(2), "", "", r.total_pension_m.toFixed(2)].join(","));
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var cv = document.createElement("canvas");
+    cv.width = 900;
+    cv.height = 1200;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#F6F4EE";
+    ctx.fillRect(0, 0, 900, 1200);
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 174, 900, 8);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 社保公积金与退休养老金测算卡", 44, 78);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 16 合 1 纯本地隐私工具箱 · 0 字节上传", 44, 126);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(44, 212, 812, 185);
+    ctx.strokeRect(44, 212, 812, 185);
+
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("预计退休首月养老金（累计缴费 " + r.total_contrib_years + " 年 · 计发 " + r.divisor_months + " 个月）", 70, 260);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 46px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(fmtCny(r.total_pension_m) + " / 月", 70, 326);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("基础养老金 " + fmtCny(r.basic_pension_m) + "  |  个人账户养老金 " + fmtCny(r.personal_pension_m), 70, 370);
+
+    var cards = [
+      { k: "个人月缴五险一金", v: fmtCny(r.emp_total_m), s: "扣后税前 " + fmtCny(r.pre_tax_after_ss_m), c: "#10263E" },
+      { k: "单位月缴五险一金", v: fmtCny(r.co_total_m), s: "用工总成本 " + fmtCny(r.total_labor_cost_m), c: "#1D4ED8" },
+      { k: "双边公积金月入账", v: fmtCny(r.hf_monthly_deposit_cny), s: "全年入账 " + fmtCny(r.hf_annual_deposit_cny), c: "#B45309" },
+      { k: "退休个人账户累计余额", v: fmtWan(r.personal_acct_at_retire_cny), s: "平均缴费指数 " + r.avg_contrib_index.toFixed(2), c: "#0F766E" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 44 + col * 418, y = 426 + row * 176;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, 394, 154);
+      ctx.strokeRect(x, y, 394, 154);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].k, x + 24, y + 42);
+      ctx.fillStyle = cards[i].c;
+      ctx.font = "bold 36px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].v, x + 24, y + 96);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 17px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].s, x + 24, y + 132);
+    }
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 804, 812, 168);
+    ctx.strokeRect(44, 804, 812, 168);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("合规测算声明：", 68, 844);
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行社保公积金与养老金数学公式模拟，不上传任何薪资与个人参保数据，", 68, 882);
+    ctx.fillText("不构成社保经办机构核算承诺；各地缴费基数上下限、缴费比例、记账利率及社平工资以当地", 68, 914);
+    ctx.fillText("人社局与公积金中心最新公告为准。", 68, 946);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(44, 1006, 812, 134);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/social_pension_cn.html", 68, 1060);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "bold 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("爱发电官方店：afdian.com/a/caliperdev（国内直连 DIRECT）", 68, 1106);
+
+    return cv.toDataURL("image/png");
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    var r = calculate(readForm());
+    renderUI(r);
+    syncAgeButtons(r.params.retire_age);
+    document.getElementById("actionStatus").textContent = "已按当前参数更新";
+  });
+
+  var inputs = document.querySelectorAll("input, select");
+  for (var idx = 0; idx < inputs.length; idx++) {
+    inputs[idx].addEventListener("change", function () {
+      var r = calculate(readForm());
+      renderUI(r);
+      syncAgeButtons(r.params.retire_age);
+    });
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].addEventListener("click", function () {
+      loadPreset(this.getAttribute("data-preset"));
+      document.getElementById("actionStatus").textContent = "已载入城市预设";
+    });
+  }
+
+  var aBtns = document.querySelectorAll("#retireAgeBar .chip-btn.age");
+  for (var ai = 0; ai < aBtns.length; ai++) {
+    aBtns[ai].addEventListener("click", function () {
+      var age = Number(this.getAttribute("data-age"));
+      document.getElementById("retireAge").value = age;
+      syncAgeButtons(age);
+      renderUI(calculate(readForm()));
+    });
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "social_pension_2026_cn.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var url = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "social_pension_card_900x1200.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 PNG 测算卡";
+  });
+
+  window.__socialPensionEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    DIVISOR_TABLE: DIVISOR_TABLE,
+    PRESETS: PRESETS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return lastResult; }
+  };
+
+  loadPreset("hangzhou_18k");
+})();
+</script>
+</body>
+</html>

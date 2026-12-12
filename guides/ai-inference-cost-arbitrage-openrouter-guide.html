@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Inference Cost Arbitrage Guide: 457 Live OpenRouter Models &amp; 98 Spreads</title>
+  <meta name="description" content="Live OpenRouter pricing telemetry across 457 models and 62 providers uncovering 98 same-family inference arbitrage spreads up to 94.25% savings, plus local TokenForge Pro &amp; AgentOps Guard budget enforcement.">
+  <link rel="canonical" href="https://caliperdev.site/guides/ai-inference-cost-arbitrage-openrouter-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI Inference Cost Arbitrage Guide: 457 Live OpenRouter Models & 98 Spreads",
+  "description": "Live OpenRouter pricing telemetry across 457 models and 62 providers uncovering 98 same-family inference arbitrage spreads up to 94.25% savings, plus local TokenForge Pro & AgentOps Guard budget enforcement."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / AI Agent FinOps &amp; Inference Arbitrage / ai-inference-cost-arbitrage-openrouter-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE OPENROUTER TELEMETRY // 457 MODELS · 62 PROVIDERS</span>
+      <h1>AI Inference Cost Arbitrage Across 457 Live LLM Endpoints</h1>
+      <p class="lead">Same model family, wildly different effective token costs. Live public telemetry captured at <code>2026-12-12T07:13:07.229629+00:00</code> across <strong>457 models</strong> and <strong>62 providers</strong> uncovers <strong>98 verified same-family inference spreads</strong> reaching <strong>94.25% savings</strong> (3:1 blended input/output pricing).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Live Models Scanned</div><div class="val">457</div><div class="sub">62 providers · 0 API keys</div></div>
+        <div class="kpi"><div class="label">Same-Family Spreads</div><div class="val">98</div><div class="sub">Top spread 94.25% savings</div></div>
+        <div class="kpi"><div class="label">Cheapest 128k+ Model</div><div class="val">$0.0175/1M</div><div class="sub">upstage/solar-mini-4-5</div></div>
+        <div class="kpi"><div class="label">Cheapest 1M+ Context</div><div class="val">$0.0300/1M</div><div class="sub">scaledown/summarize</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Top 10 Same-Family Inference Arbitrage Spreads (3:1 Blended $/1M Tokens)</h2>
+      <table>
+        <thead><tr><th>Model Family</th><th>Lowest-Cost Endpoint</th><th class="num">Low $/1M</th><th>Highest-Cost Variant</th><th class="num">High $/1M</th><th class="num">Savings</th></tr></thead>
+        <tbody><tr><td><strong>llama-3.1-8b</strong></td><td><code>meta-llama/llama-3.1-8b-instruct</code></td><td class='num'><strong>$0.0575</strong></td><td><code>aion-labs/aion-rp-llama-3.1-8b</code></td><td class='num'>$1.0000</td><td class='num'><strong>94.25%</strong></td></tr><tr><td><strong>deepseek-v4.1-flash-1017</strong></td><td><code>deepseek/deepseek-v4.1-flash-1017:batch</code></td><td class='num'><strong>$0.0635</strong></td><td><code>deepseek/deepseek-v4.1-flash-1017:tee</code></td><td class='num'>$0.5250</td><td class='num'><strong>87.90%</strong></td></tr><tr><td><strong>mistral-small</strong></td><td><code>mistralai/mistral-small-24b-instruct-2501</code></td><td class='num'><strong>$0.0575</strong></td><td><code>mistralai/mistral-small-3.1-24b-instruct</code></td><td class='num'>$0.4020</td><td class='num'><strong>85.70%</strong></td></tr><tr><td><strong>deepseek-flash-latest</strong></td><td><code>~deepseek/deepseek-flash-latest</code></td><td class='num'><strong>$0.0845</strong></td><td><code>~deepseek/deepseek-flash-latest:tee</code></td><td class='num'>$0.5250</td><td class='num'><strong>83.90%</strong></td></tr><tr><td><strong>glm-5.3-flash</strong></td><td><code>z-ai/glm-5.3-flash:batch</code></td><td class='num'><strong>$0.0343</strong></td><td><code>z-ai/glm-5.3-flash:tee</code></td><td class='num'>$0.1850</td><td class='num'><strong>81.46%</strong></td></tr><tr><td><strong>gemini-2.5-flash</strong></td><td><code>google/gemini-2.5-flash-lite</code></td><td class='num'><strong>$0.1750</strong></td><td><code>google/gemini-2.5-flash-image</code></td><td class='num'>$0.8500</td><td class='num'><strong>79.41%</strong></td></tr><tr><td><strong>glm-flash-latest</strong></td><td><code>~z-ai/glm-flash-latest</code></td><td class='num'><strong>$0.0463</strong></td><td><code>~z-ai/glm-flash-latest:tee</code></td><td class='num'>$0.1850</td><td class='num'><strong>74.97%</strong></td></tr><tr><td><strong>gpt-4o</strong></td><td><code>openai/gpt-4o:batch</code></td><td class='num'><strong>$2.1875</strong></td><td><code>openai/gpt-4o-2024-05-13</code></td><td class='num'>$7.5000</td><td class='num'><strong>70.83%</strong></td></tr><tr><td><strong>gpt-oss-120b</strong></td><td><code>openai/gpt-oss-120b:batch</code></td><td class='num'><strong>$0.0562</strong></td><td><code>openai/gpt-oss-120b</code></td><td class='num'>$0.1575</td><td class='num'><strong>64.32%</strong></td></tr><tr><td><strong>mistral-large</strong></td><td><code>mistralai/mistral-large-2512:batch</code></td><td class='num'><strong>$0.3750</strong></td><td><code>mistralai/mistral-large-4-0</code></td><td class='num'>$1.0500</td><td class='num'><strong>64.29%</strong></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Monthly LLM Routing Arbitrage &amp; Cap Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="aiTokensM">Monthly Blended Volume (Million Tokens)</label><input id="aiTokensM" type="number" value="150" min="1" max="50000"></div>
+          <div><label for="aiCurrRate">Current Blended Rate ($ / 1M Tokens)</label><input id="aiCurrRate" type="number" value="4.50" step="0.25" min="0.05"></div>
+          <div><label for="aiOptRate">Arbitraged / Batch / Cached Rate ($ / 1M)</label><input id="aiOptRate" type="number" value="0.90" step="0.10" min="0.01"></div>
+        </div>
+        <div class="calc-out" id="aiArbOut">Calculating...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Enforce Hard Local Budget Caps &amp; Track Every Token Leak</strong>
+        <p>TokenForge Pro ($29/$79/$199) audits 1.1M events/sec + HTTP 429 SQLite WAL caps; AgentOps Guard ($129/$299) adds HTTP 403 prompt security.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">Buy TokenForge Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">Buy AgentOps Guard ($129)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open TokenForge Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive AI Agent FinOps Sandbox: TokenForge Pro + AgentShield Pro</h2><p><a href="https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live TokenForge &lt;5ms Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/tokenforge_live_sandbox.html</code>) or inspect our offline tearsheet at <code>global-products/tokenforge-pro/examples/finops_demo_tearsheet.html</code> (1.1M events/sec verified analyzer + <code>127.0.0.1</code> SQLite WAL HTTP <code>429 BUDGET_CAP_EXCEEDED</code> circuit-breaker): <a href="https://github.com/233333hi/tokenforge-finops" target="_blank" rel="noopener noreferrer">GitHub OSS</a> · <a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29 / $79 / $199)</a> · <a href="https://caliperdev.site/pricing.html#agentops-bundle-team" target="_blank" rel="noopener noreferrer">AgentOps Guard Dual Firewall ($129 / $299)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function calc() {
+    var vol = Math.max(1, parseFloat(document.getElementById('aiTokensM').value) || 150);
+    var cur = Math.max(0.01, parseFloat(document.getElementById('aiCurrRate').value) || 4.5);
+    var opt = Math.max(0.01, parseFloat(document.getElementById('aiOptRate').value) || 0.9);
+    var curUsd = vol * cur;
+    var optUsd = vol * opt;
+    var savMo = Math.max(0, curUsd - optUsd);
+    var pct = curUsd > 0 ? (savMo / curUsd) * 100.0 : 0;
+    document.getElementById('aiArbOut').textContent =
+      'Current Bill: $' + curUsd.toFixed(0) + '/mo -> Optimized: $' + optUsd.toFixed(0) +
+      '/mo | Monthly Savings: +$' + savMo.toFixed(0) + ' (' + pct.toFixed(1) + '%) | Annualized: +$' +
+      Math.round(savMo * 12).toLocaleString();
+  }
+  ['aiTokensM','aiCurrRate','aiOptRate'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', calc);
+  });
+  calc();
+})();
+
+</script>
+</body>
+</html>

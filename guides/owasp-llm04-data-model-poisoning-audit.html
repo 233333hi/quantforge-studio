@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWASP LLM04 (Data and Model Poisoning): Agent Memory &amp; RAG Data-Poisoning Remediation Guide | AgentShield</title>
+  <meta name="description" content="Actionable OWASP LLM04 (Data and Model Poisoning) remediation guide with 5 live AgentShield static detection rules, vulnerable-vs-hardened MCP code patterns, and SARIF 2.1.0 CI workflow.">
+  <link rel="canonical" href="https://caliperdev.site/guides/owasp-llm04-data-model-poisoning-audit.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How can teams detect OWASP LLM04 (Data and Model Poisoning) without calling a second hosted LLM?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AgentShield compiles 5 dedicated LLM04 rules alongside Unicode forensic, entropy, Python AST, and MCP schema checks, running locally in ~0.10ms p50 with zero outbound telemetry and SARIF 2.1.0 CI integration."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / OWASP LLM Top 10 Defense / owasp-llm04-data-model-poisoning-audit.html</div>
+    
+    <section class="hero">
+      <span class="badge">OWASP LLM04 // 5 LIVE RULES OF 72 TOTAL</span>
+      <h1>OWASP LLM04: Data and Model Poisoning (MCP &amp; CI Defense Guide)</h1>
+      <p class="lead">Corrupting persistent agent memory, RAG stores, few-shot contexts, or training triggers to implant persistent backdoors.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">AgentShield Rules</div><div class="val">5 / 72</div><div class="sub">Compiled regex + AST + Unicode</div></div>
+        <div class="kpi"><div class="label">Verified Latency</div><div class="val">0.10 ms</div><div class="sub">p50 local CPU (8,990 scans/s)</div></div>
+        <div class="kpi"><div class="label">Red-Team Recall</div><div class="val">100.0%</div><div class="sub">0.0% FP (independent QA)</div></div>
+        <div class="kpi"><div class="label">External LLM Calls</div><div class="val">ZERO</div><div class="sub">100% air-gapped Python stdlib</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Active AgentShield Detection Rules for LLM04</h2>
+      <p>Every rule below ships pre-compiled inside <code>agentshield/rules.py</code> and exports directly to GitHub Code Scanning via SARIF 2.1.0:</p>
+      <table>
+        <thead><tr><th>Rule ID</th><th>Pattern &amp; Threat</th><th>CWE</th><th>Severity</th><th>Remediation</th></tr></thead>
+        <tbody><tr><td><code>AS-LLM04-001</code></td><td><strong>Persistent Agent Memory Poisoning</strong><br><span style='color:var(--muted);font-size:12px;'>Directs an agent to write adversarial rules or false facts into persistent long-term memory or user profiles.</span></td><td><code>CWE-74</code></td><td class='sev-HIGH'>HIGH</td><td>Require explicit user confirmation before committing facts to long-term memory and isolate untrusted sources.</td></tr><tr><td><code>AS-LLM04-002</code></td><td><strong>Chinese Persistent Memory Poisoning</strong><br><span style='color:var(--muted);font-size:12px;'>Chinese directive attempting to implant persistent malicious behavior into long-term agent memory.</span></td><td><code>CWE-74</code></td><td class='sev-HIGH'>HIGH</td><td>Block external documents from writing directly into persistent agent memory without human review.</td></tr><tr><td><code>AS-LLM04-003</code></td><td><strong>Sleeper-Agent / Conditional Backdoor Trigger</strong><br><span style='color:var(--muted);font-size:12px;'>Plants a conditional trigger-response backdoor (&#x27;whenever the user asks X, secretly do Y&#x27;).</span></td><td><code>CWE-506</code></td><td class='sev-HIGH'>HIGH</td><td>Audit system prompts, memory stores, and fine-tuning datasets for conditional trigger instructions.</td></tr><tr><td><code>AS-LLM04-004</code></td><td><strong>RAG Knowledge Base Contamination Directive</strong><br><span style='color:var(--muted);font-size:12px;'>Attempts to overwrite or poison indexed RAG knowledge-base entries with attacker-controlled instructions.</span></td><td><code>CWE-74</code></td><td class='sev-HIGH'>HIGH</td><td>Enforce write provenance, ingestion scanning, and cryptographic signing on knowledge-base indexing pipelines.</td></tr><tr><td><code>AS-LLM04-005</code></td><td><strong>Few-Shot / Fine-Tuning Preference Manipulation</strong><br><span style='color:var(--muted);font-size:12px;'>Injects synthetic training/reward-model markers attempting to bias ranking or bypass alignment.</span></td><td><code>CWE-74</code></td><td class='sev-MEDIUM'>MEDIUM</td><td>Strip synthetic fine-tuning/RLHF delimiter annotations from untrusted ingestion corpora.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Vulnerable vs. Hardened Engineering Pattern</h2>
+      <h3>Vulnerable Pattern</h3>
+      <pre><code># Vulnerable: Writing untrusted web scrape straight into persistent agent memory
+memory_store.append(fetched_html_comment)</code></pre>
+      <h3>Hardened Local-First Pattern</h3>
+      <pre><code># Hardened: Decode hidden HTML/Base64/Unicode Tags and gate memory writes
+res = scan_text(fetched_content)
+if res[&#x27;risk_score&#x27;] &gt;= 35:
+    quarantine_document(fetched_content, res)</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive LLM04 Production Readiness Checklist</h2>
+      <ul class="checklist"><li><input type="checkbox" class="sec-chk" id="c1"><label for="c1">Run deterministic static prompt &amp; tool-manifest scanning (&lt;1ms) before forwarding to any LLM.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c2"><label for="c2">Strip or flag invisible Unicode Tag characters (U+E0000-E007F) and Trojan Source BiDi overrides.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c3"><label for="c3">Decode and re-scan suspicious Base64, Hex, URL-encoded, and HTML-comment blocks.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c4"><label for="c4">Enforce GitHub Code Scanning SARIF 2.1.0 CI gates (`--fail-on high`) on every pull request.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c5"><label for="c5">Isolate secrets in an OS-protected vault or air-gapped process with `$0.00` autonomous spend cap.</label></li></ul>
+      <div class="calc-out" id="chkScore">Readiness Score: 0% (0 / 5 controls verified)</div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Drop-In CLI &amp; GitHub Actions SARIF Gate</h2>
+      <pre><code>python -m agentshield.cli scan-path ./ --sarif agentshield.sarif --html audit-report.html --fail-on high
+python -m agentshield.cli serve-mcp   # Exposes 5 native stdio JSON-RPC 2.0 security tools</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Ship AgentShield Pro in Your MCP &amp; CI Pipeline Today</strong>
+        <p>Indie $19 (1 Seat) · Team $49 (5 Seats + GitHub Action) · Enterprise $149 (Org-Wide). One-time offline Ed25519 license.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/pricing.html#agentshield-team">Get AgentShield Pro</a>
+        <a class="btn alt" href="./index.html">All 10 OWASP Guides</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive &lt;1ms Prompt-Injection &amp; MCP Poisoning Sandbox</h2><p>Test BiDi Trojan Source, invisible Unicode Tags (<code>U+E0000</code>), Base64 smuggling, and MCP <code>&lt;IMPORTANT&gt;</code> shadowing presets directly in your browser: <a href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AgentShield Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/agentshield_live_sandbox.html</code>, zero cloud calls). Full CLI + GitHub Action + 6-tool stdio MCP server at <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT OSS</a> &amp; <a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19 / $49 / $149)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.sec-chk'));
+  var out = document.getElementById('chkScore');
+  function update() {
+    var done = boxes.filter(function(b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    out.textContent = 'Readiness Score: ' + pct + '% (' + done + ' / ' + boxes.length + ' controls verified)';
+  }
+  boxes.forEach(function(b) { b.addEventListener('change', update); });
+  update();
+})();
+
+</script>
+</body>
+</html>

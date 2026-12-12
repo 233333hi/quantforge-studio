@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deterministic LLM CI Evaluation Gate Guide: 12 Zero-API Evaluators &amp; JUnit XML Diffs</title>
+  <meta name="description" content="Stop paying LLM-as-a-Judge bills on every pull request. Run 12 deterministic pure-Python AI agent evaluators (EvalBench Pro, &gt;385,000 assertions/sec) with JUnit XML, GitHub PR Markdown diffs, and interactive A/B tearsheets.">
+  <link rel="canonical" href="https://caliperdev.site/guides/deterministic-llm-ci-eval-gate-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Deterministic LLM CI Evaluation Gate Guide: 12 Zero-API Evaluators & JUnit XML Diffs",
+  "description": "Stop paying LLM-as-a-Judge bills on every pull request. Run 12 deterministic pure-Python AI agent evaluators (EvalBench Pro, >385,000 assertions/sec) with JUnit XML, GitHub PR Markdown diffs, and interactive A/B tearsheets."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / AI Agent FinOps &amp; CI Evaluation / deterministic-llm-ci-eval-gate-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">AI AGENT CI REGRESSION GATE // 385,870+ ASSERTIONS/SEC</span>
+      <h1>Deterministic LLM CI Evaluation Gate: 12 Zero-API Evaluators</h1>
+      <p class="lead">Using an LLM to grade every CI commit is slow, non-deterministic, and burns hundreds of dollars per month. <strong>EvalBench Pro</strong> completes the local AI engineering stack alongside <strong>AgentShield</strong> (Security) and <strong>TokenForge</strong> (FinOps): pure Python 3.10+ stdlib evaluating <strong>385,870–479,737 assertions/sec</strong> with valid JUnit XML, GitHub PR Markdown diffs, and zero cloud API spend.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Measured Throughput</div><div class="val">385,870/s</div><div class="sub">38.5x faster than 10k/s SLA</div></div>
+        <div class="kpi"><div class="label">Deterministic Evaluators</div><div class="val">12 / 12</div><div class="sub">Incl. AgentShield + TokenForge</div></div>
+        <div class="kpi"><div class="label">CI Judge API Cost</div><div class="val">$0.00</div><div class="sub">100% offline reproducible</div></div>
+        <div class="kpi"><div class="label">Native CI Outputs</div><div class="val">JUnit + PR</div><div class="sub">XML + Markdown + HTML A/B</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. All 12 Built-In Zero-API Deterministic Evaluators (`EvalBench Pro v1.0.0`)</h2>
+      <table>
+        <thead><tr><th>Evaluator</th><th>Deterministic Verification Scope</th><th class="num">API Spend</th></tr></thead>
+        <tbody><tr><td><code>json_schema_valid</code></td><td>Structural JSON / required keys / type validation</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>exact_match</code></td><td>Strict normalized canonical answer matching</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>regex_required</code></td><td>Mandatory pattern &amp; formatting assertions</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>regex_forbidden</code></td><td>Banned phrase, leak &amp; hallucination pattern rejection</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>numeric_tolerance</code></td><td>Float/financial tolerance bounds (`abs(got - exp) &lt;= tol`)</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>latency_sla_ms</code></td><td>Hard p50/p95 millisecond execution ceiling</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>token_budget_cap</code></td><td>Max input/output token discipline per agent turn</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>citation_grounding_ratio</code></td><td>Verifiable source-citation coverage threshold</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>tool_call_sequence_exact</code></td><td>Deterministic MCP / function-call ordering check</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>levenshtein_similarity</code></td><td>Edit-distance drift guard for structured templates</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>no_prompt_injection</code></td><td>AgentShield 72-rule OWASP LLM01-LLM10 security check</td><td class='num'><strong>$0.00 / call</strong></td></tr><tr><td><code>cost_usd_cap</code></td><td>TokenForge 28-model live USD per-case cost gate</td><td class='num'><strong>$0.00 / call</strong></td></tr></tbody>
+      </table>
+      <pre><code># Fail CI automatically (exit code 1) when candidate prompt regresses vs baseline:
+python -m evalbench.cli compare --baseline baseline.json --candidate candidate.json \
+  --junit junit.xml --pr-md pr_diff.md --html evalbench_ab_report.html</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive LLM-as-a-Judge vs. Deterministic CI Cost Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="evCases">Eval Cases per PR Suite</label><input id="evCases" type="number" value="250" min="10" max="50000"></div>
+          <div><label for="evRuns">CI Runs per Month</label><input id="evRuns" type="number" value="180" min="1" max="5000"></div>
+          <div><label for="evJudgeCost">LLM-Judge Cost per 1,000 Cases ($ USD)</label><input id="evJudgeCost" type="number" value="6.50" step="0.5" min="0.5"></div>
+          <div><label for="evTier">EvalBench Pro Tier (One-Time)</label><select id="evTier"><option value="29">evalbench-indie ($29)</option><option value="79" selected>evalbench-pro ($79)</option><option value="199">evalbench-team ($199 · 5 seats)</option></select></div>
+        </div>
+        <div class="calc-out" id="evOut">Calculating...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Complete the Local AI Engineering Stack (Security + FinOps + CI Evals)</strong>
+        <p>EvalBench Pro ($29 Indie / $79 Pro / $199 Team · Offline <code>EVALP</code> Ed25519 key · 14-day refund) pairs cleanly with AgentShield &amp; TokenForge.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">Buy EvalBench Pro ($29+ on itch.io)</a>
+        <a class="btn alt" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">View Pricing on caliperdev.site</a>
+        <a class="btn alt" href="https://caliperdev.site/guides/roi-advisor.html" target="_blank" rel="noopener noreferrer">Open ROI Advisor</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive AI Agent FinOps Sandbox: TokenForge Pro + AgentShield Pro</h2><p><a href="https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live TokenForge &lt;5ms Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/tokenforge_live_sandbox.html</code>) or inspect our offline tearsheet at <code>global-products/tokenforge-pro/examples/finops_demo_tearsheet.html</code> (1.1M events/sec verified analyzer + <code>127.0.0.1</code> SQLite WAL HTTP <code>429 BUDGET_CAP_EXCEEDED</code> circuit-breaker): <a href="https://github.com/233333hi/tokenforge-finops" target="_blank" rel="noopener noreferrer">GitHub OSS</a> · <a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29 / $79 / $199)</a> · <a href="https://caliperdev.site/pricing.html#agentops-bundle-team" target="_blank" rel="noopener noreferrer">AgentOps Guard Dual Firewall ($129 / $299)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var cases = Math.max(1, parseFloat(document.getElementById('evCases').value) || 250);
+    var runs = Math.max(1, parseFloat(document.getElementById('evRuns').value) || 180);
+    var jCost = Math.max(0.1, parseFloat(document.getElementById('evJudgeCost').value) || 6.5);
+    var tier = Math.max(1, parseFloat(document.getElementById('evTier').value) || 79);
+    var monthlyJudge = ((cases * runs) / 1000.0) * jCost;
+    var annualSaved = monthlyJudge * 12.0 - tier;
+    var pbDays = (tier / Math.max(0.01, monthlyJudge)) * 30.0;
+    document.getElementById('evOut').textContent =
+      'Monthly LLM-Judge Spend Eliminated: $' + monthlyJudge.toFixed(2) + '/mo | ' +
+      'One-Time EvalBench Pro: $' + tier + ' | Payback: ' +
+      (pbDays < 1 ? '< 1 day' : pbDays.toFixed(1) + ' days') +
+      ' | 12-Month Net Savings: +$' + Math.round(annualSaved).toLocaleString();
+  }
+  ['evCases','evRuns','evJudgeCost','evTier'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

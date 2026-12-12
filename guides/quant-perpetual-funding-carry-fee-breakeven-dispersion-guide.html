@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Exchange Perpetual Funding Carry, Fee Break-Even Days &amp; Venue Dispersion Guide</title>
+  <meta name="description" content="Live 8-asset cross-exchange perpetual funding-carry spread APR, 12 bps taker vs 4 bps maker break-even days, and carry-to-vol dispersion across 48 multi-venue symbols.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-perpetual-funding-carry-fee-breakeven-dispersion-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cross-Exchange Perpetual Funding Carry, Fee Break-Even Days & Venue Dispersion Guide",
+  "description": "Live 8-asset cross-exchange perpetual funding-carry spread APR, 12 bps taker vs 4 bps maker break-even days, and carry-to-vol dispersion across 48 multi-venue symbols."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Perpetual Funding Carry &amp; Break-Even / quant-perpetual-funding-carry-fee-breakeven-dispersion-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CROSS-EXCHANGE FUNDING CARRY · 8 CORE ASSETS · 48 MULTI-VENUE SYMBOLS</span>
+      <h1>Cross-Exchange Perpetual Funding Carry, Fee Break-Even Days &amp; Venue Dispersion</h1>
+      <p>Annualized funding spreads look generous on paper until two-leg entry and exit fees eat the first several days of carry before rates mean-revert. Scanning <strong>48 multi-exchange symbols</strong> with live focus on <strong>8 core assets</strong> (8/8 positive carry), mean cross-venue spread prints <strong>15.01% APR</strong> with mean venue dispersion <strong>4.74% APR</strong> and median 12 bps Taker break-even at <strong>3.94 days</strong>. Top core asset <strong>AVAX</strong> posts <strong>28.58% spread APR</strong> (1.53d Taker break-even), with strict fee monotonicity verified to <code>8.88e-16</code>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Mean Core Spread APR</div><div class="val">15.01%</div><div class="sub">Venue dispersion: 4.74% APR</div></div>
+        <div class="kpi"><div class="label">Median Taker BE Days</div><div class="val">3.94 d</div><div class="sub">12 bps taker vs 4 bps maker</div></div>
+        <div class="kpi"><div class="label">Top Core Spread</div><div class="val">AVAX (28.58%)</div><div class="sub">Taker BE: 1.53 days</div></div>
+        <div class="kpi"><div class="label">Multi-Venue Scope</div><div class="val">48 Symbols</div><div class="sub">8/8 core positive carry</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Market Microstructure Notice:</strong> Cross-exchange perpetual funding spreads, fee break-even days, and carry-to-vol ratios are live public exchange snapshots for research only. This page is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Cross-Venue Funding Carry &amp; Break-Even Table (<code>funding_carry_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Venues</th><th>Long Leg (Low Rate)</th><th>Short Leg (High Rate)</th><th class="num">Spread APR</th><th class="num">Disp. APR</th><th class="num">Taker 12bp BE</th><th class="num">Maker 4bp BE</th><th class="num">Carry/Vol</th><th>Regime</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>7</td><td><code>okx</code> (-0.41%)</td><td><code>dydx</code> (+22.64%)</td><td class='num'><strong>23.05%</strong></td><td class='num'>6.85%</td><td class='num'>1.90d</td><td class='num'>0.63d</td><td class='num'>0.2542</td><td><code>FAST_BREAKEVEN_HIGH_CARRY</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>7</td><td><code>gate</code> (-4.54%)</td><td><code>hyperliquid</code> (+10.95%)</td><td class='num'><strong>15.49%</strong></td><td class='num'>4.59%</td><td class='num'>2.83d</td><td class='num'>0.94d</td><td class='num'>0.1586</td><td><code>FAST_BREAKEVEN_HIGH_CARRY</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>7</td><td><code>okx</code> (+0.47%)</td><td><code>hyperliquid</code> (+10.95%)</td><td class='num'><strong>10.48%</strong></td><td class='num'>3.30%</td><td class='num'>4.18d</td><td class='num'>1.39d</td><td class='num'>0.1055</td><td><code>MODERATE_CARRY_VIABLE</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>6</td><td><code>gate</code> (-10.36%)</td><td><code>kucoin</code> (+0.77%)</td><td class='num'><strong>11.13%</strong></td><td class='num'>3.89%</td><td class='num'>3.94d</td><td class='num'>1.31d</td><td class='num'>0.1354</td><td><code>MODERATE_CARRY_VIABLE</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>7</td><td><code>hyperliquid</code> (-6.51%)</td><td><code>bitget</code> (+5.80%)</td><td class='num'><strong>12.31%</strong></td><td class='num'>3.87%</td><td class='num'>3.56d</td><td class='num'>1.19d</td><td class='num'>0.1283</td><td><code>MODERATE_CARRY_VIABLE</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>7</td><td><code>hyperliquid</code> (-2.58%)</td><td><code>gate</code> (+5.48%)</td><td class='num'><strong>8.06%</strong></td><td class='num'>2.50%</td><td class='num'>5.43d</td><td class='num'>1.81d</td><td class='num'>0.0799</td><td><code>MODERATE_CARRY_VIABLE</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>6</td><td><code>gate</code> (-17.63%)</td><td><code>kucoin</code> (+10.95%)</td><td class='num'><strong>28.58%</strong></td><td class='num'>8.82%</td><td class='num'>1.53d</td><td class='num'>0.51d</td><td class='num'>0.2917</td><td><code>FAST_BREAKEVEN_HIGH_CARRY</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>6</td><td><code>dydx</code> (+0.00%)</td><td><code>hyperliquid</code> (+10.95%)</td><td class='num'><strong>10.95%</strong></td><td class='num'>4.11%</td><td class='num'>4.00d</td><td class='num'>1.33d</td><td class='num'>0.1139</td><td><code>MODERATE_CARRY_VIABLE</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Conversion identity: <code>APR(%) = rate_8h * 3 * 365 * 100</code> (1 bp/8h = 10.95% APR) and <code>breakeven_days = (RT_fee / spread_8h) / 3</code>. Source feed: <code>quant-radar/feeds/funding_carry_report.json</code> (Tool #35 <code>get_funding_carry_dispersion</code> and Micro-API #34 <code>GET /api/v1/funding-carry</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Cross-Venue Funding Carry &amp; Break-Even Days Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="fcLongApr">Long-Venue Funding APR (%)</label><input id="fcLongApr" type="number" value="-3.02" min="-500" max="500" step="0.5"></div>
+          <div><label for="fcShortApr">Short-Venue Funding APR (%)</label><input id="fcShortApr" type="number" value="32.68" min="-500" max="500" step="0.5"></div>
+          <div><label for="fcHoldDays">Planned Holding Horizon (Days)</label><input id="fcHoldDays" type="number" value="14" min="1" max="365" step="1"></div>
+          <div><label for="fcTakerBps">Taker 2-Leg RT Fee (bps)</label><input id="fcTakerBps" type="number" value="12" min="1" max="100" step="1"></div>
+          <div><label for="fcMakerBps">Maker 2-Leg RT Fee (bps)</label><input id="fcMakerBps" type="number" value="4" min="0" max="50" step="1"></div>
+        </div>
+        <div class="calc-out" id="fcOut">Computing spread APR, break-even days, and net carry...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Funding Carry &amp; Slippage Drag Offline Before Deploying Capital</strong>
+        <p>Simulate funding carry with causal fees in AlphaPulse Pro ($29) or query 35+ read-only research tools via QuantMCP Pro ($39).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access ($249)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var longApr = parseFloat(document.getElementById('fcLongApr').value);
+    if (isNaN(longApr)) longApr = 0.0;
+    var shortApr = parseFloat(document.getElementById('fcShortApr').value);
+    if (isNaN(shortApr)) shortApr = 0.0;
+    var holdDays = Math.max(1, parseFloat(document.getElementById('fcHoldDays').value) || 14);
+    var takerBps = Math.max(0, parseFloat(document.getElementById('fcTakerBps').value) || 12);
+    var makerBps = Math.max(0, parseFloat(document.getElementById('fcMakerBps').value) || 4);
+    var spreadApr = shortApr - longApr;
+    var spread8hBps = spreadApr / 10.95;
+    var dailyBps = spread8hBps * 3.0;
+    var takerBe = dailyBps > 1e-9 ? (takerBps / dailyBps) : Infinity;
+    var makerBe = dailyBps > 1e-9 ? (makerBps / dailyBps) : Infinity;
+    var netTakerApr = spreadApr - (takerBps / 100.0) * (365.0 / holdDays);
+    var netMakerApr = spreadApr - (makerBps / 100.0) * (365.0 / holdDays);
+    var verdict = 'SLOW_FEE_DRAG_MAKER_ONLY';
+    if (spreadApr <= 0) {
+      verdict = 'NEGATIVE_CARRY_AVOID';
+    } else if (takerBe <= 2.0) {
+      verdict = 'FAST_BREAKEVEN_HIGH_CARRY';
+    } else if (takerBe <= 7.0) {
+      verdict = 'MODERATE_CARRY_VIABLE';
+    }
+    document.getElementById('fcOut').textContent =
+      'Spread APR: ' + spreadApr.toFixed(2) + '% (' + spread8hBps.toFixed(2) + ' bps/8h) | Taker BE: ' +
+      (isFinite(takerBe) ? takerBe.toFixed(2) + 'd' : 'Inf') + ' | Maker BE: ' +
+      (isFinite(makerBe) ? makerBe.toFixed(2) + 'd' : 'Inf') + ' | ' + holdDays +
+      'd Net APR (Taker/Maker): ' + netTakerApr.toFixed(2) + '% / ' + netMakerApr.toFixed(2) +
+      '% | Verdict: ' + verdict;
+  }
+  ['fcLongApr', 'fcShortApr', 'fcHoldDays', 'fcTakerBps', 'fcMakerBps'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

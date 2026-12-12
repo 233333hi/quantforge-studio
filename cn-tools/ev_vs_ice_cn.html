@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 电车 vs 油车 5 年全周期养车成本与折旧纯本地算账器 · 源构工坊 18 合 1</title>
+<meta name="description" content="100% 浏览器纯本地离线运行的 2026 电车 vs 油车全周期养车成本算账器：精确计算 2026 新能源购置税减半征收上限、家充/快充混合电费 vs 油费、保险、保养与残值折旧，自动求解年度盈亏平衡里程，支持 SVG 图表与 CSV/PNG 导出，0 字节上传。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310263E'/%3E%3Cpath d='M35 12L18 35h13l-3 17 18-24H33z' fill='%235EEAD4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --navy: #10263E;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --coral: #BE123C;
+    --coral-soft: #FFF1F2;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #D9D5C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    background-image: radial-gradient(#d8d3c5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 20.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .topbar .sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pill.privacy { background: rgba(15,118,110,0.28); color: #5EEAD4; border: 1px solid #0F766E; }
+  .pill.link { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+  .pill.link:hover { background: rgba(255,255,255,0.2); }
+
+  .wrap { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+  .disclaimer-top {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #92400E;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 5px 5px 0 var(--navy);
+    margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #99F6E4;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--navy); color: #fff; }
+  .chip-btn.yr.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+  .sub-sec {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid #99F6E4;
+    border-radius: 8px;
+    padding: 5px 10px;
+    margin-top: 4px;
+  }
+  .sub-sec.ice { color: var(--amber); background: var(--amber-soft); border-color: #FCD34D; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+  .field input {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    background: #FCFBF8;
+  }
+  .field input:focus { outline: none; border-color: var(--teal); background: #fff; }
+
+  .hero-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 2px solid var(--teal);
+    background: var(--teal-soft);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-box.ice-win { border-color: var(--amber); background: var(--amber-soft); }
+  .hero-title { font-size: 17.5px; font-weight: 800; color: var(--navy); }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi .s { font-size: 12px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+  .kpi.teal { background: var(--teal-soft); border-color: #99F6E4; }
+  .kpi.amber { background: var(--amber-soft); border-color: #FCD34D; }
+  .kpi.blue { background: var(--blue-soft); border-color: #93C5FD; }
+
+  .svg-box {
+    background: #FCFBF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.teal { background: var(--teal); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .status-msg { font-size: 12.5px; color: var(--teal); font-weight: 700; }
+
+  .tbl-wrap { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #F1EFE8;
+    color: var(--navy);
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1.5px solid var(--border);
+    font-weight: 800;
+  }
+  td {
+    padding: 8px 11px;
+    border-bottom: 1px solid #ECEAE2;
+    font-variant-numeric: tabular-nums;
+  }
+  tr.sum-row td { background: #F0FDFA; font-weight: 800; color: var(--navy); }
+
+  .partner-bar {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .direct-note {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 12.5px;
+    color: #78350F;
+    margin-bottom: 16px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 960px) {
+    .layout-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .btn-row, .partner-bar, .toolbar { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>2026 电车 vs 油车全周期养车成本与折旧纯本地算账器</h1>
+        <div class="sub">2026 新能源购置税减半征收上限 · 家充/快充混合电费 vs 油费 · 保险保养与残值折旧 · 自动求解盈亏平衡里程</div>
+      </div>
+      <div class="nav-pills">
+        <span class="pill privacy">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="pill link" href="rent_vs_buy_cn.html">联动：买房 vs 租房测算</a>
+        <a class="pill link" href="index.html">返回 18 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top">
+      参考测算声明：本工具仅在浏览器本地执行电车与油车全周期养车成本数学测算，不上传任何购车与财务数据，不构成购车推荐或二手车保值承诺；实际车价、2026购置税减免政策、电价油价、保费及残值率请以税务机关、保险公司与当地行情为准。
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 用车里程、2026 购置税与全周期养车参数对比</h2>
+        <span class="badge" id="summaryBadge">5 年周期测算</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="commute_12k_km">日常通勤 12,000 km/年</button>
+          <button type="button" class="chip-btn" data-preset="high_mileage_25k_km">高里程通勤 25,000 km/年</button>
+          <button type="button" class="chip-btn" data-preset="weekend_6k_km">周末代步 6,000 km/年</button>
+        </div>
+        <div class="btn-group" id="yearBar">
+          <button type="button" class="chip-btn yr" data-yr="3">持有 3 年</button>
+          <button type="button" class="chip-btn yr active" data-yr="5">持有 5 年</button>
+          <button type="button" class="chip-btn yr" data-yr="8">持有 8 年</button>
+          <button type="button" class="chip-btn yr" data-yr="10">持有 10 年</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="annualKm">每年行驶里程 (km/年)</label>
+              <input id="annualKm" type="number" min="1000" step="1000" value="12000">
+            </div>
+            <div class="field">
+              <label for="holdYears">对比持有年限 (3 至 10 年)</label>
+              <input id="holdYears" type="number" min="3" max="10" step="1" value="5">
+            </div>
+
+            <div class="sub-sec">纯电车 (EV) 参数（2026 购置税减半征收，减税上限 ¥15,000）</div>
+            <div class="field">
+              <label for="evPrice">电车裸车价 (元)</label>
+              <input id="evPrice" type="number" min="30000" step="5000" value="180000">
+            </div>
+            <div class="field">
+              <label for="evResidualPct">期末残值率 (%)</label>
+              <input id="evResidualPct" type="number" min="5" max="85" step="1" value="42">
+            </div>
+            <div class="field">
+              <label for="evKwh100">百公里电耗 (kWh/100km)</label>
+              <input id="evKwh100" type="number" min="6" max="35" step="0.5" value="14.5">
+            </div>
+            <div class="field">
+              <label for="evHomeSharePct">家充占比 (%)</label>
+              <input id="evHomeSharePct" type="number" min="0" max="100" step="5" value="75">
+            </div>
+            <div class="field">
+              <label for="evHomePrice">家充谷电价 (元/度)</label>
+              <input id="evHomePrice" type="number" min="0.1" max="3" step="0.05" value="0.55">
+            </div>
+            <div class="field">
+              <label for="evFastPrice">公共快充价 (元/度)</label>
+              <input id="evFastPrice" type="number" min="0.3" max="4" step="0.05" value="1.45">
+            </div>
+            <div class="field">
+              <label for="evIns">电车年均保费 (元/年)</label>
+              <input id="evIns" type="number" min="1000" step="200" value="5800">
+            </div>
+            <div class="field">
+              <label for="evMaint">电车年均保养 (元/年)</label>
+              <input id="evMaint" type="number" min="0" step="100" value="900">
+            </div>
+
+            <div class="sub-sec ice">燃油车 (ICE) 参数（购置税约裸车价 / 1.13 × 10%）</div>
+            <div class="field">
+              <label for="icePrice">油车裸车价 (元)</label>
+              <input id="icePrice" type="number" min="30000" step="5000" value="160000">
+            </div>
+            <div class="field">
+              <label for="iceResidualPct">期末残值率 (%)</label>
+              <input id="iceResidualPct" type="number" min="5" max="85" step="1" value="50">
+            </div>
+            <div class="field">
+              <label for="iceL100">百公里油耗 (L/100km)</label>
+              <input id="iceL100" type="number" min="3" max="20" step="0.5" value="7.5">
+            </div>
+            <div class="field">
+              <label for="iceFuelPrice">92/95 汽油单价 (元/升)</label>
+              <input id="iceFuelPrice" type="number" min="3" max="15" step="0.1" value="7.6">
+            </div>
+            <div class="field">
+              <label for="iceIns">油车年均保费 (元/年)</label>
+              <input id="iceIns" type="number" min="1000" step="200" value="4200">
+            </div>
+            <div class="field">
+              <label for="iceMaint">油车年均保养 (元/年)</label>
+              <input id="iceMaint" type="number" min="0" step="200" value="2400">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即更新测算</button>
+            <button type="button" class="btn" id="btnExportCsv">导出电车 vs 油车 CSV</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 测算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 PDF</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-box" id="heroBox">
+            <div>
+              <div class="hero-title" id="heroTitle">测算结论</div>
+              <div class="hero-sub" id="heroSub">全周期净成本对比（含购置税、能耗、保险、保养与折旧）</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">年度盈亏平衡里程</div>
+              <div style="font-size:21px;font-weight:800;color:var(--teal);" id="heroBreakeven">0 km/年</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi teal">
+              <div class="k">电车全周期净成本 (含折旧)</div>
+              <div class="v" id="kpiEvTotal">¥0</div>
+              <div class="s" id="kpiEvSub">每公里综合成本 ¥0 · 电费 ¥0/km</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">油车全周期净成本 (含折旧)</div>
+              <div class="v" id="kpiIceTotal">¥0</div>
+              <div class="s" id="kpiIceSub">每公里综合成本 ¥0 · 油费 ¥0/km</div>
+            </div>
+            <div class="kpi blue">
+              <div class="k">2026 购置税对比（电 vs 油）</div>
+              <div class="v" id="kpiTaxDiff">¥0</div>
+              <div class="s" id="kpiTaxSub">电车减半税 ¥0 vs 油车 ¥0</div>
+            </div>
+            <div class="kpi">
+              <div class="k">全周期能耗节省（油费减电费）</div>
+              <div class="v" id="kpiEnergySave">¥0</div>
+              <div class="s" id="kpiEnergySub">混合电价 ¥0/度 · 5 年总计省能耗</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="tcoSvg" viewBox="0 0 560 250" width="100%" height="250" role="img" aria-label="电车与油车全周期五项养车与折旧成本堆叠对比图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / 电车 vs 油车全周期五项成本与残值折旧明细表</h2>
+        <span class="badge" id="tblBadge">总里程 60,000 km</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>成本构成项目</th>
+              <th style="text-align:right;">纯电车 EV (元)</th>
+              <th style="text-align:right;">燃油车 ICE (元)</th>
+              <th style="text-align:right;">差额 (EV 减 ICE)</th>
+              <th>口径说明</th>
+            </tr>
+          </thead>
+          <tbody id="tcoTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">买车、买房还是攒现金？搭配全套 18 合 1 零上传离线财务自检工具</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">联动使用买房 vs 租房 (#14)、房贷提前还款 (#11)，或前往爱发电解锁 105 款商业离线工具包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="rent_vs_buy_cn.html">买房 vs 租房 (#14)</a>
+        <a class="btn ghost" href="mortgage_prepay_cn.html">房贷提前还款 (#11)</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>) 或闲鱼/小红书/知乎时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">18 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="severance_n1_cn.html" style="color:var(--navy);font-weight:700;">离职赔偿 N+1/2N</a> ·
+      <a href="rent_vs_buy_cn.html" style="color:var(--navy);font-weight:700;">买房 vs 租房</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a><br>
+      免责声明：本工具仅在浏览器本地执行电车与油车全周期养车成本数学测算，不上传任何购车与财务数据，不构成购车推荐或二手车保值承诺；实际车价、2026购置税减免政策、电价油价、保费及残值率请以税务机关、保险公司与当地行情为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行电车与油车全周期养车成本数学测算，不上传任何购车与财务数据，不构成购车推荐或二手车保值承诺；实际车价、2026购置税减免政策、电价油价、保费及残值率请以税务机关、保险公司与当地行情为准。";
+
+  var PRESETS = {
+    commute_12k_km: {
+      id: "commute_12k_km",
+      label: "日常通勤 12,000 km/年",
+      years: 5,
+      annual_km: 12000,
+      ev_price_cny: 180000,
+      ev_residual_pct: 42,
+      ev_kwh_per_100km: 14.5,
+      ev_home_charge_share_pct: 75,
+      ev_home_price_cny: 0.55,
+      ev_fast_price_cny: 1.45,
+      ev_annual_ins_cny: 5800,
+      ev_annual_maint_cny: 900,
+      ice_price_cny: 160000,
+      ice_residual_pct: 50,
+      ice_l_per_100km: 7.5,
+      ice_fuel_price_cny: 7.6,
+      ice_annual_ins_cny: 4200,
+      ice_annual_maint_cny: 2400
+    },
+    high_mileage_25k_km: {
+      id: "high_mileage_25k_km",
+      label: "高里程通勤 25,000 km/年",
+      years: 5,
+      annual_km: 25000,
+      ev_price_cny: 180000,
+      ev_residual_pct: 38,
+      ev_kwh_per_100km: 14.5,
+      ev_home_charge_share_pct: 70,
+      ev_home_price_cny: 0.55,
+      ev_fast_price_cny: 1.45,
+      ev_annual_ins_cny: 6200,
+      ev_annual_maint_cny: 1100,
+      ice_price_cny: 160000,
+      ice_residual_pct: 45,
+      ice_l_per_100km: 7.5,
+      ice_fuel_price_cny: 7.6,
+      ice_annual_ins_cny: 4400,
+      ice_annual_maint_cny: 3200
+    },
+    weekend_6k_km: {
+      id: "weekend_6k_km",
+      label: "周末代步 6,000 km/年",
+      years: 5,
+      annual_km: 6000,
+      ev_price_cny: 180000,
+      ev_residual_pct: 44,
+      ev_kwh_per_100km: 14.5,
+      ev_home_charge_share_pct: 60,
+      ev_home_price_cny: 0.55,
+      ev_fast_price_cny: 1.45,
+      ev_annual_ins_cny: 5600,
+      ev_annual_maint_cny: 800,
+      ice_price_cny: 160000,
+      ice_residual_pct: 52,
+      ice_l_per_100km: 7.5,
+      ice_fuel_price_cny: 7.6,
+      ice_annual_ins_cny: 4000,
+      ice_annual_maint_cny: 2000
+    }
+  };
+
+  var currentPresetId = "commute_12k_km";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numVal(v, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    var sign = v < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtSignedCny(n) {
+    var v = round2(n);
+    if (v > 0) return "+" + fmtCny(v);
+    return fmtCny(v);
+  }
+
+  function calculate(params) {
+    var p = params || {};
+    var years = Math.max(1, Math.min(15, Math.round(numVal(p.years, 5))));
+    var annualKm = Math.max(0, numVal(p.annual_km, 12000));
+    var totalKm = annualKm * years;
+
+    var evPrice = Math.max(0, numVal(p.ev_price_cny, 180000));
+    var evResPct = Math.max(0, Math.min(100, numVal(p.ev_residual_pct, 42)));
+    var evKwh100 = Math.max(0, numVal(p.ev_kwh_per_100km, 14.5));
+    var evHomeShare = Math.max(0, Math.min(100, numVal(p.ev_home_charge_share_pct, 75))) / 100;
+    var evHomePrice = Math.max(0, numVal(p.ev_home_price_cny, 0.55));
+    var evFastPrice = Math.max(0, numVal(p.ev_fast_price_cny, 1.45));
+    var evAnnIns = Math.max(0, numVal(p.ev_annual_ins_cny, 5800));
+    var evAnnMaint = Math.max(0, numVal(p.ev_annual_maint_cny, 900));
+
+    var icePrice = Math.max(0, numVal(p.ice_price_cny, 160000));
+    var iceResPct = Math.max(0, Math.min(100, numVal(p.ice_residual_pct, 50)));
+    var iceL100 = Math.max(0, numVal(p.ice_l_per_100km, 7.5));
+    var iceFuelPrice = Math.max(0, numVal(p.ice_fuel_price_cny, 7.6));
+    var iceAnnIns = Math.max(0, numVal(p.ice_annual_ins_cny, 4200));
+    var iceAnnMaint = Math.max(0, numVal(p.ice_annual_maint_cny, 2400));
+
+    // 2026 PRC NEV purchase tax policy: 50% reduction capped at 15,000 CNY per vehicle
+    var evFullTax = (evPrice / 1.13) * 0.10;
+    var evTaxRelief = Math.min(15000.0, evFullTax * 0.50);
+    var evTax = round2(Math.max(0, evFullTax - evTaxRelief));
+    var iceTax = round2((icePrice / 1.13) * 0.10);
+
+    var evBlendedKwh = evHomeShare * evHomePrice + (1 - evHomeShare) * evFastPrice;
+    var evEnergyPerKm = (evKwh100 / 100) * evBlendedKwh;
+    var iceEnergyPerKm = (iceL100 / 100) * iceFuelPrice;
+
+    var evEnergyTotal = round2(evEnergyPerKm * totalKm);
+    var iceEnergyTotal = round2(iceEnergyPerKm * totalKm);
+    var evInsTotal = round2(evAnnIns * years);
+    var iceInsTotal = round2(iceAnnIns * years);
+    var evMaintTotal = round2(evAnnMaint * years);
+    var iceMaintTotal = round2(iceAnnMaint * years);
+    var evResaleVal = round2(evPrice * (evResPct / 100));
+    var iceResaleVal = round2(icePrice * (iceResPct / 100));
+    var evDep = round2(evPrice - evResaleVal);
+    var iceDep = round2(icePrice - iceResaleVal);
+
+    var evTotalNetCost = round2(evTax + evEnergyTotal + evInsTotal + evMaintTotal + evDep);
+    var iceTotalNetCost = round2(iceTax + iceEnergyTotal + iceInsTotal + iceMaintTotal + iceDep);
+    var netDeltaEvMinusIce = round2(evTotalNetCost - iceTotalNetCost);
+    var winner = netDeltaEvMinusIce < -0.01 ? "EV" : (netDeltaEvMinusIce > 0.01 ? "ICE" : "TIE");
+
+    var evFixedNonEnergy = evTax + evInsTotal + evMaintTotal + evDep;
+    var iceFixedNonEnergy = iceTax + iceInsTotal + iceMaintTotal + iceDep;
+    var fixedDiff = evFixedNonEnergy - iceFixedNonEnergy;
+    var energySavePerKm = iceEnergyPerKm - evEnergyPerKm;
+
+    var breakevenKmPerYear = null;
+    if (energySavePerKm > 1e-9) {
+      if (fixedDiff <= 0) {
+        breakevenKmPerYear = 0;
+      } else {
+        breakevenKmPerYear = round2(fixedDiff / (energySavePerKm * years));
+      }
+    }
+
+    return {
+      params: {
+        years: years,
+        annual_km: annualKm,
+        ev_price_cny: evPrice,
+        ev_residual_pct: evResPct,
+        ev_kwh_per_100km: evKwh100,
+        ev_home_charge_share_pct: round2(evHomeShare * 100),
+        ev_home_price_cny: evHomePrice,
+        ev_fast_price_cny: evFastPrice,
+        ev_annual_ins_cny: evAnnIns,
+        ev_annual_maint_cny: evAnnMaint,
+        ice_price_cny: icePrice,
+        ice_residual_pct: iceResPct,
+        ice_l_per_100km: iceL100,
+        ice_fuel_price_cny: iceFuelPrice,
+        ice_annual_ins_cny: iceAnnIns,
+        ice_annual_maint_cny: iceAnnMaint
+      },
+      total_km: totalKm,
+      ev_blended_kwh_price_cny: round2(evBlendedKwh),
+      ev_energy_per_km_cny: round2(evEnergyPerKm),
+      ice_energy_per_km_cny: round2(iceEnergyPerKm),
+      ev_purchase_tax_cny: evTax,
+      ice_purchase_tax_cny: iceTax,
+      ev_energy_total_cny: evEnergyTotal,
+      ice_energy_total_cny: iceEnergyTotal,
+      energy_savings_total_cny: round2(iceEnergyTotal - evEnergyTotal),
+      ev_ins_total_cny: evInsTotal,
+      ice_ins_total_cny: iceInsTotal,
+      ev_maint_total_cny: evMaintTotal,
+      ice_maint_total_cny: iceMaintTotal,
+      ev_depreciation_cny: evDep,
+      ice_depreciation_cny: iceDep,
+      ev_resale_value_cny: evResaleVal,
+      ice_resale_value_cny: iceResaleVal,
+      ev_total_net_cost_cny: evTotalNetCost,
+      ice_total_net_cost_cny: iceTotalNetCost,
+      ev_cost_per_km_cny: totalKm > 0 ? round2(evTotalNetCost / totalKm) : 0,
+      ice_cost_per_km_cny: totalKm > 0 ? round2(iceTotalNetCost / totalKm) : 0,
+      net_delta_ev_minus_ice_cny: netDeltaEvMinusIce,
+      winner: winner,
+      breakeven_km_per_year: breakevenKmPerYear,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = document.getElementById("tcoSvg");
+    var W = 560, H = 250;
+    var segs = [
+      { key: "dep", label: "残值折旧", color: "#10263E" },
+      { key: "energy", label: "油费/电费", color: "#0F766E" },
+      { key: "ins", label: "保险", color: "#1D4ED8" },
+      { key: "tax", label: "购置税", color: "#B45309" },
+      { key: "maint", label: "保养", color: "#BE123C" }
+    ];
+    var rows = [
+      {
+        label: "纯电车 EV",
+        total: res.ev_total_net_cost_cny,
+        vals: { dep: res.ev_depreciation_cny, energy: res.ev_energy_total_cny, ins: res.ev_ins_total_cny, tax: res.ev_purchase_tax_cny, maint: res.ev_maint_total_cny }
+      },
+      {
+        label: "燃油车 ICE",
+        total: res.ice_total_net_cost_cny,
+        vals: { dep: res.ice_depreciation_cny, energy: res.ice_energy_total_cny, ins: res.ice_ins_total_cny, tax: res.ice_purchase_tax_cny, maint: res.ice_maint_total_cny }
+      }
+    ];
+    var maxV = Math.max(10000, res.ev_total_net_cost_cny, res.ice_total_net_cost_cny);
+    var left = 96, right = 104, barW = W - left - right;
+
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">' + res.params.years + ' 年全周期养车与折旧堆叠成本对比（元）</text>';
+
+    var lx = 14;
+    for (var k = 0; k < segs.length; k++) {
+      out += '<rect x="' + lx + '" y="34" width="11" height="11" rx="3" fill="' + segs[k].color + '"/>';
+      out += '<text x="' + (lx + 15) + '" y="44" font-size="11" font-weight="700" fill="#334155">' + segs[k].label + '</text>';
+      lx += 82;
+    }
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 74 + i * 74;
+      out += '<text x="' + (left - 10) + '" y="' + (y + 24) + '" text-anchor="end" font-size="12.5" font-weight="800" fill="#10263E">' + r.label + '</text>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + barW + '" height="36" rx="7" fill="#EDEBE3"/>';
+      var curX = left;
+      for (var j = 0; j < segs.length; j++) {
+        var sk = segs[j].key;
+        var v = r.vals[sk];
+        var sw = (v / maxV) * barW;
+        if (sw > 0.5) {
+          out += '<rect x="' + curX.toFixed(1) + '" y="' + y + '" width="' + sw.toFixed(1) + '" height="36" rx="2" fill="' + segs[j].color + '"/>';
+          curX += sw;
+        }
+      }
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 23) + '" font-size="12.5" font-weight="800" fill="#10263E">¥' + Math.round(r.total).toLocaleString("zh-CN") + '</text>';
+    }
+
+    var note = res.breakeven_km_per_year === null
+      ? "当前电价/油价下电车无能耗优势，无盈亏平衡里程"
+      : ("年度盈亏平衡里程：约 " + Math.round(res.breakeven_km_per_year).toLocaleString("zh-CN") + " km/年（高于此里程电车更省）");
+    out += '<rect x="14" y="212" width="532" height="26" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>';
+    out += '<text x="280" y="229" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E40AF">' + note + '</text>';
+    svg.innerHTML = out;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    document.getElementById("summaryBadge").textContent = res.params.years + " 年 · " + res.params.annual_km.toLocaleString("zh-CN") + " km/年";
+    document.getElementById("tblBadge").textContent = res.params.years + " 年累计里程 " + res.total_km.toLocaleString("zh-CN") + " km";
+
+    var hBox = document.getElementById("heroBox");
+    if (res.winner === "EV") {
+      hBox.className = "hero-box";
+      document.getElementById("heroTitle").textContent = "结论：纯电车 EV 更省钱，累计省 " + fmtCny(-res.net_delta_ev_minus_ice_cny);
+      document.getElementById("heroSub").textContent = res.params.years + " 年总成本 EV " + fmtCny(res.ev_total_net_cost_cny) + " vs ICE " + fmtCny(res.ice_total_net_cost_cny);
+    } else if (res.winner === "ICE") {
+      hBox.className = "hero-box ice-win";
+      document.getElementById("heroTitle").textContent = "结论：燃油车 ICE 更省钱，累计省 " + fmtCny(res.net_delta_ev_minus_ice_cny);
+      document.getElementById("heroSub").textContent = "低里程下油车保费与残值折旧优势超过电车能耗节省";
+    } else {
+      hBox.className = "hero-box";
+      document.getElementById("heroTitle").textContent = "结论：电车与油车全周期成本基本持平";
+      document.getElementById("heroSub").textContent = "当前里程正好处于盈亏平衡点附近";
+    }
+    document.getElementById("heroBreakeven").textContent = res.breakeven_km_per_year === null ? "无平衡点" : (Math.round(res.breakeven_km_per_year).toLocaleString("zh-CN") + " km/年");
+
+    document.getElementById("kpiEvTotal").textContent = fmtCny(res.ev_total_net_cost_cny);
+    document.getElementById("kpiEvSub").textContent = "综合 ¥" + res.ev_cost_per_km_cny.toFixed(2) + "/km · 电费 ¥" + res.ev_energy_per_km_cny.toFixed(2) + "/km";
+    document.getElementById("kpiIceTotal").textContent = fmtCny(res.ice_total_net_cost_cny);
+    document.getElementById("kpiIceSub").textContent = "综合 ¥" + res.ice_cost_per_km_cny.toFixed(2) + "/km · 油费 ¥" + res.ice_energy_per_km_cny.toFixed(2) + "/km";
+    document.getElementById("kpiTaxDiff").textContent = fmtSignedCny(res.ev_purchase_tax_cny - res.ice_purchase_tax_cny);
+    document.getElementById("kpiTaxSub").textContent = "电车减半税 " + fmtCny(res.ev_purchase_tax_cny) + " vs 油车 " + fmtCny(res.ice_purchase_tax_cny);
+    document.getElementById("kpiEnergySave").textContent = fmtCny(res.energy_savings_total_cny);
+    document.getElementById("kpiEnergySub").textContent = "混合电价 ¥" + res.ev_blended_kwh_price_cny.toFixed(2) + "/度 · 对比油费 ¥" + res.ice_energy_total_cny.toLocaleString("zh-CN");
+
+    renderSvg(res);
+
+    var rows = [
+      { name: "2026 车辆购置税", ev: res.ev_purchase_tax_cny, ice: res.ice_purchase_tax_cny, note: "2026 新能源减半征收（减税上限 ¥15,000）vs 油车 10% 税率" },
+      { name: "全周期能耗支出（电费 vs 油费）", ev: res.ev_energy_total_cny, ice: res.ice_energy_total_cny, note: "EV 混合电价 ¥" + res.ev_blended_kwh_price_cny.toFixed(2) + "/度 vs 油价 ¥" + res.params.ice_fuel_price_cny.toFixed(2) + "/升" },
+      { name: "全周期商业与交强险", ev: res.ev_ins_total_cny, ice: res.ice_ins_total_cny, note: res.params.years + " 年累计保费" },
+      { name: "全周期常规保养支出", ev: res.ev_maint_total_cny, ice: res.ice_maint_total_cny, note: res.params.years + " 年保养支出" },
+      { name: "车辆残值折旧（购车价减期末残值）", ev: res.ev_depreciation_cny, ice: res.ice_depreciation_cny, note: "EV 残值 " + res.params.ev_residual_pct + "% (" + fmtCny(res.ev_resale_value_cny) + ") vs ICE 残值 " + res.params.ice_residual_pct + "%" }
+    ];
+    var html = "";
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var diff = round2(r.ev - r.ice);
+      html += "<tr>";
+      html += "<td><strong>" + r.name + "</strong></td>";
+      html += '<td style="text-align:right;">' + fmtCny(r.ev) + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(r.ice) + "</td>";
+      html += '<td style="text-align:right;font-weight:700;color:' + (diff <= 0 ? "#0F766E" : "#BE123C") + ';">' + fmtSignedCny(diff) + "</td>";
+      html += "<td>" + r.note + "</td>";
+      html += "</tr>";
+    }
+    html += '<tr class="sum-row">';
+    html += "<td>" + res.params.years + " 年全周期净成本合计</td>";
+    html += '<td style="text-align:right;">' + fmtCny(res.ev_total_net_cost_cny) + "</td>";
+    html += '<td style="text-align:right;">' + fmtCny(res.ice_total_net_cost_cny) + "</td>";
+    html += '<td style="text-align:right;color:' + (res.net_delta_ev_minus_ice_cny <= 0 ? "#0F766E" : "#BE123C") + ';">' + fmtSignedCny(res.net_delta_ev_minus_ice_cny) + "</td>";
+    html += "<td>" + (res.winner === "EV" ? "电车全周期更省" : (res.winner === "ICE" ? "油车全周期更省" : "成本持平")) + "</td>";
+    html += "</tr>";
+    document.getElementById("tcoTableBody").innerHTML = html;
+  }
+
+  function readForm() {
+    return {
+      years: Number(document.getElementById("holdYears").value),
+      annual_km: Number(document.getElementById("annualKm").value),
+      ev_price_cny: Number(document.getElementById("evPrice").value),
+      ev_residual_pct: Number(document.getElementById("evResidualPct").value),
+      ev_kwh_per_100km: Number(document.getElementById("evKwh100").value),
+      ev_home_charge_share_pct: Number(document.getElementById("evHomeSharePct").value),
+      ev_home_price_cny: Number(document.getElementById("evHomePrice").value),
+      ev_fast_price_cny: Number(document.getElementById("evFastPrice").value),
+      ev_annual_ins_cny: Number(document.getElementById("evIns").value),
+      ev_annual_maint_cny: Number(document.getElementById("evMaint").value),
+      ice_price_cny: Number(document.getElementById("icePrice").value),
+      ice_residual_pct: Number(document.getElementById("iceResidualPct").value),
+      ice_l_per_100km: Number(document.getElementById("iceL100").value),
+      ice_fuel_price_cny: Number(document.getElementById("iceFuelPrice").value),
+      ice_annual_ins_cny: Number(document.getElementById("iceIns").value),
+      ice_annual_maint_cny: Number(document.getElementById("iceMaint").value)
+    };
+  }
+
+  function syncYearButtons(yr) {
+    var btns = document.querySelectorAll(".chip-btn.yr");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", Number(btns[i].getAttribute("data-yr")) === Number(yr));
+    }
+  }
+
+  function loadPreset(id) {
+    var pr = PRESETS[id];
+    if (!pr) return null;
+    currentPresetId = id;
+    document.getElementById("holdYears").value = pr.years;
+    document.getElementById("annualKm").value = pr.annual_km;
+    document.getElementById("evPrice").value = pr.ev_price_cny;
+    document.getElementById("evResidualPct").value = pr.ev_residual_pct;
+    document.getElementById("evKwh100").value = pr.ev_kwh_per_100km;
+    document.getElementById("evHomeSharePct").value = pr.ev_home_charge_share_pct;
+    document.getElementById("evHomePrice").value = pr.ev_home_price_cny;
+    document.getElementById("evFastPrice").value = pr.ev_fast_price_cny;
+    document.getElementById("evIns").value = pr.ev_annual_ins_cny;
+    document.getElementById("evMaint").value = pr.ev_annual_maint_cny;
+    document.getElementById("icePrice").value = pr.ice_price_cny;
+    document.getElementById("iceResidualPct").value = pr.ice_residual_pct;
+    document.getElementById("iceL100").value = pr.ice_l_per_100km;
+    document.getElementById("iceFuelPrice").value = pr.ice_fuel_price_cny;
+    document.getElementById("iceIns").value = pr.ice_annual_ins_cny;
+    document.getElementById("iceMaint").value = pr.ice_annual_maint_cny;
+
+    var btns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    syncYearButtons(pr.years);
+    var res = calculate(pr);
+    renderUI(res);
+    return res;
+  }
+
+  function buildCsv(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var lines = [
+      "成本项,纯电车EV(元),燃油车ICE(元),差额EV减ICE(元)",
+      ["车辆购置税", r.ev_purchase_tax_cny.toFixed(2), r.ice_purchase_tax_cny.toFixed(2), round2(r.ev_purchase_tax_cny - r.ice_purchase_tax_cny).toFixed(2)].join(","),
+      ["全周期能耗支出", r.ev_energy_total_cny.toFixed(2), r.ice_energy_total_cny.toFixed(2), round2(r.ev_energy_total_cny - r.ice_energy_total_cny).toFixed(2)].join(","),
+      ["全周期保险费用", r.ev_ins_total_cny.toFixed(2), r.ice_ins_total_cny.toFixed(2), round2(r.ev_ins_total_cny - r.ice_ins_total_cny).toFixed(2)].join(","),
+      ["全周期保养费用", r.ev_maint_total_cny.toFixed(2), r.ice_maint_total_cny.toFixed(2), round2(r.ev_maint_total_cny - r.ice_maint_total_cny).toFixed(2)].join(","),
+      ["车辆残值折旧", r.ev_depreciation_cny.toFixed(2), r.ice_depreciation_cny.toFixed(2), round2(r.ev_depreciation_cny - r.ice_depreciation_cny).toFixed(2)].join(","),
+      ["全周期净成本合计", r.ev_total_net_cost_cny.toFixed(2), r.ice_total_net_cost_cny.toFixed(2), r.net_delta_ev_minus_ice_cny.toFixed(2)].join(",")
+    ];
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var cv = document.createElement("canvas");
+    cv.width = 900;
+    cv.height = 1200;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#F6F4EE";
+    ctx.fillRect(0, 0, 900, 1200);
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 174, 900, 8);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 32px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 电车 vs 油车全周期养车测算卡", 44, 78);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 18 合 1 纯本地隐私工具箱 · 0 字节上传", 44, 126);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(44, 212, 812, 185);
+    ctx.strokeRect(44, 212, 812, 185);
+
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(r.params.years + " 年累计 " + r.total_km.toLocaleString("zh-CN") + " km 实测结论", 70, 260);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 40px 'Microsoft YaHei', sans-serif";
+    var hl = r.winner === "EV" ? ("纯电车 EV 更省 " + fmtCny(-r.net_delta_ev_minus_ice_cny)) : (r.winner === "ICE" ? ("燃油车 ICE 更省 " + fmtCny(r.net_delta_ev_minus_ice_cny)) : "电车油车成本持平");
+    ctx.fillText(hl, 70, 326);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("年度盈亏平衡里程：" + (r.breakeven_km_per_year === null ? "无" : (Math.round(r.breakeven_km_per_year).toLocaleString("zh-CN") + " km/年")), 70, 370);
+
+    var cards = [
+      { k: "纯电车 EV 净成本", v: fmtCny(r.ev_total_net_cost_cny), s: "每公里 ¥" + r.ev_cost_per_km_cny.toFixed(2) + " / 折旧 " + fmtCny(r.ev_depreciation_cny), c: "#0F766E" },
+      { k: "燃油车 ICE 净成本", v: fmtCny(r.ice_total_net_cost_cny), s: "每公里 ¥" + r.ice_cost_per_km_cny.toFixed(2) + " / 折旧 " + fmtCny(r.ice_depreciation_cny), c: "#B45309" },
+      { k: "全周期能耗节省", v: fmtCny(r.energy_savings_total_cny), s: "EV ¥" + r.ev_energy_per_km_cny.toFixed(2) + "/km vs ICE ¥" + r.ice_energy_per_km_cny.toFixed(2) + "/km", c: "#1D4ED8" },
+      { k: "2026 购置税对比", v: fmtCny(r.ev_purchase_tax_cny), s: "EV 减半税 vs ICE " + fmtCny(r.ice_purchase_tax_cny), c: "#10263E" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 44 + col * 418, y = 426 + row * 176;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, 394, 154);
+      ctx.strokeRect(x, y, 394, 154);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].k, x + 24, y + 42);
+      ctx.fillStyle = cards[i].c;
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].v, x + 24, y + 96);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].s, x + 24, y + 132);
+    }
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 804, 812, 168);
+    ctx.strokeRect(44, 804, 812, 168);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("参考测算声明：", 68, 844);
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行电车与油车全周期养车成本数学测算，不上传任何购车与财务数据，", 68, 882);
+    ctx.fillText("不构成购车推荐或二手车保值承诺；实际车价、2026购置税减免政策、电价油价、保费及残值率", 68, 914);
+    ctx.fillText("请以税务机关、保险公司与当地行情为准。", 68, 946);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(44, 1006, 812, 134);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/ev_vs_ice_cn.html", 68, 1060);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "bold 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("爱发电官方店：afdian.com/a/caliperdev（国内直连 DIRECT）", 68, 1106);
+
+    return cv.toDataURL("image/png");
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    var r = calculate(readForm());
+    renderUI(r);
+    syncYearButtons(r.params.years);
+    document.getElementById("actionStatus").textContent = "已按当前参数更新";
+  });
+
+  var inputs = document.querySelectorAll("input");
+  for (var idx = 0; idx < inputs.length; idx++) {
+    inputs[idx].addEventListener("change", function () {
+      var r = calculate(readForm());
+      renderUI(r);
+      syncYearButtons(r.params.years);
+    });
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].addEventListener("click", function () {
+      loadPreset(this.getAttribute("data-preset"));
+      document.getElementById("actionStatus").textContent = "已载入里程预设";
+    });
+  }
+
+  var yBtns = document.querySelectorAll("#yearBar .chip-btn.yr");
+  for (var yi = 0; yi < yBtns.length; yi++) {
+    yBtns[yi].addEventListener("click", function () {
+      var yr = Number(this.getAttribute("data-yr"));
+      document.getElementById("holdYears").value = yr;
+      syncYearButtons(yr);
+      renderUI(calculate(readForm()));
+    });
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ev_vs_ice_tco_2026_cn.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var url = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "ev_vs_ice_card_900x1200.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 PNG 测算卡";
+  });
+
+  window.__evVsIceEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return lastResult; }
+  };
+
+  loadPreset("commute_12k_km");
+})();
+</script>
+</body>
+</html>

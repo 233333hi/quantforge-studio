@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binary Event Probability Calibration: Brier Score Decomposition, Vig Removal &amp; Half-Kelly Math</title>
+  <meta name="description" content="Quantitative probability engineering guide to evaluating binary event forecasts with Murphy Brier decomposition, removing two-sided overround vig, and sizing bankroll variance with Half-Kelly math.">
+  <link rel="canonical" href="https://caliperdev.site/guides/binary-event-probability-calibration-brier-kelly-math-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Binary Event Probability Calibration: Brier Score Decomposition, Vig Removal & Half-Kelly Math",
+  "description": "Quantitative probability engineering guide to evaluating binary event forecasts with Murphy Brier decomposition, removing two-sided overround vig, and sizing bankroll variance with Half-Kelly math."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Probability Calibration &amp; Kelly Math / binary-event-probability-calibration-brier-kelly-math-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">PROBABILITY ENGINEERING // BRIER SCORE · VIG REMOVAL · HALF-KELLY</span>
+      <h1>Binary Event Probability Calibration: Brier Decomposition &amp; Half-Kelly Sizing Math</h1>
+      <p>Point accuracy hides miscalibration in binary forecasting. A model that predicts 80% on events that occur 60% of the time can look acceptable on raw hit rate while bleeding expected value on every contract it sizes. Quantitative probability auditing breaks the problem into three transparent equations: <strong>Murphy (1973) Brier score decomposition</strong> to isolate calibration error from signal sharpness, <strong>multiplicative overround removal</strong> to strip embedded two-sided spread fees, and <strong>Half-Kelly bankroll sizing</strong> to cut variance by 75% while preserving 75% of theoretical log-growth rate.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Brier Score Range</div><div class="val">0.00 - 0.25</div><div class="sub">0.00 perfect · 0.25 coin-flip baseline</div></div>
+        <div class="kpi"><div class="label">Murphy Decomposition</div><div class="val">REL - RES + UNC</div><div class="sub">Separates bias from discrimination</div></div>
+        <div class="kpi"><div class="label">Binary Kelly Formula</div><div class="val">(p - c) / (1 - c)</div><div class="sub">Exact fraction for $1 payoff at cost c</div></div>
+        <div class="kpi"><div class="label">Half-Kelly Tradeoff</div><div class="val">75% Growth</div><div class="sub">At 25% of Full-Kelly variance</div></div>
+      </div>
+      <div class="notice"><strong>Educational Math &amp; Read-Only Research Notice:</strong> This engineering guide covers probability scoring rules and mathematical bankroll formulas for statistical education and offline modeling only. It is <strong>not financial advice</strong> and executes zero live orders.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Core Equations: Brier Decomposition, Vig-Stripped Fair Odds &amp; Fractional Kelly</h2>
+      <table>
+        <thead><tr><th>Diagnostic Step</th><th>Exact Formula</th><th>Operational Engineering Takeaway</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Brier Score</strong></td><td><code>BS = (1/N) * sum((p_i - y_i)^2)</code></td><td>Strictly proper scoring rule; penalizes overconfident misses quadratically.</td></tr>
+          <tr><td><strong>Murphy Decomposition</strong></td><td><code>BS = Reliability - Resolution + Uncertainty</code></td><td>High <code>Reliability</code> means recalibrate (isotonic / Platt) before touching position sizing.</td></tr>
+          <tr><td><strong>Two-Sided Vig Removal</strong></td><td><code>p_fair = p_yes / (p_yes + p_no)</code></td><td>Raw quoted Yes + No prices summing to 1.04 imply a 4% overround barrier to beat.</td></tr>
+          <tr><td><strong>Binary Half-Kelly</strong></td><td><code>f_half = 0.5 * max(0, (p - c_eff) / (1 - c_eff))</code></td><td>Protects against probability estimation error when true <code>p</code> is uncertain by +/-3%.</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Pure-Python Brier score + Half-Kelly sizing audit snippet (zero dependencies):
+def binary_half_kelly(model_p: float, entry_price: float, vig_pct: float = 2.0) -&gt; float:
+    c_eff = min(0.99, entry_price * (1.0 + vig_pct / 200.0))
+    if model_p &lt;= c_eff:
+        return 0.0
+    return 0.5 * (model_p - c_eff) / (1.0 - c_eff)</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Binary Odds Expected-Value &amp; Half-Kelly Sizing Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="bkModelP">Calibrated Model Probability (%)</label><input id="bkModelP" type="number" value="62" min="1" max="99" step="1"></div>
+          <div><label for="bkYesPrice">Binary Contract Implied Price (%)</label><input id="bkYesPrice" type="number" value="54" min="2" max="98" step="1"></div>
+          <div><label for="bkVig">Two-Sided Overround / Fee (%)</label><input id="bkVig" type="number" value="2.0" min="0.0" max="20.0" step="0.5"></div>
+          <div><label for="bkBankroll">Reference Bankroll ($)</label><input id="bkBankroll" type="number" value="10000" min="100" max="5000000" step="500"></div>
+        </div>
+        <div class="calc-out" id="bkOut">Computing vig-adjusted expected value and Half-Kelly fraction...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Risk &amp; Sizing Locally with CaliperDev QuantMCP</strong>
+        <p>Run 100% offline statistical calibration, drawdown-constrained Kelly sizing, and risk parity audits with MIT quantmcp-oss and CaliperDev.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">QuantMCP Sandbox</a>
+        <a class="btn alt" href="https://caliperdev.site/" target="_blank" rel="noopener noreferrer">CaliperDev Hub</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var pPct = Math.min(99, Math.max(1, parseFloat(document.getElementById('bkModelP').value) || 62));
+    var cPct = Math.min(98, Math.max(2, parseFloat(document.getElementById('bkYesPrice').value) || 54));
+    var vig = Math.max(0, parseFloat(document.getElementById('bkVig').value) || 2.0);
+    var br = Math.max(100, parseFloat(document.getElementById('bkBankroll').value) || 10000);
+    var p = pPct / 100.0;
+    var cEff = Math.min(0.99, (cPct / 100.0) * (1.0 + vig / 200.0));
+    var evPct = ((p / cEff) - 1.0) * 100.0;
+    var fullK = cEff < 1.0 ? Math.max(0.0, (p - cEff) / (1.0 - cEff)) : 0.0;
+    var halfK = 0.5 * fullK;
+    var stake = br * halfK;
+    var gate = fullK > 0.0 ? 'POSITIVE_EV_HALF_KELLY' : 'NO_POSITIVE_EDGE_SKIP';
+    document.getElementById('bkOut').textContent =
+      'Vig-Adjusted Cost: ' + (cEff * 100.0).toFixed(2) + '% | Net EV: ' +
+      (evPct >= 0 ? '+' : '') + evPct.toFixed(2) + '% | Full Kelly: ' +
+      (fullK * 100.0).toFixed(2) + '% -> Half-Kelly: ' + (halfK * 100.0).toFixed(2) +
+      '% ($' + Math.round(stake).toLocaleString() + ') | Gate: ' + gate;
+  }
+  ['bkModelP', 'bkYesPrice', 'bkVig', 'bkBankroll'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

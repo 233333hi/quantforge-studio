@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Sectional Factor Rank-IC Decay &amp; Overlap-Adjusted ICIR Audit</title>
+  <meta name="description" content="Live strictly causal Spearman Rank-IC decay across 6 factors and 5 horizons (4h-96h) on 2,200 bars: mom_20 31.3h fast decay, vol_inv_24 slow build (&gt;96h), rev_6 65.1h half-life, and max_factor_diff=0.0 causal canary.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-cross-sectional-factor-rank-ic-decay-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cross-Sectional Factor Rank-IC Decay & Overlap-Adjusted ICIR Audit",
+  "description": "Live strictly causal Spearman Rank-IC decay across 6 factors and 5 horizons (4h-96h) on 2,200 bars: mom_20 31.3h fast decay, vol_inv_24 slow build (>96h), rev_6 65.1h half-life, and max_factor_diff=0.0 causal canary.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Factor Rank-IC Decay / quant-cross-sectional-factor-rank-ic-decay-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL FACTOR TELEMETRY · 6 FACTORS × 5 HORIZONS · MAX_FACTOR_DIFF = 0.0</span>
+      <h1>Measuring Cross-Sectional Factor Half-Life: Spearman Rank-IC Decay &amp; Overlap-Adjusted ICIR (4h to 96h)</h1>
+      <p>Backtesting a factor at a single fixed holding period hides whether the signal is decaying inside the first 24 hours, building slowly across multi-day horizons, or sitting indistinguishable from noise once overlapping return windows are corrected. Below is the live empirical decay curve across 6 strictly causal (<code>&lt;= t</code> only) cross-sectional factors on 8 aligned assets (2,200 4h bars).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">mom_20 Half-Life</div><div class="val">31.3h</div></div>
+        <div class="kpi"><div class="lbl">vol_inv_24 Build</div><div class="val">&gt;96h</div></div>
+        <div class="kpi"><div class="lbl">rev_6 Half-Life</div><div class="val">65.1h</div></div>
+        <div class="kpi"><div class="lbl">Causal Canary Diff</div><div class="val">0.0 (74,856 vals)</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Statistical Research Disclaimer:</strong> Metrics loaded from live <code>factor_ic_decay_report.json</code> (adversarial <code>+400% / -80%</code> future-shock canary verified across <code>74,856</code> prefix values with exact <code>max_factor_diff=0.0</code>). Strictly read-only statistical research; <strong>not financial advice</strong> and zero live trading execution.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 6-Factor Rank-IC Decay Curve (4h, 12h, 24h, 48h, 96h)</h2>
+      <p>Annualized ICIR is computed with explicit overlap correction <code>(mean_ic / std_ic) * sqrt(periods_per_year / h)</code> so 96-hour horizons do not get inflated by 24x serial overlap. Only <strong>3/6</strong> factors clear overlap-adjusted significance, while weak or flat signals are honestly marked <code>NOISE_NO_ALPHA</code>:</p>
+      <table>
+        <thead><tr><th>Factor</th><th class="num">IC 4h</th><th class="num">IC 12h</th><th class="num">IC 24h</th><th class="num">IC 48h</th><th class="num">IC 96h</th><th class="num">Peak Ann ICIR</th><th class="num">Half-Life</th><th>Verdict</th></tr></thead>
+        <tbody><tr><td><strong><code>mom_20</code></strong><br><span style='font-size:12px;color:var(--muted);'>20-Bar Momentum (3.3d)</span></td><td class="num">-0.0294</td><td class="num">-0.0203</td><td class="num">-0.0193</td><td class="num">-0.0040</td><td class="num">-0.0086</td><td class="num"><strong>-3.30</strong> (4h)</td><td class="num">31.3h</td><td><code>FAST_DECAY_ALPHA</code></td></tr><tr><td><strong><code>vol_inv_24</code></strong><br><span style='font-size:12px;color:var(--muted);'>24-Bar Inverse Vol (4d)</span></td><td class="num">+0.0326</td><td class="num">+0.0524</td><td class="num">+0.0530</td><td class="num">+0.0845</td><td class="num">+0.1061</td><td class="num"><strong>+2.26</strong> (96h)</td><td class="num">&gt;96h</td><td><code>SLOW_BUILD_ALPHA</code></td></tr><tr><td><strong><code>rev_6</code></strong><br><span style='font-size:12px;color:var(--muted);'>6-Bar Reversal (24h)</span></td><td class="num">+0.0332</td><td class="num">+0.0336</td><td class="num">+0.0444</td><td class="num">+0.0311</td><td class="num">+0.0061</td><td class="num"><strong>+1.97</strong> (24h)</td><td class="num">65.1h</td><td><code>PERSISTENT_ALPHA</code></td></tr><tr><td><strong><code>mom_60</code></strong><br><span style='font-size:12px;color:var(--muted);'>60-Bar Momentum (10d)</span></td><td class="num">-0.0255</td><td class="num">-0.0325</td><td class="num">-0.0423</td><td class="num">-0.0373</td><td class="num">-0.0475</td><td class="num"><strong>-1.08</strong> (96h)</td><td class="num">&gt;96h</td><td><code>WEAK_SUBTHRESHOLD_SIGNAL</code></td></tr><tr><td><strong><code>donchian_pos_20</code></strong><br><span style='font-size:12px;color:var(--muted);'>20-Bar Donchian Pos</span></td><td class="num">-0.0165</td><td class="num">-0.0068</td><td class="num">-0.0029</td><td class="num">+0.0124</td><td class="num">+0.0237</td><td class="num"><strong>+0.56</strong> (96h)</td><td class="num">&gt;96h</td><td><code>NOISE_NO_ALPHA</code></td></tr><tr><td><strong><code>gk_cc_vol_ratio_24</code></strong><br><span style='font-size:12px;color:var(--muted);'>24-Bar GK/CC Ratio</span></td><td class="num">+0.0025</td><td class="num">-0.0045</td><td class="num">-0.0153</td><td class="num">-0.0066</td><td class="num">+0.0197</td><td class="num"><strong>+0.48</strong> (96h)</td><td class="num">&gt;96h</td><td><code>NOISE_NO_ALPHA</code></td></tr></tbody>
+      </table>
+      <ul>
+        <li><strong>Fast-decay mean reversion (`mom_20`, 31.3h half-life):</strong> Negative 4h Rank IC (<code>-0.0294</code>, overlap-adjusted <code>t=-3.26</code>) fades sharply by 48h; slow rebalancing misses the entire effect.</li>
+        <li><strong>Slow-building defensive low-vol (`vol_inv_24`, &gt;96h):</strong> Monotonic rise from <code>+0.0326</code> at 4h to <code>+0.1061</code> at 96h (<code>Ann ICIR=+2.26</code>), favoring lower-turnover multi-day holding windows.</li>
+        <li><strong>Mid-horizon reversal (`rev_6`, 65.1h half-life):</strong> Peaks at 24h (<code>IC=+0.0444</code>, <code>Ann ICIR=+1.97</code>) before decaying by 96h.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive ICIR &amp; Rebalance Horizon Decay Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="icFactor">Causal Factor</label><select id="icFactor"><option value="mom_20">mom_20 - 20-Bar Momentum (3.3d) (31.3h)</option><option value="vol_inv_24">vol_inv_24 - 24-Bar Inverse Vol (4d) (&gt;96h)</option><option value="rev_6">rev_6 - 6-Bar Reversal (24h) (65.1h)</option><option value="mom_60">mom_60 - 60-Bar Momentum (10d) (&gt;96h)</option><option value="donchian_pos_20">donchian_pos_20 - 20-Bar Donchian Pos (&gt;96h)</option><option value="gk_cc_vol_ratio_24">gk_cc_vol_ratio_24 - 24-Bar GK/CC Ratio (&gt;96h)</option></select></div>
+          <div><label for="icHorizon">Rebalance Holding Horizon</label><select id="icHorizon"><option value="4h">4h (1 bar)</option><option value="12h">12h (3 bars)</option><option value="24h" selected>24h (6 bars)</option><option value="48h">48h (12 bars)</option><option value="96h">96h (24 bars)</option></select></div>
+          <div><label for="icFeeBps">Round-Trip Execution Cost (bps)</label><input id="icFeeBps" type="number" value="8" min="0" max="100" step="1"></div>
+        </div>
+        <div class="calc-out" id="icOut">Computing horizon ICIR and turnover drag...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Factor Decay &amp; Causality Offline (Pure Python Stdlib, 14-Day Refund)</strong>
+        <p>Run strict prefix-invariance backtests in AlphaPulse Pro ($29+), query read-only econometric MCP tools in QuantMCP Pro ($39+), or try all 6 offline developer tools in one browser sandbox.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">6-in-1 All-Access Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var FACTORS = [{"id": "mom_20", "name": "20-Bar Momentum (3.3d)", "halfLife": 31.3, "halfLifeLabel": "31.3h", "verdict": "FAST_DECAY_ALPHA", "horizons": {"4h": {"ic": -0.0294, "icir": -3.301, "tAdj": -3.261, "hitPct": 45.96, "hours": 4}, "12h": {"ic": -0.02029, "icir": -1.304, "tAdj": -1.288, "hitPct": 48.15, "hours": 12}, "24h": {"ic": -0.01933, "icir": -0.88, "tAdj": -0.869, "hitPct": 48.45, "hours": 24}, "48h": {"ic": -0.00402, "icir": -0.131, "tAdj": -0.129, "hitPct": 47.84, "hours": 48}, "96h": {"ic": -0.00861, "icir": -0.202, "tAdj": -0.199, "hitPct": 48.96, "hours": 96}}}, {"id": "vol_inv_24", "name": "24-Bar Inverse Vol (4d)", "halfLife": 120.0, "halfLifeLabel": ">96h", "verdict": "SLOW_BUILD_ALPHA", "horizons": {"4h": {"ic": 0.03261, "icir": 3.263, "tAdj": 3.224, "hitPct": 51.61, "hours": 4}, "12h": {"ic": 0.05235, "icir": 2.972, "tAdj": 2.935, "hitPct": 53.3, "hours": 12}, "24h": {"ic": 0.05297, "icir": 2.126, "tAdj": 2.098, "hitPct": 53.37, "hours": 24}, "48h": {"ic": 0.0845, "icir": 2.446, "tAdj": 2.41, "hitPct": 56.53, "hours": 48}, "96h": {"ic": 0.10612, "icir": 2.26, "tAdj": 2.221, "hitPct": 56.19, "hours": 96}}}, {"id": "rev_6", "name": "6-Bar Reversal (24h)", "halfLife": 65.1, "halfLifeLabel": "65.1h", "verdict": "PERSISTENT_ALPHA", "horizons": {"4h": {"ic": 0.0332, "icir": 3.724, "tAdj": 3.679, "hitPct": 52.17, "hours": 4}, "12h": {"ic": 0.03365, "icir": 2.14, "tAdj": 2.113, "hitPct": 51.61, "hours": 12}, "24h": {"ic": 0.04435, "icir": 1.974, "tAdj": 1.948, "hitPct": 51.97, "hours": 24}, "48h": {"ic": 0.03108, "icir": 1.014, "tAdj": 0.999, "hitPct": 51.32, "hours": 48}, "96h": {"ic": 0.00612, "icir": 0.139, "tAdj": 0.136, "hitPct": 49.39, "hours": 96}}}, {"id": "mom_60", "name": "60-Bar Momentum (10d)", "halfLife": 120.0, "halfLifeLabel": ">96h", "verdict": "WEAK_SUBTHRESHOLD_SIGNAL", "horizons": {"4h": {"ic": -0.02553, "icir": -2.871, "tAdj": -2.836, "hitPct": 47.17, "hours": 4}, "12h": {"ic": -0.03247, "icir": -2.105, "tAdj": -2.078, "hitPct": 45.58, "hours": 12}, "24h": {"ic": -0.04234, "icir": -1.906, "tAdj": -1.881, "hitPct": 44.14, "hours": 24}, "48h": {"ic": -0.03733, "icir": -1.166, "tAdj": -1.149, "hitPct": 46.01, "hours": 48}, "96h": {"ic": -0.04751, "icir": -1.079, "tAdj": -1.06, "hitPct": 43.67, "hours": 96}}}, {"id": "donchian_pos_20", "name": "20-Bar Donchian Pos", "halfLife": 120.0, "halfLifeLabel": ">96h", "verdict": "NOISE_NO_ALPHA", "horizons": {"4h": {"ic": -0.01648, "icir": -1.89, "tAdj": -1.867, "hitPct": 46.94, "hours": 4}, "12h": {"ic": -0.00681, "icir": -0.45, "tAdj": -0.444, "hitPct": 48.81, "hours": 12}, "24h": {"ic": -0.00292, "icir": -0.137, "tAdj": -0.135, "hitPct": 48.22, "hours": 24}, "48h": {"ic": 0.01238, "icir": 0.41, "tAdj": 0.404, "hitPct": 51.36, "hours": 48}, "96h": {"ic": 0.02368, "icir": 0.555, "tAdj": 0.545, "hitPct": 51.75, "hours": 96}}}, {"id": "gk_cc_vol_ratio_24", "name": "24-Bar GK/CC Ratio", "halfLife": 120.0, "halfLifeLabel": ">96h", "verdict": "NOISE_NO_ALPHA", "horizons": {"4h": {"ic": 0.00254, "icir": 0.3, "tAdj": 0.296, "hitPct": 48.2, "hours": 4}, "12h": {"ic": -0.00452, "icir": -0.313, "tAdj": -0.31, "hitPct": 48.81, "hours": 12}, "24h": {"ic": -0.01532, "icir": -0.757, "tAdj": -0.747, "hitPct": 46.72, "hours": 24}, "48h": {"ic": -0.00658, "icir": -0.229, "tAdj": -0.225, "hitPct": 46.8, "hours": 48}, "96h": {"ic": 0.01968, "icir": 0.482, "tAdj": 0.473, "hitPct": 49.62, "hours": 96}}}];
+  var BY_ID = {};
+  FACTORS.forEach(function(x) { BY_ID[x.id] = x; });
+  function upd() {
+    var fid = document.getElementById('icFactor').value;
+    var hor = document.getElementById('icHorizon').value || '24h';
+    var feeBps = Math.max(0, parseFloat(document.getElementById('icFeeBps').value) || 8);
+    var f = BY_ID[fid] || FACTORS[0];
+    var h = (f.horizons && f.horizons[hor]) || f.horizons['24h'] || f.horizons['4h'];
+    var rebalPerYear = 8766.0 / (h.hours || 24);
+    var annFeeDragPct = (rebalPerYear * feeBps) / 100.0;
+    var paceNote = h.hours > f.halfLife ? 'BEYOND HALF-LIFE (signal decayed)' : 'WITHIN HALF-LIFE WINDOW';
+    document.getElementById('icOut').textContent =
+      f.id + ' @ ' + hor + ' (' + f.verdict + '): Mean Rank IC ' + (h.ic >= 0 ? '+' : '') + h.ic.toFixed(4) +
+      ' | Overlap-Adj Ann ICIR ' + (h.icir >= 0 ? '+' : '') + h.icir.toFixed(2) +
+      ' (tAdj ' + (h.tAdj >= 0 ? '+' : '') + h.tAdj.toFixed(2) + ', Hit ' + h.hitPct.toFixed(1) + '%) | ' +
+      'Half-Life ' + f.halfLifeLabel + ' -> ' + paceNote + ' | Est. turnover fee budget ~' + annFeeDragPct.toFixed(1) + '%/yr';
+  }
+  ['icFactor', 'icHorizon', 'icFeeBps'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PolyArb Radar Pro v1.0.0 Interactive Read-Only Cross-Venue Prediction Market Arbitrage, 4-Outcome NegRisk Sum-Check, Half-Kelly & Murphy Brier Calibration Workbench.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Cpath d='M6 22L13 13L18 17L26 8' fill='none' stroke='%23a78bfa' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>PolyArb Radar Pro v1.0.0 // Read-Only Arbitrage, NegRisk &amp; Half-Kelly Sandbox</title>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #14171c; --muted: #575f6e;
+    --line: #ded9ce; --accent: #7c3aed; --ok: #0d8a55; --warn: #c47600; --bad: #c9332b; --code: #f0ede6;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1116; --card: #161a22; --ink: #eef1f6; --muted: #939ba8;
+    --line: #282f3c; --accent: #a78bfa; --ok: #22c58b; --warn: #f59e0b; --bad: #f15b50; --code: #1d232e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5; padding: 20px 18px 40px;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+    padding-bottom: 14px; border-bottom: 2px solid var(--ink);
+  }
+  .eyebrow { font-family: ui-monospace, Consolas, monospace; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); }
+  h1 { margin: 4px 0 4px; font-size: 27px; letter-spacing: -0.02em; line-height: 1.15; }
+  .lead { margin: 0; font-size: 14px; color: var(--muted); max-width: 780px; }
+  .nav-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); border-radius: 6px; padding: 8px 13px; cursor: pointer;
+    font-size: 12.5px; font-weight: 700; background: var(--card); color: var(--ink); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  :root[data-theme="dark"] .btn-primary { color: #0f1116; }
+  .btn-preset.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .preset-lbl { font-family: ui-monospace, Consolas, monospace; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.06em; }
+  .notice {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 11px 16px; border-radius: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 800;
+    background: rgba(124,58,237,0.10); color: var(--accent); border: 1px solid rgba(124,58,237,0.32);
+  }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 13px 15px; }
+  .kv { font-family: ui-monospace, Consolas, monospace; font-size: 23px; font-weight: 800; }
+  .kl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pos { color: var(--ok); }
+  .neg { color: var(--bad); }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .panel h2 {
+    margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; font-family: ui-monospace, Consolas, monospace;
+  }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .field strong { color: var(--ink); font-family: ui-monospace, Consolas, monospace; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  input[type="number"], input[type="text"] {
+    width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--code); color: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+  }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; font-weight: 800; }
+  .b-ok { background: rgba(13,138,85,0.14); color: var(--ok); }
+  .b-bad { background: rgba(201,51,43,0.14); color: var(--bad); }
+  .b-warn { background: rgba(196,118,0,0.15); color: var(--warn); }
+  .svg-box { width: 100%; background: var(--code); border-radius: 8px; padding: 10px; }
+  .svg-box svg { width: 100%; height: auto; display: block; }
+  .tbl-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .num { text-align: right; white-space: nowrap; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .cta {
+    background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 16px 18px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+  .cta h3 { margin: 0 0 4px; font-size: 16px; }
+  .cta p { margin: 0; font-size: 13px; color: var(--muted); max-width: 720px; }
+  footer { font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">POLYARB RADAR PRO v1.0.0 // READ-ONLY PREDICTION MARKET QUANT WORKBENCH</div>
+      <h1>Cross-Venue Arbitrage, NegRisk Sum-Check &amp; Half-Kelly Lab</h1>
+      <p class="lead">Model cross-venue YES_A + NO_B arbitrage spreads, 4-outcome mutually-exclusive NegRisk partitions, capped Half-Kelly paper sizing, and exact Murphy (1973) Brier calibration live in your browser.</p>
+    </div>
+    <div class="nav-btns">
+      <button class="btn" type="button" onclick="toggleTheme()">Light / Dark</button>
+      <a class="btn" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener">All Pricing</a>
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/polyarb-radar-pro" target="_blank" rel="noopener">Get PolyArb Pro ($49+) &rarr;</a>
+    </div>
+  </header>
+
+  <div class="notice">
+    <span>READ-ONLY RESEARCH WORKBENCH · AUTO_TRADE = OFF · ZERO WALLET KEYS · NOT FINANCIAL ADVICE</span>
+    <span id="kMs">0.2 ms</span>
+  </div>
+
+  <div class="preset-bar">
+    <span class="preset-lbl">LOAD RESEARCH SCENARIO:</span>
+    <button class="btn btn-preset" id="pre_cross_venue_arb" type="button" onclick="loadPreset('cross_venue_arb')">Cross-Venue Guaranteed Arb (+400 bps)</button>
+    <button class="btn btn-preset" id="pre_negrisk_underround" type="button" onclick="loadPreset('negrisk_underround')">NegRisk 4-Outcome Underround (+720 bps)</button>
+    <button class="btn btn-preset" id="pre_fair_vigged" type="button" onclick="loadPreset('fair_vigged')">Fair Vigged Market (NO ARB)</button>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kv" id="kCrossNet">+400.0 bps</div><div class="kl" id="kCrossSub">Cross-Venue Net Edge</div></div>
+    <div class="kpi"><div class="kv" id="kNegRiskNet">+0.0 bps</div><div class="kl" id="kNegRiskSub">NegRisk 4-Outcome Net</div></div>
+    <div class="kpi"><div class="kv" id="kKellyHalf">20.0%</div><div class="kl" id="kKellySub">Half-Kelly Cap ($200.00 paper)</div></div>
+    <div class="kpi"><div class="kv" id="kBrier">0.0369</div><div class="kl" id="kBrierSub">Murphy Brier Score (BSS 0.84)</div></div>
+    <div class="kpi"><div class="kv" id="kCrossCost">0.9500</div><div class="kl">YES_A + NO_B Gross Cost</div></div>
+    <div class="kpi"><div class="kv" id="kNrSum">1.0100</div><div class="kl">NegRisk Sum(YES_i)</div></div>
+  </section>
+
+  <div class="two-col">
+    <section class="panel">
+      <h2><span>01 // Cross-Venue Binary Arbitrage (YES_A + NO_B)</span><span id="arbVerdict" class="badge b-ok">RISKLESS ARB</span></h2>
+      <div class="mono muted" id="qLabel">Will Fed cut interest rates by 25bps in June 2026?</div>
+      <div class="ctrl-grid">
+        <label class="field">
+          <span>Venue A YES Ask: <strong id="lblYesA">0.420</strong></span>
+          <input id="rngYesA" type="range" min="0.02" max="0.98" step="0.01" value="0.42" oninput="recompute()">
+        </label>
+        <label class="field">
+          <span>Venue B NO Ask: <strong id="lblNoB">0.530</strong></span>
+          <input id="rngNoB" type="range" min="0.02" max="0.98" step="0.01" value="0.53" oninput="recompute()">
+        </label>
+        <label class="field">
+          <span>Combined Fees (bps): <strong id="lblFeeTot">100 bps</strong></span>
+          <input id="rngFeeTot" type="range" min="0" max="400" step="5" value="100" oninput="recompute()">
+        </label>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th class="num">Value</th><th>Formula / Meaning</th></tr></thead>
+          <tbody id="crossTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span>02 // 4-Outcome NegRisk Sum-Check</span><span id="nrVerdict" class="badge b-warn">VIGGED / FAIR</span></h2>
+      <div class="ctrl-grid">
+        <label class="field"><span>Outcome 1 YES: <strong id="lblNr0">0.24</strong></span><input id="nr0" type="range" min="0.02" max="0.60" step="0.01" value="0.24" oninput="recompute()"></label>
+        <label class="field"><span>Outcome 2 YES: <strong id="lblNr1">0.25</strong></span><input id="nr1" type="range" min="0.02" max="0.60" step="0.01" value="0.25" oninput="recompute()"></label>
+        <label class="field"><span>Outcome 3 YES: <strong id="lblNr2">0.26</strong></span><input id="nr2" type="range" min="0.02" max="0.60" step="0.01" value="0.26" oninput="recompute()"></label>
+        <label class="field"><span>Outcome 4 YES: <strong id="lblNr3">0.26</strong></span><input id="nr3" type="range" min="0.02" max="0.60" step="0.01" value="0.26" oninput="recompute()"></label>
+        <label class="field"><span>Fee Buffer (bps): <strong id="lblNrFee">80 bps</strong></span><input id="rngNrFee" type="range" min="0" max="300" step="5" value="80" oninput="recompute()"></label>
+      </div>
+      <div class="svg-box"><svg id="svgNegRisk" viewBox="0 0 480 128" role="img" aria-label="4-outcome NegRisk probability bars"></svg></div>
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section class="panel">
+      <h2><span>03 // Half-Kelly Paper Bankroll Sizer (25% Cap)</span><span id="kellyVerdict" class="badge b-ok">+EV EDGE</span></h2>
+      <div class="ctrl-grid">
+        <label class="field">
+          <span>Model True Prob (p_est): <strong id="lblKP">0.70</strong></span>
+          <input id="rngKellyP" type="range" min="0.05" max="0.95" step="0.01" value="0.70" oninput="recompute()">
+        </label>
+        <label class="field">
+          <span>Market YES Price (c): <strong id="lblKC">0.50</strong></span>
+          <input id="rngKellyC" type="range" min="0.05" max="0.95" step="0.01" value="0.50" oninput="recompute()">
+        </label>
+        <label class="field">
+          <span>Paper Bankroll (USD)</span>
+          <input id="inpBankroll" type="number" min="100" max="1000000" step="100" value="1000" oninput="recompute()">
+        </label>
+      </div>
+      <div class="svg-box"><svg id="svgKellyCurve" viewBox="0 0 480 128" role="img" aria-label="Log-growth vs Kelly leverage fraction"></svg></div>
+    </section>
+
+    <section class="panel">
+      <h2><span>04 // Murphy (1973) Brier Calibration Audit</span><span id="brierVerdict" class="badge b-ok">WELL CALIBRATED</span></h2>
+      <div class="ctrl-grid">
+        <label class="field">
+          <span>Forecast Probabilities (CSV)</span>
+          <input id="inpForecasts" type="text" value="0.10, 0.20, 0.40, 0.60, 0.75, 0.85, 0.90, 0.95" oninput="recompute()">
+        </label>
+        <label class="field">
+          <span>Realized Binary Outcomes (0/1 CSV)</span>
+          <input id="inpOutcomes" type="text" value="0, 0, 0, 1, 1, 1, 1, 1" oninput="recompute()">
+        </label>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Murphy Component</th><th class="num">Exact Value</th><th>Interpretation</th></tr></thead>
+          <tbody id="brierTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="cta">
+    <div>
+      <h3>Run Read-Only Multi-Venue Scans &amp; 5 Stdio MCP Tools Locally with PolyArb Radar Pro v1.0.0</h3>
+      <p>100% pure Python stdlib (zero external packages), Polymarket + Kalshi + Manifold read-only collectors, 5-tool MCP server (0.15 ms warm p50), append-only paper ledger, printable HTML scorecard, and offline PARB Ed25519 license ($49 Indie / $149 5-Seat Team / $349 15-Seat Desk, 14-day refund).</p>
+    </div>
+    <div class="nav-btns">
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/polyarb-radar-pro" target="_blank" rel="noopener">Get PolyArb Pro ($49+) &rarr;</a>
+      <a class="btn" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener">Storefront Pricing</a>
+      <a class="btn" href="https://github.com/233333hi/polyarb-oss" target="_blank" rel="noopener">MIT OSS Core</a>
+    </div>
+  </div>
+
+  <footer>
+    <strong>PolyArb Radar Pro v1.0.0 Workbench</strong> &middot; Read-only research and educational math tool only; not financial advice; zero live order execution or wallet keys; zero external CDNs. (<a href="https://caliperdev.site" target="_blank" rel="noopener">caliperdev.site</a>).
+  </footer>
+</div>
+
+<script type="application/json" id="parb-bundle">{"presets":{"cross_venue_arb":{"id":"cross_venue_arb","label":"Cross-Venue Guaranteed Arb (+400 bps)","question":"Will Fed cut interest rates by 25bps in June 2026?","venueA":"Polymarket","venueB":"Kalshi","yesA":0.42,"noB":0.53,"feeA":0.005,"feeB":0.005,"negriskEvent":"4-Outcome Exhaustive Macro Partition","negriskFee":0.008,"negriskOutcomes":[{"label":"Outcome A","yes":0.24},{"label":"Outcome B","yes":0.25},{"label":"Outcome C","yes":0.26},{"label":"Outcome D","yes":0.26}],"kellyP":0.7,"kellyPrice":0.5,"bankroll":1000.0,"brierForecasts":[0.1,0.2,0.4,0.6,0.75,0.85,0.9,0.95],"brierOutcomes":[0,0,0,1,1,1,1,1]},"negrisk_underround":{"id":"negrisk_underround","label":"NegRisk 4-Outcome Underround (+720 bps)","question":"Will US Tech Capex exceed $300B in 2026?","venueA":"Polymarket","venueB":"Kalshi","yesA":0.48,"noB":0.51,"feeA":0.005,"feeB":0.005,"negriskEvent":"4-Outcome Mutually Exclusive NegRisk Basket","negriskFee":0.008,"negriskOutcomes":[{"label":"Bracket 1","yes":0.2},{"label":"Bracket 2","yes":0.22},{"label":"Bracket 3","yes":0.24},{"label":"Bracket 4","yes":0.26}],"kellyP":0.68,"kellyPrice":0.46,"bankroll":2500.0,"brierForecasts":[0.12,0.18,0.35,0.5,0.65,0.78,0.86,0.92],"brierOutcomes":[0,0,0,1,1,1,1,1]},"fair_vigged":{"id":"fair_vigged","label":"Fair Vigged Market (NO ARB)","question":"Will Q3 2026 US GDP growth exceed 2.5%?","venueA":"Polymarket","venueB":"Kalshi","yesA":0.52,"noB":0.5,"feeA":0.005,"feeB":0.005,"negriskEvent":"4-Outcome Fair Vigged Partition","negriskFee":0.008,"negriskOutcomes":[{"label":"Bracket 1","yes":0.28},{"label":"Bracket 2","yes":0.27},{"label":"Bracket 3","yes":0.25},{"label":"Bracket 4","yes":0.24}],"kellyP":0.48,"kellyPrice":0.52,"bankroll":1000.0,"brierForecasts":[0.2,0.3,0.5,0.5,0.6,0.7,0.8,0.85],"brierOutcomes":[0,1,0,1,0,1,1,0]}}}</script>
+<script>
+const BUNDLE = JSON.parse(document.getElementById('parb-bundle').textContent);
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function toggleTheme() {
+  const r = document.documentElement;
+  r.setAttribute('data-theme', (r.getAttribute('data-theme') || 'light') === 'light' ? 'dark' : 'light');
+}
+
+function loadPreset(id) {
+  const p = BUNDLE.presets[id] || BUNDLE.presets.cross_venue_arb;
+  document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+  const ab = document.getElementById('pre_' + id);
+  if (ab) ab.classList.add('active');
+
+  document.getElementById('qLabel').textContent = p.question + ' (' + p.venueA + ' vs ' + p.venueB + ')';
+  document.getElementById('rngYesA').value = String(p.yesA);
+  document.getElementById('rngNoB').value = String(p.noB);
+  document.getElementById('rngFeeTot').value = String(Math.round((p.feeA + p.feeB) * 10000));
+
+  for (let i = 0; i < 4; i++) {
+    const o = p.negriskOutcomes[i];
+    document.getElementById('nr' + i).value = String(o ? o.yes : 0.25);
+  }
+  document.getElementById('rngNrFee').value = String(Math.round(p.negriskFee * 10000));
+  document.getElementById('rngKellyP').value = String(p.kellyP);
+  document.getElementById('rngKellyC').value = String(p.kellyPrice);
+  document.getElementById('inpBankroll').value = String(p.bankroll);
+  document.getElementById('inpForecasts').value = p.brierForecasts.map(x => x.toFixed(2)).join(', ');
+  document.getElementById('inpOutcomes').value = p.brierOutcomes.join(', ');
+  recompute();
+}
+
+function recompute() {
+  const t0 = performance.now();
+
+  /* 1. Cross-Venue Binary Arb */
+  const yesA = parseFloat(document.getElementById('rngYesA').value) || 0.5;
+  const noB = parseFloat(document.getElementById('rngNoB').value) || 0.5;
+  const feeBps = parseFloat(document.getElementById('rngFeeTot').value) || 0;
+  const feeDec = feeBps / 10000.0;
+  const crossCost = yesA + noB;
+  const grossBps = (1.0 - crossCost) * 10000.0;
+  const netBps = (1.0 - crossCost - feeDec) * 10000.0;
+  const isArb = netBps > 1e-6;
+  const roiCost = (crossCost + feeDec) > 0 ? ((1.0 - crossCost - feeDec) / (crossCost + feeDec)) * 100.0 : 0.0;
+
+  document.getElementById('lblYesA').textContent = yesA.toFixed(3);
+  document.getElementById('lblNoB').textContent = noB.toFixed(3);
+  document.getElementById('lblFeeTot').textContent = feeBps.toFixed(0) + ' bps';
+
+  const kCN = document.getElementById('kCrossNet');
+  kCN.textContent = (netBps >= 0 ? '+' : '') + netBps.toFixed(1) + ' bps';
+  kCN.className = 'kv ' + (isArb ? 'pos' : 'neg');
+  document.getElementById('kCrossSub').textContent = isArb ? 'Guaranteed Cross-Venue Arb' : 'No Cross-Venue Arb';
+  document.getElementById('kCrossCost').textContent = crossCost.toFixed(4);
+
+  const av = document.getElementById('arbVerdict');
+  av.textContent = isArb ? 'RISKLESS ARB (+' + netBps.toFixed(0) + ' bps)' : 'NO ARB';
+  av.className = 'badge ' + (isArb ? 'b-ok' : 'b-bad');
+
+  document.getElementById('crossTableBody').innerHTML = [
+    ['Cross Cost (YES_A + NO_B)', crossCost.toFixed(4), 'Must stay < ' + (1.0 - feeDec).toFixed(4) + ' after fees'],
+    ['Gross Edge', (grossBps >= 0 ? '+' : '') + grossBps.toFixed(1) + ' bps', '(1.00 - cross_cost) * 10,000'],
+    ['Combined Venue Fees', '-' + feeBps.toFixed(1) + ' bps', 'Per-contract taker/settlement buffer'],
+    ['Net Locked Edge', (netBps >= 0 ? '+' : '') + netBps.toFixed(1) + ' bps', 'Positive iff locked payout ($1) > cost + fees'],
+    ['Net ROI on Capital', (roiCost >= 0 ? '+' : '') + roiCost.toFixed(2) + '%', 'Paper research return per locked cycle']
+  ].map(([m, v, d]) => '<tr><td>' + esc(m) + '</td><td class="mono num"><strong>' + esc(v) + '</strong></td><td class="muted">' + esc(d) + '</td></tr>').join('');
+
+  /* 2. 4-Outcome NegRisk Sum-Check */
+  const nrs = [0, 1, 2, 3].map(i => {
+    const v = parseFloat(document.getElementById('nr' + i).value) || 0.25;
+    document.getElementById('lblNr' + i).textContent = v.toFixed(2);
+    return v;
+  });
+  const nrFeeBps = parseFloat(document.getElementById('rngNrFee').value) || 0;
+  const nrFee = nrFeeBps / 10000.0;
+  document.getElementById('lblNrFee').textContent = nrFeeBps.toFixed(0) + ' bps';
+  const sumYes = nrs.reduce((a, b) => a + b, 0);
+  const nrNetBps = (1.0 - sumYes - nrFee) * 10000.0;
+  const isNrArb = nrNetBps > 1e-6;
+  const vigBps = Math.max(0, sumYes - 1.0) * 10000.0;
+
+  const kNR = document.getElementById('kNegRiskNet');
+  kNR.textContent = (nrNetBps >= 0 ? '+' : '') + nrNetBps.toFixed(1) + ' bps';
+  kNR.className = 'kv ' + (isNrArb ? 'pos' : 'neg');
+  document.getElementById('kNegRiskSub').textContent = isNrArb ? 'NegRisk Underround Arb' : ('Vig ' + vigBps.toFixed(0) + ' bps (NO ARB)');
+  document.getElementById('kNrSum').textContent = sumYes.toFixed(4);
+
+  const nv = document.getElementById('nrVerdict');
+  nv.textContent = isNrArb ? 'UNDERROUND ARB (+' + nrNetBps.toFixed(0) + ' bps)' : (vigBps > 0 ? 'VIGGED (+' + vigBps.toFixed(0) + ' bps)' : 'NO ARB');
+  nv.className = 'badge ' + (isNrArb ? 'b-ok' : 'b-warn');
+
+  const cols = ['#7c3aed', '#0b5fff', '#0d8a55', '#c47600'];
+  document.getElementById('svgNegRisk').innerHTML = nrs.map((v, idx) => {
+    const y = 8 + idx * 29;
+    const norm = sumYes > 0 ? (v / sumYes) * 100 : 0;
+    const bw = Math.max(4, Math.round(Math.min(1.0, v / 0.6) * 240));
+    return '<text x="4" y="' + (y + 15) + '" font-family="ui-monospace,monospace" font-size="11" fill="currentColor">Outcome ' + (idx + 1) + '</text>' +
+      '<rect x="86" y="' + (y + 4) + '" width="240" height="14" rx="3" fill="rgba(128,128,128,0.18)"/>' +
+      '<rect x="86" y="' + (y + 4) + '" width="' + bw + '" height="14" rx="3" fill="' + cols[idx] + '"/>' +
+      '<text x="334" y="' + (y + 15) + '" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="currentColor">' + v.toFixed(2) + ' (norm ' + norm.toFixed(1) + '%)</text>';
+  }).join('');
+
+  /* 3. Half-Kelly Sizer */
+  const kp = parseFloat(document.getElementById('rngKellyP').value) || 0.5;
+  const kc = Math.min(0.99, Math.max(0.01, parseFloat(document.getElementById('rngKellyC').value) || 0.5));
+  const br = Math.max(0, parseFloat(document.getElementById('inpBankroll').value) || 1000);
+  document.getElementById('lblKP').textContent = kp.toFixed(2);
+  document.getElementById('lblKC').textContent = kc.toFixed(2);
+  const fFull = Math.max(0, (kp - kc) / (1.0 - kc));
+  const fHalf = Math.min(0.25, 0.5 * fFull);
+  const stake = br * fHalf;
+
+  document.getElementById('kKellyHalf').textContent = (fHalf * 100).toFixed(1) + '%';
+  document.getElementById('kKellySub').textContent = 'Full ' + (fFull * 100).toFixed(1) + '% · $' + stake.toFixed(2) + ' paper';
+  const kvb = document.getElementById('kellyVerdict');
+  kvb.textContent = fFull > 0 ? 'HALF-KELLY ' + (fHalf * 100).toFixed(1) + '%' : 'ZERO EDGE (0%)';
+  kvb.className = 'badge ' + (fFull > 0 ? 'b-ok' : 'b-bad');
+
+  /* Render exact binary log-growth curve g(f) for f in [0, 0.8] */
+  const pts = [];
+  const gs = [];
+  const fMax = 0.80;
+  const steps = 40;
+  const bOdds = (1.0 - kc) / kc;
+  for (let i = 0; i <= steps; i++) {
+    const f = (i / steps) * fMax;
+    const g = (1.0 - f > 1e-6) ? (kp * Math.log(1.0 + f * bOdds) + (1.0 - kp) * Math.log(1.0 - f)) : -0.5;
+    gs.push([f, Math.max(-0.25, g)]);
+  }
+  const gMin = Math.min(-0.02, ...gs.map(x => x[1]));
+  const gMax = Math.max(0.02, ...gs.map(x => x[1]));
+  const span = Math.max(1e-6, gMax - gMin);
+  gs.forEach(([f, g]) => {
+    const x = 44 + (f / fMax) * 412;
+    const y = 14 + (1.0 - (g - gMin) / span) * 90;
+    pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+  });
+  const zeroY = 14 + (1.0 - (0 - gMin) / span) * 90;
+  const halfX = 44 + (fHalf / fMax) * 412;
+  document.getElementById('svgKellyCurve').innerHTML =
+    '<line x1="44" y1="' + zeroY.toFixed(1) + '" x2="456" y2="' + zeroY.toFixed(1) + '" stroke="rgba(128,128,128,0.45)" stroke-dasharray="4,3"/>' +
+    '<line x1="' + halfX.toFixed(1) + '" y1="10" x2="' + halfX.toFixed(1) + '" y2="108" stroke="#0d8a55" stroke-width="1.6" stroke-dasharray="3,2"/>' +
+    '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<text x="4" y="22" font-family="ui-monospace,monospace" font-size="10" fill="currentColor">g(f)+</text>' +
+    '<text x="4" y="106" font-family="ui-monospace,monospace" font-size="10" fill="currentColor">g(f)-</text>' +
+    '<text x="' + Math.min(340, halfX + 6).toFixed(1) + '" y="22" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#0d8a55">Half-Kelly ' + (fHalf * 100).toFixed(1) + '%</text>' +
+    '<text x="44" y="122" font-family="ui-monospace,monospace" font-size="10" fill="currentColor">f = 0%</text>' +
+    '<text x="396" y="122" font-family="ui-monospace,monospace" font-size="10" fill="currentColor">f = 80%</text>';
+
+  /* 4. Exact Murphy (1973) Brier Calibration */
+  const fs = (document.getElementById('inpForecasts').value || '').split(',').map(s => parseFloat(s.trim())).filter(x => Number.isFinite(x) && x >= 0 && x <= 1);
+  const ys = (document.getElementById('inpOutcomes').value || '').split(',').map(s => parseInt(s.trim(), 10)).filter(x => x === 0 || x === 1);
+  const n = Math.min(fs.length, ys.length);
+  let brier = 0, rel = 0, res = 0, unc = 0, bss = 0, err = 0;
+  if (n > 0) {
+    let base = 0;
+    for (let i = 0; i < n; i++) {
+      brier += Math.pow(fs[i] - ys[i], 2);
+      base += ys[i];
+    }
+    brier /= n;
+    base /= n;
+    unc = base * (1.0 - base);
+    const grp = {};
+    for (let i = 0; i < n; i++) {
+      const key = String(fs[i]);
+      if (!grp[key]) grp[key] = [];
+      grp[key].push(ys[i]);
+    }
+    Object.keys(grp).forEach(k => {
+      const fval = parseFloat(k);
+      const arr = grp[k];
+      const ob = arr.reduce((a, b) => a + b, 0) / arr.length;
+      rel += (arr.length / n) * Math.pow(fval - ob, 2);
+      res += (arr.length / n) * Math.pow(ob - base, 2);
+    });
+    err = Math.abs(brier - (rel - res + unc));
+    bss = unc > 1e-12 ? (1.0 - brier / unc) : (brier === 0 ? 1.0 : 0.0);
+  }
+  document.getElementById('kBrier').textContent = brier.toFixed(4);
+  document.getElementById('kBrierSub').textContent = 'BSS ' + bss.toFixed(3) + ' (n=' + n + ')';
+  const bv = document.getElementById('brierVerdict');
+  bv.textContent = brier <= 0.15 ? 'WELL CALIBRATED' : (brier <= 0.25 ? 'MODERATE' : 'OVERCONFIDENT');
+  bv.className = 'badge ' + (brier <= 0.15 ? 'b-ok' : (brier <= 0.25 ? 'b-warn' : 'b-bad'));
+
+  document.getElementById('brierTableBody').innerHTML = [
+    ['Brier Score (BS)', brier.toFixed(6), 'Lower is better (0.000 = perfect)'],
+    ['Reliability (REL)', rel.toFixed(6), 'Calibration error (lower is better)'],
+    ['Resolution (RES)', res.toFixed(6), 'Sharpness gain vs base rate (higher is better)'],
+    ['Uncertainty (UNC)', unc.toFixed(6), 'Base-rate variance p_bar*(1 - p_bar)'],
+    ['Murphy Identity Error', err.toExponential(1), '|BS - (REL - RES + UNC)| exact check'],
+    ['Brier Skill Score (BSS)', bss.toFixed(4), '1 - BS/UNC (> 0 beats naive climatology)']
+  ].map(([k, v, d]) => '<tr><td>' + esc(k) + '</td><td class="mono num"><strong>' + esc(v) + '</strong></td><td class="muted">' + esc(d) + '</td></tr>').join('');
+
+  const ms = Math.max(0.05, performance.now() - t0);
+  document.getElementById('kMs').textContent = 'Local compute: ' + ms.toFixed(2) + ' ms';
+}
+
+loadPreset('cross_venue_arb');
+</script>
+</body>
+</html>

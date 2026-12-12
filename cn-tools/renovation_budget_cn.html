@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 装修防增项超支预算与分阶段付款核对纯本地算账器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 家庭装修预算拆账器：硬装/主材/定制/家电软装/10%-15% 备用金/设计监理六大模块精准配比、30%/30%/30%/10% 防跑路分阶段付款核对、5% 闭口合同防增项红线与 8 项合同避坑自查清单，支持 CSV 与分享长图导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M12 31L32 14l20 17v19a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V31z' fill='none' stroke='%2338BDF8' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 52V36h16v16' fill='none' stroke='%2322C55E' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --brand: #0369A1;
+    --brand-dark: #0C4A6E;
+    --accent: #0EA5E9;
+    --ok: #15803D;
+    --ok-bg: #F0FDF4;
+    --ok-bd: #BBF7D0;
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --warn-bd: #FDE68A;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --danger-bd: #FECACA;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #0F172A;
+    color: #F8FAFC;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #7DD3FC; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(34, 197, 94, 0.16);
+    color: #86EFAC;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #0C4A6E 55%, #0369A1 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 26px 26px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  }
+  .hero-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #BAE6FD;
+    background: rgba(14, 165, 233, 0.22);
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3vw, 30px);
+    line-height: 1.25;
+    font-weight: 800;
+  }
+  .hero p {
+    margin: 0;
+    color: #E0F2FE;
+    font-size: 14px;
+    max-width: 840px;
+  }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .preset-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    background: #FFFFFF;
+    color: #0C4A6E;
+    border-color: #FFFFFF;
+  }
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 14px 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"] {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input[type="number"]:focus {
+    outline: 2px solid #38BDF8;
+    border-color: var(--brand);
+  }
+  .pct-sum-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 10px 0 12px;
+    border: 1px solid var(--ok-bd);
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+  .pct-sum-box.warn {
+    border-color: var(--warn-bd);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .pct-sum-box.danger {
+    border-color: var(--danger-bd);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: var(--ink);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+  }
+  .btn.primary:hover { background: var(--brand-dark); }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: var(--brand-dark); }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 680px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.ok { background: var(--ok-bg); border-color: var(--ok-bd); }
+  .kpi.ok .k-val { color: var(--ok); }
+  .kpi.warn { background: var(--warn-bg); border-color: var(--warn-bd); }
+  .kpi.warn .k-val { color: var(--warn); }
+  .kpi.danger { background: var(--danger-bg); border-color: var(--danger-bd); }
+  .kpi.danger .k-val { color: var(--danger); }
+  .alert-banner {
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    border: 1px solid var(--ok-bd);
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+  .alert-banner.warn {
+    border-color: var(--warn-bd);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .alert-banner.danger {
+    border-color: var(--danger-bd);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px;
+    background: #FFFFFF;
+    margin-bottom: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #F8FAFC;
+    color: #334155;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  td.num, th.num { text-align: right; }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+  .check-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .progress-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #E0F2FE;
+    color: #0369A1;
+  }
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 720px) {
+    .check-grid { grid-template-columns: 1fr; }
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #F8FAFC;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .check-item.checked {
+    background: var(--ok-bg);
+    border-color: var(--ok-bd);
+  }
+  .check-item input[type="checkbox"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: #15803D;
+    flex-shrink: 0;
+  }
+  .check-item strong { display: block; color: var(--ink); margin-bottom: 2px; }
+  .check-item span { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B);
+    color: #F8FAFC;
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block;
+    background: #38BDF8;
+    color: #0F172A;
+    font-weight: 800;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .cta-btn:hover { background: #7DD3FC; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: #475569;
+  }
+  .disclaimer strong { color: #0F172A; }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 22 合 1 工具箱</a>
+      <a href="contract_check_free.html">合同避坑自查</a>
+      <a href="loan_irr_truth_cn.html">贷款真实 IRR 照妖镜</a>
+      <a href="mortgage_prepay_cn.html">房贷提前还款</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地家庭装修防超支算账器 · #22 免费隐私工具</div>
+    <h1>装修防增项超支预算与分阶段付款核对器</h1>
+    <p>把总预算精确拆进硬装基础施工、主材采购、全屋定制、家电软装、10% 至 15% 防增项备用金与设计监理六大账户；同步生成 30% / 30% / 30% / 10% 验收节点付款表与 5% 闭口合同防增项上限，签字前先算明白每一分钱。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="rigid_89sqm_15w">刚需两房 89㎡ · 15 万</button>
+      <button type="button" class="preset-btn" data-preset="improve_120sqm_28w">改善三房 120㎡ · 28 万</button>
+      <button type="button" class="preset-btn" data-preset="old_house_75sqm_18w">老破小翻新 75㎡ · 18 万</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="装修预算参数输入">
+      <h2>
+        <span>预算与六大科目占比</span>
+        <button type="button" class="btn" id="btnNormalize" style="padding:4px 10px;font-size:12px;">一键归 100%</button>
+      </h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="areaSqm">套内/建筑面积 <span class="hint">㎡</span></label>
+          <input id="areaSqm" type="number" min="10" max="2000" step="1" value="89" />
+        </div>
+        <div class="field">
+          <label for="totalBudget">装修总预算 <span class="hint">元</span></label>
+          <input id="totalBudget" type="number" min="10000" max="20000000" step="1000" value="150000" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="pctHard">硬装基础施工 <span class="hint">水电泥木油 %</span></label>
+          <input id="pctHard" type="number" min="0" max="100" step="0.5" value="30" />
+        </div>
+        <div class="field">
+          <label for="pctMain">主材采购 <span class="hint">瓷砖地板门窗 %</span></label>
+          <input id="pctMain" type="number" min="0" max="100" step="0.5" value="24" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="pctCustom">全屋定制 <span class="hint">橱柜衣柜门墙 %</span></label>
+          <input id="pctCustom" type="number" min="0" max="100" step="0.5" value="18" />
+        </div>
+        <div class="field">
+          <label for="pctAppliances">家电与软装 <span class="hint">空调灯具家具 %</span></label>
+          <input id="pctAppliances" type="number" min="0" max="100" step="0.5" value="14" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="pctContingency">防增项备用金 <span class="hint">建议 10%-15%</span></label>
+          <input id="pctContingency" type="number" min="0" max="100" step="0.5" value="10" />
+        </div>
+        <div class="field">
+          <label for="pctDesign">设计与第三方监理 <span class="hint">图纸验房 %</span></label>
+          <input id="pctDesign" type="number" min="0" max="100" step="0.5" value="4" />
+        </div>
+      </div>
+
+      <div class="pct-sum-box" id="pctSumBox">
+        <span id="pctSumLabel">六大科目合计：100.0%</span>
+        <span id="pctSumDiff">未分配：¥0.00</span>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出预算表 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成分享长图 PNG</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>预算核心指标与风险预警</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-label">每平米综合造价</div>
+            <div class="k-val" id="kpiPerSqm">¥1,685.39</div>
+            <div class="k-sub" id="kpiHardSqm">硬装单价 ¥505.62/㎡</div>
+          </div>
+          <div class="kpi ok" id="kpiContingencyCard">
+            <div class="k-label">防增项备用金池</div>
+            <div class="k-val" id="kpiContingency">¥15,000.00</div>
+            <div class="k-sub" id="kpiContingencySub">占比 10.0% (稳健)</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">硬装基础施工合同价</div>
+            <div class="k-val" id="kpiHardBase">¥45,000.00</div>
+            <div class="k-sub">30/30/30/10 分期基数</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">5% 闭口增项红线</div>
+            <div class="k-val" id="kpiCap5">¥2,250.00</div>
+            <div class="k-sub">建议写入补充协议封顶</div>
+          </div>
+        </div>
+
+        <div class="alert-banner" id="alertBanner">
+          预算结构健康：六大科目合计 100.0%，已预留 10.0% 备用金对冲拆改与水电波动。
+        </div>
+
+        <h3>六大科目资金结构图（SVG 矢量纯本地渲染）</h3>
+        <div class="svg-wrap" id="svgWrap">
+          <svg id="renoSvg" viewBox="0 0 700 132" width="100%" height="132" role="img" aria-label="装修六大科目资金占比条形图"></svg>
+        </div>
+
+        <h3>六大科目金额明细表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>预算科目</th>
+              <th class="num">占比</th>
+              <th class="num">预算金额 (元)</th>
+              <th class="num">折合每平米 (元/㎡)</th>
+              <th>常见超支雷区</th>
+            </tr>
+          </thead>
+          <tbody id="bucketTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>硬装基础施工 30% / 30% / 30% / 10% 防跑路分阶段付款核对表</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>付款阶段</th>
+              <th class="num">比例</th>
+              <th class="num">应付金额 (元)</th>
+              <th class="num">累计已付 (元)</th>
+              <th>放款前强制验收门槛</th>
+            </tr>
+          </thead>
+          <tbody id="stageTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="check-header">
+      <div>
+        <h2 style="margin:0;">装修合同签字前 8 项防增项自查清单</h2>
+        <div style="font-size:12px;color:#64748B;margin-top:2px;">逐条确认写入书面补充协议后再付首期款，防止开工后水电绕线与低报高增。</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="progress-pill" id="checkProgress">已核对 0 / 8 项</span>
+        <button type="button" class="btn" id="btnCheckAll" style="padding:5px 10px;font-size:12px;">全部勾选</button>
+        <button type="button" class="btn" id="btnCheckClear" style="padding:5px 10px;font-size:12px;">清空重置</button>
+      </div>
+    </div>
+    <div class="check-grid" id="checkGrid"></div>
+  </section>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">需要把多份装修公司报价单 PDF、微信聊天记录与合同附件全部留在本机做隐私归档？</strong>
+      <p>升级 CaliperDev 爱发电专业版 / LocalVault AI NAS 私有化工具套件，全流程断网本地运行，零云端泄露风险。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地执行家庭装修预算拆分与节点付款比例数学测算，不上传任何户型与报价单数据，不构成装饰公司工程报价或施工质量保证；具体材料单价、增项变更协议及施工验收标准请以书面装修合同及国家住宅装饰装修工程施工规范为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：所有计算、CSV 表格与 PNG 长图均在当前浏览器内存中完成，不发起任何后台网络请求。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行家庭装修预算拆分与节点付款比例数学测算，不上传任何户型与报价单数据，不构成装饰公司工程报价或施工质量保证；具体材料单价、增项变更协议及施工验收标准请以书面装修合同及国家住宅装饰装修工程施工规范为准。";
+
+  var PRESETS = {
+    rigid_89sqm_15w: {
+      id: "rigid_89sqm_15w",
+      label: "刚需两房 89㎡ · 15 万",
+      area_sqm: 89,
+      total_budget_cny: 150000,
+      hard_base_pct: 30,
+      main_materials_pct: 24,
+      custom_cabinet_pct: 18,
+      appliances_soft_pct: 14,
+      contingency_pct: 10,
+      design_supervision_pct: 4
+    },
+    improve_120sqm_28w: {
+      id: "improve_120sqm_28w",
+      label: "改善三房 120㎡ · 28 万",
+      area_sqm: 120,
+      total_budget_cny: 280000,
+      hard_base_pct: 27,
+      main_materials_pct: 24,
+      custom_cabinet_pct: 20,
+      appliances_soft_pct: 14,
+      contingency_pct: 10,
+      design_supervision_pct: 5
+    },
+    old_house_75sqm_18w: {
+      id: "old_house_75sqm_18w",
+      label: "老破小翻新 75㎡ · 18 万",
+      area_sqm: 75,
+      total_budget_cny: 180000,
+      hard_base_pct: 33,
+      main_materials_pct: 21,
+      custom_cabinet_pct: 16,
+      appliances_soft_pct: 11,
+      contingency_pct: 15,
+      design_supervision_pct: 4
+    }
+  };
+
+  var BUCKET_META = [
+    { key: "hard_base", pctKey: "hard_base_pct", name: "硬装基础施工", color: "#0284C7", pitfall: "水电绕线按米加价、墙面找平漏项、拆改建渣另算" },
+    { key: "main_materials", pctKey: "main_materials_pct", name: "主材采购", color: "#0D9488", pitfall: "大板瓷砖上墙费、门窗五金升级、损耗率虚高" },
+    { key: "custom_cabinet", pctKey: "custom_cabinet_pct", name: "全屋定制", color: "#4F46E5", pitfall: "见光板/拉直器/抽屉单算、板材环保等级替换" },
+    { key: "appliances_soft", pctKey: "appliances_soft_pct", name: "家电与软装", color: "#D97706", pitfall: "中央空调安装辅材加价、窗帘轨道罗马杆暗增" },
+    { key: "contingency", pctKey: "contingency_pct", name: "防增项备用金", color: "#15803D", pitfall: "老房管道老化更换、物业押金与临时变更预备" },
+    { key: "design_supervision", pctKey: "design_supervision_pct", name: "设计与第三方监理", color: "#64748B", pitfall: "施工图深度不足导致现场返工、验收流于形式" }
+  ];
+
+  var STAGE_META = [
+    { stage: 1, name: "第 1 期 · 开工进场与材料核验", pct: 30, gate: "施工交底、水电管线与水泥沙子进场品牌核验签字" },
+    { stage: 2, name: "第 2 期 · 水电隐蔽工程验收", pct: 30, gate: "水管打压 0.8MPa 稳压合格、强弱电间距合规并留全景图" },
+    { stage: 3, name: "第 3 期 · 泥木工程验收", pct: 30, gate: "厨卫 48 小时闭水无渗漏、瓷砖空鼓率达标、吊顶平整" },
+    { stage: 4, name: "第 4 期 · 竣工整体验收尾款", pct: 10, gate: "全屋通电通水测试合格、整改清单清零并签署质保书" }
+  ];
+
+  var CHECKLIST_ITEMS = [
+    { id: "cap_5pct", title: "1. 增项 5% 闭口红线", desc: "补充协议写明非业主主动变更，总增项不超过施工造价 5%，超额由施工方自行承担。" },
+    { id: "mep_cap", title: "2. 水电按点位或最高价封顶", desc: "明确水电开槽、穿管单价与结算封顶价，拒绝完工后按绕线米数临时加价。" },
+    { id: "material_spec", title: "3. 主材品牌型号与环保等级", desc: "合同附件列清板材 ENF/E0 级、电线线径、水管壁厚及瓷砖型号，杜绝同档次偷换。" },
+    { id: "stage_pay", title: "4. 坚持 30/30/30/10 验收后付款", desc: "每一节点验收签字后再付下一笔款，拒绝开工前一次性预付 60% 以上工程款。" },
+    { id: "demo_trash", title: "5. 拆改清运与建渣搬运包干", desc: "写明敲墙、铲墙皮、电梯保护及物业建渣清运是否含在总价，防止进场临时加费。" },
+    { id: "cabinet_extras", title: "6. 定制柜投影面积与五金明细", desc: "合同写清投影面积算法、见光板、拉直器、缓冲铰链及抽屉数量是否额外计费。" },
+    { id: "delay_penalty", title: "7. 工期延期违约金日清标准", desc: "写清总工期天数与超期违约金（如每日千分之二），避免工长多工地拖延。" },
+    { id: "warranty_vr", title: "8. 隐蔽工程标尺留影与质保书", desc: "水电封槽前留存带标尺全景照片，合同写明防水 5 年、基础施工 2 年书面质保。" }
+  ];
+
+  function round2(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtPlain(n) {
+    return round2(n).toFixed(2);
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) {
+      s = "'" + s;
+    }
+    if (/[",\n\r]/.test(s)) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function numOr(v, fallback) {
+    var x = Number(v);
+    if (!Number.isFinite(x) || x < 0) return fallback;
+    return x;
+  }
+
+  function calculate(rawInput) {
+    var inp = rawInput || {};
+    var area = Math.max(1, numOr(inp.area_sqm, 89));
+    var total = Math.max(1000, numOr(inp.total_budget_cny, 150000));
+
+    var pcts = {
+      hard_base_pct: round2(numOr(inp.hard_base_pct, 30)),
+      main_materials_pct: round2(numOr(inp.main_materials_pct, 24)),
+      custom_cabinet_pct: round2(numOr(inp.custom_cabinet_pct, 18)),
+      appliances_soft_pct: round2(numOr(inp.appliances_soft_pct, 14)),
+      contingency_pct: round2(numOr(inp.contingency_pct, 10)),
+      design_supervision_pct: round2(numOr(inp.design_supervision_pct, 4))
+    };
+
+    var totalPct = round2(
+      pcts.hard_base_pct +
+      pcts.main_materials_pct +
+      pcts.custom_cabinet_pct +
+      pcts.appliances_soft_pct +
+      pcts.contingency_pct +
+      pcts.design_supervision_pct
+    );
+
+    var buckets = [];
+    var allocatedTotal = 0;
+    for (var i = 0; i < BUCKET_META.length; i++) {
+      var meta = BUCKET_META[i];
+      var pct = pcts[meta.pctKey];
+      var amount = round2(total * pct / 100);
+      allocatedTotal = round2(allocatedTotal + amount);
+      buckets.push({
+        key: meta.key,
+        name: meta.name,
+        color: meta.color,
+        pitfall: meta.pitfall,
+        pct: pct,
+        amount_cny: amount,
+        per_sqm_cny: round2(amount / area)
+      });
+    }
+
+    var unallocated = round2(total - allocatedTotal);
+    var hardBaseCny = buckets[0].amount_cny;
+    var contingencyCny = buckets[4].amount_cny;
+
+    var s1 = round2(hardBaseCny * 0.30);
+    var s2 = round2(hardBaseCny * 0.30);
+    var s3 = round2(hardBaseCny * 0.30);
+    var s4 = round2(hardBaseCny - s1 - s2 - s3);
+    var stageAmounts = [s1, s2, s3, s4];
+    var stages = [];
+    var cum = 0;
+    for (var j = 0; j < STAGE_META.length; j++) {
+      cum = round2(cum + stageAmounts[j]);
+      stages.push({
+        stage: STAGE_META[j].stage,
+        name: STAGE_META[j].name,
+        pct: STAGE_META[j].pct,
+        amount_cny: stageAmounts[j],
+        cumulative_cny: cum,
+        gate: STAGE_META[j].gate
+      });
+    }
+
+    var changeOrderCap5 = round2(hardBaseCny * 0.05);
+    var costPerSqm = round2(total / area);
+    var hardBasePerSqm = round2(hardBaseCny / area);
+    var overBudgetRisk = totalPct > 100;
+    var lowContingencyWarning = pcts.contingency_pct < 10;
+
+    return {
+      area_sqm: round2(area),
+      total_budget_cny: round2(total),
+      total_pct: totalPct,
+      allocated_total_cny: allocatedTotal,
+      unallocated_cny: unallocated,
+      cost_per_sqm_cny: costPerSqm,
+      hard_base_cny: hardBaseCny,
+      hard_base_per_sqm_cny: hardBasePerSqm,
+      contingency_cny: contingencyCny,
+      contingency_pct: pcts.contingency_pct,
+      change_order_cap_5pct_cny: changeOrderCap5,
+      safe_max_total_cny: round2(allocatedTotal + changeOrderCap5),
+      over_budget_risk: overBudgetRisk,
+      low_contingency_warning: lowContingencyWarning,
+      buckets: buckets,
+      payment_stages: stages,
+      stages_sum_cny: round2(s1 + s2 + s3 + s4),
+      pcts: pcts
+    };
+  }
+
+  var state = {
+    activePreset: "rigid_89sqm_15w",
+    lastResult: null,
+    checkedIds: {}
+  };
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function readInputsFromDom() {
+    return {
+      area_sqm: el("areaSqm").value,
+      total_budget_cny: el("totalBudget").value,
+      hard_base_pct: el("pctHard").value,
+      main_materials_pct: el("pctMain").value,
+      custom_cabinet_pct: el("pctCustom").value,
+      appliances_soft_pct: el("pctAppliances").value,
+      contingency_pct: el("pctContingency").value,
+      design_supervision_pct: el("pctDesign").value
+    };
+  }
+
+  function renderSvgChart(res) {
+    var svg = el("renoSvg");
+    var denom = Math.max(100, res.total_pct);
+    var barX = 16;
+    var barY = 18;
+    var barW = 668;
+    var barH = 38;
+    var x = barX;
+    var parts = [];
+    parts.push('<rect x="' + barX + '" y="' + barY + '" width="' + barW + '" height="' + barH + '" rx="8" fill="#E2E8F0"/>');
+    for (var i = 0; i < res.buckets.length; i++) {
+      var b = res.buckets[i];
+      var w = (b.pct / denom) * barW;
+      if (w > 0) {
+        parts.push('<rect x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + b.color + '"/>');
+        if (w >= 46) {
+          var cx = x + w / 2;
+          parts.push('<text x="' + cx.toFixed(1) + '" y="' + (barY + 24) + '" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">' + b.pct.toFixed(0) + '%</text>');
+        }
+        x += w;
+      }
+    }
+    var legendCols = 3;
+    for (var k = 0; k < res.buckets.length; k++) {
+      var bk = res.buckets[k];
+      var col = k % legendCols;
+      var row = Math.floor(k / legendCols);
+      var lx = 16 + col * 226;
+      var ly = 78 + row * 24;
+      parts.push('<rect x="' + lx + '" y="' + (ly - 10) + '" width="12" height="12" rx="3" fill="' + bk.color + '"/>');
+      parts.push('<text x="' + (lx + 18) + '" y="' + ly + '" fill="#1E293B" font-size="12" font-weight="600">' + bk.name + ' ' + bk.pct.toFixed(1) + '% (' + fmtMoney(bk.amount_cny) + ')</text>');
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function renderChecklist() {
+    var grid = el("checkGrid");
+    var html = [];
+    var count = 0;
+    for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+      var item = CHECKLIST_ITEMS[i];
+      var isChecked = !!state.checkedIds[item.id];
+      if (isChecked) count++;
+      html.push(
+        '<label class="check-item' + (isChecked ? ' checked' : '') + '">' +
+          '<input type="checkbox" data-check-id="' + item.id + '"' + (isChecked ? ' checked' : '') + ' />' +
+          '<div><strong>' + item.title + '</strong><span>' + item.desc + '</span></div>' +
+        '</label>'
+      );
+    }
+    grid.innerHTML = html.join("");
+    el("checkProgress").textContent = "已核对 " + count + " / " + CHECKLIST_ITEMS.length + " 项";
+  }
+
+  function render() {
+    var res = calculate(readInputsFromDom());
+    state.lastResult = res;
+
+    el("kpiPerSqm").textContent = fmtMoney(res.cost_per_sqm_cny);
+    el("kpiHardSqm").textContent = "硬装单价 " + fmtMoney(res.hard_base_per_sqm_cny) + "/㎡";
+    el("kpiContingency").textContent = fmtMoney(res.contingency_cny);
+    el("kpiContingencySub").textContent = "占比 " + res.contingency_pct.toFixed(1) + "% (" + (res.low_contingency_warning ? "偏低预警" : "稳健防增项") + ")";
+    el("kpiHardBase").textContent = fmtMoney(res.hard_base_cny);
+    el("kpiCap5").textContent = fmtMoney(res.change_order_cap_5pct_cny);
+
+    var contCard = el("kpiContingencyCard");
+    contCard.className = "kpi " + (res.low_contingency_warning ? "warn" : "ok");
+
+    var sumBox = el("pctSumBox");
+    el("pctSumLabel").textContent = "六大科目合计：" + res.total_pct.toFixed(1) + "%";
+    if (res.unallocated_cny < 0) {
+      el("pctSumDiff").textContent = "超配赤字：" + fmtMoney(Math.abs(res.unallocated_cny));
+      sumBox.className = "pct-sum-box danger";
+    } else if (res.unallocated_cny > 0) {
+      el("pctSumDiff").textContent = "待分配结余：" + fmtMoney(res.unallocated_cny);
+      sumBox.className = "pct-sum-box warn";
+    } else {
+      el("pctSumDiff").textContent = "精准配平：¥0.00";
+      sumBox.className = "pct-sum-box";
+    }
+
+    var banner = el("alertBanner");
+    if (res.over_budget_risk) {
+      banner.className = "alert-banner danger";
+      banner.textContent = "超支预警：当前六大科目合计 " + res.total_pct.toFixed(1) + "%，超出总预算 " + fmtMoney(Math.abs(res.unallocated_cny)) + "，请点击左侧「一键归 100%」或压缩主材/定制占比。";
+    } else if (res.low_contingency_warning) {
+      banner.className = "alert-banner warn";
+      banner.textContent = "备用金偏低提醒：当前备用金仅 " + res.contingency_pct.toFixed(1) + "%（" + fmtMoney(res.contingency_cny) + "），低于 10% 安全底线，老房拆改或水电增项易导致资金链紧张。";
+    } else if (res.unallocated_cny > 0) {
+      banner.className = "alert-banner warn";
+      banner.textContent = "尚有未分配结余 " + fmtMoney(res.unallocated_cny) + "（占比 " + round2(100 - res.total_pct).toFixed(1) + "%），可直接并入防增项备用金或家电软装预算。";
+    } else {
+      banner.className = "alert-banner";
+      banner.textContent = "预算结构健康：六大科目精准配平 100.0%，已留足 " + res.contingency_pct.toFixed(1) + "% 防增项备用金，且硬装 5% 闭口红线锁定在 " + fmtMoney(res.change_order_cap_5pct_cny) + " 以内。";
+    }
+
+    renderSvgChart(res);
+
+    var bRows = [];
+    for (var i = 0; i < res.buckets.length; i++) {
+      var b = res.buckets[i];
+      bRows.push(
+        "<tr>" +
+          '<td><span class="dot" style="background:' + b.color + '"></span><strong>' + b.name + "</strong></td>" +
+          '<td class="num">' + b.pct.toFixed(1) + "%</td>" +
+          '<td class="num"><strong>' + fmtMoney(b.amount_cny) + "</strong></td>" +
+          '<td class="num">' + fmtMoney(b.per_sqm_cny) + "</td>" +
+          "<td>" + b.pitfall + "</td>" +
+        "</tr>"
+      );
+    }
+    bRows.push(
+      '<tr style="background:#F8FAFC;font-weight:800;">' +
+        "<td>已分配合计</td>" +
+        '<td class="num">' + res.total_pct.toFixed(1) + "%</td>" +
+        '<td class="num">' + fmtMoney(res.allocated_total_cny) + "</td>" +
+        '<td class="num">' + fmtMoney(round2(res.allocated_total_cny / res.area_sqm)) + "</td>" +
+        "<td>总预算 " + fmtMoney(res.total_budget_cny) + "（含 5% 增项封顶线 " + fmtMoney(res.safe_max_total_cny) + "）</td>" +
+      "</tr>"
+    );
+    el("bucketTbody").innerHTML = bRows.join("");
+
+    var sRows = [];
+    for (var j = 0; j < res.payment_stages.length; j++) {
+      var st = res.payment_stages[j];
+      sRows.push(
+        "<tr>" +
+          "<td><strong>" + st.name + "</strong></td>" +
+          '<td class="num">' + st.pct + "%</td>" +
+          '<td class="num"><strong>' + fmtMoney(st.amount_cny) + "</strong></td>" +
+          '<td class="num">' + fmtMoney(st.cumulative_cny) + "</td>" +
+          "<td>" + st.gate + "</td>" +
+        "</tr>"
+      );
+    }
+    el("stageTbody").innerHTML = sRows.join("");
+    return res;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("areaSqm").value = p.area_sqm;
+    el("totalBudget").value = p.total_budget_cny;
+    el("pctHard").value = p.hard_base_pct;
+    el("pctMain").value = p.main_materials_pct;
+    el("pctCustom").value = p.custom_cabinet_pct;
+    el("pctAppliances").value = p.appliances_soft_pct;
+    el("pctContingency").value = p.contingency_pct;
+    el("pctDesign").value = p.design_supervision_pct;
+
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function normalizePctsTo100() {
+    var ids = ["pctHard", "pctMain", "pctCustom", "pctAppliances", "pctContingency", "pctDesign"];
+    var vals = ids.map(function (id) { return numOr(el(id).value, 0); });
+    var sum = vals.reduce(function (a, b) { return a + b; }, 0);
+    if (sum <= 0) {
+      loadPreset("rigid_89sqm_15w");
+      return;
+    }
+    var acc = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var v;
+      if (i === ids.length - 1) {
+        v = round2(100 - acc);
+      } else {
+        v = round2((vals[i] / sum) * 100);
+        acc = round2(acc + v);
+      }
+      el(ids[i]).value = v;
+    }
+    render();
+  }
+
+  function buildCsv(resInput) {
+    var res = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["类别", "项目名称", "比例(%)", "金额(元)", "每平米(元)", "说明与验收门槛"].map(sanitizeCsvCell).join(","));
+    for (var i = 0; i < res.buckets.length; i++) {
+      var b = res.buckets[i];
+      lines.push(["预算拆分", b.name, b.pct.toFixed(1), fmtPlain(b.amount_cny), fmtPlain(b.per_sqm_cny), b.pitfall].map(sanitizeCsvCell).join(","));
+    }
+    lines.push(["预算汇总", "六大科目合计", res.total_pct.toFixed(1), fmtPlain(res.allocated_total_cny), fmtPlain(res.cost_per_sqm_cny), "硬装 5% 闭口增项封顶 " + fmtPlain(res.change_order_cap_5pct_cny) + " 元"].map(sanitizeCsvCell).join(","));
+    for (var j = 0; j < res.payment_stages.length; j++) {
+      var st = res.payment_stages[j];
+      lines.push(["节点付款", st.name, String(st.pct), fmtPlain(st.amount_cny), fmtPlain(st.cumulative_cny), st.gate].map(sanitizeCsvCell).join(","));
+    }
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var res = resInput || state.lastResult || render();
+    var canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 1200;
+    var ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+
+    var grad = ctx.createLinearGradient(0, 0, 900, 250);
+    grad.addColorStop(0, "#0C4A6E");
+    grad.addColorStop(1, "#0369A1");
+    ctx.fillStyle = grad;
+    ctx.fillRect(36, 36, 828, 200);
+
+    ctx.fillStyle = "#BAE6FD";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 纯本地家庭装修防增项预算核对单 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 38px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("总预算 " + fmtMoney(res.total_budget_cny) + " / " + res.area_sqm + "㎡", 68, 152);
+
+    ctx.fillStyle = "#E0F2FE";
+    ctx.font = "600 24px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("每平米 " + fmtMoney(res.cost_per_sqm_cny) + " · 备用金 " + res.contingency_pct.toFixed(1) + "% · 5% 增项红线 " + fmtMoney(res.change_order_cap_5pct_cny), 68, 204);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 260, 828, 430);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("六大预算科目明细", 68, 312);
+
+    var y = 362;
+    for (var i = 0; i < res.buckets.length; i++) {
+      var b = res.buckets[i];
+      ctx.fillStyle = b.color;
+      ctx.fillRect(68, y - 20, 16, 22);
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "700 24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(b.name + " (" + b.pct.toFixed(1) + "%)", 98, y);
+      ctx.fillStyle = "#0369A1";
+      ctx.textAlign = "right";
+      ctx.fillText(fmtMoney(b.amount_cny), 830, y);
+      ctx.textAlign = "left";
+      y += 54;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 712, 828, 330);
+    ctx.fillStyle = "#7DD3FC";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("硬装施工 30% / 30% / 30% / 10% 节点付款", 68, 764);
+
+    var sy = 816;
+    for (var j = 0; j < res.payment_stages.length; j++) {
+      var st = res.payment_stages[j];
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(st.name + " (" + st.pct + "%)", 68, sy);
+      ctx.fillStyle = "#86EFAC";
+      ctx.textAlign = "right";
+      ctx.fillText(fmtMoney(st.amount_cny), 830, sy);
+      ctx.textAlign = "left";
+      sy += 54;
+    }
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学测算 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1106);
+    ctx.fillText("不构成装修公司工程报价或施工质量保证，具体以书面装修合同及国家规范为准。", 68, 1142);
+
+    return canvas.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var inputs = document.querySelectorAll('input[type="number"]');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener("input", render);
+    }
+
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (!btn) return;
+      loadPreset(btn.getAttribute("data-preset"));
+    });
+
+    el("btnNormalize").addEventListener("click", normalizePctsTo100);
+
+    el("btnExportCsv").addEventListener("click", function () {
+      var csv = buildCsv(state.lastResult);
+      downloadBlob(csv, "renovation_budget_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+
+    el("btnExportPng").addEventListener("click", function () {
+      var dataUrl = renderShareCardDataUrl(state.lastResult);
+      var a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = "renovation_budget_card_2026.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
+    el("btnPrint").addEventListener("click", function () {
+      window.print();
+    });
+
+    el("checkGrid").addEventListener("change", function (ev) {
+      var cb = ev.target;
+      if (!cb || cb.type !== "checkbox") return;
+      var id = cb.getAttribute("data-check-id");
+      if (id) {
+        state.checkedIds[id] = cb.checked;
+        renderChecklist();
+      }
+    });
+
+    el("btnCheckAll").addEventListener("click", function () {
+      for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+        state.checkedIds[CHECKLIST_ITEMS[i].id] = true;
+      }
+      renderChecklist();
+    });
+
+    el("btnCheckClear").addEventListener("click", function () {
+      state.checkedIds = {};
+      renderChecklist();
+    });
+  }
+
+  window.__renovationBudgetEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    CHECKLIST_ITEMS: CHECKLIST_ITEMS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; },
+    getCheckedCount: function () {
+      var n = 0;
+      for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+        if (state.checkedIds[CHECKLIST_ITEMS[i].id]) n++;
+      }
+      return n;
+    }
+  };
+
+  bindEvents();
+  renderChecklist();
+  loadPreset("rigid_89sqm_15w");
+})();
+</script>
+</body>
+</html>

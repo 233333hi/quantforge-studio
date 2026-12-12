@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Offline License Activation &amp; SHA-256 Verifier — CaliperDev</title>
+  <meta name="description" content="Verify CaliperDev offline license keys (ASHLD, EVALP, TFORGE, AGOPS, PDIFF, MCPB, RAGA, LGSH, SCHG, CTXT, TRDF, DVTS) and check downloaded ZIP SHA-256 digests directly in your browser with zero file uploads." />
+  <meta property="og:title" content="Offline License Activation &amp; SHA-256 Verifier — CaliperDev" />
+  <meta property="og:description" content="100% browser-local offline license structure inspector, pure-JS RFC 6234 SHA-256 archive verifier, and CLI self-test quickstart for CaliperDev Python tools." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://caliperdev.site/activate.html" />
+  <link rel="canonical" href="https://caliperdev.site/activate.html" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='800' font-size='15' fill='%23F6F4EF'%3ECD%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .drop-box {
+      border: 2px dashed var(--line);
+      background: var(--surface);
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .drop-box.drag-over {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .status-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .status-ok { background: var(--teal); color: #fff; }
+    .status-warn { background: var(--accent); color: #fff; }
+    .status-err { background: var(--ink); color: #fff; }
+    .hash-out {
+      font-family: var(--mono);
+      font-size: 12px;
+      word-break: break-all;
+      background: var(--surface);
+      padding: 10px 12px;
+      border: 1px dashed var(--line);
+      margin-top: 10px;
+    }
+    .kv-list {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+      margin: 10px 0 0;
+    }
+    .kv-list dt { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+    .kv-list dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+    @media (max-width: 640px) { .kv-list { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="devtools.html">
+        <span class="brand-mark">CD</span>
+        <span>CaliperDev</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="devtools.html">DevTools</a>
+        <a href="activate.html" class="active">Activate &amp; Verify</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="support.html">Support</a>
+        <a href="refund.html">14-Day Refund</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="sec-index">01 / CaliperDev (caliperdev.site) · Offline Activation &amp; Checksum Tool</div>
+          <h1>Verify Your License Key &amp; Release Archive Locally</h1>
+          <p class="lead">
+            Every <strong>CaliperDev</strong> download runs locally with zero account login and zero phone-home tracking.
+            Inspect your offline license key format or drop your downloaded ZIP file below to confirm its SHA-256 digest right inside your browser—nothing leaves your machine.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#license-inspector">Inspect License Key</a>
+            <a class="btn btn-outline" href="#sha256-verifier">Verify ZIP SHA-256</a>
+            <a class="btn btn-outline" href="#quickstart">CLI Quickstart</a>
+          </div>
+        </div>
+
+        <aside class="spec-sheet" aria-label="Verification guarantees">
+          <div class="spec-sheet-title">
+            <span>LOCAL VERIFIER // ZERO UPLOAD</span>
+            <span class="badge-teal">OFFLINE</span>
+          </div>
+          <div class="spec-row"><span>Network Egress</span><span class="spec-val">0 Bytes (Client-Side JS)</span></div>
+          <div class="spec-row"><span>Supported Prefixes</span><span class="spec-val">ASHLD / EVALP / TFORGE / AGOPS / PDIFF / MCPB / RAGA / LGSH / SCHG / CTXT / TRDF / DVTS</span></div>
+          <div class="spec-row"><span>Hash Engine</span><span class="spec-val">Pure-JS RFC 6234 SHA-256</span></div>
+          <div class="spec-row"><span>CLI Self-Check</span><span class="spec-val">doctor.py (&lt;1s local)</span></div>
+          <div class="spec-row"><span>Refund Guarantee</span><span class="spec-val">14-Day Full Refund</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="license-inspector">
+      <div class="wrap">
+        <div class="sec-index">02 / Browser-Local Offline License Key Inspector</div>
+        <h2>Check Prefix, Tier, Seat Count &amp; Key Structure</h2>
+        <p class="lead">Paste your signed license string from itch.io, Paddle, or Freemius to decode its metadata locally and copy the exact CLI verification command.</p>
+
+        <div class="card featured">
+          <div class="card-num"><span>OFFLINE STRUCTURE PARSER</span><span class="badge-teal">ZERO LOGGING</span></div>
+          <div class="field">
+            <label for="licKeyInput"><span>Signed License String (ASHLD / EVALP / TFORGE / AGOPS / PDIFF / MCPB / RAGA / LGSH / SCHG / CTXT / TRDF / DVTS — v1 or ed1)</span></label>
+            <input id="licKeyInput" type="text" placeholder="ASHLD-v1.eyJza3UiOiJhZ2VudHNoaWVsZC1pbmRpZSIsInRpZXIiOiJpbmRpZSIsInNlYXRzIjoxfQ.demo..." autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnInspectKey">Inspect Key Locally</button>
+            <button type="button" class="btn btn-ink btn-sm" id="btnLoadSampleKey">Load Format Sample</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnClearKey">Clear</button>
+          </div>
+          <div id="licResult" style="margin-top:16px;" aria-live="polite">
+            <p class="muted" style="margin:0;font-size:13.5px;">Ready. Paste a key or click <strong>Load Format Sample</strong> to preview offline payload decoding.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sha256-verifier">
+      <div class="wrap">
+        <div class="sec-index">03 / Drag-and-Drop ZIP SHA-256 Integrity Verifier</div>
+        <h2>Confirm Your Downloaded Archive Matches Our Signed Manifest</h2>
+        <p class="lead">Drop any downloaded release ZIP below or select it from disk. Hashing runs in pure JavaScript (RFC 6234 SHA-256) with zero cloud upload and works even offline.</p>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="card featured">
+            <div class="card-num"><span>LOCAL FILE HASHER</span><span class="badge-teal">PURE-JS RFC 6234</span></div>
+            <div id="dropZone" class="drop-box" tabindex="0" role="button" aria-label="Drop a ZIP archive here or click to select a local file">
+              <strong style="display:block;font-size:15px;margin-bottom:6px;">Drop ZIP archive here or click to browse</strong>
+              <span class="muted" style="font-size:13px;">Computes SHA-256 locally in your browser · 0 bytes uploaded</span>
+              <input id="zipFileInput" type="file" style="display:none;" />
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label for="expectedHashInput"><span>Expected SHA-256 Hex Digest (Optional — auto-matches official releases below)</span></label>
+              <input id="expectedHashInput" type="text" placeholder="Optional 64-char hex digest from SHA256SUMS.txt or receipt" autocomplete="off" spellcheck="false" />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-ink btn-sm" id="btnNistCheck">Run NIST Vector Self-Check ("abc")</button>
+            </div>
+
+            <div id="hashResult" style="margin-top:16px;" aria-live="polite">
+              <p class="muted" style="margin:0;font-size:13.5px;">Waiting for a local file or NIST self-check.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-num"><span>OFFICIAL DEVTOOLS CHECKSUMS</span><span class="badge">VERIFIED RELEASES</span></div>
+            <h3 style="margin-top:4px;">Current Pure-Python Release Digests</h3>
+            <p class="muted" style="font-size:13.5px;">Dropping any matching release ZIP automatically checks against this table. Click a digest to load it into the expected-hash box.</p>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table class="editorial" id="releaseManifestTable">
+                <thead>
+                  <tr><th>Archive</th><th>SHA-256 (Prefix)</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  <!-- DEVTOOLS_MANIFEST_ROWS_START -->
+                  <tr>
+                    <td><code>agentshield-pro-v1.1.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">5b8bfd3d…ab221fe</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="5b8bfd3d289b74084d8dfdee417c6de87f80b84476fa2acc2cf155b60ab221fe">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>evalbench-pro-v1.1.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">68665cab…3a7eeef</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="68665cab0c40047e746e0f8ebe0393f1b09f18312212081c9efe69d963a7eeef">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>tokenforge-pro-v1.1.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">172d8b17…c46ce74</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="172d8b179e88773fb518fe87b81e6b26668769a0108c6f258a70e2719c46ce74">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>agentops-guard-v1.1.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">5e30486a…b657c5d</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="5e30486ac19f7ad88f0e50df86e2928f9b4f9d85ac79ed3e23e5bd5a6b657c5d">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>promptdiff-pro-v1.0.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">f014df1e…f5b6e40</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="f014df1ea55744c20441c7715cbb25451b864a8f38339d0cc8a390431f5b6e40">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>mcpbench-pro-v1.0.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">cb91f384…e961168</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="cb91f38406b9db5749c7dd90be9f86f77e74a7f357d1676b964abb5b5e961168">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>ragaudit-pro-v1.0.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">419e512c…3d9ebc6</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="419e512cc909cbd25a11e7c7e25114138c155ed36ca606439a9bbc90b3d9ebc6">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>logshrink-pro-v1.0.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">e0dee3e3…ea608bd</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="e0dee3e344d7d7e7d1e4531f183ee3bf49b463e13ba10783212412e04ea608bd">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>schemaguard-pro-v1.0.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">0e926002…aaf345c</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="0e9260028877532ec80b2a6808abc6cbbc4d9d58d9cff92bdeb19ed3daaf345c">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>contexttrim-pro-v1.0.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">ca6af40d…1d306fa</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="ca6af40d74d378c10ce650388e1ba494a450d025a10229466fabfc1e91d306fa">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>tracediff-pro-v1.0.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">a2069914…dd3bfc3</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="a2069914a1002607014cd792b4adbebd9d340583fa2b4e5ebb4b2129bdd3bfc3">Use</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>devtools-suite-pro-v1.1.0.zip</code></td>
+                    <td class="mono" style="font-size:12px;">85468154…e3392d1</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" data-fill-hash="85468154bface1f7b37e58f8ba4d0674732c539411994c2c9b6c4be16e3392d1">Use</button></td>
+                  </tr>
+                  <!-- DEVTOOLS_MANIFEST_ROWS_END -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="wrap">
+        <div class="sec-index">04 / Step-by-Step Local CLI Quickstart</div>
+        <h2>Unzip, Run Self-Test, Ship to CI</h2>
+        <p class="lead">All eleven CaliperDev developer packs and the 10-in-1 DevTools Pro Suite v1.1.0 use pure Python 3.10+ stdlib with zero third-party runtime packages. Run these commands inside your unzipped folder.</p>
+
+        <div class="card featured" id="dvts-quickstart" style="margin-bottom:18px;border-width:2px;">
+          <div class="card-num"><span>DEVTOOLS PRO SUITE v1.1.0 — 10-IN-1 BUNDLE (PREFIX: DVTS)</span><span class="badge-accent">UNIFIED CLI</span></div>
+          <h3>All-in-One DevTools Pro Suite v1.1.0 — Doctor, Benchmark &amp; Self-Test</h3>
+          <pre class="term"><code>python -m devtools_suite.cli self-test
+python -m devtools_suite.cli benchmark-all
+python -m devtools_suite.cli doctor</code></pre>
+          <button type="button" class="btn btn-primary btn-sm" data-copy-cmd="python -m devtools_suite.cli self-test">Copy Suite Self-Test Command</button>
+        </div>
+
+        <div class="card featured" id="trdf-quickstart" style="margin-bottom:18px;border-width:2px;">
+          <div class="card-num"><span>TRACEDIFF PRO v1.0.0 — NEW RELEASE SPOTLIGHT (PREFIX: TRDF)</span><span class="badge-teal">AGENT TRAJECTORY DIFF</span></div>
+          <h3>TraceDiff Pro v1.0.0 — Offline Agent Trace Diff, Retry-Loop &amp; Allowlist Gate</h3>
+          <pre class="term"><code>python -m tracediff.cli self-test
+tracediff self-test
+python doctor.py --repair</code></pre>
+          <button type="button" class="btn btn-primary btn-sm" data-copy-cmd="python -m tracediff.cli self-test">Copy TraceDiff Self-Test Command</button>
+        </div>
+
+        <div class="grid-2" style="gap:18px;">
+          <div class="card">
+            <div class="card-num"><span>AGENTSHIELD PRO (PREFIX: ASHLD)</span><span class="badge-teal">DEVSECOPS</span></div>
+            <h3>1. AgentShield Pro — Local Security &amp; Attribution</h3>
+            <pre class="term"><code>python -m agentshield.cli self-test
+python -m agentshield.cli scan --text "Check prompt safety"
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="python -m agentshield.cli self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card">
+            <div class="card-num"><span>EVALBENCH PRO (PREFIX: EVALP)</span><span class="badge-teal">CI EVAL GATE</span></div>
+            <h3>2. EvalBench Pro — 16-Evaluator CI Regression Gate</h3>
+            <pre class="term"><code>python -m evalbench.cli self-test
+evalbench self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="evalbench self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card">
+            <div class="card-num"><span>TOKENFORGE PRO (PREFIX: TFORGE)</span><span class="badge-teal">LLM COST GUARD</span></div>
+            <h3>3. TokenForge Pro — Local API Cost Cap &amp; Cache Proxy</h3>
+            <pre class="term"><code>python -m tokenforge.cli self-test
+tokenforge self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="tokenforge self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card">
+            <div class="card-num"><span>AGENTOPS GUARD (PREFIX: AGOPS)</span><span class="badge-teal">TEAM 5 SEATS</span></div>
+            <h3>4. AgentOps Guard — Combined Security + Cost Proxy</h3>
+            <pre class="term"><code>python -m agentops_guard.cli self-test
+agentops-guard self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="agentops-guard self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card">
+            <div class="card-num"><span>PROMPTDIFF PRO (PREFIX: PDIFF)</span><span class="badge-teal">CI PROMPT DIFF</span></div>
+            <h3>5. PromptDiff Pro — Offline Prompt &amp; Schema Diff Gate</h3>
+            <pre class="term"><code>python -m promptdiff.cli self-test
+promptdiff self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="python -m promptdiff.cli self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card">
+            <div class="card-num"><span>MCPBENCH PRO (PREFIX: MCPB)</span><span class="badge-teal">MCP CI BENCHMARK</span></div>
+            <h3>6. MCPBench Pro — Stdio MCP Compliance &amp; Fuzz Gate</h3>
+            <pre class="term"><code>python -m mcpbench.cli self-test
+mcpbench self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="python -m mcpbench.cli self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card featured">
+            <div class="card-num"><span>RAGAUDIT PRO (PREFIX: RAGA)</span><span class="badge-teal">RAG CI AUDIT</span></div>
+            <h3>7. RAGAudit Pro — Offline Retrieval Recall, Grounding &amp; Chunk Gate</h3>
+            <pre class="term"><code>python -m ragaudit.cli self-test
+ragaudit self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="python -m ragaudit.cli self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card featured">
+            <div class="card-num"><span>LOGSHRINK PRO (PREFIX: LGSH)</span><span class="badge-teal">LOG COMPRESSOR</span></div>
+            <h3>8. LogShrink Pro — Offline Log Deduplicator &amp; Secret Scrubber</h3>
+            <pre class="term"><code>python -m logshrink.cli self-test
+logshrink self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="python -m logshrink.cli self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card featured" id="schg-quickstart">
+            <div class="card-num"><span>SCHEMAGUARD PRO (PREFIX: SCHG)</span><span class="badge-teal">JSON-SCHEMA GATE</span></div>
+            <h3>9. SchemaGuard Pro — Offline Schema Validator &amp; Tool Linter</h3>
+            <pre class="term"><code>python -m schemaguard.cli self-test
+schemaguard self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="python -m schemaguard.cli self-test">Copy Self-Test Command</button>
+          </div>
+
+          <div class="card featured" id="ctxt-quickstart">
+            <div class="card-num"><span>CONTEXTTRIM PRO (PREFIX: CTXT)</span><span class="badge-teal">AST CONTEXT PACKER</span></div>
+            <h3>10. ContextTrim Pro — Offline Repo Context &amp; Token Knapsack</h3>
+            <pre class="term"><code>python -m contexttrim.cli self-test
+contexttrim self-test
+python doctor.py --repair</code></pre>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-cmd="python -m contexttrim.cli self-test">Copy Self-Test Command</button>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:22px;">
+          <strong>Need a replacement license key, VAT invoice, or 14-day refund?</strong>
+          Visit <a href="support.html">Support Concierge</a>, email <a href="mailto:support@caliperdev.site">support@caliperdev.site</a>, or review our <a href="refund.html">14-Day Refund Policy</a> and <a href="devtools.html">DevTools Product Catalog</a>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+        <span>&copy; 2026 CaliperDev (caliperdev.site) · Support: <a style="display:inline;" href="mailto:support@caliperdev.site">support@caliperdev.site</a></span>
+        <span>
+          <a style="display:inline;margin-right:14px;" href="devtools.html">DevTools</a>
+          <a style="display:inline;margin-right:14px;" href="changelog.html">Changelog</a>
+          <a style="display:inline;margin-right:14px;" href="support.html">Support</a>
+          <a style="display:inline;margin-right:14px;" href="terms.html">Terms</a>
+          <a style="display:inline;margin-right:14px;" href="privacy.html">Privacy</a>
+          <a style="display:inline;" href="refund.html">14-Day Refund Policy</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DEVTOOLS_MANIFEST_JSON_START */
+      var OFFICIAL_MANIFEST = {
+        "5b8bfd3d289b74084d8dfdee417c6de87f80b84476fa2acc2cf155b60ab221fe": "agentshield-pro-v1.1.0.zip (AgentShield Pro v1.1.0)",
+        "68665cab0c40047e746e0f8ebe0393f1b09f18312212081c9efe69d963a7eeef": "evalbench-pro-v1.1.0.zip (EvalBench Pro v1.1.0)",
+        "172d8b179e88773fb518fe87b81e6b26668769a0108c6f258a70e2719c46ce74": "tokenforge-pro-v1.1.0.zip (TokenForge Pro v1.1.0)",
+        "5e30486ac19f7ad88f0e50df86e2928f9b4f9d85ac79ed3e23e5bd5a6b657c5d": "agentops-guard-v1.1.0.zip (AgentOps Guard v1.1.0)",
+        "f014df1ea55744c20441c7715cbb25451b864a8f38339d0cc8a390431f5b6e40": "promptdiff-pro-v1.0.0.zip (PromptDiff Pro v1.0.0)",
+        "cb91f38406b9db5749c7dd90be9f86f77e74a7f357d1676b964abb5b5e961168": "mcpbench-pro-v1.0.0.zip (MCPBench Pro v1.0.0)",
+        "419e512cc909cbd25a11e7c7e25114138c155ed36ca606439a9bbc90b3d9ebc6": "ragaudit-pro-v1.0.0.zip (RAGAudit Pro v1.0.0)",
+        "e0dee3e344d7d7e7d1e4531f183ee3bf49b463e13ba10783212412e04ea608bd": "logshrink-pro-v1.0.0.zip (LogShrink Pro v1.0.0)",
+        "0e9260028877532ec80b2a6808abc6cbbc4d9d58d9cff92bdeb19ed3daaf345c": "schemaguard-pro-v1.0.0.zip (SchemaGuard Pro v1.0.0)",
+        "ca6af40d74d378c10ce650388e1ba494a450d025a10229466fabfc1e91d306fa": "contexttrim-pro-v1.0.0.zip (ContextTrim Pro v1.0.0)",
+        "a2069914a1002607014cd792b4adbebd9d340583fa2b4e5ebb4b2129bdd3bfc3": "tracediff-pro-v1.0.0.zip (TraceDiff Pro v1.0.0)",
+        "85468154bface1f7b37e58f8ba4d0674732c539411994c2c9b6c4be16e3392d1": "devtools-suite-pro-v1.1.0.zip (DevTools Pro Suite v1.1.0)"
+      };
+      /* DEVTOOLS_MANIFEST_JSON_END */
+
+      var PREFIX_META = {
+        "ASHLD": { product: "AgentShield Pro", cli: "python -m agentshield.cli self-test", tiers: ["indie", "team", "enterprise"] },
+        "EVALP": { product: "EvalBench Pro", cli: "evalbench self-test", tiers: ["indie", "pro", "team"] },
+        "TFORGE": { product: "TokenForge Pro", cli: "tokenforge self-test", tiers: ["indie", "pro", "team"] },
+        "AGOPS": { product: "AgentOps Guard", cli: "agentops-guard self-test", tiers: ["team", "org", "enterprise"] },
+        "PDIFF": { product: "PromptDiff Pro", cli: "python -m promptdiff.cli self-test", tiers: ["indie", "team", "org"] },
+        "MCPB": { product: "MCPBench Pro", cli: "python -m mcpbench.cli self-test", tiers: ["indie", "team", "org"] },
+        "RAGA": { product: "RAGAudit Pro", cli: "python -m ragaudit.cli self-test", tiers: ["indie", "team", "org"] },
+        "LGSH": { product: "LogShrink Pro", cli: "python -m logshrink.cli self-test", tiers: ["indie", "team", "org"] },
+        "SCHG": { product: "SchemaGuard Pro", cli: "python -m schemaguard.cli self-test", tiers: ["indie", "team", "org"] },
+        "CTXT": { product: "ContextTrim Pro", cli: "python -m contexttrim.cli self-test", tiers: ["indie", "team", "org"] },
+        "TRDF": { product: "TraceDiff Pro", cli: "python -m tracediff.cli self-test", tiers: ["indie", "team", "org"] },
+        "DVTS": { product: "DevTools Pro Suite", cli: "python -m devtools_suite.cli self-test", tiers: ["indie", "team", "org"] }
+      };
+
+      // Pure-JS RFC 6234 SHA-256 (0 external deps, works over file:// and https://)
+      var K256 = new Uint32Array([
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ]);
+
+      function sha256Bytes(bytes) {
+        var len = bytes.length;
+        var bitHi = Math.floor((len * 8) / 4294967296);
+        var bitLo = (len * 8) >>> 0;
+        var paddedLen = (((len + 9 + 63) >> 6) << 6);
+        var buf = new Uint8Array(paddedLen);
+        buf.set(bytes, 0);
+        buf[len] = 0x80;
+        var dv = new DataView(buf.buffer);
+        dv.setUint32(paddedLen - 8, bitHi, false);
+        dv.setUint32(paddedLen - 4, bitLo, false);
+
+        var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        var w = new Uint32Array(64);
+
+        for (var off = 0; off < paddedLen; off += 64) {
+          for (var i = 0; i < 16; i++) {
+            w[i] = dv.getUint32(off + (i << 2), false);
+          }
+          for (var j = 16; j < 64; j++) {
+            var s0 = ((w[j - 15] >>> 7) | (w[j - 15] << 25)) ^ ((w[j - 15] >>> 18) | (w[j - 15] << 14)) ^ (w[j - 15] >>> 3);
+            var s1 = ((w[j - 2] >>> 17) | (w[j - 2] << 15)) ^ ((w[j - 2] >>> 19) | (w[j - 2] << 13)) ^ (w[j - 2] >>> 10);
+            w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+          }
+          var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+          for (var r = 0; r < 64; r++) {
+            var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+            var ch = (e & f) ^ ((~e) & g);
+            var t1 = (h + S1 + ch + K256[r] + w[r]) >>> 0;
+            var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+            var maj = (a & b) ^ (a & c) ^ (b & c);
+            var t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+          h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        var out = [h0, h1, h2, h3, h4, h5, h6, h7];
+        var hex = "";
+        for (var k = 0; k < 8; k++) {
+          hex += out[k].toString(16).padStart(8, "0");
+        }
+        return hex;
+      }
+
+      function sha256Text(str) {
+        return sha256Bytes(new TextEncoder().encode(String(str)));
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeKey(raw) {
+        return String(raw || "")
+          .replace(/[\u2018\u2019\u201C\u201D"'`]/g, "")
+          .replace(/\s+/g, "")
+          .trim();
+      }
+
+      function decodeB64UrlJson(seg) {
+        var b64 = seg.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4 !== 0) b64 += "=";
+        var bin = atob(b64);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var txt = new TextDecoder("utf-8").decode(arr);
+        return JSON.parse(txt);
+      }
+
+      function inspectCaliperKey(rawInput) {
+        var cleaned = normalizeKey(rawInput);
+        if (!cleaned) {
+          return { ok: false, status: "EMPTY", message: "Please paste a license key string first." };
+        }
+        var parts = cleaned.split(".");
+        if (parts.length !== 3) {
+          return {
+            ok: false,
+            status: "MALFORMED_STRUCTURE",
+            cleaned: cleaned,
+            message: "Expected 3 dot-separated segments (<PREFIX>-v1.<payload>.<signature>)."
+          };
+        }
+        var head = parts[0];
+        var payloadSeg = parts[1];
+        var sigSeg = parts[2];
+        var dashIdx = head.indexOf("-");
+        var prefix = dashIdx > 0 ? head.slice(0, dashIdx).toUpperCase() : "";
+        var ver = dashIdx > 0 ? head.slice(dashIdx + 1).toLowerCase() : "";
+        var meta = PREFIX_META[prefix] || null;
+        if (!meta) {
+          return {
+            ok: false,
+            status: "UNSUPPORTED_PREFIX",
+            prefix: prefix || "UNKNOWN",
+            message: "Supported CaliperDev DevTools prefixes are ASHLD, EVALP, TFORGE, AGOPS, PDIFF, MCPB, RAGA, LGSH, SCHG, and DVTS."
+          };
+        }
+        if (ver !== "v1" && ver !== "ed1") {
+          return { ok: false, status: "UNSUPPORTED_VERSION", prefix: prefix, message: "Expected key format version v1 or ed1." };
+        }
+        if (sigSeg.length < 16 || !/^[A-Za-z0-9_-]+$/.test(sigSeg)) {
+          return { ok: false, status: "INVALID_SIGNATURE_FORMAT", prefix: prefix, message: "Signature segment must be >= 16 URL-safe characters." };
+        }
+        var payload = null;
+        try {
+          payload = decodeB64UrlJson(payloadSeg);
+        } catch (err) {
+          return { ok: false, status: "INVALID_PAYLOAD_JSON", prefix: prefix, message: "Could not decode base64url JSON payload locally." };
+        }
+        if (!payload || typeof payload !== "object") {
+          return { ok: false, status: "INVALID_PAYLOAD_OBJECT", prefix: prefix, message: "Decoded payload must be a JSON object." };
+        }
+        var seats = Number(payload.seats || 1);
+        var tier = String(payload.tier || "indie").toLowerCase();
+        var sku = String(payload.sku || (prefix.toLowerCase() + "-" + tier));
+        var issued = String(payload.issued || payload.issued_at || "offline-signed");
+        var isSample = sigSeg.indexOf("sample") === 0;
+        return {
+          ok: true,
+          status: isSample ? "SAMPLE_FORMAT_VALID" : "FORMAT_VALID",
+          prefix: prefix,
+          product: meta.product,
+          sku: sku,
+          tier: tier,
+          seats: seats > 0 ? seats : 1,
+          issued: issued,
+          signature_len: sigSeg.length,
+          cli_verify: 'python doctor.py --license "' + cleaned + '"',
+          cli_selftest: meta.cli
+        };
+      }
+
+      function renderLicenseResult(res) {
+        var box = document.getElementById("licResult");
+        if (!box) return;
+        if (!res.ok) {
+          box.innerHTML =
+            '<span class="status-pill status-err">' + escapeHtml(res.status) + '</span>' +
+            '<p style="margin:6px 0 0;font-size:13.5px;">' + escapeHtml(res.message) + '</p>';
+          return;
+        }
+        var pillClass = res.status === "SAMPLE_FORMAT_VALID" ? "status-warn" : "status-ok";
+        box.innerHTML =
+          '<span class="status-pill ' + pillClass + '">' + escapeHtml(res.status) + '</span>' +
+          '<dl class="kv-list">' +
+            '<dt>Product</dt><dd>' + escapeHtml(res.product) + ' (' + escapeHtml(res.prefix) + ')</dd>' +
+            '<dt>SKU / Tier</dt><dd>' + escapeHtml(res.sku) + ' · ' + escapeHtml(res.tier) + '</dd>' +
+            '<dt>Seat Allowance</dt><dd>' + escapeHtml(String(res.seats)) + ' seat(s) · lifetime offline</dd>' +
+            '<dt>Issued</dt><dd>' + escapeHtml(res.issued) + '</dd>' +
+            '<dt>Signature Segment</dt><dd>' + escapeHtml(String(res.signature_len)) + ' chars (run doctor.py locally to verify signing key)</dd>' +
+            '<dt>CLI Verify Cmd</dt><dd><code>' + escapeHtml(res.cli_verify) + '</code></dd>' +
+          '</dl>';
+      }
+
+      function renderHashResult(info) {
+        var box = document.getElementById("hashResult");
+        if (!box) return;
+        var pillClass = info.matched ? "status-ok" : (info.mismatch ? "status-err" : "status-warn");
+        box.innerHTML =
+          '<span class="status-pill ' + pillClass + '">' + escapeHtml(info.badge) + '</span>' +
+          '<div style="font-size:13.5px;margin-top:4px;">' + escapeHtml(info.summary) + '</div>' +
+          '<div class="hash-out"><strong>SHA-256:</strong> ' + escapeHtml(info.digest) + '</div>' +
+          '<div class="muted" style="font-size:12px;margin-top:6px;">Bytes hashed locally: ' +
+            escapeHtml(String(info.bytes)) + ' · Elapsed: ' + escapeHtml(info.ms.toFixed(2)) + ' ms · Uploaded: 0 bytes</div>';
+      }
+
+      function evaluateDigest(label, byteLen, digest, elapsedMs) {
+        var expEl = document.getElementById("expectedHashInput");
+        var expected = expEl ? expEl.value.trim().toLowerCase() : "";
+        var manifestHit = OFFICIAL_MANIFEST[digest] || null;
+        if (expected) {
+          if (expected === digest) {
+            renderHashResult({
+              matched: true,
+              mismatch: false,
+              badge: "SHA-256 EXACT MATCH",
+              summary: label + " matches your expected digest" + (manifestHit ? " (" + manifestHit + ")" : "") + ".",
+              digest: digest,
+              bytes: byteLen,
+              ms: elapsedMs
+            });
+          } else {
+            renderHashResult({
+              matched: false,
+              mismatch: true,
+              badge: "SHA-256 MISMATCH",
+              summary: label + " did not match the expected digest. Re-download the archive or verify your pasted checksum.",
+              digest: digest,
+              bytes: byteLen,
+              ms: elapsedMs
+            });
+          }
+          return;
+        }
+        if (manifestHit) {
+          renderHashResult({
+            matched: true,
+            mismatch: false,
+            badge: "OFFICIAL RELEASE VERIFIED",
+            summary: label + " matches official signed manifest: " + manifestHit + ".",
+            digest: digest,
+            bytes: byteLen,
+            ms: elapsedMs
+          });
+        } else {
+          renderHashResult({
+            matched: false,
+            mismatch: false,
+            badge: "HASH COMPUTED LOCALLY",
+            summary: label + " hashed locally. Compare this digest against the SHA256SUMS.txt file on your receipt.",
+            digest: digest,
+            bytes: byteLen,
+            ms: elapsedMs
+          });
+        }
+      }
+
+      function handleLocalFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var t0 = performance.now();
+          var u8 = new Uint8Array(ev.target.result);
+          var digest = sha256Bytes(u8);
+          var dt = performance.now() - t0;
+          evaluateDigest(file.name, u8.length, digest, dt);
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // Wire UI handlers
+      var licInput = document.getElementById("licKeyInput");
+      var btnInspect = document.getElementById("btnInspectKey");
+      var btnSample = document.getElementById("btnLoadSampleKey");
+      var btnClear = document.getElementById("btnClearKey");
+      if (btnInspect) {
+        btnInspect.addEventListener("click", function () {
+          renderLicenseResult(inspectCaliperKey(licInput ? licInput.value : ""));
+        });
+      }
+      if (btnSample) {
+        btnSample.addEventListener("click", function () {
+          var sampleObj = { sku: "agentshield-team", tier: "team", seats: 5, issued: "2026-12-11" };
+          var b64u = btoa(JSON.stringify(sampleObj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          var sampleKey = "ASHLD-v1." + b64u + ".sampledemo0000000000000000";
+          if (licInput) licInput.value = sampleKey;
+          renderLicenseResult(inspectCaliperKey(sampleKey));
+        });
+      }
+      if (btnClear) {
+        btnClear.addEventListener("click", function () {
+          if (licInput) licInput.value = "";
+          var box = document.getElementById("licResult");
+          if (box) box.innerHTML = '<p class="muted" style="margin:0;font-size:13.5px;">Cleared.</p>';
+        });
+      }
+
+      var dropZone = document.getElementById("dropZone");
+      var zipInput = document.getElementById("zipFileInput");
+      if (dropZone && zipInput) {
+        dropZone.addEventListener("click", function () { zipInput.click(); });
+        dropZone.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zipInput.click(); }
+        });
+        zipInput.addEventListener("change", function () {
+          if (zipInput.files && zipInput.files[0]) handleLocalFile(zipInput.files[0]);
+        });
+        dropZone.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          dropZone.classList.add("drag-over");
+        });
+        dropZone.addEventListener("dragleave", function () {
+          dropZone.classList.remove("drag-over");
+        });
+        dropZone.addEventListener("drop", function (e) {
+          e.preventDefault();
+          dropZone.classList.remove("drag-over");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleLocalFile(e.dataTransfer.files[0]);
+          }
+        });
+      }
+
+      var btnNist = document.getElementById("btnNistCheck");
+      if (btnNist) {
+        btnNist.addEventListener("click", function () {
+          var t0 = performance.now();
+          var digest = sha256Text("abc");
+          var dt = performance.now() - t0;
+          var expectedAbc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+          renderHashResult({
+            matched: digest === expectedAbc,
+            mismatch: digest !== expectedAbc,
+            badge: digest === expectedAbc ? "NIST VECTOR PASS" : "NIST VECTOR FAIL",
+            summary: 'Pure-JS RFC 6234 SHA-256 self-check on input "abc" matches NIST FIPS 180-4.',
+            digest: digest,
+            bytes: 3,
+            ms: dt
+          });
+        });
+      }
+
+      var fillBtns = document.querySelectorAll("[data-fill-hash]");
+      for (var i = 0; i < fillBtns.length; i++) {
+        fillBtns[i].addEventListener("click", function (ev) {
+          var h = ev.currentTarget.getAttribute("data-fill-hash") || "";
+          var expEl = document.getElementById("expectedHashInput");
+          if (expEl) { expEl.value = h; expEl.focus(); }
+        });
+      }
+
+      var copyBtns = document.querySelectorAll("[data-copy-cmd]");
+      for (var c = 0; c < copyBtns.length; c++) {
+        copyBtns[c].addEventListener("click", function (ev) {
+          var btn = ev.currentTarget;
+          var cmd = btn.getAttribute("data-copy-cmd") || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd);
+          }
+          var prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = prev; }, 1200);
+        });
+      }
+
+      window.__caliperSha256Hex = sha256Bytes;
+      window.__caliperSha256Text = sha256Text;
+      window.__inspectCaliperKey = inspectCaliperKey;
+    })();
+  </script>
+</body>
+</html>

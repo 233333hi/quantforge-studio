@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocalVault AI NAS Studio v2.5.0（10 合 1）绿联 NAS 零出网办公财税脱敏工作站实测指南</title>
+  <meta name="description" content="深度拆解开源 MIT LocalVault AI NAS Studio v2.5.0（10 合 1 零出网本地办公套件，7,748 行纯标准库 0 外联，5,000 行电子发票查重 29 ms，容器内存峰值 &lt;150 MB），附团队局域网合规与人效测算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-localvault-nas-v25-10in1-zero-egress-ugreen-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "LocalVault AI NAS Studio v2.5.0（10 合 1）绿联 NAS 零出网办公财税脱敏工作站实测指南",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "深度拆解开源 MIT LocalVault AI NAS Studio v2.5.0（10 合 1 零出网本地办公套件，7,748 行纯标准库 0 外联，5,000 行电子发票查重 29 ms，容器内存峰值 <150 MB），附团队局域网合规与人效测算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / LocalVault NAS v2.5.0 十合一工作站 / zh-localvault-nas-v25-10in1-zero-egress-ugreen-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LocalVault AI NAS v2.5.0 · 10 合 1 零出网 · 7,748 行纯标准库 0 外联</span>
+      <h1>LocalVault AI NAS Studio v2.5.0（10 合 1）：绿联 NAS 零出网财税、法务与脱敏工作站</h1>
+      <p>中小企业财务、法务、HR 和研发团队每天都要批量处理敏感电子发票台账、薪资年终奖、劳动合同与脱敏日志。相比动辄需要 16 GB 显存或强迫上传云端的方案，开源 MIT 套件 <strong>LocalVault AI NAS Studio v2.5.0</strong> 把 <strong>10 大高频离线引擎</strong>装进一个不足 <code>150 MB</code> 内存的纯 CPU Docker 容器：全仓 <strong><code>7,748</code> 行纯 Python 标准库代码经 AST 与 Socket 拦截双重验真实现 <code>0</code> 字节外网连接</strong>，新增的第 10 号引擎实测 <strong>5,000 行数电/纸电发票查重核税仅需 <code>29 ms</code></strong>，同事只需把文件拖进绿联 NAS 共享文件夹即可自动产出报表。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">离线引擎数量</div><div class="val">10 / 10</div><div class="sub">SMB 10 路监听目录自动分流</div></div>
+        <div class="kpi"><div class="label">代码与外联审计</div><div class="val">7,748 LOC</div><div class="sub">0 第三方库 · 0 出网 Socket</div></div>
+        <div class="kpi"><div class="label">5,000 行发票查重</div><div class="val">29 ms</div><div class="sub">20位全电 + 12+8位 ±¥0.02 核税</div></div>
+        <div class="kpi"><div class="label">容器内存峰值</div><div class="val">&lt; 150 MB</div><div class="sub">绿联 DXP / ARM64 / x86 畅跑</div></div>
+      </div>
+      <div class="notice"><strong>【合规声明与国内直连 · #160】</strong><br>
+      1) 合同类：本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。<br>
+      2) 发票类：本工具仅在浏览器本地执行发票号码查重与算术核验，不上传任何票据数据，不替代国家税务总局全国增值税发票查验平台的真伪查验，具体入账与抵扣请以主管财务及税务机关规定为准。<br>
+      3) 财税类：本工具仅按公开劳务报酬预扣率与常见外包排期模板做本地试算与文档排版，不构成正式税务或法律意见；大额签约与纳税申报请以自然人电子税务局及专业律师为准。<br>
+      访问国内 12 合 1 工具中心与爱发电主页请保持 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. v2.5.0 十合一局域网引擎清单（拖拽到 SMB 目录即出报告）</h2>
+      <table>
+        <thead><tr><th>#</th><th>引擎名称</th><th>SMB 监听路径</th><th>实测离线性能与产出</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td><strong>GB/T 7713 论文排版修复</strong></td><td><code>/data/inbox/thesis/</code></td><td>57.23 ms 修复标题/参考文献/目录格式</td></tr>
+          <tr><td>02</td><td><strong>10 万行 Excel 脏数据清洗看板</strong></td><td><code>/data/inbox/excel/</code></td><td>108,514 行/秒清洗 + HTML 统计报表</td></tr>
+          <tr><td>03</td><td><strong>ATS 简历诊断与 A4 模板出稿</strong></td><td><code>/data/inbox/resume/</code></td><td>18.53 ms 匹配岗位 JD 关键词</td></tr>
+          <tr><td>04</td><td><strong>合同 38 条风险离线自检</strong></td><td><code>/data/inbox/contract/</code></td><td>11.14 ms 解析 .docx/.md 标红高危条款</td></tr>
+          <tr><td>05</td><td><strong>万行文档可逆隐私脱敏</strong></td><td><code>/data/inbox/redact/</code></td><td>46.36 ms 替换手机号/邮箱/密钥并可还原</td></tr>
+          <tr><td>06</td><td><strong>报销单基础校验助手</strong></td><td><code>/data/inbox/reimburse/</code></td><td>离线汇总部门费用明细</td></tr>
+          <tr><td>07</td><td><strong>证件防盗平铺水印引擎</strong></td><td><code>/data/inbox/watermark/</code></td><td>本机生成防盗斜纹高清证件图</td></tr>
+          <tr><td>08</td><td><strong>5,000 人年终奖批量算税</strong></td><td><code>/data/inbox/bonus_tax/</code></td><td>45.4 ms - 144.9 ms 避开 6 大计税盲区</td></tr>
+          <tr><td>09</td><td><strong>5,000 行外包劳务批量汇算</strong></td><td><code>/data/inbox/quote/</code></td><td>53.72 ms 核算预扣/退税与分期里程碑</td></tr>
+          <tr><td>10</td><td><strong>5,000 行电子发票批量查重核税（v2.5 新增）</strong></td><td><code>/data/inbox/invoice/</code></td><td><strong>29 ms</strong> 查重 20 位全电 + 12+8 位并导出 A4 报表与 SHA-256 凭证</td></tr>
+        </tbody>
+      </table>
+      <pre><code># 在绿联 UGOS Pro / 内网 Linux 以 --network none 物理断网启动 v2.5.0：
+docker run --rm --network none -v /volume1/localvault:/data -e LOCALVAULT_OFFLINE_ONLY=true yuangou/localvault-ai-nas:2.5.0</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. 交互式团队零出网本地 NAS 合规与人效测算器</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="lvStaff">团队高频使用人数（财务/HR/法务/研发）</label><input id="lvStaff" type="number" value="15" min="1" max="500" step="1"></div>
+          <div><label for="lvInvMo">每月审核电子发票张数</label><input id="lvInvMo" type="number" value="1200" min="50" max="100000" step="100"></div>
+          <div><label for="lvDocsMo">每月敏感合同/薪酬/脱敏文档份数</label><input id="lvDocsMo" type="number" value="150" min="10" max="20000" step="10"></div>
+          <div><label for="lvSaas">同类云端 SaaS 单人月费（元/人/月）</label><input id="lvSaas" type="number" value="49" min="10" max="500" step="5"></div>
+        </div>
+        <div class="calc-out" id="lv10Out">正在本地测算 v2.5.0 局域网部署成本与省下人效工时...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>拉取 MIT 开源源码 v2.5.0 或直接免装体验浏览器 12 合 1 工具箱</strong>
+        <p>个人轻量使用直接打开 12 合 1 中文隐私中心；企业内网离线自动化交付包与运维脚本支持爱发电直连获取。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener noreferrer">GitHub MIT 开源仓 v2.5.0</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">12 合 1 零上传中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电团队支持 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var staff = Math.max(1, Math.round(parseFloat(document.getElementById('lvStaff').value) || 15));
+    var inv = Math.max(10, parseFloat(document.getElementById('lvInvMo').value) || 1200);
+    var docs = Math.max(1, parseFloat(document.getElementById('lvDocsMo').value) || 150);
+    var seat = Math.max(1, parseFloat(document.getElementById('lvSaas').value) || 49);
+    var saasYr = staff * seat * 12;
+    var localOnce = staff <= 10 ? 499 : 999;
+    var netSave = Math.max(0, saasYr - localOnce);
+    var hrsSaved = (inv * 0.015) + (docs * 0.15);
+    document.getElementById('lv10Out').textContent =
+      '云端订阅估算: ¥' + saasYr.toLocaleString() + '/年 vs 本地一次性交付: ¥' + localOnce +
+      ' | 首年净省: ¥' + netSave.toLocaleString() + ' | 每月省工时: ' + hrsSaved.toFixed(1) +
+      'h | 云端出网流量: 0 字节';
+  }
+  ['lvStaff', 'lvInvMo', 'lvDocsMo', 'lvSaas'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

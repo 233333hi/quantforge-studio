@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Privacy Policy — CaliperDev (caliperdev.site)</title>
+  <meta name="description" content="Zero-PII-by-design Privacy Policy for CaliperDev (caliperdev.site) — Home of QuantForge, AlphaPulse, AgentShield, TokenForge, QuantMCP &amp; EvalBench." />
+  <link rel="canonical" href="https://caliperdev.site/privacy.html" />
+  <meta property="og:url" content="https://caliperdev.site/privacy.html" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='800' font-size='15' fill='%23F6F4EF'%3ECD%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">CD</span>
+        <span>CaliperDev · QuantForge</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="products.html">Products</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="calculators.html">Calculators</a>
+        <a href="guides/index.html">Guides</a>
+        <a href="support.html">Support</a>
+        <a href="refund.html">14-Day Refund</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap prose">
+      <div class="sec-index">Legal / Privacy Policy</div>
+      <h1>Privacy Policy</h1>
+      <p class="mono muted">Effective Date: December 11, 2026 · Official Site: <a href="https://caliperdev.site/">https://caliperdev.site/</a> · Brand: CaliperDev (Home of QuantForge, AlphaPulse, AgentShield, TokenForge, QuantMCP &amp; EvalBench) · Contact: support@caliperdev.site</p>
+
+      <div class="callout">
+        <strong>Privacy-Minimal Architecture:</strong> CaliperDev (<code>caliperdev.site</code>) NEVER collects, logs, or stores credit card numbers, CVVs, bank account numbers, government IDs, or tracking cookies. All browser calculators, sandboxes, and downloaded toolkits execute locally on your machine.
+      </div>
+
+      <h2>1. Information Handled by Our Merchant of Record</h2>
+      <p>When you purchase a license via Creem.io, Paddle, Freemius, itch.io, or Afdian, payment credentials, billing address, and tax invoicing details are processed exclusively by that payment provider under their PCI-DSS compliant infrastructure. QuantForge Studio receives only non-sensitive order fulfillment metadata: order reference ID, purchased SKU, currency, and payment status.</p>
+
+      <h2>2. Order Ledger &amp; License Fingerprints</h2>
+      <p>To support instant license recovery and prevent duplicate webhook processing, our fulfillment ledger stores only your gateway order reference, SKU, amount, timestamp, and an irreversible cryptographic SHA-256 order fingerprint. API keys are stored solely as one-way SHA-256 hashes.</p>
+
+      <h2>3. Support Concierge &amp; Redaction</h2>
+      <p>Messages submitted to our Support Concierge (<code>/api/v1/support/triage</code>) are processed transiently in memory to resolve your issue immediately. If a rare case is escalated to human review (such as a manual refund confirmation), our automated privacy shield redacts email addresses, credentials, card numbers, and ID patterns prior to logging.</p>
+
+      <h2>4. Micro-API Request Handling</h2>
+      <p>Payloads sent to <code>/api/v1/prompt-audit</code>, <code>/api/v1/json-extract</code>, and <code>/api/v1/backtest-check</code> are processed deterministically in memory and discarded immediately after returning your HTTP response. We do not train machine learning models on customer payloads.</p>
+
+      <h2>5. Your Rights &amp; Contact</h2>
+      <p>You may request verification, export, or deletion of any order reference metadata or support ticket records at any time by emailing <a href="mailto:support@caliperdev.site">support@caliperdev.site</a>. We respond within 2 business days.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+        <span>&copy; 2026 CaliperDev (caliperdev.site) — Home of QuantForge, AlphaPulse, AgentShield, TokenForge, QuantMCP &amp; EvalBench</span>
+        <span>
+          <a style="display:inline;margin-right:14px;" href="terms.html">Terms</a>
+          <a style="display:inline;margin-right:14px;" href="privacy.html">Privacy</a>
+          <a style="display:inline;" href="refund.html">14-Day Refund Policy</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

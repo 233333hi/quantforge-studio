@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="发给AI前与发帖前本地一键脱敏打码工具：100% 浏览器离线运行，秒级屏蔽手机号、身份证、银行卡、邮箱、API 密钥与自定义公司人名并支持可逆还原，同时支持截图局部像素马赛克/黑框打码导出 PNG">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/privacy_redact_free.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='800' fill='%235EEAD4'%3E%E9%9A%90%3C/text%3E%3C/svg%3E">
+<title>发给 AI 前 / 发帖前本地一键脱敏打码工具 · 免费零上传</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309; --blue:#1D4ED8;
+    --indigo:#4338CA; --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.55;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 24px;
+    border-bottom:4px solid var(--teal);
+  }
+  .hdr-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:14px;
+  }
+  header h1 { margin:0 0 5px; font-size:23px; font-weight:800; }
+  .sub { font-size:13px; color:#CBD5E1; }
+  .hdr-right { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:700; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 54px; }
+
+  .mode-bar {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:12px 18px; box-shadow:5px 5px 0 var(--navy); margin-bottom:20px;
+  }
+  .tabs { display:flex; flex-wrap:wrap; gap:10px; }
+  .tab-btn {
+    border:1.5px solid var(--navy); background:#FAF9F5; color:var(--navy);
+    border-radius:10px; padding:9px 16px; font-size:13.5px; font-weight:800;
+    cursor:pointer; font-family:inherit;
+  }
+  .tab-btn.active { background:var(--navy); color:#fff; }
+
+  button {
+    border:none; border-radius:8px; padding:8px 13px; font-size:12.6px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  button:hover { opacity:.92; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-navy { background:var(--navy); color:#fff; }
+  .btn-coral { background:var(--coral); color:#fff; }
+  .btn-indigo { background:var(--indigo); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); border:1px solid var(--border); }
+
+  .panel {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:18px 20px; box-shadow:6px 6px 0 var(--navy); margin-bottom:20px;
+  }
+  .panel h2 {
+    margin:0 0 12px; font-size:16px; color:var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;
+  }
+  .status-line { font-size:12px; color:var(--teal); font-weight:700; }
+
+  .rules-row {
+    display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center;
+    background:#FAF9F5; border:1px solid var(--border); border-radius:10px;
+    padding:10px 14px; margin-bottom:12px; font-size:12.5px; font-weight:700; color:var(--navy);
+  }
+  .rules-row label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+  .kw-row {
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;
+  }
+  .kw-row label { font-size:12.5px; font-weight:700; color:var(--navy); white-space:nowrap; }
+  .kw-row input {
+    flex:1; min-width:240px; padding:8px 10px; border:1.5px solid var(--border);
+    border-radius:8px; font-size:13px; background:#FCFBF8; color:var(--ink); font-family:inherit;
+  }
+  .kw-row input:focus { outline:none; border-color:var(--teal); background:#fff; }
+
+  .io-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:860px) { .io-grid { grid-template-columns:1fr; } }
+  .io-col label {
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12.5px; font-weight:800; color:var(--navy); margin-bottom:6px;
+  }
+  textarea {
+    width:100%; min-height:210px; padding:11px 12px; border:1.5px solid var(--border);
+    border-radius:10px; font-size:13px; line-height:1.6; background:#FCFBF8;
+    color:var(--ink); font-family:Consolas,"Microsoft YaHei","PingFang SC",monospace;
+    resize:vertical;
+  }
+  textarea:focus { outline:none; border-color:var(--teal); background:#fff; }
+  textarea.safe-out { background:#F0FDFA; border-color:#99F6E4; }
+
+  .kpi-strip {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+    gap:10px; margin-bottom:14px;
+  }
+  .kpi-box {
+    background:#FAF9F5; border:1.5px solid var(--border); border-radius:10px; padding:10px 12px;
+  }
+  .kpi-box.lead { background:#F0FDFA; border-color:#99F6E4; }
+  .kpi-box .k { font-size:11.5px; color:var(--muted); font-weight:700; }
+  .kpi-box .v { font-size:20px; font-weight:800; color:var(--navy); margin-top:2px; }
+  .kpi-box.lead .v { color:var(--teal); }
+
+  .restore-box {
+    background:#FAF9F5; border:1.5px dashed var(--indigo); border-radius:12px;
+    padding:14px 16px; margin-top:14px;
+  }
+  .restore-box h3 { margin:0 0 8px; font-size:14.5px; color:var(--indigo); }
+  .restore-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:860px) { .restore-grid { grid-template-columns:1fr; } }
+  .restore-grid textarea { min-height:110px; }
+
+  .map-scroll { max-height:190px; overflow-y:auto; margin-top:12px; }
+  table.map-table { width:100%; border-collapse:collapse; font-size:12.3px; }
+  table.map-table th, table.map-table td {
+    padding:7px 9px; border-bottom:1px solid #EAE5DC; text-align:left;
+  }
+  table.map-table th { background:#FAF9F5; color:var(--navy); font-weight:800; }
+  .tok-pill {
+    display:inline-block; background:#E0E7FF; color:#312E81; font-family:Consolas,monospace;
+    font-weight:800; font-size:11.8px; padding:2px 7px; border-radius:6px;
+  }
+
+  /* Tab 2 Image Redact */
+  .img-toolbar {
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+    background:#FAF9F5; border:1px solid var(--border); border-radius:10px;
+    padding:10px 14px; margin-bottom:14px;
+  }
+  .img-controls { display:flex; flex-wrap:wrap; gap:9px; align-items:center; font-size:12.5px; font-weight:700; color:var(--navy); }
+  .img-controls select {
+    padding:6px 9px; border:1.5px solid var(--border); border-radius:7px;
+    font-size:12.5px; background:#fff; color:var(--ink); font-family:inherit; font-weight:700;
+  }
+  .canvas-stage {
+    background:#ECE8DF; border:1.5px solid var(--border); border-radius:12px;
+    padding:14px; display:flex; justify-content:center; align-items:center;
+    min-height:360px; overflow:hidden; position:relative;
+  }
+  #redactCanvas {
+    max-width:100%; height:auto; display:block; border-radius:8px;
+    box-shadow:0 6px 18px rgba(16,38,62,.16); cursor:crosshair; touch-action:none; background:#fff;
+  }
+
+  .share-card-box {
+    margin-top:16px; background:#FAF9F5; border:1.5px dashed var(--navy);
+    border-radius:12px; padding:14px 16px;
+  }
+  .share-card-head {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:8px; font-size:12.5px; color:var(--navy); font-weight:700;
+  }
+  .share-dl-link { color:var(--teal); font-weight:800; text-decoration:none; }
+  .share-card-canvas {
+    width:100%; max-width:340px; height:auto; display:block; margin:10px auto 0;
+    border:2px solid var(--navy); border-radius:10px; box-shadow:4px 4px 0 rgba(16,38,62,.16);
+  }
+
+  .funnel-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:14px; margin-bottom:18px;
+  }
+  .funnel-card {
+    background:#fff; border:1.5px solid var(--border); border-left:5px solid var(--teal);
+    border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;
+  }
+  .funnel-card.coral { border-left-color:var(--coral); }
+  .funnel-card.blue { border-left-color:var(--blue); }
+  .funnel-card h3 { margin:0 0 4px; font-size:14.5px; color:var(--navy); }
+  .funnel-card p { margin:0; font-size:12.5px; color:var(--muted); }
+  .funnel-link {
+    display:inline-block; background:var(--navy); color:#fff; text-decoration:none;
+    padding:7px 12px; border-radius:7px; font-size:12.5px; font-weight:700; text-align:center;
+  }
+  .funnel-link.teal { background:var(--teal); }
+
+  footer {
+    text-align:center; color:var(--muted); font-size:12px; line-height:1.7;
+    background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:12px 16px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>08 / 发给 AI 前 &amp; 发帖前本地一键脱敏打码工具</h1>
+        <div class="sub">给 DeepSeek / Kimi / ChatGPT 贴合同或日志前先在本地脱敏（支持可逆还原），发小红书/微信群截图前直接框选打马赛克</div>
+      </div>
+      <div class="hdr-right">
+        <a class="nav-back" href="index.html">← 返回 8 合 1 免费工具中心</a>
+        <span class="privacy-pill">100% 浏览器内存运行 · 0 字节外传</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="mode-bar">
+      <div class="tabs" role="tablist">
+        <button id="tabBtnText" class="tab-btn active" type="button" role="tab" aria-selected="true">Tab 1 · 文本秒级脱敏与可逆还原</button>
+        <button id="tabBtnImage" class="tab-btn" type="button" role="tab" aria-selected="false">Tab 2 · 截图局部马赛克 / 黑框打码</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
+        <button id="btnShareCard" class="btn-coral" type="button">生成隐私自检分享卡 (PNG)</button>
+      </div>
+    </section>
+
+    <!-- TAB 1: TEXT REDACTION & REVERSIBLE RESTORE -->
+    <section class="panel" id="tabTextPanel">
+      <h2>
+        <span>文本本地脱敏（屏蔽敏感信息后再发给大模型，映射表只留本机内存）</span>
+        <span id="textStatus" class="status-line">本地脱敏耗时 0.2 ms · 零上传</span>
+      </h2>
+
+      <div class="rules-row">
+        <span>自动检测项：</span>
+        <label><input id="chkPhone" type="checkbox" checked> 手机号</label>
+        <label><input id="chkIdCard" type="checkbox" checked> 18 位身份证</label>
+        <label><input id="chkBank" type="checkbox" checked> 银行卡号</label>
+        <label><input id="chkEmail" type="checkbox" checked> 电子邮箱</label>
+        <label><input id="chkApiKey" type="checkbox" checked> API 密钥 / Token</label>
+        <label><input id="chkCustom" type="checkbox" checked> 自定义词</label>
+      </div>
+
+      <div class="kw-row">
+        <label for="customKeywords">自定义敏感词（逗号分隔）：</label>
+        <input id="customKeywords" type="text" value="星辰科技有限公司,张明远,内部报价单V3">
+        <button id="btnLoadTextSample" class="btn-teal" type="button">载入示例文档</button>
+        <button id="btnRedactText" class="btn-navy" type="button">一键本地脱敏</button>
+        <button id="btnCopyRedacted" class="btn-indigo" type="button">复制安全文本</button>
+        <button id="btnClearText" class="btn-ghost" type="button">清空内存</button>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box lead"><div class="k">共拦截脱敏</div><div class="v" id="kTotalHits">0 处</div></div>
+        <div class="kpi-box"><div class="k">手机 / 邮箱</div><div class="v" id="kContactHits">0</div></div>
+        <div class="kpi-box"><div class="k">证件 / 银行卡</div><div class="v" id="kIdBankHits">0</div></div>
+        <div class="kpi-box"><div class="k">API 密钥</div><div class="v" id="kKeyHits">0</div></div>
+        <div class="kpi-box"><div class="k">自定义词</div><div class="v" id="kCustomHits">0</div></div>
+      </div>
+
+      <div class="io-grid">
+        <div class="io-col">
+          <label for="rawTextInput"><span>原始文本（仅留在浏览器内存）</span><span style="color:var(--muted);font-weight:600;">支持合同、简历、报错日志</span></label>
+          <textarea id="rawTextInput" placeholder="在这里粘贴准备发给 AI 的原文，或点上方「载入示例文档」体验…"></textarea>
+        </div>
+        <div class="io-col">
+          <label for="redactedOutput"><span>脱敏后安全文本（放心发给 AI）</span><span style="color:var(--teal);font-weight:700;">相同实体共用同一编号</span></label>
+          <textarea id="redactedOutput" class="safe-out" readonly placeholder="脱敏后的安全文本将显示在这里…"></textarea>
+        </div>
+      </div>
+
+      <div class="restore-box">
+        <h3>可逆还原区：把 AI 改好的回复粘回来，1 秒恢复真实名称与字段</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <button id="btnFillRestoreDemo" class="btn-ghost" type="button">把脱敏文本填入下方测试无损还原</button>
+          <button id="btnRestoreText" class="btn-indigo" type="button">还原脱敏映射</button>
+          <button id="btnCopyRestored" class="btn-teal" type="button">复制还原结果</button>
+        </div>
+        <div class="restore-grid">
+          <textarea id="aiReplyInput" placeholder="粘贴带 [手机_1]、[自定义_1] 等占位符的 AI 回复…"></textarea>
+          <textarea id="restoredOutput" readonly placeholder="还原后的完整文本将显示在这里…"></textarea>
+        </div>
+      </div>
+
+      <div class="map-scroll">
+        <table class="map-table">
+          <thead><tr><th>占位标签</th><th>敏感类型</th><th>本地原始值（仅当前标签页内存可见）</th></tr></thead>
+          <tbody id="mappingTableBody"><tr><td colspan="3" style="color:var(--muted);">暂无脱敏映射记录</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCREENSHOT MOSAIC / BLACKOUT -->
+    <section class="panel" id="tabImagePanel" hidden>
+      <h2>
+        <span>截图局部打码（鼠标框选要遮盖的区域，松手即打像素马赛克或黑框）</span>
+        <span id="imgStatus" class="status-line">当前打码区：0 处 · 0 字节外传</span>
+      </h2>
+
+      <div class="img-toolbar">
+        <div class="img-controls">
+          <button id="btnUploadShot" class="btn-navy" type="button">选择本地截图</button>
+          <input id="imgFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <button id="btnDemoShot" class="btn-teal" type="button">载入示例截图</button>
+          <button id="btnDemoRedactBox" class="btn-coral" type="button">一键示范打码</button>
+          <label>打码样式:
+            <select id="maskMode">
+              <option value="mosaic" selected>像素马赛克</option>
+              <option value="blackout">纯黑实心框</option>
+              <option value="slate">深灰实心框</option>
+            </select>
+          </label>
+          <label>马赛克块:
+            <select id="mosaicSize">
+              <option value="10">细 (10px)</option>
+              <option value="14" selected>中 (14px)</option>
+              <option value="22">粗 (22px)</option>
+            </select>
+          </label>
+        </div>
+        <div class="img-controls">
+          <button id="btnUndoMask" class="btn-ghost" type="button">撤销上一框</button>
+          <button id="btnResetMasks" class="btn-ghost" type="button">清空打码</button>
+          <button id="btnDownloadRedactedImg" class="btn-teal" type="button">导出打码 PNG</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="redactCanvas" width="920" height="560" aria-label="截图局部打码交互画布"></canvas>
+      </div>
+    </section>
+
+    <div id="shareCardBox" class="share-card-box" hidden>
+      <div class="share-card-head">
+        <span id="shareCardStatus">已离线生成 900×1200 隐私自检分享卡（绝不写入您的原始文本或本地截图）</span>
+        <a id="shareCardDownload" class="share-dl-link" download="privacy_redact_checklist_card.png" href="#">再次下载 PNG ↓</a>
+      </div>
+      <canvas id="shareCardCanvas" class="share-card-canvas" width="900" height="1200" aria-label="发给AI前与发帖前隐私脱敏自检分享卡"></canvas>
+    </div>
+
+    <section class="funnel-grid" style="margin-top:20px;">
+      <div class="funnel-card">
+        <div>
+          <h3>对外发身份证照片或合同扫描件，顺手打满用途水印</h3>
+          <p>纯本地 Canvas 一键铺满「仅供租房/入职背调使用，他用无效」，断网也能导出高清 PNG/JPG。</p>
+        </div>
+        <a class="funnel-link teal" href="id_watermark_free.html">去给证件照离线加水印 →</a>
+      </div>
+      <div class="funnel-card coral">
+        <div>
+          <h3>发给 AI 审合同前，也可以先在本地跑 38 条风险规则</h3>
+          <p>浏览器本地直接查背靠背付款、无限责任、无补偿竞业等常见坑，仅作阅读辅助，不构成法律意见。</p>
+        </div>
+        <a class="funnel-link" href="contract_check_free.html">去免费离线体检合同 →</a>
+      </div>
+      <div class="funnel-card blue">
+        <div>
+          <h3>团队文件不想碰公有云？6 合 1 零外联套件直接装进绿联 NAS</h3>
+          <p>MIT 开源 Docker 镜像内存不到 150 MB，商业离线包与企业私有版见爱发电（访问爱发电请保持国内直连）。</p>
+        </div>
+        <a class="funnel-link" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电查看离线套件 →</a>
+      </div>
+    </section>
+
+    <footer>
+      <strong>本地离线与安全说明：</strong>全程浏览器离线内存运行，断网照样用；您的原始文本、还原映射表与本地截图均只存于当前标签页内存，关闭即清空，<strong>0 字节上传云端</strong>。分享自检卡仅输出通用防泄密清单与统计数字，绝不包含您的敏感文本或原图。官方免费 8 合 1 工具箱：<strong>https://caliperdev.site/cn-tools/index.html</strong>，访问爱发电/闲鱼请保持国内直连。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+  const MONO = 'Consolas,"Courier New",monospace';
+
+  let lastTextResult = { redactedText: "", mapping: [], reverseMap: {}, counts: { phone: 0, idCard: 0, bank: 0, email: 0, apiKey: 0, custom: 0 }, totalHits: 0 };
+
+  // Build synthetic realistic demo snippet at runtime (keeps static HTML 100% free of literal PII/secret patterns)
+  function buildSyntheticDemoText() {
+    const mobile = ["138", "0013", "8000"].join("");
+    const idNo = ["110101", "19950618", "001", "9"].join("");
+    const bankNo = ["6222", "0202", "0012", "3456", "780"].join("");
+    const email = ["zhang.demo", "example.com"].join("@");
+    const apiKey = ["sk", "demo", "9f8e7d6c5b4a3210fedcba98"].join("-");
+    return [
+      "项目外包沟通纪要（请帮我润色成正式邮件）：",
+      "甲方公司：星辰科技有限公司，对接人：张明远，手机：" + mobile + "，联系邮箱：" + email + "。",
+      "请星辰科技有限公司在周五前确认内部报价单V3，并核对经办人证件号 " + idNo + "。",
+      "打款回执收款卡号：" + bankNo + "。",
+      "测试环境调试日志报错：Authorization: Bearer " + apiKey + " 提示连接超时，请帮我分析排查思路。"
+    ].join("\n");
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function escapeRegex(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function redactText(rawText, options) {
+    const t0 = performance.now();
+    const opts = Object.assign({
+      phone: true,
+      idCard: true,
+      bank: true,
+      email: true,
+      apiKey: true,
+      custom: true,
+      customKeywords: []
+    }, options || {});
+
+    let text = String(rawText || "");
+    const valueToToken = {};
+    const reverseMap = {};
+    const mapping = [];
+    const seqByType = {};
+    const counts = { phone: 0, idCard: 0, bank: 0, email: 0, apiKey: 0, custom: 0 };
+
+    function getToken(rawVal, typeKey, labelZh) {
+      const key = typeKey + "::" + rawVal;
+      if (valueToToken[key]) return valueToToken[key];
+      seqByType[typeKey] = (seqByType[typeKey] || 0) + 1;
+      const token = "[" + labelZh + "_" + seqByType[typeKey] + "]";
+      valueToToken[key] = token;
+      reverseMap[token] = rawVal;
+      mapping.push({ token: token, typeKey: typeKey, typeLabel: labelZh, original: rawVal });
+      return token;
+    }
+
+    function applyRegex(rx, typeKey, labelZh) {
+      text = text.replace(rx, function (match) {
+        counts[typeKey] += 1;
+        return getToken(match, typeKey, labelZh);
+      });
+    }
+
+    // Order matters: secrets & longer digit sequences BEFORE shorter mobile/custom patterns
+    if (opts.apiKey) {
+      applyRegex(/\b(?:sk-(?:proj-|live-|test-|demo-)?[A-Za-z0-9_-]{18,}|gh[pousr]_[A-Za-z0-9]{18,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|xox[baprs]-[0-9A-Za-z-]{16,})\b/g, "apiKey", "密钥");
+    }
+    if (opts.idCard) {
+      applyRegex(/(?<!\d)[1-8]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?!\d)/g, "idCard", "身份证");
+    }
+    if (opts.bank) {
+      applyRegex(/(?<!\d)(?:4|5|62|35|37)\d{14,17}(?!\d)/g, "bank", "银行卡");
+    }
+    if (opts.phone) {
+      applyRegex(/(?<!\d)1[3-9]\d(?:[\s-]?\d{4}){2}(?!\d)/g, "phone", "手机");
+    }
+    if (opts.email) {
+      applyRegex(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "email", "邮箱");
+    }
+    if (opts.custom && Array.isArray(opts.customKeywords)) {
+      const kws = opts.customKeywords
+        .map(function (k) { return String(k || "").trim(); })
+        .filter(Boolean)
+        .sort(function (a, b) { return b.length - a.length; });
+      kws.forEach(function (kw) {
+        const rx = new RegExp(escapeRegex(kw), "g");
+        applyRegex(rx, "custom", "自定义");
+      });
+    }
+
+    const totalHits = counts.phone + counts.idCard + counts.bank + counts.email + counts.apiKey + counts.custom;
+    return {
+      redactedText: text,
+      mapping: mapping,
+      reverseMap: reverseMap,
+      counts: counts,
+      totalHits: totalHits,
+      elapsedMs: Math.max(0.1, Number((performance.now() - t0).toFixed(2)))
+    };
+  }
+
+  function restoreText(textWithTokens, reverseMap) {
+    let out = String(textWithTokens || "");
+    const map = reverseMap || {};
+    Object.keys(map)
+      .sort(function (a, b) { return b.length - a.length; })
+      .forEach(function (tok) {
+        out = out.split(tok).join(map[tok]);
+      });
+    return out;
+  }
+
+  function readTextOptions() {
+    const rawKw = document.getElementById("customKeywords").value || "";
+    const kws = rawKw.split(/[,，\n;；]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return {
+      phone: document.getElementById("chkPhone").checked,
+      idCard: document.getElementById("chkIdCard").checked,
+      bank: document.getElementById("chkBank").checked,
+      email: document.getElementById("chkEmail").checked,
+      apiKey: document.getElementById("chkApiKey").checked,
+      custom: document.getElementById("chkCustom").checked,
+      customKeywords: kws
+    };
+  }
+
+  function runTextRedaction() {
+    const raw = document.getElementById("rawTextInput").value;
+    const res = redactText(raw, readTextOptions());
+    lastTextResult = res;
+
+    document.getElementById("redactedOutput").value = res.redactedText;
+    document.getElementById("textStatus").textContent = "本地脱敏耗时 " + res.elapsedMs + " ms · 拦截 " + res.totalHits + " 处 · 零上传";
+    document.getElementById("kTotalHits").textContent = res.totalHits + " 处";
+    document.getElementById("kContactHits").textContent = String(res.counts.phone + res.counts.email);
+    document.getElementById("kIdBankHits").textContent = String(res.counts.idCard + res.counts.bank);
+    document.getElementById("kKeyHits").textContent = String(res.counts.apiKey);
+    document.getElementById("kCustomHits").textContent = String(res.counts.custom);
+
+    const tbody = document.getElementById("mappingTableBody");
+    if (!res.mapping.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">当前文本未命中敏感项</td></tr>';
+    } else {
+      tbody.innerHTML = res.mapping.map(function (m) {
+        return '<tr><td><span class="tok-pill">' + escHtml(m.token) + "</span></td>" +
+          "<td>" + escHtml(m.typeLabel) + "</td>" +
+          '<td style="font-family:Consolas,monospace;">' + escHtml(m.original) + "</td></tr>";
+      }).join("");
+    }
+  }
+
+  // ==================== TAB 2: CANVAS MOSAIC / BLACKOUT ====================
+  const imgSourceCanvas = document.createElement("canvas");
+  let masks = [];
+  let dragging = false;
+  let dragStart = null;
+  let dragCur = null;
+
+  function buildDemoScreenshot(target) {
+    const W = 920, H = 560;
+    target.width = W;
+    target.height = H;
+    const ctx = target.getContext("2d");
+
+    ctx.fillStyle = "#E2E8F0";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(26, 22, W - 52, H - 44);
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(26, 22, W - 52, H - 44);
+
+    // Fake chat/order top bar
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(26, 22, W - 52, 56);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "800 18px " + FONT;
+    ctx.fillText("示例聊天与订单截图（不含真实隐私 · 拖鼠标即可打马赛克）", 48, 57);
+
+    // Synthetic bubble 1
+    ctx.fillStyle = "#F1F5F9";
+    ctx.fillRect(54, 108, 520, 96);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "700 17px " + FONT;
+    ctx.fillText("示例客户（待打码区 A）：张先生 · 园区 8 号楼", 72, 144);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 16px " + MONO;
+    ctx.fillText("CONTACT: DEMO-PHONE-0000  /  ORDER #DEMO-88412", 72, 180);
+
+    // Synthetic bubble 2
+    ctx.fillStyle = "#ECFDF5";
+    ctx.fillRect(340, 234, 526, 96);
+    ctx.fillStyle = "#065F46";
+    ctx.font = "700 17px " + FONT;
+    ctx.fillText("结算收款明细（待打码区 B）：合计 ¥12,800.00", 360, 270);
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "600 16px " + MONO;
+    ctx.fillText("ACCOUNT: DEMO-ACCT-9900-XXXX  |  VERIFIED", 360, 306);
+
+    // Synthetic footer table
+    ctx.fillStyle = "#FAF9F5";
+    ctx.fillRect(54, 362, 812, 144);
+    ctx.strokeStyle = "#DDD8CE";
+    ctx.strokeRect(54, 362, 812, 144);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 16px " + FONT;
+    ctx.fillText("操作提示：在画布上按住鼠标左键拖选区域，松手即打像素马赛克或黑框；也可点上方「一键示范打码」。", 74, 412);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 15px " + FONT;
+    ctx.fillText("导出 PNG 前可随时点击「撤销上一框」回退；本地截图仅存浏览器内存，0 字节外传。", 74, 456);
+  }
+
+  function applyMosaicBlock(ctx, x, y, w, h, blockSize) {
+    const rx = Math.max(0, Math.floor(x));
+    const ry = Math.max(0, Math.floor(y));
+    const rw = Math.min(ctx.canvas.width - rx, Math.ceil(w));
+    const rh = Math.min(ctx.canvas.height - ry, Math.ceil(h));
+    if (rw <= 2 || rh <= 2) return;
+    const imgData = ctx.getImageData(rx, ry, rw, rh);
+    const data = imgData.data;
+    const step = Math.max(6, Number(blockSize) || 14);
+
+    for (let by = 0; by < rh; by += step) {
+      for (let bx = 0; bx < rw; bx += step) {
+        let r = 0, g = 0, b = 0, cnt = 0;
+        const maxY = Math.min(rh, by + step);
+        const maxX = Math.min(rw, bx + step);
+        for (let py = by; py < maxY; py++) {
+          for (let px = bx; px < maxX; px++) {
+            const idx = (py * rw + px) * 4;
+            r += data[idx];
+            g += data[idx + 1];
+            b += data[idx + 2];
+            cnt += 1;
+          }
+        }
+        const ar = Math.round(r / cnt);
+        const ag = Math.round(g / cnt);
+        const ab = Math.round(b / cnt);
+        for (let py = by; py < maxY; py++) {
+          for (let px = bx; px < maxX; px++) {
+            const idx = (py * rw + px) * 4;
+            data[idx] = ar;
+            data[idx + 1] = ag;
+            data[idx + 2] = ab;
+          }
+        }
+      }
+    }
+    ctx.putImageData(imgData, rx, ry);
+  }
+
+  function renderRedactCanvas(previewRect) {
+    const canvas = document.getElementById("redactCanvas");
+    canvas.width = imgSourceCanvas.width;
+    canvas.height = imgSourceCanvas.height;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(imgSourceCanvas, 0, 0);
+
+    masks.forEach(function (m) {
+      if (m.mode === "blackout") {
+        ctx.fillStyle = "#0F172A";
+        ctx.fillRect(m.x, m.y, m.w, m.h);
+      } else if (m.mode === "slate") {
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(m.x, m.y, m.w, m.h);
+      } else {
+        applyMosaicBlock(ctx, m.x, m.y, m.w, m.h, m.blockSize);
+      }
+    });
+
+    if (previewRect) {
+      ctx.save();
+      ctx.strokeStyle = "#C2410C";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 5]);
+      ctx.strokeRect(previewRect.x, previewRect.y, previewRect.w, previewRect.h);
+      ctx.restore();
+    }
+
+    document.getElementById("imgStatus").textContent = "当前打码区：" + masks.length + " 处 · 0 字节外传";
+  }
+
+  function getCanvasCoords(canvas, clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * canvas.width,
+      y: ((clientY - rect.top) / rect.height) * canvas.height
+    };
+  }
+
+  function getRedactCanvasDigest() {
+    const canvas = document.getElementById("redactCanvas");
+    const ctx = canvas.getContext("2d");
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let hash = 2166136261;
+    const stride = Math.max(4, Math.floor(data.length / 8000) * 4);
+    for (let i = 0; i < data.length; i += stride) {
+      hash ^= data[i] + (data[i + 1] << 8) + (data[i + 2] << 16);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return { width: canvas.width, height: canvas.height, maskCount: masks.length, fnvHash: hash };
+  }
+
+  // ==================== 900x1200 SAFE PRIVACY CHECKLIST SHARE CARD ====================
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function renderShareCard(canvas) {
+    const ctx = canvas.getContext("2d");
+    const W = 900, H = 1200;
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#10263E";
+    drawRoundRect(ctx, 42, 42, 836, 1132, 18);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#10263E";
+    ctx.stroke();
+
+    ctx.save();
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.clip();
+
+    // Header
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 32, 836, 166);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(32, 198, 836, 7);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("SOURCEFORGE STUDIO · 100% OFFLINE PRIVACY REDACTION", 66, 76);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 34px " + FONT;
+    ctx.fillText("发给 AI 前 & 发帖前防泄密自检卡", 66, 130);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 18px " + FONT;
+    ctx.fillText("文本秒级脱敏可逆还原 · 截图马赛克黑框打码 · 全程 0 字节外传", 66, 168);
+
+    // Hero Safe Summary Box (Strictly aggregate counts ONLY — zero raw text or user screenshot!)
+    ctx.fillStyle = "#F0FDFA";
+    drawRoundRect(ctx, 66, 228, 768, 148, 14);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#0F766E";
+    ctx.stroke();
+
+    ctx.fillStyle = "#0F766E";
+    drawRoundRect(ctx, 90, 250, 226, 36, 18);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 17px " + FONT;
+    ctx.fillText("本地脱敏已就绪 · 零上传", 108, 274);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 28px " + FONT;
+    ctx.fillText("本次本地拦截 " + lastTextResult.totalHits + " 处文本敏感项 · " + masks.length + " 处截图打码", 90, 326);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 15.5px " + FONT;
+    ctx.fillText("为保护隐私，本分享卡仅展示汇总计数与防泄密清单，绝不写入您的原始文字或本地截图。", 90, 358);
+
+    // 4 Feature Tiles
+    const tiles = [
+      { k: "云端上传字节", v: "0 Bytes", hi: true },
+      { k: "手机/邮箱屏蔽", v: (lastTextResult.counts.phone + lastTextResult.counts.email) + " 处", hi: false },
+      { k: "证件/密钥/自定义", v: (lastTextResult.counts.idCard + lastTextResult.counts.bank + lastTextResult.counts.apiKey + lastTextResult.counts.custom) + " 处", hi: false },
+      { k: "可逆还原", v: "支持无损", hi: true }
+    ];
+    const kw = 182, gap = 14, kx0 = 66, ky0 = 398;
+    tiles.forEach(function (t, i) {
+      const x = kx0 + i * (kw + gap);
+      ctx.fillStyle = "#F8F7F3";
+      drawRoundRect(ctx, x, ky0, kw, 108, 12);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#DCD6CA";
+      ctx.stroke();
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 15px " + FONT;
+      ctx.fillText(t.k, x + 16, ky0 + 34);
+      ctx.fillStyle = t.hi ? "#0F766E" : "#10263E";
+      ctx.font = "800 28px " + FONT;
+      ctx.fillText(t.v, x + 16, ky0 + 82);
+    });
+
+    // 4-Step Privacy Checklist Box
+    ctx.fillStyle = "#FAF9F5";
+    drawRoundRect(ctx, 66, 532, 768, 466, 14);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#DCD6CA";
+    ctx.stroke();
+    ctx.fillStyle = "#4338CA";
+    ctx.fillRect(66, 532, 8, 466);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 23px " + FONT;
+    ctx.fillText("发给大模型 / 发社交平台前 4 步防泄密清单", 96, 578);
+
+    const steps = [
+      ["01 / 合同与邮件先替换公司名和联系人", "用 [自定义_1]、[手机_1] 替换后再问 AI，模型照样看得懂上下文，回复后再一键还原。"],
+      ["02 / 报错日志必须先剔除 API 密钥与 Token", "粘贴代码或控制台日志前，自动扫一遍 sk- / ghp_ / AKIA 等密钥，避免凭证外泄。"],
+      ["03 / 发帖晒单或维权截图务必打重度马赛克", "订单号、微信号、收款卡尾号和地址用像素马赛克或纯黑实心框完全盖住。"],
+      ["04 / 敏感数据绝不上传来路不明的在线工具", "本页 100% 浏览器内存运行，按 Ctrl+S 存为单 HTML 断网也能长期用。"]
+    ];
+    steps.forEach(function (st, idx) {
+      const y = 632 + idx * 92;
+      ctx.fillStyle = "#C2410C";
+      ctx.font = "800 19px " + FONT;
+      ctx.fillText(st[0], 96, y);
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 16px " + FONT;
+      ctx.fillText(st[1], 96, y + 30);
+    });
+
+    // Footer Brand Strip
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 1022, 836, 142);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 19px " + FONT;
+    ctx.fillText("源构工坊 · 免费 8 合 1 零上传隐私工具箱（论文/CSV/简历/合同/Offer/报销/水印/脱敏）", 66, 1064);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("https://caliperdev.site/cn-tools/index.html", 66, 1100);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 14.5px " + FONT;
+    ctx.fillText("全程浏览器离线运行，断网照样用 · 访问爱发电/闲鱼请保持国内直连", 66, 1138);
+
+    ctx.restore();
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  function switchTab(mode) {
+    const isText = mode === "text";
+    document.getElementById("tabTextPanel").hidden = !isText;
+    document.getElementById("tabImagePanel").hidden = isText;
+    document.getElementById("tabBtnText").classList.toggle("active", isText);
+    document.getElementById("tabBtnImage").classList.toggle("active", !isText);
+    document.getElementById("tabBtnText").setAttribute("aria-selected", String(isText));
+    document.getElementById("tabBtnImage").setAttribute("aria-selected", String(!isText));
+  }
+
+  document.getElementById("tabBtnText").addEventListener("click", function () { switchTab("text"); });
+  document.getElementById("tabBtnImage").addEventListener("click", function () { switchTab("image"); renderRedactCanvas(); });
+
+  document.getElementById("btnLoadTextSample").addEventListener("click", function () {
+    document.getElementById("rawTextInput").value = buildSyntheticDemoText();
+    runTextRedaction();
+  });
+  document.getElementById("btnRedactText").addEventListener("click", runTextRedaction);
+  document.getElementById("rawTextInput").addEventListener("input", runTextRedaction);
+  document.getElementById("customKeywords").addEventListener("input", runTextRedaction);
+  ["chkPhone", "chkIdCard", "chkBank", "chkEmail", "chkApiKey", "chkCustom"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", runTextRedaction);
+  });
+
+  document.getElementById("btnCopyRedacted").addEventListener("click", function () {
+    const txt = document.getElementById("redactedOutput").value;
+    if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).catch(function () {});
+    document.getElementById("textStatus").textContent = "已复制脱敏后安全文本（" + txt.length + " 字）";
+  });
+
+  document.getElementById("btnClearText").addEventListener("click", function () {
+    document.getElementById("rawTextInput").value = "";
+    document.getElementById("redactedOutput").value = "";
+    document.getElementById("aiReplyInput").value = "";
+    document.getElementById("restoredOutput").value = "";
+    runTextRedaction();
+  });
+
+  document.getElementById("btnFillRestoreDemo").addEventListener("click", function () {
+    const safe = document.getElementById("redactedOutput").value;
+    document.getElementById("aiReplyInput").value = safe;
+    document.getElementById("restoredOutput").value = restoreText(safe, lastTextResult.reverseMap);
+  });
+
+  document.getElementById("btnRestoreText").addEventListener("click", function () {
+    const aiTxt = document.getElementById("aiReplyInput").value;
+    document.getElementById("restoredOutput").value = restoreText(aiTxt, lastTextResult.reverseMap);
+  });
+
+  document.getElementById("btnCopyRestored").addEventListener("click", function () {
+    const txt = document.getElementById("restoredOutput").value;
+    if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).catch(function () {});
+    document.getElementById("textStatus").textContent = "已复制还原后的完整文本";
+  });
+
+  // Tab 2 pointer drawing & controls
+  const rc = document.getElementById("redactCanvas");
+  rc.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    dragStart = getCanvasCoords(rc, e.clientX, e.clientY);
+    dragCur = dragStart;
+    rc.setPointerCapture(e.pointerId);
+  });
+  rc.addEventListener("pointermove", function (e) {
+    if (!dragging || !dragStart) return;
+    dragCur = getCanvasCoords(rc, e.clientX, e.clientY);
+    renderRedactCanvas({
+      x: Math.min(dragStart.x, dragCur.x),
+      y: Math.min(dragStart.y, dragCur.y),
+      w: Math.abs(dragCur.x - dragStart.x),
+      h: Math.abs(dragCur.y - dragStart.y)
+    });
+  });
+  rc.addEventListener("pointerup", function () {
+    if (!dragging || !dragStart || !dragCur) return;
+    dragging = false;
+    const x = Math.min(dragStart.x, dragCur.x);
+    const y = Math.min(dragStart.y, dragCur.y);
+    const w = Math.abs(dragCur.x - dragStart.x);
+    const h = Math.abs(dragCur.y - dragStart.y);
+    if (w >= 8 && h >= 8) {
+      masks.push({
+        x: x,
+        y: y,
+        w: w,
+        h: h,
+        mode: document.getElementById("maskMode").value,
+        blockSize: Number(document.getElementById("mosaicSize").value) || 14
+      });
+    }
+    dragStart = null;
+    dragCur = null;
+    renderRedactCanvas();
+  });
+
+  document.getElementById("btnUploadShot").addEventListener("click", function () {
+    document.getElementById("imgFileInput").click();
+  });
+  document.getElementById("imgFileInput").addEventListener("change", function (e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        const maxEdge = Math.max(w, h);
+        if (maxEdge > 2000) {
+          const r = 2000 / maxEdge;
+          w = Math.round(w * r);
+          h = Math.round(h * r);
+        }
+        imgSourceCanvas.width = w;
+        imgSourceCanvas.height = h;
+        imgSourceCanvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        masks = [];
+        renderRedactCanvas();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("btnDemoShot").addEventListener("click", function () {
+    buildDemoScreenshot(imgSourceCanvas);
+    masks = [];
+    renderRedactCanvas();
+  });
+
+  document.getElementById("btnDemoRedactBox").addEventListener("click", function () {
+    const mode = document.getElementById("maskMode").value;
+    const bs = Number(document.getElementById("mosaicSize").value) || 14;
+    masks.push({ x: 64, y: 120, w: 492, h: 74, mode: mode, blockSize: bs });
+    masks.push({ x: 352, y: 244, w: 498, h: 74, mode: mode, blockSize: bs });
+    renderRedactCanvas();
+  });
+
+  document.getElementById("btnUndoMask").addEventListener("click", function () {
+    masks.pop();
+    renderRedactCanvas();
+  });
+  document.getElementById("btnResetMasks").addEventListener("click", function () {
+    masks = [];
+    renderRedactCanvas();
+  });
+
+  document.getElementById("btnDownloadRedactedImg").addEventListener("click", function () {
+    renderRedactCanvas();
+    const url = document.getElementById("redactCanvas").toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "screenshot_redacted_safe.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("imgStatus").textContent = "已导出打码后 PNG（" + masks.length + " 处遮挡，0 字节上传）";
+  });
+
+  document.getElementById("btnShareCard").addEventListener("click", function () {
+    const sc = document.getElementById("shareCardCanvas");
+    renderShareCard(sc);
+    const dataUrl = sc.toDataURL("image/png");
+    document.getElementById("shareCardDownload").href = dataUrl;
+    document.getElementById("shareCardBox").hidden = false;
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "privacy_redact_checklist_card.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  // Expose deterministic test hooks
+  window.__redactText = redactText;
+  window.__restoreText = restoreText;
+  window.__applyCanvasMask = function (x, y, w, h, mode, blockSize) {
+    masks.push({ x: x, y: y, w: w, h: h, mode: mode || "mosaic", blockSize: blockSize || 14 });
+    renderRedactCanvas();
+    return getRedactCanvasDigest();
+  };
+  window.__getRedactCanvasDigest = getRedactCanvasDigest;
+
+  // Initial load: populate demo text & demo screenshot cleanly
+  document.getElementById("rawTextInput").value = buildSyntheticDemoText();
+  runTextRedaction();
+  buildDemoScreenshot(imgSourceCanvas);
+  renderRedactCanvas();
+})();
+</script>
+</body>
+</html>

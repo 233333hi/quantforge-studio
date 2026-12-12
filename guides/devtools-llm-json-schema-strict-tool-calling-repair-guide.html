@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strict LLM JSON-Schema Tool Calling &amp; Deterministic Broken-JSON Repair with schemaguard-oss</title>
+  <meta name="description" content="Validate LLM tool-call payloads offline at 122,000+ checks/sec, lint OpenAI Strict Mode, Anthropic Tool Use, and Gemini FunctionDeclaration schema pitfalls, and repair fenced or truncated JSON with MIT schemaguard-oss.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-llm-json-schema-strict-tool-calling-repair-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Strict LLM JSON-Schema Tool Calling & Deterministic Broken-JSON Repair with schemaguard-oss",
+  "description": "Validate LLM tool-call payloads offline at 122,000+ checks/sec, lint OpenAI Strict Mode, Anthropic Tool Use, and Gemini FunctionDeclaration schema pitfalls, and repair fenced or truncated JSON with MIT schemaguard-oss.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // SCHEMAGUARD OSS</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Strict LLM JSON-Schema Tool Calling / devtools-llm-json-schema-strict-tool-calling-repair-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // SCHEMAGUARD OSS v1.0.0 · 122K+ CHECKS/SEC · 0 EXTERNAL DEPS</span>
+      <h1>Strict LLM JSON-Schema Tool Calling &amp; Deterministic Broken-JSON Repair</h1>
+      <p>Structured tool calls fail in production for two recurring reasons: models emit fenced markdown JSON, trailing commas, single quotes, Python <code>True</code>/<code>False</code>/<code>None</code> literals, or truncated closing braces, while provider APIs silently reject subtle schema mismatches across OpenAI Strict Mode, Anthropic Tool Use, and Gemini FunctionDeclaration. Running pure-stdlib MIT <code>schemaguard-oss v1.0.0</code> locally validates <strong>122,257+ nested JSON contracts per second</strong>, audits all three provider dialects offline, and applies a 6-pass deterministic repair pipeline with full audit logs and zero network calls.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Offline Validation Speed</div><div class="val">122,257 / sec</div><div class="sub">Exact JSON-Path error diagnostics</div></div>
+        <div class="kpi"><div class="label">Provider Schema Linter</div><div class="val">3 Dialects</div><div class="sub">OpenAI Strict · Anthropic · Gemini</div></div>
+        <div class="kpi"><div class="label">Broken-JSON Repair</div><div class="val">6 Audit Ops</div><div class="sub">String-safe fence, comma, quote, brace fix</div></div>
+        <div class="kpi"><div class="label">Runtime Dependencies</div><div class="val">0 Packages</div><div class="sub">Pure Python stdlib · 0 bytes uploaded</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Three-Provider Strict Tool-Schema Compatibility Checklist</h2>
+      <table>
+        <thead><tr><th>Provider Dialect</th><th>Mandatory Contract Rules</th><th>Common Production Rejection Traps</th><th>Offline CI Action</th></tr></thead>
+        <tbody>
+          <tr><td><strong>OpenAI Strict Mode</strong></td><td>Every object needs <code>additionalProperties: false</code> and every property listed in <code>required</code></td><td>Unlisted optional fields or unsupported <code>oneOf</code> combinators</td><td><code>OAI_STRICT_ADDITIONAL_PROPS</code> (exit 1)</td></tr>
+          <tr><td><strong>Anthropic Tool Use</strong></td><td>Top-level schema must be <code>type: "object"</code> with clear root <code>properties</code></td><td>Top-level arrays, missing root object wrapper, combinator ambiguity</td><td>Emit structured remediation hint</td></tr>
+          <tr><td><strong>Gemini FunctionDeclaration</strong></td><td>Inline plain property maps with single primitive <code>type</code> strings</td><td>Unsupported <code>$ref</code>/<code>$defs</code>, recursive refs, or array <code>type: ["string","null"]</code></td><td><code>GEM_NO_REF_OR_DEFS</code> (exit 1)</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Clone pure-stdlib MIT schemaguard-oss v1.0.0 and lint tool schemas + repair payloads offline:
+git clone https://github.com/233333hi/schemaguard-oss.git
+python -m schemaguard_oss.cli lint-schema --schema tool_def.json --providers openai,anthropic,gemini</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Strict Tool-Schema Readiness Checker</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="sgMissingAddProps">Objects Missing <code>additionalProperties: false</code></label><input id="sgMissingAddProps" type="number" value="2" min="0" max="50" step="1"></div>
+          <div><label for="sgMissingReq">Properties Missing from <code>required</code> Array</label><input id="sgMissingReq" type="number" value="3" min="0" max="100" step="1"></div>
+          <div><label for="sgRefCount"><code>$ref</code> / <code>$defs</code> / <code>oneOf</code> Occurrences</label><input id="sgRefCount" type="number" value="1" min="0" max="50" step="1"></div>
+          <div><label for="sgBrokenPct">Malformed / Fenced LLM Outputs (%)</label><input id="sgBrokenPct" type="number" value="4.5" min="0" max="50" step="0.5"></div>
+        </div>
+        <div class="calc-out" id="sgOut">Computing 3-provider schema readiness scores and expected auto-repairs...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect MIT schemaguard-oss v1.0.0 or Run Offline CI Gates with SchemaGuard Pro</strong>
+        <p>Test broken JSON repair and 3-provider schema linting in our zero-upload browser workbench, clone MIT schemaguard-oss, or grab SchemaGuard Pro ($19/$49/$129) for CI HTML scorecards.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/schemaguard-oss" target="_blank" rel="noopener noreferrer">MIT schemaguard-oss v1.0.0</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/schemaguard_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open SchemaGuard Sandbox</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/schemaguard-pro" target="_blank" rel="noopener noreferrer">SchemaGuard Pro ($19)</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var missAdd = Math.max(0, Math.round(parseFloat(document.getElementById('sgMissingAddProps').value) || 0));
+    var missReq = Math.max(0, Math.round(parseFloat(document.getElementById('sgMissingReq').value) || 0));
+    var refCnt = Math.max(0, Math.round(parseFloat(document.getElementById('sgRefCount').value) || 0));
+    var brokenPct = Math.min(50, Math.max(0, parseFloat(document.getElementById('sgBrokenPct').value) || 0));
+    var oaiScore = Math.max(0, 100 - missAdd * 25 - missReq * 10 - refCnt * 20);
+    var anthScore = Math.max(0, 100 - refCnt * 10);
+    var gemScore = Math.max(0, 100 - refCnt * 35 - missAdd * 10);
+    var repaired10k = Math.round(10000.0 * (brokenPct / 100.0));
+    var gate = (oaiScore === 100 && anthScore === 100 && gemScore === 100)
+      ? 'ALL_3_PROVIDERS_READY (EXIT 0)'
+      : 'FIX_SCHEMA_BEFORE_DEPLOY (EXIT 1)';
+    document.getElementById('sgOut').textContent =
+      'OpenAI Strict: ' + oaiScore + '/100 | Anthropic: ' + anthScore + '/100 | Gemini: ' + gemScore +
+      '/100 | Auto-Repairs / 10k Calls: ' + repaired10k.toLocaleString() + ' | Gate: ' + gate;
+  }
+  ['sgMissingAddProps', 'sgMissingReq', 'sgRefCount', 'sgBrokenPct'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

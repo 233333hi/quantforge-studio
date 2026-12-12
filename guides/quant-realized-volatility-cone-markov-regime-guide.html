@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Realized Volatility Cones &amp; 3-State Markov Regime Persistence Guide</title>
+  <meta name="description" content="Live strictly causal multi-horizon (1d-30d) realized volatility cones and 3-state empirical Markov regime transition persistence across 8 crypto assets, plus an interactive cone &amp; expected-duration calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-realized-volatility-cone-markov-regime-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Realized Volatility Cones & 3-State Markov Regime Persistence Guide",
+  "description": "Live strictly causal multi-horizon (1d-30d) realized volatility cones and 3-state empirical Markov regime transition persistence across 8 crypto assets, plus an interactive cone & expected-duration calculator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Realized Volatility Cones &amp; Markov Regimes / quant-realized-volatility-cone-markov-regime-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL VOLATILITY CONE &amp; 3-STATE MARKOV · 8 ASSETS · 40 MONOTONE CONES</span>
+      <h1>Multi-Horizon Realized Volatility Cones &amp; 3-State Empirical Markov Persistence</h1>
+      <p>Raw annualized volatility numbers mean little without historical context across horizons and a statistical measure of how long volatility regimes stick once triggered. Using strictly causal (<code>&lt;= t</code>) rolling 4h windows across 5 horizons (<code>1d / 3d / 7d / 14d / 30d</code>) and expanding tertile state boundaries (<code>LOW_VOL</code>, <code>NORMAL_VOL</code>, <code>HIGH_STRESS</code>), live telemetry shows <strong>7 / 8</strong> assets currently in <code>HIGH_STRESS</code> (1 normal, 0 low) with mean 7d annualized volatility at <strong>83.52%</strong> versus <strong>84.44%</strong> over 30d (mean 7d Vol-of-Vol: <strong>0.3520</strong>).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">High-Stress Assets</div><div class="val">7 / 8</div><div class="sub">40 monotone cones verified</div></div>
+        <div class="kpi"><div class="label">Mean 7d vs 30d Vol</div><div class="val">83.52%</div><div class="sub">30d mean: 84.44% · VoV 0.3520</div></div>
+        <div class="kpi"><div class="label">Highest / Lowest 7d</div><div class="val">ETH 95.0%</div><div class="sub">Lowest: BNB 74.5%</div></div>
+        <div class="kpi"><div class="label">Markov &amp; Causal Err</div><div class="val">0.0 / 0.0</div><div class="sub">Stationary err: 2.11e-15</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Volatility Research Notice:</strong> All realized volatility cones and Markov regime transition matrices come from live public OHLCV telemetry for statistical research only. This guide is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Realized Volatility Cone &amp; Markov Persistence Matrix (<code>vol_cone_markov_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">1d Vol</th><th class="num">7d Vol</th><th class="num">30d Vol</th><th class="num">7d p10 / p50 / p90</th><th class="num">7d Pct</th><th class="num">VoV</th><th>Regime State</th><th class="num">P(Stay)</th><th class="num">Exp. Persist</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>42.9%</td><td class='num'><strong>78.3%</strong></td><td class='num'>79.9%</td><td class='num'>25.9% / 37.8% / 60.2%</td><td class='num'>95.9%</td><td class='num'>0.415</td><td><code>HIGH_STRESS</code></td><td class='num'>0.9723</td><td class='num'>144.2h</td></tr><tr><td><strong>ETH</strong></td><td class='num'>54.3%</td><td class='num'><strong>95.0%</strong></td><td class='num'>85.9%</td><td class='num'>35.4% / 49.9% / 79.3%</td><td class='num'>95.8%</td><td class='num'>0.355</td><td><code>HIGH_STRESS</code></td><td class='num'>0.9630</td><td class='num'>108.2h</td></tr><tr><td><strong>SOL</strong></td><td class='num'>79.0%</td><td class='num'><strong>89.6%</strong></td><td class='num'>88.2%</td><td class='num'>36.6% / 58.5% / 85.3%</td><td class='num'>92.3%</td><td class='num'>0.324</td><td><code>HIGH_STRESS</code></td><td class='num'>0.9735</td><td class='num'>150.9h</td></tr><tr><td><strong>BNB</strong></td><td class='num'>37.1%</td><td class='num'><strong>74.5%</strong></td><td class='num'>77.9%</td><td class='num'>26.5% / 37.4% / 63.5%</td><td class='num'>95.2%</td><td class='num'>0.416</td><td><code>HIGH_STRESS</code></td><td class='num'>0.9704</td><td class='num'>135.3h</td></tr><tr><td><strong>XRP</strong></td><td class='num'>43.9%</td><td class='num'><strong>74.5%</strong></td><td class='num'>78.6%</td><td class='num'>34.8% / 51.9% / 85.8%</td><td class='num'>80.0%</td><td class='num'>0.389</td><td><code>HIGH_STRESS</code></td><td class='num'>0.9689</td><td class='num'>128.6h</td></tr><tr><td><strong>DOGE</strong></td><td class='num'>52.7%</td><td class='num'><strong>90.1%</strong></td><td class='num'>96.0%</td><td class='num'>40.0% / 56.8% / 90.0%</td><td class='num'>90.1%</td><td class='num'>0.336</td><td><code>HIGH_STRESS</code></td><td class='num'>0.9653</td><td class='num'>115.3h</td></tr><tr><td><strong>AVAX</strong></td><td class='num'>52.6%</td><td class='num'><strong>77.6%</strong></td><td class='num'>85.6%</td><td class='num'>46.0% / 64.0% / 93.6%</td><td class='num'>66.5%</td><td class='num'>0.309</td><td><code>NORMAL_VOL</code></td><td class='num'>0.8865</td><td class='num'>35.2h</td></tr><tr><td><strong>LINK</strong></td><td class='num'>58.7%</td><td class='num'><strong>88.5%</strong></td><td class='num'>83.4%</td><td class='num'>43.6% / 60.2% / 85.2%</td><td class='num'>92.0%</td><td class='num'>0.272</td><td><code>HIGH_STRESS</code></td><td class='num'>0.9686</td><td class='num'>127.6h</td></tr></tbody>
+      </table>
+      <p>Every transition matrix passes exact row-stochastic conservation (<code>max_markov_row_sum_err = 0.0</code>), eigenvector stationary parity (<code>pi @ P = pi</code>, max error <code>2.11e-15</code>), and adversarial future-shock prefix-invariance verification (<code>causal_canary_max_diff = 0.0</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. BTC 5-Horizon Cone (<code>1d..30d</code>) &amp; 3-State Markov Expected Duration</h2>
+      <table>
+        <thead><tr><th>Horizon</th><th class="num">4h Bars</th><th class="num">Current Vol</th><th class="num">p10</th><th class="num">p50</th><th class="num">p90</th><th class="num">Current Pct-ile</th><th class="num">VoV Ratio</th></tr></thead>
+        <tbody><tr><td><strong>1d</strong></td><td class='num'>6</td><td class='num'><strong>42.94%</strong></td><td class='num'>13.89%</td><td class='num'>32.21%</td><td class='num'>66.66%</td><td class='num'>67.64%</td><td class='num'>0.6478</td></tr><tr><td><strong>3d</strong></td><td class='num'>18</td><td class='num'><strong>75.26%</strong></td><td class='num'>21.33%</td><td class='num'>36.29%</td><td class='num'>64.16%</td><td class='num'>95.46%</td><td class='num'>0.4928</td></tr><tr><td><strong>7d</strong></td><td class='num'>42</td><td class='num'><strong>78.33%</strong></td><td class='num'>25.94%</td><td class='num'>37.79%</td><td class='num'>60.23%</td><td class='num'>95.92%</td><td class='num'>0.4150</td></tr><tr><td><strong>14d</strong></td><td class='num'>84</td><td class='num'><strong>98.48%</strong></td><td class='num'>28.19%</td><td class='num'>38.56%</td><td class='num'>58.74%</td><td class='num'>99.81%</td><td class='num'>0.3326</td></tr><tr><td><strong>30d</strong></td><td class='num'>180</td><td class='num'><strong>79.90%</strong></td><td class='num'>30.82%</td><td class='num'>39.21%</td><td class='num'>56.32%</td><td class='num'>100.00%</td><td class='num'>0.2553</td></tr></tbody>
+      </table>
+      <table>
+        <thead><tr><th>Markov Regime State</th><th class="num">Self-Transition P_ii</th><th class="num">Expected Duration (Bars)</th><th class="num">Expected Duration (Hours)</th><th class="num">Half-Life (Bars)</th><th class="num">Stationary Share pi_i</th></tr></thead>
+        <tbody><tr><td><code>LOW_VOL</code></td><td class='num'>0.9681</td><td class='num'>31.35 bars</td><td class='num'><strong>125.38h</strong></td><td class='num'>21.38 bars</td><td class='num'>36.84%</td></tr><tr><td><code>NORMAL_VOL</code></td><td class='num'>0.9429</td><td class='num'>17.50 bars</td><td class='num'><strong>70.00h</strong></td><td class='num'>11.78 bars</td><td class='num'>32.84%</td></tr><tr><td><code>HIGH_STRESS</code></td><td class='num'>0.9723</td><td class='num'>36.06 bars</td><td class='num'><strong>144.24h</strong></td><td class='num'>24.65 bars</td><td class='num'>30.32%</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Volatility-Cone Percentile &amp; Markov Expected-Duration Calculator</h2>
+      <p>Estimate where a live annualized volatility print sits relative to its historical <code>p10..p90</code> cone and convert any diagonal self-transition probability <code>P_ii</code> into expected regime persistence <code>1 / (1 - P_ii)</code>:</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="vcVol">Current Annualized Vol (%)</label><input id="vcVol" type="number" value="100" min="1" max="500" step="1"></div>
+          <div><label for="vcP10">Historical Cone p10 (%)</label><input id="vcP10" type="number" value="25" min="1" max="300" step="1"></div>
+          <div><label for="vcP90">Historical Cone p90 (%)</label><input id="vcP90" type="number" value="60" min="2" max="400" step="1"></div>
+          <div><label for="vcPstay">Markov Self-Transition Prob P_ii</label><input id="vcPstay" type="number" value="0.95" min="0.10" max="0.995" step="0.01"></div>
+          <div><label for="vcBarH">Bar Interval (Hours)</label><input id="vcBarH" type="number" value="4" min="1" max="24" step="1"></div>
+        </div>
+        <div class="calc-out" id="vcOut">Computing volatility cone band and Markov persistence...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Query Causal Volatility Cones &amp; Regime Matrices Offline</strong>
+        <p>Expose 14 stdlib read-only quant tools via QuantMCP Pro v1.1.0 ($39), run zero-lookahead backtests in AlphaPulse Pro ($29), or unlock all 6 tools in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.1.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access 6-in-1 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Try 6-in-1 Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var vol = Math.max(0.1, parseFloat(document.getElementById('vcVol').value) || 100);
+    var p10 = Math.max(0.1, parseFloat(document.getElementById('vcP10').value) || 25);
+    var p90 = Math.max(p10 + 0.1, parseFloat(document.getElementById('vcP90').value) || 60);
+    var pStay = parseFloat(document.getElementById('vcPstay').value);
+    if (isNaN(pStay)) pStay = 0.95;
+    pStay = Math.max(0.05, Math.min(0.999, pStay));
+    var barH = Math.max(1, parseFloat(document.getElementById('vcBarH').value) || 4);
+    var rawPos = ((vol - p10) / (p90 - p10)) * 100.0;
+    var band = vol > p90 ? 'ABOVE_P90_BREAKOUT' : (vol < p10 ? 'BELOW_P10_COMPRESSION' : 'INSIDE_P10_P90_CONE');
+    var expBars = 1.0 / Math.max(0.0001, 1.0 - pStay);
+    var expHours = expBars * barH;
+    var halfLife = Math.log(0.5) / Math.log(pStay);
+    document.getElementById('vcOut').textContent =
+      'Cone Position: ' + Math.max(0, Math.min(100, rawPos)).toFixed(1) + '% (' + band + ') | ' +
+      'Markov Expected Persistence: ' + expBars.toFixed(1) + ' bars (' + expHours.toFixed(1) + 'h) | ' +
+      'Survival Half-Life: ' + halfLife.toFixed(1) + ' bars (' + (halfLife * barH).toFixed(1) + 'h)';
+  }
+  ['vcVol', 'vcP10', 'vcP90', 'vcPstay', 'vcBarH'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

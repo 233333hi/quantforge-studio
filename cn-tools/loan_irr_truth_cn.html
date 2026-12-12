@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 信用卡分期 / 车贷 / 消费贷真实 IRR 年化利率照妖镜纯本地测算器 · 源构工坊 22 合 1</title>
+<meta name="description" content="100% 浏览器纯本地离线运行的 2026 贷款真实 IRR 年化利率照妖镜：通过精确现金流内部收益率求解器，一键还原等本等息分期、砍头息前置手续费、标准等额本息与先息后本的真实 APR 与有效年化 EAR，对照 15.4% 民间借贷司法红线参考，0 字节上传。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310263E'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%235EEAD4' stroke-width='4.5'/%3E%3Cpath d='M38 38l12 12' stroke='%23F59E0B' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --navy: #10263E;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --coral: #BE123C;
+    --coral-soft: #FFF1F2;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #D9D5C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    background-image: radial-gradient(#d8d3c5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 20.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .topbar .sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pill.privacy { background: rgba(15,118,110,0.28); color: #5EEAD4; border: 1px solid #0F766E; }
+  .pill.link { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+  .pill.link:hover { background: rgba(255,255,255,0.2); }
+
+  .wrap { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+  .disclaimer-top {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #92400E;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 5px 5px 0 var(--navy);
+    margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #99F6E4;
+  }
+  .badge.danger { background: var(--coral-soft); color: var(--coral); border-color: #FECDD3; }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--navy); color: #fff; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: #FCFBF8;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--teal); background: #fff; }
+  .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
+
+  .hero-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 2px solid var(--teal);
+    background: var(--teal-soft);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-box.redline { border-color: var(--coral); background: var(--coral-soft); }
+  .hero-title { font-size: 17.5px; font-weight: 800; color: var(--navy); }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi .s { font-size: 12px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+  .kpi.coral { background: var(--coral-soft); border-color: #FECDD3; }
+  .kpi.blue { background: var(--blue-soft); border-color: #93C5FD; }
+  .kpi.amber { background: var(--amber-soft); border-color: #FCD34D; }
+
+  .svg-box {
+    background: #FCFBF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.teal { background: var(--teal); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .status-msg { font-size: 12.5px; color: var(--teal); font-weight: 700; }
+
+  .tbl-wrap { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #F1EFE8;
+    color: var(--navy);
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1.5px solid var(--border);
+    font-weight: 800;
+  }
+  td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #ECEAE2;
+    font-variant-numeric: tabular-nums;
+  }
+  tr.hl-row td { background: #FFF1F2; font-weight: 800; }
+
+  .partner-bar {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .direct-note {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 12.5px;
+    color: #78350F;
+    margin-bottom: 16px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 960px) {
+    .layout-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .btn-row, .partner-bar, .toolbar { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>2026 信用卡分期 / 车贷 / 消费贷真实 IRR 年化利率照妖镜</h1>
+        <div class="sub">精确现金流 IRR 还原 · 揭露等本等息 1.8x–1.95x 真实利率放大与砍头息前置扣除 · 对照 15.4% 司法红线</div>
+      </div>
+      <div class="nav-pills">
+        <span class="pill privacy">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="pill link" href="mortgage_prepay_cn.html">联动：房贷提前还款</a>
+        <a class="pill link" href="index.html">返回 22 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top">
+      利率测算声明：本工具仅在浏览器本地执行现金流内部收益率（IRR）数学还原测算，不上传任何借贷与财务数据，不构成信贷产品推荐或金融司法裁决依据；具体贷款合同利率、违约金及民间借贷利率司法保护上限（LPR 4倍动态参考）请以中国人民银行与最高人民法院最新公告为准。
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 借贷参数与真实 IRR / APR / EAR 精确求解</h2>
+        <span class="badge" id="redlineBadge">司法红线对照</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="card_installment_5w">信用卡分期 ¥5万（0.5%/月）</button>
+          <button type="button" class="chip-btn" data-preset="car_loan_15w_flat">车贷等本等息 ¥15万 + ¥3k 服务费</button>
+          <button type="button" class="chip-btn" data-preset="consumer_loan_10w_fee">消费贷 ¥10万（0.75%/月 + ¥4k 砍头息）</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="repayMode">还款与计息方式</label>
+              <select id="repayMode">
+                <option value="flat_rate" selected>等本等息 / 名义月费率分期（常见套路）</option>
+                <option value="equal_installment">标准银行等额本息（按剩余本金计息）</option>
+                <option value="interest_only">先息后本（每月还息、末期还本）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="principal">合同借款本金 (元 CNY)</label>
+              <input id="principal" type="number" min="1000" step="5000" value="50000">
+            </div>
+            <div class="field">
+              <label for="months">分期总期数 (月)</label>
+              <input id="months" type="number" min="2" max="120" step="1" value="12">
+            </div>
+            <div class="field">
+              <label for="nominalMonthlyPct">名义月费率 (% / 月)</label>
+              <input id="nominalMonthlyPct" type="number" min="0" max="5" step="0.05" value="0.50">
+              <span class="hint">宣传年化约 = 月费率 × 12</span>
+            </div>
+            <div class="field">
+              <label for="upfrontFee">一次性前置扣费 / 金融服务费 (元)</label>
+              <input id="upfrontFee" type="number" min="0" step="500" value="0">
+              <span class="hint">放款即扣除，实际到手 = 本金减前置扣费</span>
+            </div>
+            <div class="field">
+              <label for="redlinePct">民间借贷司法保护参考红线 (%)</label>
+              <input id="redlinePct" type="number" min="5" max="36" step="0.2" value="15.4">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即还原真实利率</button>
+            <button type="button" class="btn" id="btnExportCsv">导出逐期现金流 CSV</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 照妖镜 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 报告</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-box" id="heroBox">
+            <div>
+              <div class="hero-title" id="heroTitle">真实年化 APR：0.00%</div>
+              <div class="hero-sub" id="heroSub">有效复利年化 EAR 0.00% · 相对宣传名义利率放大 0.00 倍</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">真实利率放大倍数</div>
+              <div style="font-size:22px;font-weight:800;color:var(--coral);" id="heroMult">1.00x</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi coral">
+              <div class="k">真实年化 APR (12 × 月 IRR)</div>
+              <div class="v" id="kpiApr">0.000%</div>
+              <div class="s" id="kpiEarSub">复利有效年化 EAR 0.000%</div>
+            </div>
+            <div class="kpi blue">
+              <div class="k">销售口头宣传名义年化</div>
+              <div class="v" id="kpiNom">0.000%</div>
+              <div class="s" id="kpiDiffSub">真实高于宣传 +0.000%</div>
+            </div>
+            <div class="kpi">
+              <div class="k">实际到手本金 / 每期月供</div>
+              <div class="v" id="kpiPmt">¥0</div>
+              <div class="s" id="kpiNetRec">实际到手 ¥0（含前置扣费 ¥0）</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">累计真实借贷总成本（息+费）</div>
+              <div class="v" id="kpiCost">¥0</div>
+              <div class="s" id="kpiTotalRepay">累计还款总额 ¥0</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="irrSvg" viewBox="0 0 560 235" width="100%" height="235" role="img" aria-label="名义年化利率与真实 IRR 年化 APR、有效年化 EAR 及司法红线对比图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / 相同名义利率下三种还款方式的真实利率横评表</h2>
+        <span class="badge" id="npvBadge">NPV 求解残差 &lt; 1e-8</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>计息与还款方式</th>
+              <th style="text-align:right;">实际到手本金 (元)</th>
+              <th style="text-align:right;">首期月供 (元)</th>
+              <th style="text-align:right;">总息费成本 (元)</th>
+              <th style="text-align:right;">宣传名义年化</th>
+              <th style="text-align:right;">真实 IRR APR</th>
+              <th style="text-align:right;">复利有效 EAR</th>
+            </tr>
+          </thead>
+          <tbody id="modeCompareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">大额消费、装修或买车签分期前，顺手排查合同暗坑与全周期养车成本！</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">搭配使用装修防增项预算 (#22)、电车 vs 油车算账 (#18)，或前往爱发电解锁完整离线商业工具包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="renovation_budget_cn.html">装修防增项预算 (#22)</a>
+        <a class="btn ghost" href="ev_vs_ice_cn.html">电车 vs 油车算账 (#18)</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>) 或银行官方客服渠道时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">22 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="mortgage_prepay_cn.html" style="color:var(--navy);font-weight:700;">房贷提前还款</a> ·
+      <a href="renovation_budget_cn.html" style="color:var(--navy);font-weight:700;">装修防增项预算 (#22)</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a><br>
+      免责声明：本工具仅在浏览器本地执行现金流内部收益率（IRR）数学还原测算，不上传任何借贷与财务数据，不构成信贷产品推荐或金融司法裁决依据；具体贷款合同利率、违约金及民间借贷利率司法保护上限（LPR 4倍动态参考）请以中国人民银行与最高人民法院最新公告为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行现金流内部收益率（IRR）数学还原测算，不上传任何借贷与财务数据，不构成信贷产品推荐或金融司法裁决依据；具体贷款合同利率、违约金及民间借贷利率司法保护上限（LPR 4倍动态参考）请以中国人民银行与最高人民法院最新公告为准。";
+
+  var PRESETS = {
+    card_installment_5w: {
+      id: "card_installment_5w",
+      label: "信用卡分期 ¥5万（0.5%/月）",
+      repay_mode: "flat_rate",
+      principal_cny: 50000,
+      months: 12,
+      nominal_monthly_fee_pct: 0.50,
+      upfront_fee_cny: 0,
+      redline_apr_pct: 15.4
+    },
+    car_loan_15w_flat: {
+      id: "car_loan_15w_flat",
+      label: "车贷等本等息 ¥15万 + ¥3k 服务费",
+      repay_mode: "flat_rate",
+      principal_cny: 150000,
+      months: 36,
+      nominal_monthly_fee_pct: 0.45,
+      upfront_fee_cny: 3000,
+      redline_apr_pct: 15.4
+    },
+    consumer_loan_10w_fee: {
+      id: "consumer_loan_10w_fee",
+      label: "消费贷 ¥10万（0.75%/月 + ¥4k 砍头息）",
+      repay_mode: "flat_rate",
+      principal_cny: 100000,
+      months: 24,
+      nominal_monthly_fee_pct: 0.75,
+      upfront_fee_cny: 4000,
+      redline_apr_pct: 15.4
+    }
+  };
+
+  var currentPresetId = "card_installment_5w";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function round3(n) {
+    if (!Number.isFinite(n)) return 0;
+    return Math.round((n + 1e-12) * 1000) / 1000;
+  }
+
+  function numVal(v, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    return "¥" + v.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function evalNpv(cashflows, r) {
+    var s = 0;
+    var denom = 1;
+    for (var t = 0; t < cashflows.length; t++) {
+      if (t > 0) denom *= (1 + r);
+      s += cashflows[t] / denom;
+    }
+    return s;
+  }
+
+  function solveMonthlyIrr(cashflows) {
+    // cashflows[0] > 0 (net received), cashflows[1..n] <= 0 (monthly repayments)
+    var sumOut = 0;
+    for (var i = 1; i < cashflows.length; i++) sumOut += -cashflows[i];
+    if (cashflows[0] <= 0 || sumOut <= cashflows[0] + 1e-12) return 0;
+
+    var lo = 0.0;
+    var hi = 2.0; // up to 2400% APR
+    while (evalNpv(cashflows, hi) < 0 && hi < 50) hi *= 2;
+    for (var iter = 0; iter < 100; iter++) {
+      var mid = (lo + hi) * 0.5;
+      var v = evalNpv(cashflows, mid);
+      // Since cashflows[0] > 0 and cashflows[1..n] < 0, NPV(r) increases monotonically with r!
+      if (v < 0) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) * 0.5;
+  }
+
+  function buildSchedule(mode, principal, months, nomMonthlyPct, upfrontFee) {
+    var netRec = Math.max(1, principal - upfrontFee);
+    var rNomM = nomMonthlyPct / 100;
+    var cfs = [netRec];
+    var schedule = [];
+    var totalRepay = 0;
+
+    if (mode === "flat_rate") {
+      var prinM = principal / months;
+      var intM = principal * rNomM;
+      var pmt = prinM + intM;
+      for (var t = 1; t <= months; t++) {
+        cfs.push(-pmt);
+        totalRepay += pmt;
+        schedule.push({ month: t, payment: round2(pmt), principal: round2(prinM), interest: round2(intM) });
+      }
+    } else if (mode === "equal_installment") {
+      var pmtE = 0;
+      if (rNomM === 0) {
+        pmtE = principal / months;
+      } else {
+        var f = Math.pow(1 + rNomM, months);
+        pmtE = (principal * rNomM * f) / (f - 1);
+      }
+      var rem = principal;
+      for (var t2 = 1; t2 <= months; t2++) {
+        var intr = rem * rNomM;
+        var pr = t2 === months ? rem : Math.min(rem, pmtE - intr);
+        var pay = intr + pr;
+        rem = Math.max(0, rem - pr);
+        cfs.push(-pay);
+        totalRepay += pay;
+        schedule.push({ month: t2, payment: round2(pay), principal: round2(pr), interest: round2(intr) });
+      }
+    } else {
+      // interest_only
+      var intrIO = principal * rNomM;
+      for (var t3 = 1; t3 <= months; t3++) {
+        var prIO = t3 === months ? principal : 0;
+        var payIO = intrIO + prIO;
+        cfs.push(-payIO);
+        totalRepay += payIO;
+        schedule.push({ month: t3, payment: round2(payIO), principal: round2(prIO), interest: round2(intrIO) });
+      }
+    }
+
+    var rIrrM = solveMonthlyIrr(cfs);
+    var npvAbs = Math.abs(evalNpv(cfs, rIrrM));
+    var realApr = round3(rIrrM * 12 * 100);
+    var realEar = round3((Math.pow(1 + rIrrM, 12) - 1) * 100);
+    var nomApr = round3(nomMonthlyPct * 12);
+    var mult = nomApr > 0 ? round2(realApr / nomApr) : 1.0;
+
+    return {
+      mode: mode,
+      net_received_cny: round2(netRec),
+      first_payment_cny: schedule[0].payment,
+      last_payment_cny: schedule[schedule.length - 1].payment,
+      total_repayment_cny: round2(totalRepay),
+      total_cost_cny: round2(totalRepay - netRec),
+      nominal_annual_rate_pct: nomApr,
+      monthly_irr_pct: round3(rIrrM * 100),
+      real_apr_pct: realApr,
+      real_ear_pct: realEar,
+      inflation_multiplier: mult,
+      npv_check_abs: npvAbs,
+      schedule: schedule
+    };
+  }
+
+  function calculate(params) {
+    var p = params || {};
+    var mode = p.repay_mode || "flat_rate";
+    if (mode !== "flat_rate" && mode !== "equal_installment" && mode !== "interest_only") mode = "flat_rate";
+    var principal = Math.max(100, numVal(p.principal_cny, 50000));
+    var months = Math.max(2, Math.min(120, Math.round(numVal(p.months, 12))));
+    var nomMonthlyPct = Math.max(0, Math.min(10, numVal(p.nominal_monthly_fee_pct, 0.50)));
+    var upfrontFee = Math.max(0, Math.min(principal * 0.5, numVal(p.upfront_fee_cny, 0)));
+    var redlinePct = Math.max(1, Math.min(50, numVal(p.redline_apr_pct, 15.4)));
+
+    var flatRes = buildSchedule("flat_rate", principal, months, nomMonthlyPct, upfrontFee);
+    var eqRes = buildSchedule("equal_installment", principal, months, nomMonthlyPct, upfrontFee);
+    var ioRes = buildSchedule("interest_only", principal, months, nomMonthlyPct, upfrontFee);
+
+    var active = mode === "flat_rate" ? flatRes : (mode === "equal_installment" ? eqRes : ioRes);
+
+    return {
+      params: {
+        repay_mode: mode,
+        principal_cny: principal,
+        months: months,
+        nominal_monthly_fee_pct: nomMonthlyPct,
+        upfront_fee_cny: upfrontFee,
+        redline_apr_pct: redlinePct
+      },
+      net_received_cny: active.net_received_cny,
+      first_payment_cny: active.first_payment_cny,
+      last_payment_cny: active.last_payment_cny,
+      total_repayment_cny: active.total_repayment_cny,
+      total_cost_cny: active.total_cost_cny,
+      nominal_annual_rate_pct: active.nominal_annual_rate_pct,
+      monthly_irr_pct: active.monthly_irr_pct,
+      real_apr_pct: active.real_apr_pct,
+      real_ear_pct: active.real_ear_pct,
+      inflation_multiplier: active.inflation_multiplier,
+      exceeds_redline: active.real_apr_pct > redlinePct,
+      npv_check_abs: active.npv_check_abs,
+      schedule: active.schedule,
+      comparison: {
+        flat_rate: flatRes,
+        equal_installment: eqRes,
+        interest_only: ioRes
+      },
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = document.getElementById("irrSvg");
+    var W = 560, H = 235;
+    var rows = [
+      { label: "宣传名义年化", val: res.nominal_annual_rate_pct, color: "#1D4ED8" },
+      { label: "真实 IRR APR", val: res.real_apr_pct, color: res.exceeds_redline ? "#BE123C" : "#0F766E" },
+      { label: "有效复利 EAR", val: res.real_ear_pct, color: "#B45309" },
+      { label: "司法保护红线", val: res.params.redline_apr_pct, color: "#64748B" }
+    ];
+    var maxV = Math.max(18, res.real_ear_pct * 1.15, res.params.redline_apr_pct * 1.15);
+    var left = 104, right = 88, barW = W - left - right;
+
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">名义利率 vs 真实 IRR 年化利率照妖镜对比（%）</text>';
+
+    var redX = left + (res.params.redline_apr_pct / maxV) * barW;
+    out += '<line x1="' + redX.toFixed(1) + '" y1="36" x2="' + redX.toFixed(1) + '" y2="210" stroke="#BE123C" stroke-width="1.5" stroke-dasharray="4 3"/>';
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 44 + i * 42;
+      var bw = Math.max(4, (r.val / maxV) * barW);
+      out += '<text x="' + (left - 10) + '" y="' + (y + 17) + '" text-anchor="end" font-size="12" font-weight="700" fill="#334155">' + r.label + '</text>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + barW + '" height="24" rx="5" fill="#EDEBE3"/>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="24" rx="5" fill="' + r.color + '"/>';
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 17) + '" font-size="12" font-weight="800" fill="' + r.color + '">' + r.val.toFixed(2) + '%</text>';
+    }
+    svg.innerHTML = out;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    var badge = document.getElementById("redlineBadge");
+    var hBox = document.getElementById("heroBox");
+    if (res.exceeds_redline) {
+      badge.textContent = "警戒：真实 APR " + res.real_apr_pct.toFixed(2) + "% 已超过 " + res.params.redline_apr_pct + "% 司法红线参考";
+      badge.className = "badge danger";
+      hBox.className = "hero-box redline";
+    } else {
+      badge.textContent = "真实 APR " + res.real_apr_pct.toFixed(2) + "%（位于 " + res.params.redline_apr_pct + "% 红线参考内）";
+      badge.className = "badge";
+      hBox.className = "hero-box";
+    }
+
+    document.getElementById("heroTitle").textContent = "真实年化 APR：" + res.real_apr_pct.toFixed(3) + "%";
+    document.getElementById("heroSub").textContent = "复利有效年化 EAR " + res.real_ear_pct.toFixed(3) + "% · 相对宣传名义年化 " + res.nominal_annual_rate_pct.toFixed(2) + "% 放大 " + res.inflation_multiplier.toFixed(2) + " 倍";
+    document.getElementById("heroMult").textContent = res.inflation_multiplier.toFixed(2) + "x";
+
+    document.getElementById("kpiApr").textContent = res.real_apr_pct.toFixed(3) + "%";
+    document.getElementById("kpiEarSub").textContent = "复利有效 EAR " + res.real_ear_pct.toFixed(3) + "% · 月 IRR " + res.monthly_irr_pct.toFixed(3) + "%";
+    document.getElementById("kpiNom").textContent = res.nominal_annual_rate_pct.toFixed(3) + "%";
+    document.getElementById("kpiDiffSub").textContent = "真实比宣传高 +" + round3(res.real_apr_pct - res.nominal_annual_rate_pct).toFixed(3) + "%";
+    document.getElementById("kpiPmt").textContent = fmtCny(res.first_payment_cny);
+    document.getElementById("kpiNetRec").textContent = "实际到手 " + fmtCny(res.net_received_cny) + "（前置扣费 " + fmtCny(res.params.upfront_fee_cny) + "）";
+    document.getElementById("kpiCost").textContent = fmtCny(res.total_cost_cny);
+    document.getElementById("kpiTotalRepay").textContent = "累计还款总额 " + fmtCny(res.total_repayment_cny);
+    document.getElementById("npvBadge").textContent = "IRR 现金流 NPV 残差 " + res.npv_check_abs.toExponential(1);
+
+    renderSvg(res);
+
+    var modes = [
+      { key: "flat_rate", title: "等本等息 / 名义月费率分期" },
+      { key: "equal_installment", title: "标准银行等额本息" },
+      { key: "interest_only", title: "先息后本（末期还本）" }
+    ];
+    var html = "";
+    for (var i = 0; i < modes.length; i++) {
+      var m = res.comparison[modes[i].key];
+      var isAct = res.params.repay_mode === modes[i].key;
+      html += '<tr' + (isAct ? ' class="hl-row"' : '') + '>';
+      html += "<td>" + modes[i].title + (isAct ? " ★当前" : "") + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(m.net_received_cny) + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(m.first_payment_cny) + "</td>";
+      html += '<td style="text-align:right;color:#BE123C;">' + fmtCny(m.total_cost_cny) + "</td>";
+      html += '<td style="text-align:right;">' + m.nominal_annual_rate_pct.toFixed(2) + "%</td>";
+      html += '<td style="text-align:right;font-weight:800;color:' + (m.real_apr_pct > res.params.redline_apr_pct ? "#BE123C" : "#0F766E") + ';">' + m.real_apr_pct.toFixed(3) + "%</td>";
+      html += '<td style="text-align:right;font-weight:800;color:#B45309;">' + m.real_ear_pct.toFixed(3) + "%</td>";
+      html += "</tr>";
+    }
+    document.getElementById("modeCompareBody").innerHTML = html;
+  }
+
+  function readForm() {
+    return {
+      repay_mode: document.getElementById("repayMode").value,
+      principal_cny: Number(document.getElementById("principal").value),
+      months: Number(document.getElementById("months").value),
+      nominal_monthly_fee_pct: Number(document.getElementById("nominalMonthlyPct").value),
+      upfront_fee_cny: Number(document.getElementById("upfrontFee").value),
+      redline_apr_pct: Number(document.getElementById("redlinePct").value)
+    };
+  }
+
+  function loadPreset(id) {
+    var pr = PRESETS[id];
+    if (!pr) return null;
+    currentPresetId = id;
+    document.getElementById("repayMode").value = pr.repay_mode;
+    document.getElementById("principal").value = pr.principal_cny;
+    document.getElementById("months").value = pr.months;
+    document.getElementById("nominalMonthlyPct").value = pr.nominal_monthly_fee_pct;
+    document.getElementById("upfrontFee").value = pr.upfront_fee_cny;
+    document.getElementById("redlinePct").value = pr.redline_apr_pct;
+
+    var btns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    var res = calculate(pr);
+    renderUI(res);
+    return res;
+  }
+
+  function buildCsv(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var lines = ["期数,本期还款额(元),归还本金(元),利息与费(元)"];
+    lines.push(["0(实际放款到手)", (-r.net_received_cny).toFixed(2), (-r.net_received_cny).toFixed(2), r.params.upfront_fee_cny.toFixed(2)].join(","));
+    for (var i = 0; i < r.schedule.length; i++) {
+      var s = r.schedule[i];
+      lines.push([String(s.month), s.payment.toFixed(2), s.principal.toFixed(2), s.interest.toFixed(2)].join(","));
+    }
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var cv = document.createElement("canvas");
+    cv.width = 900;
+    cv.height = 1200;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#F6F4EE";
+    ctx.fillRect(0, 0, 900, 1200);
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 174, 900, 8);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 31px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 分期 / 车贷真实 IRR 年化利率照妖镜", 44, 78);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 22 合 1 对称隐私工具箱 · 0 字节上传", 44, 126);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(44, 212, 812, 185);
+    ctx.strokeRect(44, 212, 812, 185);
+
+    ctx.fillStyle = r.exceeds_redline ? "#BE123C" : "#0F766E";
+    ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("借款 " + fmtCny(r.params.principal_cny) + " · " + r.params.months + " 期 · 宣传名义年化 " + r.nominal_annual_rate_pct.toFixed(2) + "%", 70, 260);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 42px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("真实 APR " + r.real_apr_pct.toFixed(2) + "%（" + r.inflation_multiplier.toFixed(2) + " 倍）", 70, 326);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("复利有效年化 EAR " + r.real_ear_pct.toFixed(2) + "%  |  累计息费 " + fmtCny(r.total_cost_cny), 70, 370);
+
+    var cards = [
+      { k: "真实年化 APR", v: r.real_apr_pct.toFixed(3) + "%", s: "月 IRR " + r.monthly_irr_pct.toFixed(3) + "%", c: "#BE123C" },
+      { k: "复利有效年化 EAR", v: r.real_ear_pct.toFixed(3) + "%", s: "宣传名义 " + r.nominal_annual_rate_pct.toFixed(2) + "%", c: "#B45309" },
+      { k: "实际到手本金", v: fmtCny(r.net_received_cny), s: "前置扣费 " + fmtCny(r.params.upfront_fee_cny), c: "#1D4ED8" },
+      { k: "总息费成本", v: fmtCny(r.total_cost_cny), s: "首期月供 " + fmtCny(r.first_payment_cny), c: "#0F766E" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 44 + col * 418, y = 426 + row * 176;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, 394, 154);
+      ctx.strokeRect(x, y, 394, 154);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].k, x + 24, y + 42);
+      ctx.fillStyle = cards[i].c;
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].v, x + 24, y + 96);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].s, x + 24, y + 132);
+    }
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 804, 812, 168);
+    ctx.strokeRect(44, 804, 812, 168);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("利率测算声明：", 68, 844);
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行现金流内部收益率（IRR）数学还原测算，不上传任何借贷与财务数据，", 68, 882);
+    ctx.fillText("不构成信贷产品推荐或金融司法裁决依据；具体贷款合同利率、违约金及民间借贷利率司法保护上", 68, 914);
+    ctx.fillText("限（LPR 4倍动态参考）请以中国人民银行与最高人民法院最新公告为准。", 68, 946);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(44, 1006, 812, 134);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/loan_irr_truth_cn.html", 68, 1060);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "bold 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("爱发电官方店：afdian.com/a/caliperdev（国内直连 DIRECT）", 68, 1106);
+
+    return cv.toDataURL("image/png");
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    renderUI(calculate(readForm()));
+    document.getElementById("actionStatus").textContent = "已精确求解真实 IRR";
+  });
+
+  var inputs = document.querySelectorAll("input, select");
+  for (var idx = 0; idx < inputs.length; idx++) {
+    inputs[idx].addEventListener("change", function () {
+      renderUI(calculate(readForm()));
+    });
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].addEventListener("click", function () {
+      loadPreset(this.getAttribute("data-preset"));
+      document.getElementById("actionStatus").textContent = "已载入典型借贷预设";
+    });
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "loan_irr_truth_2026_cn.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var url = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "loan_irr_truth_card_900x1200.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 PNG 报告卡";
+  });
+
+  window.__loanIrrEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    solveMonthlyIrr: solveMonthlyIrr,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return lastResult; }
+  };
+
+  loadPreset("card_installment_5w");
+})();
+</script>
+</body>
+</html>

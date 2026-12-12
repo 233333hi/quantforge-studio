@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-Dependency Python CLIs in Air-Gapped CI: Eliminating PyPI Supply-Chain &amp; CVE Churn</title>
+  <meta name="description" content="Why pure-stdlib Python CLI tools eliminate transitive PyPI supply-chain attacks, typosquatting, broken wheel builds, and endless Dependabot CVE churn in air-gapped CI runners, plus a CVE patch-hours savings calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-zero-dependency-python-cli-ci-supply-chain-security-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Zero-Dependency Python CLIs in Air-Gapped CI: Eliminating PyPI Supply-Chain & CVE Churn",
+  "description": "Why pure-stdlib Python CLI tools eliminate transitive PyPI supply-chain attacks, typosquatting, broken wheel builds, and endless Dependabot CVE churn in air-gapped CI runners, plus a CVE patch-hours savings calculator.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // ZERO-DEP CLI SECURITY</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Zero-Dependency Python CLI Security / devtools-zero-dependency-python-cli-ci-supply-chain-security-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // ZERO-DEPENDENCY PYTHON CLI &amp; CI SUPPLY-CHAIN SECURITY</span>
+      <h1>Zero-Dependency Python CLIs in Air-Gapped CI: Eliminating PyPI Supply-Chain &amp; CVE Churn</h1>
+      <p>Installing a single third-party CLI tool from PyPI routinely pulls 30 to 90 transitive packages onto build agents that hold cloud deploy tokens, signing keys, and source code. Every extra wheel enlarges your typosquatting blast radius, breaks offline air-gapped runners, and generates weekly CVE upgrade noise across every repository. Shipping developer security, prompt-diff, RAG-audit, and log-compression CLIs on pure Python standard library modules cuts the third-party attack surface to zero while cutting cold CI startup to milliseconds.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Transitive Packages</div><div class="val">0 Wheels</div><div class="sub">Pure Python stdlib only</div></div>
+        <div class="kpi"><div class="label">Air-Gapped CI Ready</div><div class="val">100% Offline</div><div class="sub">Zero PyPI mirror required</div></div>
+        <div class="kpi"><div class="label">Cold Import Speed</div><div class="val">&lt; 50 ms</div><div class="sub">Zero pip download wait</div></div>
+        <div class="kpi"><div class="label">Third-Party CVEs</div><div class="val">0 Alerts</div><div class="sub">AST stdlib-only CI gate</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Pure-Stdlib CLI Architecture vs. Heavy Dependency Trees in Production CI</h2>
+      <table>
+        <thead><tr><th>Engineering Dimension</th><th>Pure-Stdlib Python CLI</th><th>Typical 45-Package PyPI CLI</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Transitive Attack Surface</strong></td><td>0 external packages (audited stdlib only)</td><td>35 - 120+ indirect wheels with install hooks</td></tr>
+          <tr><td><strong>Air-Gapped &amp; Restricted CI</strong></td><td>Runs immediately via <code>python -m ...</code></td><td>Requires internal PyPI mirror and wheel cache</td></tr>
+          <tr><td><strong>Annual CVE &amp; Dependabot Triage</strong></td><td>Python runtime patches only</td><td>10 - 30+ recurring dependency bumps per repo</td></tr>
+          <tr><td><strong>Cold Runner Startup</strong></td><td>&lt; 50 ms import, 0 pip install wait</td><td>8 - 45 sec download and build per CI job</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Enforce zero third-party imports in CI with a single-line Python AST stdlib gate:
+python -c "import ast, pathlib, sys; bad = [n.names[0].name.split('.')[0] for f in pathlib.Path('src').rglob('*.py') for n in ast.walk(ast.parse(f.read_text())) if isinstance(n, ast.Import) and n.names[0].name.split('.')[0] not in sys.stdlib_module_names]; assert not bad, bad"</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Dependency Surface &amp; CVE Patch-Hours Savings Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="scPkgs">Transitive PyPI Packages Replaced</label><input id="scPkgs" type="number" value="45" min="1" max="500" step="5"></div>
+          <div><label for="scCveRate">Annual Security Alerts per 10 Packages</label><input id="scCveRate" type="number" value="2.5" min="0.2" max="20" step="0.5"></div>
+          <div><label for="scHoursPerCve">Mean Eng Hours per Triage + Upgrade PR</label><input id="scHoursPerCve" type="number" value="1.5" min="0.25" max="16" step="0.25"></div>
+          <div><label for="scRepos">CI Pipelines / Repositories Using This CLI</label><input id="scRepos" type="number" value="8" min="1" max="200" step="1"></div>
+        </div>
+        <div class="calc-out" id="scOut">Computing eliminated package surface and annual CVE triage hours saved...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect Our Pure-Stdlib MIT DevTools Suite &amp; Offline-Activated Pro Builds</strong>
+        <p>Every CaliperDev security, FinOps, prompt-diff, MCP-fuzz, RAG-audit, and log-compression CLI runs zero-dependency on pure Python stdlib (agentshield-oss, tokenforge-oss, evalbench-oss, promptdiff-oss, mcpbench-oss, ragaudit-oss).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a class="btn alt" href="https://github.com/233333hi/agentshield-oss" target="_blank" rel="noopener noreferrer">MIT agentshield-oss</a>
+        <a class="btn alt" href="https://github.com/233333hi/tokenforge-oss" target="_blank" rel="noopener noreferrer">MIT tokenforge-oss</a>
+        <a class="btn alt" href="https://github.com/233333hi/ragaudit-oss" target="_blank" rel="noopener noreferrer">MIT ragaudit-oss</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var pkgs = Math.max(1, Math.round(parseFloat(document.getElementById('scPkgs').value) || 45));
+    var cveRate = Math.max(0.1, parseFloat(document.getElementById('scCveRate').value) || 2.5);
+    var hrsPerCve = Math.max(0.1, parseFloat(document.getElementById('scHoursPerCve').value) || 1.5);
+    var repos = Math.max(1, Math.round(parseFloat(document.getElementById('scRepos').value) || 8));
+    var annualAlerts = (pkgs / 10.0) * cveRate;
+    var hoursSavedYr = annualAlerts * hrsPerCve * repos;
+    var engCostSaved = hoursSavedYr * 95.0;
+    var ciColdSavedMin = (pkgs * 0.45 * repos * 30.0) / 60.0;
+    var posture = pkgs >= 30 ? 'HIGH_SUPPLY_CHAIN_EXPOSURE -> ZERO_DEP_WIN' : 'MODERATE_EXPOSURE -> SIMPLIFY_CI';
+    document.getElementById('scOut').textContent =
+      'Eliminated Transitive Surface: ' + pkgs + ' pkgs -> 0 | Est. CVE Triage Saved: ' +
+      hoursSavedYr.toFixed(1) + ' hrs/yr ($' + Math.round(engCostSaved).toLocaleString() +
+      '/yr @ $95/h) | CI Install Saved: ' + ciColdSavedMin.toFixed(1) + ' min/mo | Posture: ' + posture;
+  }
+  ['scPkgs', 'scCveRate', 'scHoursPerCve', 'scRepos'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

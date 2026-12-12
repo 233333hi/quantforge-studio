@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Tail Spillover, Lo-MacKinlay VR &amp; Amihud Slippage Audit (2026)</title>
+  <meta name="description" content="Live empirical microstructure study across 2,200 4h bars: 6.85x crypto tail co-crash vs TLT (-0.253 stress corr), 121.1x BTC-to-AVAX Amihud liquidity gap, +9.70% Garman-Klass wick premium, and honest 8/8 random-walk VR(q) retention.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-regime-microstructure-variance-ratio-tail-spillover-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Crypto Tail Spillover, Lo-MacKinlay VR & Amihud Slippage Audit (2026)",
+  "description": "Live empirical microstructure study across 2,200 4h bars: 6.85x crypto tail co-crash vs TLT (-0.253 stress corr), 121.1x BTC-to-AVAX Amihud liquidity gap, +9.70% Garman-Klass wick premium, and honest 8/8 random-walk VR(q) retention.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Microstructure &amp; Tail Spillover / quant-regime-microstructure-variance-ratio-tail-spillover-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE EMPIRICAL MICROSTRUCTURE · 2,200 4H BARS · ZERO-LOOKAHEAD RESEARCH</span>
+      <h1>Why Flat Slippage and Normal Correlations Fail: Tail Spillover, Lo-MacKinlay VR &amp; Amihud Liquidity</h1>
+      <p>Most retail backtests fail in production for three measurable statistical reasons: they treat normal-day correlation as constant during bottom-decile selloffs, they assume uniform execution slippage across major and mid-cap pairs, and they ignore intraday wick volatility hidden by close-to-close returns. Below are live figures from our read-only econometric pipeline across 8 crypto majors and 7 cross-asset daily benchmarks.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">4h Crypto Co-Crash Lift</div><div class="val">6.85x</div></div>
+        <div class="kpi"><div class="lbl">TLT Stress Corr vs BTC</div><div class="val">-0.253</div></div>
+        <div class="kpi"><div class="lbl">BTC-to-AVAX Amihud Gap</div><div class="val">121.1x</div></div>
+        <div class="kpi"><div class="lbl">GK/CC Wick Premium</div><div class="val">+9.70%</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Statistical Research Disclaimer:</strong> All numbers below come from historical econometric feeds (<code>tail_spillover_report.json</code>, <code>regime_microstructure_report.json</code>, <code>signal_velocity_report.json</code>). Strictly read-only research; <strong>not financial advice</strong> and zero live trading execution.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Tail Spillover: 6.85x Crypto Co-Crash vs. TLT (-0.253) Hedge</h2>
+      <p>Under Gaussian independence, the probability that asset Y lands in its bottom 10% return decile given that BTC lands in its bottom 10% decile is <code>10.0%</code> (<code>1.0x</code> lift). Real markets cluster far harder on the downside:</p>
+      <ul>
+        <li><strong>Crypto 4h Universe (8 assets, 2,199 bars):</strong> Mean pairwise correlation shifts from <code>0.6143</code> in middle-80% normal bars to <code>0.6935</code> during bottom-decile BTC selloffs, while two-sided extreme-move correlation rises by <code>+0.2082</code> over calm bars (correcting single-tail range-truncation bias). Mean conditional co-exceedance probability hits <strong>68.51% (6.85x Gaussian independence)</strong>.</li>
+        <li><strong>Cross-Asset Daily (7 assets, 126 bars):</strong> Risk basket co-crash averages <strong>5.58x</strong>, led by <strong>SOL</strong> at <code>6.92x</code>. Long-duration Treasuries (<strong>TLT</strong>) show the lowest tail co-crash at <code>0.77x</code> and flip from <code>+0.013</code> normal correlation with BTC to <strong><code>-0.253</code></strong> during BTC stress days.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>2. Honest 8/8 Lo-MacKinlay VR(q) Random-Walk Finding &amp; 121.1x Amihud Liquidity Chasm</h2>
+      <p>Every asset below is tested with heteroskedasticity-robust Lo-MacKinlay (1988) variance ratios <code>VR(q)</code> across <code>q in (2, 4, 8, 16)</code> (<code>VR(1) == 1.0</code> exact). At the 5% significance threshold (<code>|Z*(q)| &gt;= 1.96</code>), <strong>8/8 assets retain the random-walk null (<code>RANDOM_WALK_NOISE</code>)</strong>; the strongest sub-threshold deviation is <strong>DOGE</strong> at <code>q=2</code> (<code>VR=1.0482</code>, <code>Z*=+1.51</code>). Meanwhile, Garman-Klass OHLC volatility exceeds close-to-close volatility by a mean of <strong>+9.70%</strong> (ratio <code>1.0970</code>), and Amihud illiquidity spans a <strong>121.1x</strong> chasm between <strong>BTC</strong> (<code>0.283 bps/$1M</code>) and <strong>AVAX</strong> (<code>34.313 bps/$1M</code>).</p>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">VR(2) (Z*)</th><th class="num">VR(16) (Z*)</th><th class="num">Close Vol</th><th class="num">GK Vol (Ratio)</th><th class="num">Amihud (bps/$1M)</th><th>Regime (5% Null)</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class="num">1.0017 (+0.04)</td><td class="num">1.1915 (+1.26)</td><td class="num">45.5%</td><td class="num">49.7% (1.091x)</td><td class="num">0.283</td><td><code>RANDOM_WALK_NOISE</code></td></tr><tr><td><strong>ETH</strong></td><td class="num">0.9986 (-0.05)</td><td class="num">1.0236 (+0.20)</td><td class="num">58.7%</td><td class="num">64.5% (1.098x)</td><td class="num">0.703</td><td><code>RANDOM_WALK_NOISE</code></td></tr><tr><td><strong>SOL</strong></td><td class="num">1.0185 (+0.61)</td><td class="num">0.9939 (-0.05)</td><td class="num">63.4%</td><td class="num">70.7% (1.114x)</td><td class="num">2.415</td><td><code>RANDOM_WALK_NOISE</code></td></tr><tr><td><strong>XRP</strong></td><td class="num">1.0174 (+0.46)</td><td class="num">1.1017 (+0.71)</td><td class="num">62.3%</td><td class="num">69.2% (1.111x)</td><td class="num">3.824</td><td><code>RANDOM_WALK_NOISE</code></td></tr><tr><td><strong>BNB</strong></td><td class="num">1.0046 (+0.13)</td><td class="num">1.1463 (+0.99)</td><td class="num">45.8%</td><td class="num">48.7% (1.062x)</td><td class="num">4.467</td><td><code>RANDOM_WALK_NOISE</code></td></tr><tr><td><strong>DOGE</strong></td><td class="num">1.0482 (+1.51)</td><td class="num">0.9691 (-0.25)</td><td class="num">65.7%</td><td class="num">73.8% (1.123x)</td><td class="num">10.414</td><td><code>RANDOM_WALK_NOISE</code></td></tr><tr><td><strong>LINK</strong></td><td class="num">0.9732 (-1.00)</td><td class="num">0.8699 (-1.21)</td><td class="num">65.5%</td><td class="num">73.1% (1.115x)</td><td class="num">27.307</td><td><code>RANDOM_WALK_NOISE</code></td></tr><tr><td><strong>AVAX</strong></td><td class="num">0.9668 (-1.08)</td><td class="num">0.9052 (-0.81)</td><td class="num">73.0%</td><td class="num">77.5% (1.062x)</td><td class="num">34.313</td><td><code>RANDOM_WALK_NOISE</code></td></tr></tbody>
+      </table>
+      <p><strong>Practical takeaway:</strong> Reporting an honest <code>8/8</code> random-walk retention prevents overfitting naive 4h breakout rules. Carry, basis, volatility-targeted sizing, and strict execution-cost modeling survive scrutiny far better than raw directional trend chasing on noisy 4h bars.</p>
+    </section>
+
+    <section class="panel">
+      <h2>3. Longitudinal Signal Velocity (145 Signals Across 44 Cycles)</h2>
+      <p>Snapshot scanners confuse transient spikes with durable edges. Our longitudinal SQLite velocity tracker (<code>signal_velocity_report.json</code>) measures persistence ratios, 1-cycle deltas, and OLS slopes across <strong>145 unique signals</strong> over <strong>44 cycles</strong> and <strong>7 domains</strong> (mean persistence <code>50.2%</code>):</p>
+      <ul>
+        <li><strong>Surging New Entries (11):</strong> led by <code>SOL@OKX $100k Slip</code>.</li>
+        <li><strong>Persistent Conviction (22):</strong> led by <code>USD Stablecoin Total Mcap</code>.</li>
+        <li><strong>Decaying / Crowded Exits (81):</strong> led by <code>AVAX/DOGE Spread Z-Score</code>.</li>
+        <li><strong>Stable Holds (31):</strong> steady baseline readings without abnormal crowding decay.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>4. Interactive Amihud Slippage &amp; Tail Co-Exceedance Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="msAsset">Asset (Live 4h Amihud &amp; GK Ratio)</label><select id="msAsset"><option value="BTC">BTC (0.283 bps/$1M Amihud)</option><option value="ETH">ETH (0.703 bps/$1M Amihud)</option><option value="SOL">SOL (2.415 bps/$1M Amihud)</option><option value="XRP">XRP (3.824 bps/$1M Amihud)</option><option value="BNB">BNB (4.467 bps/$1M Amihud)</option><option value="DOGE">DOGE (10.414 bps/$1M Amihud)</option><option value="LINK">LINK (27.307 bps/$1M Amihud)</option><option value="AVAX" selected>AVAX (34.313 bps/$1M Amihud)</option></select></div>
+          <div><label for="msOrderM">Single-Leg Order Size ($ Millions)</label><input id="msOrderM" type="number" value="0.5" min="0.01" max="50" step="0.05"></div>
+          <div><label for="msCoex">Assumed Stress Co-Crash Lift (x Gaussian)</label><input id="msCoex" type="number" value="6.85" min="0.5" max="10" step="0.1"></div>
+        </div>
+        <div class="calc-out" id="msOut">Computing microstructure slippage...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Reproduce Every Metric Locally (Zero Cloud Uploads, 14-Day Refund)</strong>
+        <p>Run strict prefix-invariance backtests in AlphaPulse Pro ($29+), query live read-only econometrics via QuantMCP Pro ($39+), or inspect all 6 offline developer tools in one browser sandbox.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">6-in-1 All-Access Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var ASSETS = [{"asset": "BTC", "amihud": 0.2833, "gkRatio": 1.0909, "ccVol": 45.535, "gkVol": 49.675, "regime": "RANDOM_WALK_NOISE"}, {"asset": "ETH", "amihud": 0.7031, "gkRatio": 1.0977, "ccVol": 58.716, "gkVol": 64.453, "regime": "RANDOM_WALK_NOISE"}, {"asset": "SOL", "amihud": 2.4151, "gkRatio": 1.1138, "ccVol": 63.434, "gkVol": 70.652, "regime": "RANDOM_WALK_NOISE"}, {"asset": "XRP", "amihud": 3.8243, "gkRatio": 1.1115, "ccVol": 62.289, "gkVol": 69.237, "regime": "RANDOM_WALK_NOISE"}, {"asset": "BNB", "amihud": 4.4672, "gkRatio": 1.0619, "ccVol": 45.844, "gkVol": 48.681, "regime": "RANDOM_WALK_NOISE"}, {"asset": "DOGE", "amihud": 10.4136, "gkRatio": 1.1235, "ccVol": 65.687, "gkVol": 73.797, "regime": "RANDOM_WALK_NOISE"}, {"asset": "LINK", "amihud": 27.3073, "gkRatio": 1.1151, "ccVol": 65.546, "gkVol": 73.091, "regime": "RANDOM_WALK_NOISE"}, {"asset": "AVAX", "amihud": 34.313, "gkRatio": 1.062, "ccVol": 72.964, "gkVol": 77.486, "regime": "RANDOM_WALK_NOISE"}];
+  var BY_SYM = {};
+  ASSETS.forEach(function(a) { BY_SYM[a.asset] = a; });
+  function upd() {
+    var sym = document.getElementById('msAsset').value;
+    var a = BY_SYM[sym] || ASSETS[0];
+    var orderM = Math.max(0.01, parseFloat(document.getElementById('msOrderM').value) || 0.5);
+    var lift = Math.max(0.5, Math.min(10.0, parseFloat(document.getElementById('msCoex').value) || 6.85));
+    var oneWayBps = a.amihud * orderM;
+    var rtBps = oneWayBps * 2.0;
+    var rtUsd = orderM * 1000000.0 * (rtBps / 10000.0);
+    var wickPct = (a.gkRatio - 1.0) * 100.0;
+    var coCrashPct = Math.min(100.0, lift * 10.0);
+    document.getElementById('msOut').textContent =
+      a.asset + ' (' + a.regime + '): Est. 1-way Amihud impact ' + oneWayBps.toFixed(2) +
+      ' bps | Round-trip ' + rtBps.toFixed(2) + ' bps (~$' + Math.round(rtUsd).toLocaleString() +
+      ' on $' + orderM.toFixed(2) + 'M) | GK wick premium +' + wickPct.toFixed(2) +
+      '% | Tail co-crash prob ~' + coCrashPct.toFixed(1) + '% (' + lift.toFixed(2) + 'x Gaussian; TLT stress corr -0.253)';
+  }
+  ['msAsset', 'msOrderM', 'msCoex'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

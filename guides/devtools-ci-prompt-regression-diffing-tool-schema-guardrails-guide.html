@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline CI Prompt Regression Diffing: Token Bloat, Tool Schemas &amp; Guardrail Removal</title>
+  <meta name="description" content="Stop silent prompt regressions in pull requests with zero API calls: diff system prompt v1 vs v2 for token bloat, breaking JSON/MCP tool-schema edits, and accidentally deleted safety guardrails.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-ci-prompt-regression-diffing-tool-schema-guardrails-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Offline CI Prompt Regression Diffing: Token Bloat, Tool Schemas & Guardrail Removal",
+  "description": "Stop silent prompt regressions in pull requests with zero API calls: diff system prompt v1 vs v2 for token bloat, breaking JSON/MCP tool-schema edits, and accidentally deleted safety guardrails.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // OFFLINE CI PROMPT DIFFING</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Activate &amp; SHA-256</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="./index.html">All Guides</a><a href="https://caliperdev.site/refund.html">14-Day Refund</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / CI Prompt Regression Diffing / devtools-ci-prompt-regression-diffing-tool-schema-guardrails-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV CI PROMPT DIFFING · ZERO API COST · PURE PYTHON 3.10+ STDLIB</span>
+      <h1>Offline CI Prompt Regression Diffing: Catch Token Bloat, Schema Breaks &amp; Dropped Guardrails</h1>
+      <p>Editing a 2,000-token system prompt or MCP tool schema looks harmless in plain Git line diffs, yet one rushed cleanup commit can quietly delete a PII-redaction rule, rename a required JSON tool field, or bloat every production call by 600 extra tokens. Running deterministic offline prompt diffing inside pull-request CI catches breaking schema edits, deleted safety clauses, and monthly API cost jumps in milliseconds with zero remote model calls.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">CI Judge Spend</div><div class="val">$0.00 / PR</div><div class="sub">100% deterministic local diff</div></div>
+        <div class="kpi"><div class="label">Guardrail Check</div><div class="val">Exit Code 1</div><div class="sub">Flags dropped refusal/PII rules</div></div>
+        <div class="kpi"><div class="label">Schema Audit</div><div class="val">JSON / MCP</div><div class="sub">Catches renamed required fields</div></div>
+        <div class="kpi"><div class="label">Runtime Deps</div><div class="val">0 Packages</div><div class="sub">Pure Python 3.10+ stdlib</div></div>
+      </div>
+      <div class="notice"><strong>Standalone Local Developer Software:</strong> Browse all offline CaliperDev engineering utilities on <a href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">caliperdev.site/devtools.html</a>, inspect license keys and ZIP SHA-256 digests on <a href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">caliperdev.site/activate.html</a>, and review immutable release manifests on <a href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">caliperdev.site/changelog.html</a>.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Four Silent Pull-Request Prompt Regressions Caught Offline</h2>
+      <table>
+        <thead><tr><th>Regression Class</th><th>What Breaks in Production</th><th>Deterministic CI Gate Action</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Deleted Safety Guardrails</strong></td><td>Refusal, PII-redaction, or input-sanitization instructions accidentally removed during refactor.</td><td>Emits <code>HIGH</code> risk alert and fails CI with exit code <code>1</code>.</td></tr>
+          <tr><td><strong>2. Breaking Tool-Schema Edits</strong></td><td>Required parameter renamed, enum narrowed, or undeclared tool argument introduced in JSON/YAML.</td><td>Structured schema diff pinpoints exact broken property key.</td></tr>
+          <tr><td><strong>3. Dropped Output Constraints</strong></td><td>Strict JSON-only or citation-required formatting directives silently trimmed from instructions.</td><td>Section-level structural diff flags removed mandatory blocks.</td></tr>
+          <tr><td><strong>4. Silent Token Bloat</strong></td><td>Copy-pasted examples add 500+ tokens to every high-volume agent call across 30 days.</td><td>Projects exact monthly USD spend jump per provider rate curve.</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Gate pull requests automatically on breaking prompt/schema diffs (PromptDiff Pro):
+python -m promptdiff.cli diff --old prompts/v1.md --new prompts/v2.md --pr-md pr_comment.md --html diff_report.html</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Prompt Token Bloat &amp; Monthly API Cost-Delta Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="pdOldTok">Baseline Prompt Tokens (v1)</label><input id="pdOldTok" type="number" value="1200" min="50" max="200000" step="50"></div>
+          <div><label for="pdNewTok">Candidate Prompt Tokens (v2)</label><input id="pdNewTok" type="number" value="2200" min="50" max="200000" step="50"></div>
+          <div><label for="pdCallsDay">Daily Production Calls</label><input id="pdCallsDay" type="number" value="10000" min="10" max="10000000" step="500"></div>
+          <div><label for="pdRate1m">Input Token Rate ($ / 1M Tokens)</label><input id="pdRate1m" type="number" value="3.00" min="0.05" max="100" step="0.25"></div>
+        </div>
+        <div class="calc-out" id="pdOut">Computing prompt token delta and 30-day API spend impact...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Complete Your Offline CI Prompt &amp; Agent Engineering Stack</strong>
+        <p>Pair PromptDiff Pro ($19/$49/$129) with EvalBench Pro ($29) and AgentShield Pro ($19): pure local Python, zero cloud telemetry, 14-day refund policy.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/promptdiff-pro" target="_blank" rel="noopener noreferrer">PromptDiff Pro ($19)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">EvalBench Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19)</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Activate &amp; SHA-256</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var oldT = Math.max(1, parseFloat(document.getElementById('pdOldTok').value) || 1200);
+    var newT = Math.max(1, parseFloat(document.getElementById('pdNewTok').value) || 2200);
+    var calls = Math.max(1, parseFloat(document.getElementById('pdCallsDay').value) || 10000);
+    var rate = Math.max(0.01, parseFloat(document.getElementById('pdRate1m').value) || 3.0);
+    var deltaT = newT - oldT;
+    var moDeltaM = (deltaT * calls * 30.0) / 1000000.0;
+    var moUsd = moDeltaM * rate;
+    var yrUsd = moUsd * 12.0;
+    var sgn = deltaT >= 0 ? '+' : '';
+    var uSgn = moUsd >= 0 ? '+$' : '-$';
+    var ySgn = yrUsd >= 0 ? '+$' : '-$';
+    var verdict = deltaT > 250 ? 'CI_WARN_PROMPT_BLOAT' : (deltaT < 0 ? 'TOKEN_BUDGET_SAVED' : 'WITHIN_TOKEN_BUDGET');
+    document.getElementById('pdOut').textContent =
+      'Token Delta: ' + sgn + Math.round(deltaT) + ' tok/call (' + sgn + moDeltaM.toFixed(1) +
+      'M/mo) | Monthly Cost Delta: ' + uSgn + Math.abs(moUsd).toFixed(2) + '/mo (' +
+      ySgn + Math.round(Math.abs(yrUsd)).toLocaleString() + '/yr) | Gate: ' + verdict;
+  }
+  ['pdOldTok', 'pdNewTok', 'pdCallsDay', 'pdRate1m'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

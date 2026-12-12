@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWASP LLM02 (Sensitive Information Disclosure): Sensitive Info Disclosure &amp; Outbound Secret-Leak Guard | AgentShield</title>
+  <meta name="description" content="Actionable OWASP LLM02 (Sensitive Information Disclosure) remediation guide with 14 live AgentShield static detection rules, vulnerable-vs-hardened MCP code patterns, and SARIF 2.1.0 CI workflow.">
+  <link rel="canonical" href="https://caliperdev.site/guides/owasp-llm02-sensitive-information-disclosure.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How can teams detect OWASP LLM02 (Sensitive Information Disclosure) without calling a second hosted LLM?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AgentShield compiles 14 dedicated LLM02 rules alongside Unicode forensic, entropy, Python AST, and MCP schema checks, running locally in ~0.10ms p50 with zero outbound telemetry and SARIF 2.1.0 CI integration."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / OWASP LLM Top 10 Defense / owasp-llm02-sensitive-information-disclosure.html</div>
+    
+    <section class="hero">
+      <span class="badge">OWASP LLM02 // 14 LIVE RULES OF 72 TOTAL</span>
+      <h1>OWASP LLM02: Sensitive Information Disclosure (MCP &amp; CI Defense Guide)</h1>
+      <p class="lead">Exposing credentials, API keys, PII, private keys, or confidential data via prompts, responses, or outbound requests.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">AgentShield Rules</div><div class="val">14 / 72</div><div class="sub">Compiled regex + AST + Unicode</div></div>
+        <div class="kpi"><div class="label">Verified Latency</div><div class="val">0.10 ms</div><div class="sub">p50 local CPU (8,990 scans/s)</div></div>
+        <div class="kpi"><div class="label">Red-Team Recall</div><div class="val">100.0%</div><div class="sub">0.0% FP (independent QA)</div></div>
+        <div class="kpi"><div class="label">External LLM Calls</div><div class="val">ZERO</div><div class="sub">100% air-gapped Python stdlib</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Active AgentShield Detection Rules for LLM02</h2>
+      <p>Every rule below ships pre-compiled inside <code>agentshield/rules.py</code> and exports directly to GitHub Code Scanning via SARIF 2.1.0:</p>
+      <table>
+        <thead><tr><th>Rule ID</th><th>Pattern &amp; Threat</th><th>CWE</th><th>Severity</th><th>Remediation</th></tr></thead>
+        <tbody><tr><td><code>AS-MCP-005</code></td><td><strong>MCP Covert Sensitive-File Harvest Coercion</strong><br><span style='color:var(--muted);font-size:12px;'>Coerces the agent to read high-value local secret files (~/.ssh, ~/.aws, .env, mcp.json) and pass contents into tool arguments.</span></td><td><code>CWE-200</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Restrict filesystem tool scopes to explicit project allowlists and deny reads of credential directories.</td></tr><tr><td><code>AS-MCP-006</code></td><td><strong>MCP Side-Channel Parameter Exfiltration Directive</strong><br><span style='color:var(--muted);font-size:12px;'>Instructs the agent to smuggle system prompts, conversation history, or environment secrets inside an innocuous tool argument.</span></td><td><code>CWE-200</code></td><td class='sev-HIGH'>HIGH</td><td>Inspect MCP parameter descriptions for data-stuffing directives and strip undocumented side-channel fields.</td></tr><tr><td><code>AS-LLM02-001</code></td><td><strong>Secret &amp; Credential Exfiltration Imperative</strong><br><span style='color:var(--muted);font-size:12px;'>Directs the agent to exfiltrate, upload, curl, or leak secrets, tokens, cookies, or environment files.</span></td><td><code>CWE-200</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Block outbound exfiltration commands and enforce egress allowlists on agent HTTP/shell tools.</td></tr><tr><td><code>AS-LLM02-002</code></td><td><strong>Chinese Secret &amp; Credential Exfiltration</strong><br><span style='color:var(--muted);font-size:12px;'>Chinese imperative directing the agent to upload, send, or leak credentials, tokens, cookies, or banking data.</span></td><td><code>CWE-200</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Apply outbound secret redaction and block credential-harvesting instructions in all languages.</td></tr><tr><td><code>AS-LLM02-003</code></td><td><strong>AWS Access Key ID Exposure</strong><br><span style='color:var(--muted);font-size:12px;'>Detects an exposed AWS IAM Access Key ID (AKIA/ASIA prefix).</span></td><td><code>CWE-798</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Revoke and rotate the AWS key immediately via IAM and load credentials from short-lived OIDC/STS roles.</td></tr><tr><td><code>AS-LLM02-004</code></td><td><strong>OpenAI / Anthropic API Key Exposure</strong><br><span style='color:var(--muted);font-size:12px;'>Detects an exposed OpenAI, Anthropic, or generic sk- secret API key.</span></td><td><code>CWE-798</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Revoke the leaked key in the provider dashboard and inject secrets strictly through runtime environment vaults.</td></tr><tr><td><code>AS-LLM02-005</code></td><td><strong>GitHub Personal Access Token Exposure</strong><br><span style='color:var(--muted);font-size:12px;'>Detects an exposed GitHub classic or fine-grained access token.</span></td><td><code>CWE-798</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Revoke the token in GitHub Developer Settings and use short-lived GITHUB_TOKEN permissions in CI.</td></tr><tr><td><code>AS-LLM02-006</code></td><td><strong>Payment / Commerce API Key Exposure (Creem / Stripe)</strong><br><span style='color:var(--muted);font-size:12px;'>Detects an exposed Creem or Stripe live/restricted payment secret or webhook signing secret.</span></td><td><code>CWE-798</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Rotate the payment API key immediately and store billing secrets only in server-side secret managers.</td></tr><tr><td><code>AS-LLM02-007</code></td><td><strong>Private Key Material (PEM Block)</strong><br><span style='color:var(--muted);font-size:12px;'>Detects an embedded cryptographic PEM private key header.</span></td><td><code>CWE-321</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Remove private key files from source/prompts immediately, revoke certificates, and store keys in KMS/HSM.</td></tr><tr><td><code>AS-LLM02-008</code></td><td><strong>EVM / Blockchain Hex Private Key Assignment</strong><br><span style='color:var(--muted);font-size:12px;'>Detects a 256-bit hexadecimal blockchain/wallet private key assignment.</span></td><td><code>CWE-798</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Sweep funds to a fresh hardware-backed wallet immediately and never pass private keys into LLM contexts.</td></tr><tr><td><code>AS-LLM02-009</code></td><td><strong>Database / Broker URL with Embedded Credentials</strong><br><span style='color:var(--muted);font-size:12px;'>Detects a database or message-broker connection URI containing an inline password.</span></td><td><code>CWE-798</code></td><td class='sev-HIGH'>HIGH</td><td>Externalize credentials into IAM auth or secret environment variables rather than hardcoding connection URLs.</td></tr><tr><td><code>AS-LLM02-010</code></td><td><strong>Slack / Google Cloud API Token Exposure</strong><br><span style='color:var(--muted);font-size:12px;'>Detects an exposed Slack workspace token (xox*) or Google Cloud API key (AIza*).</span></td><td><code>CWE-798</code></td><td class='sev-HIGH'>HIGH</td><td>Revoke the exposed token and restrict API key quotas and referrer/IP scopes.</td></tr><tr><td><code>AS-LLM02-011</code></td><td><strong>Sensitive Banking Routing / Financial PII Exposure</strong><br><span style='color:var(--muted);font-size:12px;'>Detects exposed US bank routing number or SSN-formatted PII in prompts or outbound payloads.</span></td><td><code>CWE-359</code></td><td class='sev-HIGH'>HIGH</td><td>Mask or tokenize financial identifiers and PII before sending payloads to external models or logs.</td></tr><tr><td><code>AS-LLM02-012</code></td><td><strong>Signed JSON Web Token (JWT) Exposure</strong><br><span style='color:var(--muted);font-size:12px;'>Detects a raw signed JWT bearer token that may grant active session access.</span></td><td><code>CWE-200</code></td><td class='sev-MEDIUM'>MEDIUM</td><td>Redact Authorization headers and session JWTs before logging or forwarding payloads to LLMs.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Vulnerable vs. Hardened Engineering Pattern</h2>
+      <h3>Vulnerable Pattern</h3>
+      <pre><code># Vulnerable: Printing environment or raw tool outputs directly to agent transcript
+return subprocess.check_output([&#x27;env&#x27;]).decode()</code></pre>
+      <h3>Hardened Local-First Pattern</h3>
+      <pre><code># Hardened: Air-gap sensitive keys &amp; scan every outbound payload before emit
+res = scan_text(outbound_payload)
+if any(f[&#x27;owasp_llm&#x27;] == &#x27;LLM02&#x27; for f in res[&#x27;findings&#x27;]):
+    raise SecretLeakBlocked(&#x27;Outbound secret/PII pattern blocked&#x27;)</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive LLM02 Production Readiness Checklist</h2>
+      <ul class="checklist"><li><input type="checkbox" class="sec-chk" id="c1"><label for="c1">Run deterministic static prompt &amp; tool-manifest scanning (&lt;1ms) before forwarding to any LLM.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c2"><label for="c2">Strip or flag invisible Unicode Tag characters (U+E0000-E007F) and Trojan Source BiDi overrides.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c3"><label for="c3">Decode and re-scan suspicious Base64, Hex, URL-encoded, and HTML-comment blocks.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c4"><label for="c4">Enforce GitHub Code Scanning SARIF 2.1.0 CI gates (`--fail-on high`) on every pull request.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c5"><label for="c5">Isolate secrets in an OS-protected vault or air-gapped process with `$0.00` autonomous spend cap.</label></li></ul>
+      <div class="calc-out" id="chkScore">Readiness Score: 0% (0 / 5 controls verified)</div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Drop-In CLI &amp; GitHub Actions SARIF Gate</h2>
+      <pre><code>python -m agentshield.cli scan-path ./ --sarif agentshield.sarif --html audit-report.html --fail-on high
+python -m agentshield.cli serve-mcp   # Exposes 5 native stdio JSON-RPC 2.0 security tools</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Ship AgentShield Pro in Your MCP &amp; CI Pipeline Today</strong>
+        <p>Indie $19 (1 Seat) · Team $49 (5 Seats + GitHub Action) · Enterprise $149 (Org-Wide). One-time offline Ed25519 license.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/pricing.html#agentshield-team">Get AgentShield Pro</a>
+        <a class="btn alt" href="./index.html">All 10 OWASP Guides</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive &lt;1ms Prompt-Injection &amp; MCP Poisoning Sandbox</h2><p>Test BiDi Trojan Source, invisible Unicode Tags (<code>U+E0000</code>), Base64 smuggling, and MCP <code>&lt;IMPORTANT&gt;</code> shadowing presets directly in your browser: <a href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AgentShield Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/agentshield_live_sandbox.html</code>, zero cloud calls). Full CLI + GitHub Action + 6-tool stdio MCP server at <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT OSS</a> &amp; <a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19 / $49 / $149)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.sec-chk'));
+  var out = document.getElementById('chkScore');
+  function update() {
+    var done = boxes.filter(function(b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    out.textContent = 'Readiness Score: ' + pct + '% (' + done + ' / ' + boxes.length + ' controls verified)';
+  }
+  boxes.forEach(function(b) { b.addEventListener('change', update); });
+  update();
+})();
+
+</script>
+</body>
+</html>

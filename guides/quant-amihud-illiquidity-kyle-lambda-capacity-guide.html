@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amihud (2002) Illiquidity &amp; Kyle&#x27;s Lambda (1985) Executable Capacity: Live 8-Asset Telemetry</title>
+  <meta name="description" content="Live strictly causal Amihud illiquidity (18.864 bp/$1M 30d vs 10.470 full) and Kyle&#x27;s Lambda (45.49 bp) executable 10bps/25bps bar capacity across 8 assets (2,200 4h bars).">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-amihud-illiquidity-kyle-lambda-capacity-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Amihud (2002) Illiquidity & Kyle's Lambda (1985) Executable Capacity: Live 8-Asset Telemetry",
+  "description": "Live strictly causal Amihud illiquidity (18.864 bp/$1M 30d vs 10.470 full) and Kyle's Lambda (45.49 bp) executable 10bps/25bps bar capacity across 8 assets (2,200 4h bars)."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Amihud Illiquidity &amp; Kyle&#x27;s Lambda Capacity / quant-amihud-illiquidity-kyle-lambda-capacity-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE MARKET-IMPACT TELEMETRY // AMIHUD ILLIQUIDITY · KYLE'S LAMBDA CAPACITY</span>
+      <h1>Amihud (2002) Illiquidity &amp; Kyle's Lambda (1985): Sizing Executable Bar Capacity</h1>
+      <p>Paper backtests die when order size exceeds real order-book depth. Across our live strictly causal sample (<code>2026-12-12T07:18:09Z</code>, <strong>2,200 aligned 4h bars</strong>, combined 24h spot ADV <strong>$2.75B</strong>, <code>causal_canary_max_diff = 0.0</code>), mean <strong>Amihud (2002) illiquidity</strong> widened from <strong>10.470</strong> full-sample to <strong>18.864 bp/$1M</strong> over the trailing 30 days, while mean 30d <strong>Kyle's Lambda (1985)</strong> reached <strong>45.49 bp/sqrt($1M)</strong> (full 26.89 bp). Aggregate 30d executable bar capacity stands at <strong>$2.62M at 10 bps</strong> and <strong>$16.40M at 25 bps</strong>, with <strong>BTC</strong> carrying the deepest 10 bps capacity (<strong>$1,664,013</strong>) versus <strong>AVAX</strong> at the thinnest edge (<strong>$9,400</strong>).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">30d Mean Amihud</div><div class="val">18.864</div><div class="sub">bp/$1M (full 10.470)</div></div>
+        <div class="kpi"><div class="label">30d Mean Kyle Lambda</div><div class="val">45.49 bp</div><div class="sub">Full sample 26.89 bp</div></div>
+        <div class="kpi"><div class="label">30d Cap @ 10 bps</div><div class="val">$2.62M</div><div class="sub">$16.40M @ 25 bps</div></div>
+        <div class="kpi"><div class="label">Deepest vs Thinnest</div><div class="val">BTC / AVAX</div><div class="sub">$1,664,013 vs $9,400</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Research Notice:</strong> All Amihud illiquidity ratios, Kyle's Lambda slopes, and executable bar capacity budgets are strictly read-only statistical telemetry and are <strong>not financial advice</strong>. Zero live trading execution.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Liquidity &amp; Executable Capacity Matrix (10 bps &amp; 25 bps Impact Caps)</h2>
+      <p>Square-root price impact implies <code>capacity_B_usd = 1e6 * (B / lambda_Kyle)^2</code>, meaning raising the slippage ceiling by 2.5x (from 10 bps to 25 bps) expands executable notional by an exact factor of <code>6.25x</code>. Doubling bar volume cuts Amihud illiquidity by exactly <code>0.5x</code> and Kyle's Lambda by <code>1 / sqrt(2)</code>.</p>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">24h ADV</th><th class="num">Full Amihud</th><th class="num">30d Amihud</th><th class="num">30d/Full</th><th class="num">30d Kyle</th><th class="num">30d Cap 10bp</th><th class="num">30d Cap 25bp</th><th>Tier</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>$1,358.6M</td><td class='num'>0.283</td><td class='num'><strong>0.362</strong></td><td class='num'>1.28x</td><td class='num'>7.75 bp</td><td class='num'><strong>$1,664,013</strong></td><td class='num'>$10,400,084</td><td><code>DEEP_INSTITUTIONAL</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>$763.1M</td><td class='num'>0.703</td><td class='num'><strong>0.997</strong></td><td class='num'>1.42x</td><td class='num'>13.49 bp</td><td class='num'><strong>$549,399</strong></td><td class='num'>$3,433,741</td><td><code>MID_LIQUID</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>$251.3M</td><td class='num'>2.416</td><td class='num'><strong>3.138</strong></td><td class='num'>1.30x</td><td class='num'>24.51 bp</td><td class='num'><strong>$166,486</strong></td><td class='num'>$1,040,538</td><td><code>MID_LIQUID</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>$100.0M</td><td class='num'>4.468</td><td class='num'><strong>6.908</strong></td><td class='num'>1.55x</td><td class='num'>33.28 bp</td><td class='num'><strong>$90,292</strong></td><td class='num'>$564,326</td><td><code>THIN_IMPACT_RISK</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>$159.1M</td><td class='num'>3.825</td><td class='num'><strong>5.685</strong></td><td class='num'>1.49x</td><td class='num'>30.42 bp</td><td class='num'><strong>$108,037</strong></td><td class='num'>$675,233</td><td><code>THIN_IMPACT_RISK</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>$72.4M</td><td class='num'>10.418</td><td class='num'><strong>23.364</strong></td><td class='num'>2.24x</td><td class='num'>67.93 bp</td><td class='num'><strong>$21,670</strong></td><td class='num'>$135,438</td><td><code>THIN_IMPACT_RISK</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>$23.8M</td><td class='num'>34.328</td><td class='num'><strong>69.149</strong></td><td class='num'>2.01x</td><td class='num'>103.14 bp</td><td class='num'><strong>$9,400</strong></td><td class='num'>$58,748</td><td><code>THIN_IMPACT_RISK</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>$26.2M</td><td class='num'>27.317</td><td class='num'><strong>41.306</strong></td><td class='num'>1.51x</td><td class='num'>83.41 bp</td><td class='num'><strong>$14,375</strong></td><td class='num'>$89,842</td><td><code>THIN_IMPACT_RISK</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Source feed: <code>quant-radar/feeds/amihud_kyle_report.json</code> (exposed via Tool #33 <code>get_amihud_kyle_impact</code> and Micro-API #32).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Order-Size Impact &amp; TWAP Capacity Budget Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="akOrderUsd">Planned Order Size ($)</label><input id="akOrderUsd" type="number" value="250000" min="1000" max="50000000" step="10000"></div>
+          <div><label for="akKyle">Asset 30d Kyle's Lambda (bps / sqrt($1M))</label><input id="akKyle" type="number" value="13.49" min="0.5" max="500" step="0.5"></div>
+          <div><label for="akBudgetBps">Max Single-Bar Impact Budget (bps)</label><input id="akBudgetBps" type="number" value="10" min="1" max="100" step="1"></div>
+        </div>
+        <div class="calc-out" id="akOut">Computing square-root impact and executable capacity slices...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Liquidity &amp; Execution Capacity Locally via QuantMCP</strong>
+        <p>Start with MIT quantmcp-oss v1.2.0 or unlock all 18 offline quant &amp; risk tools in QuantMCP Pro ($39/$99/$249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">QuantMCP Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var order = Math.max(100, parseFloat(document.getElementById('akOrderUsd').value) || 250000);
+    var kyle = Math.max(0.1, parseFloat(document.getElementById('akKyle').value) || 13.49);
+    var budget = Math.max(0.5, parseFloat(document.getElementById('akBudgetBps').value) || 10.0);
+    var impactBps = kyle * Math.sqrt(order / 1000000.0);
+    var capUsd = 1000000.0 * Math.pow(budget / kyle, 2);
+    var slices = Math.max(1, Math.ceil(order / Math.max(1.0, capUsd)));
+    var gate = order <= capUsd ? 'WITHIN_CAPACITY_BUDGET' : 'SPLIT_TWAP_REQUIRED';
+    document.getElementById('akOut').textContent =
+      'Est. Single-Bar Impact: ' + impactBps.toFixed(2) + ' bps | Max Cap @ ' + budget.toFixed(0) +
+      ' bps: $' + Math.round(capUsd).toLocaleString() + ' | Min 4h Slices: ' + slices + ' | Gate: ' + gate;
+  }
+  ['akOrderUsd', 'akKyle', 'akBudgetBps'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

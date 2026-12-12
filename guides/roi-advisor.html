@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Buyer Tier &amp; ROI Payback Advisor (54 Canonical SKUs · EN/中文) | QuantForge</title>
+  <meta name="description" content="Bilingual EN/ZH interactive ROI payback calculator across all 54 verified QuantForge Studio &amp; YuanGou SKUs: pick your role, team size, and monthly hours or LLM spend to compute exact payback days and 12-month net savings.">
+  <link rel="canonical" href="https://caliperdev.site/guides/roi-advisor.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "QuantForge Studio Interactive Buyer Tier & ROI Payback Advisor",
+  "description": "Bilingual EN/ZH interactive ROI payback calculator across all 54 verified QuantForge Studio & YuanGou SKUs: pick your role, team size, and monthly hours or LLM spend to compute exact payback days and 12-month net savings.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (Offline Browser)",
+  "url": "https://caliperdev.site/guides/roi-advisor.html"
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Interactive Buyer Tools / roi-advisor.html</div>
+    
+    <section class="hero">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <span class="badge">INTERACTIVE ROI ADVISOR // 54 LIVE CANONICAL SKUS</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btnLangEn" class="btn" style="cursor:pointer;padding:6px 12px;">English</button>
+          <button type="button" id="btnLangZh" class="btn alt" style="cursor:pointer;padding:6px 12px;color:var(--ink);border-color:var(--ink);">中文</button>
+        </div>
+      </div>
+      <h1 id="advTitle">Buyer Tier &amp; ROI Payback Advisor</h1>
+      <p class="lead" id="advLead">Stop guessing which of our 54 canonical SKUs fits your workflow. Select your role, team size, and monthly engineering hours or LLM API spend to calculate exact payback time (days), 12-month net savings, and the matching try-live sandbox.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label" id="k1Lbl">Payback Time</div><div class="val" id="recPayback">--</div><div class="sub" id="k1Sub">Days to break even</div></div>
+        <div class="kpi"><div class="label" id="k2Lbl">12-Month Net Savings</div><div class="val" id="recNet12m">--</div><div class="sub" id="recRoiMult">--</div></div>
+        <div class="kpi"><div class="label" id="k3Lbl">Recommended SKU</div><div class="val" style="font-size:16px;" id="recSku">--</div><div class="sub" id="recPriceSub">--</div></div>
+        <div class="kpi"><div class="label" id="k4Lbl">License Model</div><div class="val" id="recPrefix">--</div><div class="sub" id="recSeatsSub">Offline Ed25519 · 14d Refund</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="sec1Title">1. Configure Your Role, Team &amp; Monthly Workload</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div>
+            <label for="roleSel" id="lblRole">Primary Role</label>
+            <select id="roleSel">
+              <option value="quant">Quant Researcher (Backtesting &amp; Funding Carry)</option>
+              <option value="quant_mcp">AI Quant Researcher (Claude/Cursor 10-Tool QuantMCP)</option>
+              <option value="eval_ci">LLM CI &amp; Eval Engineer (385k/s EvalBench Pro)</option>
+              <option value="ai_eng">AI Agent Engineer (MCP Security &amp; Token FinOps)</option>
+              <option value="dev_team">DevTools &amp; Security Team (CI Gate + Org Firewall)</option>
+              <option value="b2b_scraper">B2B Scraper &amp; Data Ops (Apify / Micro-API)</option>
+              <option value="cn_student">CN Student &amp; Job Seeker (Thesis / CSV / Resume ATS)</option>
+              <option value="cn_enterprise">CN Studio &amp; Enterprise (Offline Intranet / NAS)</option>
+            </select>
+          </div>
+          <div>
+            <label for="teamSize" id="lblTeam">Team Size (Seats)</label>
+            <input id="teamSize" type="number" value="1" min="1" max="200" step="1">
+          </div>
+          <div>
+            <label for="hoursSaved" id="lblHours">Monthly Pain Hours Saved</label>
+            <input id="hoursSaved" type="number" value="12" min="1" max="300" step="1">
+          </div>
+          <div>
+            <label for="hourlyRate" id="lblRate">Hourly Value ($ USD or ¥ CNY)</label>
+            <input id="hourlyRate" type="number" value="65" min="5" max="1000" step="5">
+          </div>
+          <div>
+            <label for="llmSpend" id="lblLlm">Monthly LLM API Spend ($ USD, Optional)</label>
+            <input id="llmSpend" type="number" value="400" min="0" max="50000" step="50">
+          </div>
+        </div>
+        <div class="calc-out" id="recExplain">Calculating recommendation...</div>
+      </div>
+    </section>
+
+    <section class="panel" style="border-color:var(--accent);background:#F0FDFA;">
+      <h2 id="sec2Title">2. Your Matched Next Step (Free Sandbox First, Zero Lock-In)</h2>
+      <p id="recSummaryLine" style="margin:6px 0 14px;font-size:15px;"></p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        <a class="btn" id="recBuyLink" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Unlock Recommended Tier</a>
+        <a class="btn alt" id="recSandboxLink" style="color:var(--ink);border-color:var(--ink);" href="https://caliperdev.site/calculators.html" target="_blank" rel="noopener noreferrer">Try Free Local Sandbox</a>
+      </div>
+      <div class="notice" id="advNotice"><strong>Transparent Math Guarantee:</strong> All savings figures are deterministic arithmetic based strictly on your inputs above (time saved × hourly value + conservative 30% prompt-cache/loop waste recovery for AI workloads). One-time offline licenses include a 14-day refund policy; quantitative tools are research-only and not financial advice. Live MCP directories: <a href="https://glama.ai/mcp/servers/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">Glama AgentShield</a> · <a href="https://glama.ai/mcp/servers/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Glama QuantMCP</a> · <a href="https://github.com/ruanyf/weekly/issues/14757" target="_blank" rel="noopener noreferrer">ruanyf/weekly#14757</a>.</div>
+    </section>
+
+    <section class="panel">
+      <h2 id="sec3Title">3. Complete Live Canonical Catalog (54 Verified SKUs from channels.json)</h2>
+      <table>
+        <thead><tr><th>Canonical SKU</th><th>Tier Name</th><th class="num">Price</th><th class="num">Seats</th><th>Prefix</th><th>Checkout Rail</th></tr></thead>
+        <tbody><tr><td><code>alphapulse-pro-starter</code></td><td><strong>AlphaPulse Pro - Starter</strong></td><td class='num'><strong>$29</strong></td><td class='num'>1</td><td><code>APRO</code></td><td><a href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>alphapulse-pro-trader</code></td><td><strong>AlphaPulse Pro - Trader</strong></td><td class='num'><strong>$79</strong></td><td class='num'>1</td><td><code>APRO</code></td><td><a href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>alphapulse-pro-desk</code></td><td><strong>AlphaPulse Pro - Quant Desk</strong></td><td class='num'><strong>$199</strong></td><td class='num'>5</td><td><code>APRO</code></td><td><a href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>apify-actor-suite-source</code></td><td><strong>Apify B2B Actor Suite (Full Source)</strong></td><td class='num'><strong>$79</strong></td><td class='num'>1</td><td><code>QFS</code></td><td><a href="https://lllooo165.itch.io/apify-actor-suite" target="_blank" rel="noopener noreferrer">itch.io Live ($79)</a></td></tr><tr><td><code>agentshield-indie</code></td><td><strong>AgentShield Pro - Indie</strong></td><td class='num'><strong>$19</strong></td><td class='num'>1</td><td><code>ASHLD</code></td><td><a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($19+)</a></td></tr><tr><td><code>agentshield-team</code></td><td><strong>AgentShield Pro - Team</strong></td><td class='num'><strong>$49</strong></td><td class='num'>5</td><td><code>ASHLD</code></td><td><a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($19+)</a></td></tr><tr><td><code>agentshield-enterprise</code></td><td><strong>AgentShield Pro - Enterprise</strong></td><td class='num'><strong>$149</strong></td><td class='num'>999</td><td><code>ASHLD</code></td><td><a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($19+)</a></td></tr><tr><td><code>tokenforge-indie</code></td><td><strong>TokenForge Pro - Indie FinOps</strong></td><td class='num'><strong>$29</strong></td><td class='num'>1</td><td><code>TFORGE</code></td><td><a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>tokenforge-pro</code></td><td><strong>TokenForge Pro - Budget Circuit-Breaker</strong></td><td class='num'><strong>$79</strong></td><td class='num'>1</td><td><code>TFORGE</code></td><td><a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>tokenforge-team</code></td><td><strong>TokenForge Pro - Team FinOps Suite</strong></td><td class='num'><strong>$199</strong></td><td class='num'>5</td><td><code>TFORGE</code></td><td><a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>agentops-bundle-team</code></td><td><strong>AgentOps Guard - Unified Security + FinOps Firewall (Team 5 Seats)</strong></td><td class='num'><strong>$129</strong></td><td class='num'>5</td><td><code>AGOPS</code></td><td><a href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">itch.io Live ($129+)</a></td></tr><tr><td><code>agentops-bundle-org</code></td><td><strong>AgentOps Guard - Unified Security + FinOps Firewall (Org Unlimited)</strong></td><td class='num'><strong>$299</strong></td><td class='num'>999</td><td><code>AGOPS</code></td><td><a href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">itch.io Live ($129+)</a></td></tr><tr><td><code>quantmcp-indie</code></td><td><strong>QuantMCP Pro - Local 10-Tool Quant Research MCP Server (Indie)</strong></td><td class='num'><strong>$39</strong></td><td class='num'>1</td><td><code>QMCP</code></td><td><a href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($39+)</a></td></tr><tr><td><code>quantmcp-pro</code></td><td><strong>QuantMCP Pro - Local 10-Tool Quant Research MCP Server (Pro)</strong></td><td class='num'><strong>$99</strong></td><td class='num'>1</td><td><code>QMCP</code></td><td><a href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($39+)</a></td></tr><tr><td><code>quantmcp-desk</code></td><td><strong>QuantMCP Pro - Quant Desk 5-Seat MCP Research Server</strong></td><td class='num'><strong>$249</strong></td><td class='num'>5</td><td><code>QMCP</code></td><td><a href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($39+)</a></td></tr><tr><td><code>evalbench-indie</code></td><td><strong>EvalBench Pro - Deterministic AI Agent CI Eval Gate (Indie)</strong></td><td class='num'><strong>$29</strong></td><td class='num'>1</td><td><code>EVALP</code></td><td><a href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>evalbench-pro</code></td><td><strong>EvalBench Pro - Deterministic AI Agent CI Eval Gate (Pro)</strong></td><td class='num'><strong>$79</strong></td><td class='num'>1</td><td><code>EVALP</code></td><td><a href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>evalbench-team</code></td><td><strong>EvalBench Pro - Deterministic AI Agent CI Eval Gate (Team 5 Seats)</strong></td><td class='num'><strong>$199</strong></td><td class='num'>5</td><td><code>EVALP</code></td><td><a href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">itch.io Live ($29+)</a></td></tr><tr><td><code>caliperdev-all-access-indie</code></td><td><strong>CaliperDev All-Access Master Bundle v1.3.0 - All 14 Individual Commercial Products (Indie)</strong></td><td class='num'><strong>$249</strong></td><td class='num'>1</td><td><code>CALIP</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>caliperdev-all-access-team</code></td><td><strong>CaliperDev All-Access Master Bundle v1.3.0 - All 14 Individual Commercial Products (Team 5 Seats)</strong></td><td class='num'><strong>$499</strong></td><td class='num'>5</td><td><code>CALIP</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>promptdiff-indie</code></td><td><strong>PromptDiff Pro - Offline CI Prompt Regression &amp; Tool-Schema Diff (Indie)</strong></td><td class='num'><strong>$19</strong></td><td class='num'>1</td><td><code>PDIFF</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>promptdiff-team</code></td><td><strong>PromptDiff Pro - Offline CI Prompt Regression &amp; Tool-Schema Diff (Team 5 Seats)</strong></td><td class='num'><strong>$49</strong></td><td class='num'>5</td><td><code>PDIFF</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>promptdiff-org</code></td><td><strong>PromptDiff Pro - Offline CI Prompt Regression &amp; Tool-Schema Diff (Org 20 Seats)</strong></td><td class='num'><strong>$129</strong></td><td class='num'>20</td><td><code>PDIFF</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>mcpbench-indie</code></td><td><strong>MCPBench Pro - Offline Stdio MCP Compliance, Schema Fuzz &amp; Latency Benchmarker (Indie)</strong></td><td class='num'><strong>$29</strong></td><td class='num'>1</td><td><code>MCPB</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>mcpbench-team</code></td><td><strong>MCPBench Pro - Offline Stdio MCP Compliance, Schema Fuzz &amp; Latency Benchmarker (Team 5 Seats)</strong></td><td class='num'><strong>$79</strong></td><td class='num'>5</td><td><code>MCPB</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>mcpbench-org</code></td><td><strong>MCPBench Pro - Offline Stdio MCP Compliance, Schema Fuzz &amp; Latency Benchmarker (Org 20 Seats)</strong></td><td class='num'><strong>$199</strong></td><td class='num'>20</td><td><code>MCPB</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>polyarb-indie</code></td><td><strong>PolyArb Radar Pro - Read-Only Prediction Market Arbitrage &amp; Half-Kelly Lab (Indie)</strong></td><td class='num'><strong>$49</strong></td><td class='num'>1</td><td><code>PARB</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>polyarb-team</code></td><td><strong>PolyArb Radar Pro - Read-Only Prediction Market Arbitrage &amp; Half-Kelly Lab (Team 5 Seats)</strong></td><td class='num'><strong>$149</strong></td><td class='num'>5</td><td><code>PARB</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>polyarb-desk</code></td><td><strong>PolyArb Radar Pro - Read-Only Prediction Market Arbitrage &amp; Half-Kelly Lab (Quant Desk 15 Seats)</strong></td><td class='num'><strong>$349</strong></td><td class='num'>15</td><td><code>PARB</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>ragaudit-indie</code></td><td><strong>RAGAudit Pro - Offline RAG Retrieval Quality, Citation Grounding &amp; Context-Poisoning CI Gate (Indie)</strong></td><td class='num'><strong>$29</strong></td><td class='num'>1</td><td><code>RAGA</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>ragaudit-team</code></td><td><strong>RAGAudit Pro - Offline RAG Retrieval Quality, Citation Grounding &amp; Context-Poisoning CI Gate (Team 5 Seats)</strong></td><td class='num'><strong>$79</strong></td><td class='num'>5</td><td><code>RAGA</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>ragaudit-org</code></td><td><strong>RAGAudit Pro - Offline RAG Retrieval Quality, Citation Grounding &amp; Context-Poisoning CI Gate (Org 20 Seats)</strong></td><td class='num'><strong>$199</strong></td><td class='num'>20</td><td><code>RAGA</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>logshrink-indie</code></td><td><strong>LogShrink Pro - Offline Drain-Template Log Deduplicator, Secret Scrubber &amp; Token Saver (Indie)</strong></td><td class='num'><strong>$19</strong></td><td class='num'>1</td><td><code>LGSH</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>logshrink-team</code></td><td><strong>LogShrink Pro - Offline Drain-Template Log Deduplicator, Secret Scrubber &amp; Token Saver (Team 5 Seats)</strong></td><td class='num'><strong>$49</strong></td><td class='num'>5</td><td><code>LGSH</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>logshrink-org</code></td><td><strong>LogShrink Pro - Offline Drain-Template Log Deduplicator, Secret Scrubber &amp; Token Saver (Org 20 Seats)</strong></td><td class='num'><strong>$129</strong></td><td class='num'>20</td><td><code>LGSH</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>devtools-suite-indie</code></td><td><strong>DevTools Pro Suite v1.1.0 - All 10 Pure-Python Offline DevTools Unified CLI (Indie)</strong></td><td class='num'><strong>$99</strong></td><td class='num'>1</td><td><code>DVTS</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>devtools-suite-team</code></td><td><strong>DevTools Pro Suite v1.1.0 - All 10 Pure-Python Offline DevTools Unified CLI (Team 5 Seats)</strong></td><td class='num'><strong>$249</strong></td><td class='num'>5</td><td><code>DVTS</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>devtools-suite-org</code></td><td><strong>DevTools Pro Suite v1.1.0 - All 10 Pure-Python Offline DevTools Unified CLI (Org Unlimited)</strong></td><td class='num'><strong>$599</strong></td><td class='num'>999</td><td><code>DVTS</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>schemaguard-indie</code></td><td><strong>SchemaGuard Pro v1.0.0 - Offline JSON-Schema Validator, 3-Provider Tool Linter &amp; LLM-JSON Repairer (Indie)</strong></td><td class='num'><strong>$19</strong></td><td class='num'>1</td><td><code>SCHG</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>schemaguard-team</code></td><td><strong>SchemaGuard Pro v1.0.0 - Offline JSON-Schema Validator, 3-Provider Tool Linter &amp; LLM-JSON Repairer (Team 5 Seats)</strong></td><td class='num'><strong>$49</strong></td><td class='num'>5</td><td><code>SCHG</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>schemaguard-org</code></td><td><strong>SchemaGuard Pro v1.0.0 - Offline JSON-Schema Validator, 3-Provider Tool Linter &amp; LLM-JSON Repairer (Org Unlimited)</strong></td><td class='num'><strong>$129</strong></td><td class='num'>999</td><td><code>SCHG</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>contexttrim-indie</code></td><td><strong>ContextTrim Pro v1.0.0 - Offline AST-Aware Repo Context Packer, Token-Budget Knapsack &amp; Secret Scrubber (Indie)</strong></td><td class='num'><strong>$19</strong></td><td class='num'>1</td><td><code>CTXT</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>contexttrim-team</code></td><td><strong>ContextTrim Pro v1.0.0 - Offline AST-Aware Repo Context Packer, Token-Budget Knapsack &amp; Secret Scrubber (Team 5 Seats)</strong></td><td class='num'><strong>$49</strong></td><td class='num'>5</td><td><code>CTXT</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>contexttrim-org</code></td><td><strong>ContextTrim Pro v1.0.0 - Offline AST-Aware Repo Context Packer, Token-Budget Knapsack &amp; Secret Scrubber (Org Unlimited)</strong></td><td class='num'><strong>$129</strong></td><td class='num'>999</td><td><code>CTXT</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>tracediff-indie</code></td><td><strong>TraceDiff Pro v1.0.0 - Offline Agent Trajectory Diff, LCS Tool-Order, Retry-Loop &amp; Allowlist CI Gate (Indie)</strong></td><td class='num'><strong>$29</strong></td><td class='num'>1</td><td><code>TRDF</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>tracediff-team</code></td><td><strong>TraceDiff Pro v1.0.0 - Offline Agent Trajectory Diff, LCS Tool-Order, Retry-Loop &amp; Allowlist CI Gate (Team 5 Seats)</strong></td><td class='num'><strong>$69</strong></td><td class='num'>5</td><td><code>TRDF</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>tracediff-org</code></td><td><strong>TraceDiff Pro v1.0.0 - Offline Agent Trajectory Diff, LCS Tool-Order, Retry-Loop &amp; Allowlist CI Gate (Org Unlimited)</strong></td><td class='num'><strong>$179</strong></td><td class='num'>999</td><td><code>TRDF</code></td><td><a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">Creem / Paddle (USD)</a></td></tr><tr><td><code>cn-autofulfill-single</code></td><td><strong>AutoFulfill 24h 单次极速交付</strong></td><td class='num'><strong>¥19.9</strong></td><td class='num'>1</td><td><code>CNPRO</code></td><td><a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">Afdian / Xianyu (CNY DIRECT)</a></td></tr><tr><td><code>cn-toolkit-49</code></td><td><strong>独立开发者效率工具包 (CN)</strong></td><td class='num'><strong>¥49</strong></td><td class='num'>1</td><td><code>CNPRO</code></td><td><a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">Afdian / Xianyu (CNY DIRECT)</a></td></tr><tr><td><code>cn-alphabrief-pro</code></td><td><strong>AlphaBrief CN 实时情报月卡</strong></td><td class='num'><strong>¥99</strong></td><td class='num'>1</td><td><code>CNPRO</code></td><td><a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">Afdian / Xianyu (CNY DIRECT)</a></td></tr><tr><td><code>cn-pro-bundle-199</code></td><td><strong>量化研究 + 自动化全栈专业包 (CN)</strong></td><td class='num'><strong>¥199</strong></td><td class='num'>3</td><td><code>CNPRO</code></td><td><a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">Afdian / Xianyu (CNY DIRECT)</a></td></tr><tr><td><code>cn-vip-annual-299</code></td><td><strong>QuantForge 全栈 VIP 年卡 (CN)</strong></td><td class='num'><strong>¥299</strong></td><td class='num'>5</td><td><code>CNPRO</code></td><td><a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">Afdian / Xianyu (CNY DIRECT)</a></td></tr><tr><td><code>cn-team-offline-499</code></td><td><strong>源构工坊 × QuantForge 团队离线商用版 (10席)</strong></td><td class='num'><strong>¥499</strong></td><td class='num'>10</td><td><code>CNPRO</code></td><td><a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">Afdian / Xianyu (CNY DIRECT)</a></td></tr><tr><td><code>cn-enterprise-private-999</code></td><td><strong>源构工坊 × QuantForge 企业私有化全量包 (不限席)</strong></td><td class='num'><strong>¥999</strong></td><td class='num'>999</td><td><code>CNPRO</code></td><td><a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">Afdian / Xianyu (CNY DIRECT)</a></td></tr></tbody>
+      </table>
+    </section>
+
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var SKUS = {"alphapulse-pro-starter": {"id": "alphapulse-pro-starter", "name": "AlphaPulse Pro - Starter", "currency": "USD", "price": 29.0, "seats": 1, "prefix": "APRO"}, "alphapulse-pro-trader": {"id": "alphapulse-pro-trader", "name": "AlphaPulse Pro - Trader", "currency": "USD", "price": 79.0, "seats": 1, "prefix": "APRO"}, "alphapulse-pro-desk": {"id": "alphapulse-pro-desk", "name": "AlphaPulse Pro - Quant Desk", "currency": "USD", "price": 199.0, "seats": 5, "prefix": "APRO"}, "apify-actor-suite-source": {"id": "apify-actor-suite-source", "name": "Apify B2B Actor Suite (Full Source)", "currency": "USD", "price": 79.0, "seats": 1, "prefix": "QFS"}, "agentshield-indie": {"id": "agentshield-indie", "name": "AgentShield Pro - Indie", "currency": "USD", "price": 19.0, "seats": 1, "prefix": "ASHLD"}, "agentshield-team": {"id": "agentshield-team", "name": "AgentShield Pro - Team", "currency": "USD", "price": 49.0, "seats": 5, "prefix": "ASHLD"}, "agentshield-enterprise": {"id": "agentshield-enterprise", "name": "AgentShield Pro - Enterprise", "currency": "USD", "price": 149.0, "seats": 999, "prefix": "ASHLD"}, "tokenforge-indie": {"id": "tokenforge-indie", "name": "TokenForge Pro - Indie FinOps", "currency": "USD", "price": 29.0, "seats": 1, "prefix": "TFORGE"}, "tokenforge-pro": {"id": "tokenforge-pro", "name": "TokenForge Pro - Budget Circuit-Breaker", "currency": "USD", "price": 79.0, "seats": 1, "prefix": "TFORGE"}, "tokenforge-team": {"id": "tokenforge-team", "name": "TokenForge Pro - Team FinOps Suite", "currency": "USD", "price": 199.0, "seats": 5, "prefix": "TFORGE"}, "agentops-bundle-team": {"id": "agentops-bundle-team", "name": "AgentOps Guard - Unified Security + FinOps Firewall (Team 5 Seats)", "currency": "USD", "price": 129.0, "seats": 5, "prefix": "AGOPS"}, "agentops-bundle-org": {"id": "agentops-bundle-org", "name": "AgentOps Guard - Unified Security + FinOps Firewall (Org Unlimited)", "currency": "USD", "price": 299.0, "seats": 999, "prefix": "AGOPS"}, "quantmcp-indie": {"id": "quantmcp-indie", "name": "QuantMCP Pro - Local 10-Tool Quant Research MCP Server (Indie)", "currency": "USD", "price": 39.0, "seats": 1, "prefix": "QMCP"}, "quantmcp-pro": {"id": "quantmcp-pro", "name": "QuantMCP Pro - Local 10-Tool Quant Research MCP Server (Pro)", "currency": "USD", "price": 99.0, "seats": 1, "prefix": "QMCP"}, "quantmcp-desk": {"id": "quantmcp-desk", "name": "QuantMCP Pro - Quant Desk 5-Seat MCP Research Server", "currency": "USD", "price": 249.0, "seats": 5, "prefix": "QMCP"}, "evalbench-indie": {"id": "evalbench-indie", "name": "EvalBench Pro - Deterministic AI Agent CI Eval Gate (Indie)", "currency": "USD", "price": 29.0, "seats": 1, "prefix": "EVALP"}, "evalbench-pro": {"id": "evalbench-pro", "name": "EvalBench Pro - Deterministic AI Agent CI Eval Gate (Pro)", "currency": "USD", "price": 79.0, "seats": 1, "prefix": "EVALP"}, "evalbench-team": {"id": "evalbench-team", "name": "EvalBench Pro - Deterministic AI Agent CI Eval Gate (Team 5 Seats)", "currency": "USD", "price": 199.0, "seats": 5, "prefix": "EVALP"}, "caliperdev-all-access-indie": {"id": "caliperdev-all-access-indie", "name": "CaliperDev All-Access Master Bundle v1.3.0 - All 14 Individual Commercial Products (Indie)", "currency": "USD", "price": 249.0, "seats": 1, "prefix": "CALIP"}, "caliperdev-all-access-team": {"id": "caliperdev-all-access-team", "name": "CaliperDev All-Access Master Bundle v1.3.0 - All 14 Individual Commercial Products (Team 5 Seats)", "currency": "USD", "price": 499.0, "seats": 5, "prefix": "CALIP"}, "promptdiff-indie": {"id": "promptdiff-indie", "name": "PromptDiff Pro - Offline CI Prompt Regression & Tool-Schema Diff (Indie)", "currency": "USD", "price": 19.0, "seats": 1, "prefix": "PDIFF"}, "promptdiff-team": {"id": "promptdiff-team", "name": "PromptDiff Pro - Offline CI Prompt Regression & Tool-Schema Diff (Team 5 Seats)", "currency": "USD", "price": 49.0, "seats": 5, "prefix": "PDIFF"}, "promptdiff-org": {"id": "promptdiff-org", "name": "PromptDiff Pro - Offline CI Prompt Regression & Tool-Schema Diff (Org 20 Seats)", "currency": "USD", "price": 129.0, "seats": 20, "prefix": "PDIFF"}, "mcpbench-indie": {"id": "mcpbench-indie", "name": "MCPBench Pro - Offline Stdio MCP Compliance, Schema Fuzz & Latency Benchmarker (Indie)", "currency": "USD", "price": 29.0, "seats": 1, "prefix": "MCPB"}, "mcpbench-team": {"id": "mcpbench-team", "name": "MCPBench Pro - Offline Stdio MCP Compliance, Schema Fuzz & Latency Benchmarker (Team 5 Seats)", "currency": "USD", "price": 79.0, "seats": 5, "prefix": "MCPB"}, "mcpbench-org": {"id": "mcpbench-org", "name": "MCPBench Pro - Offline Stdio MCP Compliance, Schema Fuzz & Latency Benchmarker (Org 20 Seats)", "currency": "USD", "price": 199.0, "seats": 20, "prefix": "MCPB"}, "polyarb-indie": {"id": "polyarb-indie", "name": "PolyArb Radar Pro - Read-Only Prediction Market Arbitrage & Half-Kelly Lab (Indie)", "currency": "USD", "price": 49.0, "seats": 1, "prefix": "PARB"}, "polyarb-team": {"id": "polyarb-team", "name": "PolyArb Radar Pro - Read-Only Prediction Market Arbitrage & Half-Kelly Lab (Team 5 Seats)", "currency": "USD", "price": 149.0, "seats": 5, "prefix": "PARB"}, "polyarb-desk": {"id": "polyarb-desk", "name": "PolyArb Radar Pro - Read-Only Prediction Market Arbitrage & Half-Kelly Lab (Quant Desk 15 Seats)", "currency": "USD", "price": 349.0, "seats": 15, "prefix": "PARB"}, "ragaudit-indie": {"id": "ragaudit-indie", "name": "RAGAudit Pro - Offline RAG Retrieval Quality, Citation Grounding & Context-Poisoning CI Gate (Indie)", "currency": "USD", "price": 29.0, "seats": 1, "prefix": "RAGA"}, "ragaudit-team": {"id": "ragaudit-team", "name": "RAGAudit Pro - Offline RAG Retrieval Quality, Citation Grounding & Context-Poisoning CI Gate (Team 5 Seats)", "currency": "USD", "price": 79.0, "seats": 5, "prefix": "RAGA"}, "ragaudit-org": {"id": "ragaudit-org", "name": "RAGAudit Pro - Offline RAG Retrieval Quality, Citation Grounding & Context-Poisoning CI Gate (Org 20 Seats)", "currency": "USD", "price": 199.0, "seats": 20, "prefix": "RAGA"}, "logshrink-indie": {"id": "logshrink-indie", "name": "LogShrink Pro - Offline Drain-Template Log Deduplicator, Secret Scrubber & Token Saver (Indie)", "currency": "USD", "price": 19.0, "seats": 1, "prefix": "LGSH"}, "logshrink-team": {"id": "logshrink-team", "name": "LogShrink Pro - Offline Drain-Template Log Deduplicator, Secret Scrubber & Token Saver (Team 5 Seats)", "currency": "USD", "price": 49.0, "seats": 5, "prefix": "LGSH"}, "logshrink-org": {"id": "logshrink-org", "name": "LogShrink Pro - Offline Drain-Template Log Deduplicator, Secret Scrubber & Token Saver (Org 20 Seats)", "currency": "USD", "price": 129.0, "seats": 20, "prefix": "LGSH"}, "devtools-suite-indie": {"id": "devtools-suite-indie", "name": "DevTools Pro Suite v1.1.0 - All 10 Pure-Python Offline DevTools Unified CLI (Indie)", "currency": "USD", "price": 99.0, "seats": 1, "prefix": "DVTS"}, "devtools-suite-team": {"id": "devtools-suite-team", "name": "DevTools Pro Suite v1.1.0 - All 10 Pure-Python Offline DevTools Unified CLI (Team 5 Seats)", "currency": "USD", "price": 249.0, "seats": 5, "prefix": "DVTS"}, "devtools-suite-org": {"id": "devtools-suite-org", "name": "DevTools Pro Suite v1.1.0 - All 10 Pure-Python Offline DevTools Unified CLI (Org Unlimited)", "currency": "USD", "price": 599.0, "seats": 999, "prefix": "DVTS"}, "schemaguard-indie": {"id": "schemaguard-indie", "name": "SchemaGuard Pro v1.0.0 - Offline JSON-Schema Validator, 3-Provider Tool Linter & LLM-JSON Repairer (Indie)", "currency": "USD", "price": 19.0, "seats": 1, "prefix": "SCHG"}, "schemaguard-team": {"id": "schemaguard-team", "name": "SchemaGuard Pro v1.0.0 - Offline JSON-Schema Validator, 3-Provider Tool Linter & LLM-JSON Repairer (Team 5 Seats)", "currency": "USD", "price": 49.0, "seats": 5, "prefix": "SCHG"}, "schemaguard-org": {"id": "schemaguard-org", "name": "SchemaGuard Pro v1.0.0 - Offline JSON-Schema Validator, 3-Provider Tool Linter & LLM-JSON Repairer (Org Unlimited)", "currency": "USD", "price": 129.0, "seats": 999, "prefix": "SCHG"}, "contexttrim-indie": {"id": "contexttrim-indie", "name": "ContextTrim Pro v1.0.0 - Offline AST-Aware Repo Context Packer, Token-Budget Knapsack & Secret Scrubber (Indie)", "currency": "USD", "price": 19.0, "seats": 1, "prefix": "CTXT"}, "contexttrim-team": {"id": "contexttrim-team", "name": "ContextTrim Pro v1.0.0 - Offline AST-Aware Repo Context Packer, Token-Budget Knapsack & Secret Scrubber (Team 5 Seats)", "currency": "USD", "price": 49.0, "seats": 5, "prefix": "CTXT"}, "contexttrim-org": {"id": "contexttrim-org", "name": "ContextTrim Pro v1.0.0 - Offline AST-Aware Repo Context Packer, Token-Budget Knapsack & Secret Scrubber (Org Unlimited)", "currency": "USD", "price": 129.0, "seats": 999, "prefix": "CTXT"}, "tracediff-indie": {"id": "tracediff-indie", "name": "TraceDiff Pro v1.0.0 - Offline Agent Trajectory Diff, LCS Tool-Order, Retry-Loop & Allowlist CI Gate (Indie)", "currency": "USD", "price": 29.0, "seats": 1, "prefix": "TRDF"}, "tracediff-team": {"id": "tracediff-team", "name": "TraceDiff Pro v1.0.0 - Offline Agent Trajectory Diff, LCS Tool-Order, Retry-Loop & Allowlist CI Gate (Team 5 Seats)", "currency": "USD", "price": 69.0, "seats": 5, "prefix": "TRDF"}, "tracediff-org": {"id": "tracediff-org", "name": "TraceDiff Pro v1.0.0 - Offline Agent Trajectory Diff, LCS Tool-Order, Retry-Loop & Allowlist CI Gate (Org Unlimited)", "currency": "USD", "price": 179.0, "seats": 999, "prefix": "TRDF"}, "cn-autofulfill-single": {"id": "cn-autofulfill-single", "name": "AutoFulfill 24h 单次极速交付", "currency": "CNY", "price": 19.9, "seats": 1, "prefix": "CNPRO"}, "cn-toolkit-49": {"id": "cn-toolkit-49", "name": "独立开发者效率工具包 (CN)", "currency": "CNY", "price": 49.0, "seats": 1, "prefix": "CNPRO"}, "cn-alphabrief-pro": {"id": "cn-alphabrief-pro", "name": "AlphaBrief CN 实时情报月卡", "currency": "CNY", "price": 99.0, "seats": 1, "prefix": "CNPRO"}, "cn-pro-bundle-199": {"id": "cn-pro-bundle-199", "name": "量化研究 + 自动化全栈专业包 (CN)", "currency": "CNY", "price": 199.0, "seats": 3, "prefix": "CNPRO"}, "cn-vip-annual-299": {"id": "cn-vip-annual-299", "name": "QuantForge 全栈 VIP 年卡 (CN)", "currency": "CNY", "price": 299.0, "seats": 5, "prefix": "CNPRO"}, "cn-team-offline-499": {"id": "cn-team-offline-499", "name": "源构工坊 × QuantForge 团队离线商用版 (10席)", "currency": "CNY", "price": 499.0, "seats": 10, "prefix": "CNPRO"}, "cn-enterprise-private-999": {"id": "cn-enterprise-private-999", "name": "源构工坊 × QuantForge 企业私有化全量包 (不限席)", "currency": "CNY", "price": 999.0, "seats": 999, "prefix": "CNPRO"}};
+  var FX_CNY_USD = 0.13888889;
+  var curLang = 'en';
+
+  var I18N = {
+    en: {
+      title: 'Buyer Tier & ROI Payback Advisor',
+      lead: 'Stop guessing which of our 54 canonical SKUs fits your workflow. Select your role, team size, and monthly workload to compute exact payback time (days), 12-month net savings, and your matching free sandbox.',
+      k1Lbl: 'Payback Time', k1Sub: 'Days to break even',
+      k2Lbl: '12-Month Net Savings', k3Lbl: 'Recommended SKU', k4Lbl: 'License Prefix',
+      sec1: '1. Configure Your Role, Team & Monthly Workload',
+      sec2: '2. Your Matched Next Step (Free Sandbox First, Zero Lock-In)',
+      sec3: '3. Complete Live Canonical Catalog (54 Verified SKUs from channels.json)',
+      lblRole: 'Primary Role', lblTeam: 'Team Size (Seats)', lblHours: 'Monthly Pain Hours Saved',
+      lblRate: 'Hourly Value (USD / CNY by Role)', lblLlm: 'Monthly LLM API Spend ($ USD)',
+      buyBtn: 'Unlock Recommended Tier ->',
+      sbBtn: 'Open Matching Free Sandbox ->',
+      roles: {
+        quant: 'Quant Researcher (Backtesting & Funding Carry)',
+        quant_mcp: 'AI Quant Researcher (Claude/Cursor 10-Tool QuantMCP)',
+        eval_ci: 'LLM CI & Eval Engineer (385k/s EvalBench Pro)',
+        ai_eng: 'AI Agent Engineer (MCP Security & Token FinOps)',
+        dev_team: 'DevTools & Security Team (CI Gate + Org Firewall)',
+        b2b_scraper: 'B2B Scraper & Data Ops (Apify / Micro-API)',
+        cn_student: 'CN Student & Job Seeker (Thesis / CSV / Resume ATS)',
+        cn_enterprise: 'CN Studio & Enterprise (Offline Intranet / NAS)'
+      }
+    },
+    zh: {
+      title: '智能选型与 ROI 回本周期计算器（54 款官方标准 SKU）',
+      lead: '无需盲猜档位：选择您的使用角色、团队人数与月度耗时/大模型账单，实时测算精确回本天数、12 个月净省金额，并一键直达免费零上传试用沙盒与官方通道。',
+      k1Lbl: '预计回本周期', k1Sub: '收回工具投入所需天数',
+      k2Lbl: '12 个月预计净省', k3Lbl: '官方推荐标准 SKU', k4Lbl: '授权码前缀',
+      sec1: '1. 选择您的角色、团队规模与月度工作负载',
+      sec2: '2. 为您匹配的下一步行动（先免费离线试用，满意再升级）',
+      sec3: '3. 官方全量 54 款标准 SKU 透明对照表（实时同步 channels.json）',
+      lblRole: '核心角色场景', lblTeam: '使用人数（席位）', lblHours: '每月可省手工小时数',
+      lblRate: '个人/团队时薪估值（按角色币种）', lblLlm: '每月大模型 API 账单（美元，选填）',
+      buyBtn: '前往官方通道解锁推荐档位 ->',
+      sbBtn: '先打开对应免费本地沙盒 ->',
+      roles: {
+        quant: '量化策略研究员（零前视回测与资金费率）',
+        quant_mcp: 'AI 量化研究员（Claude/Cursor 10 工具 QuantMCP）',
+        eval_ci: 'LLM CI 评估工程师（385k/s 零 API 成本 EvalBench Pro）',
+        ai_eng: 'AI 智能体工程师（MCP 安全与 Token 预算熔断）',
+        dev_team: '研发与安全团队（CI 门禁 + 联合防注入/预算防火墙）',
+        b2b_scraper: 'B2B 数据与情报运营（Apify 采集 / 微 API）',
+        cn_student: '国内高校学生与求职者（论文排版 / CSV / 简历 ATS）',
+        cn_enterprise: '国内工作室与企业内网（离线批量交付 / NAS 私有部署）'
+      }
+    }
+  };
+
+  function pickRecommendation(role, seats, hours, llmSpend) {
+    if (role === 'quant') {
+      if (seats >= 2) return { sku: 'alphapulse-pro-desk', buy: 'https://lllooo165.itch.io/alphapulse-pro', sandbox: 'https://caliperdev.site/playgrounds/alphapulse_live_sandbox.html', aiRatio: 0.0, whyEn: '5-seat commercial Quant Desk suite with Kelly/ERC allocator & Walk-Forward OOS.', whyZh: '5 席量化团队版，含多资产风控与滚动样本外检验。' };
+      if (hours >= 10) return { sku: 'alphapulse-pro-trader', buy: 'https://lllooo165.itch.io/alphapulse-pro', sandbox: 'https://caliperdev.site/playgrounds/alphapulse_live_sandbox.html', aiRatio: 0.0, whyEn: '12 institutional strategies + Walk-Forward OOS + 500x Monte Carlo + live alerts.', whyZh: '12 套进阶策略 + 滚动样本外检验 + 500 次蒙特卡洛压力测试。' };
+      return { sku: 'alphapulse-pro-starter', buy: 'https://lllooo165.itch.io/alphapulse-pro', sandbox: 'https://caliperdev.site/playgrounds/alphapulse_live_sandbox.html', aiRatio: 0.0, whyEn: 'Fast solo entry to zero-lookahead backtesting & offline HTML tearsheets.', whyZh: '个人量化入门首选，内置数学级防未来函数检验。' };
+    }
+    if (role === 'quant_mcp') {
+      if (seats >= 2) return { sku: 'quantmcp-desk', buy: 'https://lllooo165.itch.io/quantmcp-pro', sandbox: 'https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html', aiRatio: 0.0, whyEn: '5-seat commercial QuantMCP Pro Desk (10 read-only MCP quant/derivatives tools, 0.0056ms warm p50 dispatch, offline QMCP license).', whyZh: '5 席商用 QuantMCP Pro 量化 MCP 服务端（10 个只读研究/期权定价工具，0.0056ms p50 响应）。' };
+      if (hours >= 8) return { sku: 'quantmcp-pro', buy: 'https://lllooo165.itch.io/quantmcp-pro', sandbox: 'https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html', aiRatio: 0.0, whyEn: 'Full 10-tool offline QuantMCP Pro stdio server for Claude Desktop & Cursor (causal backtest, BS Greeks/IV, L2 slippage, cointegration).', whyZh: '完整 10 工具离线 QuantMCP Pro 服务端，直连 Claude Desktop / Cursor（零前视回测、BS 希腊字母、L2 滑点与协整）。' };
+      return { sku: 'quantmcp-indie', buy: 'https://lllooo165.itch.io/quantmcp-pro', sandbox: 'https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html', aiRatio: 0.0, whyEn: 'Solo entry to deterministic zero-lookahead QuantMCP tools inside your AI coding IDE.', whyZh: '个人 AI 量化研究入门版，消除大模型手写回测的未来函数幻觉。' };
+    }
+    if (role === 'eval_ci') {
+      if (seats >= 2) return { sku: 'evalbench-team', buy: 'https://lllooo165.itch.io/evalbench-pro', sandbox: 'https://caliperdev.site/playgrounds/evalbench_live_sandbox.html', aiRatio: 0.25, whyEn: '5-seat EvalBench Pro CI Gate (12 zero-API deterministic evaluators at 385k/s, JUnit XML + PR diff, offline EVALP key).', whyZh: '5 席 EvalBench Pro 确定性 CI 评估门禁（12 项零 API 成本检查，385k 断言/秒，原生 JUnit XML）。' };
+      if (hours >= 8 || llmSpend >= 200) return { sku: 'evalbench-pro', buy: 'https://lllooo165.itch.io/evalbench-pro', sandbox: 'https://caliperdev.site/playgrounds/evalbench_live_sandbox.html', aiRatio: 0.25, whyEn: 'Full 12-evaluator EvalBench Pro suite replacing flaky LLM-as-a-Judge checks in CI with $0 judge API spend.', whyZh: '完整 12 项确定性 CI 评估器，替代昂贵飘忽的大模型裁判。' };
+      return { sku: 'evalbench-indie', buy: 'https://lllooo165.itch.io/evalbench-pro', sandbox: 'https://caliperdev.site/playgrounds/evalbench_live_sandbox.html', aiRatio: 0.20, whyEn: 'Solo deterministic LLM CI gate emitting native JUnit XML and HTML A/B tearsheets.', whyZh: '个人开发者零 API 成本 LLM CI 门禁入门版。' };
+    }
+    if (role === 'ai_eng') {
+      if (seats >= 2 || llmSpend >= 800) return { sku: 'agentops-bundle-team', buy: 'https://lllooo165.itch.io/agentops-guard', sandbox: 'https://caliperdev.site/playgrounds/agentops_firewall_sandbox.html', aiRatio: 0.30, whyEn: 'Unified local HTTP 403 Security + HTTP 429 Hard Budget Firewall for up to 5 seats (Live Buy Now on itch.io!).', whyZh: '二合一本地安全 (HTTP 403) + 预算熔断 (HTTP 429) 联合防火墙（5 席，itch.io 现已开放直购）。' };
+      if (llmSpend >= 200) return { sku: 'tokenforge-pro', buy: 'https://lllooo165.itch.io/tokenforge-pro', sandbox: 'https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html', aiRatio: 0.30, whyEn: '1.1M ev/s FinOps analyzer + loopback SQLite WAL hard daily/velocity USD caps.', whyZh: '110万条/秒日志分析 + 127.0.0.1 硬预算熔断代理，防循环爆账单。' };
+      if (llmSpend >= 50) return { sku: 'tokenforge-indie', buy: 'https://lllooo165.itch.io/tokenforge-pro', sandbox: 'https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html', aiRatio: 0.25, whyEn: 'Indie FinOps analyzer + local proxy covering 28 built-in LLM rates.', whyZh: '个人 AI 开发者必备，覆盖 28 款模型缓存折扣审计。' };
+      return { sku: 'agentshield-indie', buy: 'https://lllooo165.itch.io/agentshield-pro', sandbox: 'https://caliperdev.site/playgrounds/agentshield_live_sandbox.html', aiRatio: 0.15, whyEn: '<0.2ms local OWASP LLM01-LLM10 & MCP tool-poisoning scanner.', whyZh: '<0.2ms 毫秒级本地防注入与 MCP 工具投毒门禁。' };
+    }
+    if (role === 'dev_team') {
+      if (seats > 5) return { sku: 'agentops-bundle-org', buy: 'https://caliperdev.site/pricing.html#agentops-bundle-org', sandbox: 'https://caliperdev.site/playgrounds/agentops_firewall_sandbox.html', aiRatio: 0.30, whyEn: 'Org-wide unlimited seats combining AgentShield Pro (403) + TokenForge Pro (429) in one loopback proxy.', whyZh: '全企业不限席位联合防火墙，同步拦截注入泄密与失控账单。' };
+      if (llmSpend >= 300) return { sku: 'agentops-bundle-team', buy: 'https://lllooo165.itch.io/agentops-guard', sandbox: 'https://caliperdev.site/playgrounds/agentops_firewall_sandbox.html', aiRatio: 0.30, whyEn: '5-seat unified Security + FinOps Firewall Bundle (Live Buy Now on itch.io!).', whyZh: '5 席团队安全 + FinOps 联合防护包（itch.io 现已开放直购）。' };
+      return { sku: 'agentshield-team', buy: 'https://lllooo165.itch.io/agentshield-pro', sandbox: 'https://caliperdev.site/playgrounds/agentshield_live_sandbox.html', aiRatio: 0.15, whyEn: '5-seat CI SARIF 2.1.0 gate + MCP tool-poisoning defense.', whyZh: '5 席研发团队 CI 安全门禁，直接接入 GitHub SARIF。' };
+    }
+    if (role === 'b2b_scraper') {
+      if (seats >= 3) return { sku: 'alphapulse-pro-desk', buy: 'https://lllooo165.itch.io/alphapulse-pro', sandbox: 'https://caliperdev.site/playgrounds/alphapulse_live_sandbox.html', aiRatio: 0.0, whyEn: '5-seat quant data & multi-exchange research suite + 10,000 API credits.', whyZh: '5 席跨所研究数据套件 + 10,000 次微 API 额度。' };
+      return { sku: 'apify-actor-suite-source', buy: 'https://lllooo165.itch.io/apify-actor-suite', sandbox: 'https://caliperdev.site/products.html', aiRatio: 0.0, whyEn: 'Full self-host source for all 3 B2B Apify Actors (SaaS Pricing, Bounty Intel, Funding Radar).', whyZh: '全量 3 款 B2B 采集器源码私有自托管，彻底省去按月租金。' };
+    }
+    if (role === 'cn_student') {
+      if (hours >= 15) return { sku: 'cn-alphabrief-pro', buy: 'https://afdian.com/a/caliperdev', sandbox: 'https://caliperdev.site/cn-tools/index.html', aiRatio: 0.0, whyEn: 'Monthly AlphaBrief CN radar + 5 AutoFulfill deliveries + 30 verified Web H5 templates.', whyZh: '每日双语量化/算力/赏金情报 + 每月 5 次论文/表格/简历自动交付 + 30 套 H5 源码。' };
+      if (hours >= 6) return { sku: 'cn-toolkit-49', buy: 'https://afdian.com/a/caliperdev', sandbox: 'https://caliperdev.site/cn-tools/resume_ats_free.html', aiRatio: 0.0, whyEn: '3 AutoFulfill runs (thesis/Excel/ATS resume) + 15 Tauri desktop widgets + 10 H5 templates.', whyZh: '3 次极速自动交付额度 + 15 款桌面挂件 + 10 套作品集 H5 源码。' };
+      return { sku: 'cn-autofulfill-single', buy: 'https://afdian.com/a/caliperdev', sandbox: 'https://caliperdev.site/cn-tools/thesis_preflight_free.html', aiRatio: 0.0, whyEn: 'Fast ¥19.9 single automated delivery (thesis repair / 100k Excel BI / 3x A4 ATS resume).', whyZh: '¥19.9 单次极速交付（国标论文/十万行洗表/3套A4简历任选，另赠简历站 H5）。' };
+    }
+    if (seats >= 11) return { sku: 'cn-enterprise-private-999', buy: 'https://afdian.com/a/caliperdev', sandbox: 'https://caliperdev.site/cn-tools/index.html', aiRatio: 0.0, whyEn: 'Unlimited org intranet deployment: all engines + 75 commercial templates + 25k API credits.', whyZh: '企业内网不限席位全量私有化包：全套本地离线引擎 + 75 款源码 + 25,000 次 API 额度。' };
+    if (seats >= 5) return { sku: 'cn-team-offline-499', buy: 'https://afdian.com/a/caliperdev', sandbox: 'https://caliperdev.site/cn-tools/index.html', aiRatio: 0.0, whyEn: '10-seat offline commercial pack incl. LocalVault AI NAS Studio + AutoFulfill + AlphaBrief.', whyZh: '10 席团队离线商用版：含绿联 NAS 私有套件 + AutoFulfill + 实时推送。' };
+    if (hours >= 15) return { sku: 'cn-vip-annual-299', buy: 'https://afdian.com/a/caliperdev', sandbox: 'https://caliperdev.site/cn-tools/index.html', aiRatio: 0.0, whyEn: 'Full 105 verified source catalog + 365d AlphaBrief Pro + unlimited local CLI (5 seats).', whyZh: 'VIP 超级年卡：全量 105 款实测源码 + 365 天实时情报 + 本地 CLI 无限次运行（5 席）。' };
+    return { sku: 'cn-pro-bundle-199', buy: 'https://afdian.com/a/caliperdev', sandbox: 'https://caliperdev.site/cn-tools/csv_doctor_free.html', aiRatio: 0.0, whyEn: '75 verified templates + unlimited local offline CLI engines (3 seats).', whyZh: '全栈专业包：75 款已验源码 + 本地离线全自动引擎无限次运行（3 席）。' };
+  }
+
+  function applyLang(lang) {
+    curLang = lang;
+    var t = I18N[lang];
+    document.getElementById('advTitle').textContent = t.title;
+    document.getElementById('advLead').textContent = t.lead;
+    document.getElementById('k1Lbl').textContent = t.k1Lbl;
+    document.getElementById('k1Sub').textContent = t.k1Sub;
+    document.getElementById('k2Lbl').textContent = t.k2Lbl;
+    document.getElementById('k3Lbl').textContent = t.k3Lbl;
+    document.getElementById('k4Lbl').textContent = t.k4Lbl;
+    document.getElementById('sec1Title').textContent = t.sec1;
+    document.getElementById('sec2Title').textContent = t.sec2;
+    document.getElementById('sec3Title').textContent = t.sec3;
+    document.getElementById('lblRole').textContent = t.lblRole;
+    document.getElementById('lblTeam').textContent = t.lblTeam;
+    document.getElementById('lblHours').textContent = t.lblHours;
+    document.getElementById('lblRate').textContent = t.lblRate;
+    document.getElementById('lblLlm').textContent = t.lblLlm;
+    document.getElementById('recBuyLink').textContent = t.buyBtn;
+    document.getElementById('recSandboxLink').textContent = t.sbBtn;
+    var sel = document.getElementById('roleSel');
+    for (var i = 0; i < sel.options.length; i++) {
+      var v = sel.options[i].value;
+      if (t.roles[v]) sel.options[i].textContent = t.roles[v];
+    }
+    var bEn = document.getElementById('btnLangEn');
+    var bZh = document.getElementById('btnLangZh');
+    if (lang === 'en') {
+      bEn.className = 'btn'; bEn.style.color = '#fff';
+      bZh.className = 'btn alt'; bZh.style.color = 'var(--ink)';
+    } else {
+      bZh.className = 'btn'; bZh.style.color = '#fff';
+      bEn.className = 'btn alt'; bEn.style.color = 'var(--ink)';
+    }
+    recalc();
+  }
+
+  function recalc() {
+    var role = document.getElementById('roleSel').value;
+    var seats = Math.max(1, parseInt(document.getElementById('teamSize').value, 10) || 1);
+    var hours = Math.max(1, parseFloat(document.getElementById('hoursSaved').value) || 1);
+    var rate = Math.max(1, parseFloat(document.getElementById('hourlyRate').value) || 1);
+    var llm = Math.max(0, parseFloat(document.getElementById('llmSpend').value) || 0);
+
+    var rec = pickRecommendation(role, seats, hours, llm);
+    var sku = SKUS[rec.sku] || { id: rec.sku, name: rec.sku, currency: 'USD', price: 79, seats: 1, prefix: 'APRO' };
+    var isCny = sku.currency === 'CNY';
+    var sym = isCny ? '¥' : '$';
+    var isMonthly = (sku.id === 'cn-alphabrief-pro');
+    var annualCost = isMonthly ? (sku.price * 12) : sku.price;
+
+    var llmBenefit = isCny ? (llm * rec.aiRatio / FX_CNY_USD) : (llm * rec.aiRatio);
+    var monthlyBenefit = (hours * rate) + llmBenefit;
+    var paybackDays = monthlyBenefit > 0 ? ((sku.price / monthlyBenefit) * 30.0) : 999.0;
+    var net12m = (monthlyBenefit * 12.0) - annualCost;
+    var roiX = annualCost > 0 ? ((monthlyBenefit * 12.0) / annualCost) : 0;
+
+    var pbText = paybackDays < 1.0
+      ? (curLang === 'zh' ? '< 1 天' : '< 1 day')
+      : (paybackDays.toFixed(1) + (curLang === 'zh' ? ' 天' : ' days'));
+
+    document.getElementById('recPayback').textContent = pbText;
+    document.getElementById('recNet12m').textContent = (net12m >= 0 ? '+' : '-') + sym + Math.abs(net12m).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    document.getElementById('recRoiMult').textContent = (curLang === 'zh' ? '12 个月回报倍数：' : '12m Return Multiple: ') + roiX.toFixed(1) + 'x';
+    document.getElementById('recSku').textContent = sku.id;
+    document.getElementById('recPriceSub').textContent = sym + sku.price + (isMonthly ? '/mo' : (curLang === 'zh' ? ' 一次性买断' : ' one-time')) + ' · ' + sku.name;
+    document.getElementById('recPrefix').textContent = sku.prefix;
+    document.getElementById('recSeatsSub').textContent = (curLang === 'zh' ? '覆盖席位：' : 'Seats Covered: ') + sku.seats + (curLang === 'zh' ? ' 席 · 14天安心售后' : ' · 14-Day Refund');
+
+    document.getElementById('recBuyLink').setAttribute('href', rec.buy);
+    document.getElementById('recSandboxLink').setAttribute('href', rec.sandbox);
+
+    var why = curLang === 'zh' ? rec.whyZh : rec.whyEn;
+    document.getElementById('recSummaryLine').textContent = sku.name + ' (' + sku.id + ', ' + sym + sku.price + '): ' + why;
+    document.getElementById('recExplain').textContent =
+      (curLang === 'zh' ? '月度综合节省估值：' : 'Estimated Monthly Benefit: ') + sym + monthlyBenefit.toFixed(0) +
+      (curLang === 'zh' ? ' | 工具首年成本：' : ' | Year-1 License Cost: ') + sym + annualCost.toFixed(1) +
+      (curLang === 'zh' ? ' | 预计回本：' : ' | Payback: ') + pbText +
+      (curLang === 'zh' ? ' | 12个月净省：' : ' | 12m Net Savings: ') + sym + net12m.toFixed(0);
+  }
+
+  document.getElementById('btnLangEn').addEventListener('click', function() { applyLang('en'); });
+  document.getElementById('btnLangZh').addEventListener('click', function() { applyLang('zh'); });
+  ['roleSel','teamSize','hoursSaved','hourlyRate','llmSpend'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', recalc);
+      el.addEventListener('change', recalc);
+    }
+  });
+  applyLang('en');
+})();
+
+</script>
+</body>
+</html>

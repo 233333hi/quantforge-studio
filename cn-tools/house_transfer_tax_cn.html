@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 新房/二手房过户契税、增值税与个税全套税费纯本地算账器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 买房与二手房过户全套税费算账器：严格按 140㎡ 契税新政（首套/二套<=140㎡ 统一 1%）、二手房满二年免征增值税（5.3%）、满五唯一免征个税（核定 1% vs 差额 20% 对照）及中介费拆分买卖双方应付总额，支持 SVG 对比图、CSV 与 900x1200 长图导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M12 31L32 14l20 17v19a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V31z' fill='none' stroke='%2360A5FA' stroke-width='4' stroke-linejoin='round'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='18' font-weight='800' fill='%23FBBF24'%3E%E7%A8%8E%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F6F7FB;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --navy: #1E293B;
+    --blue: #1D4ED8;
+    --blue-bg: #EFF6FF;
+    --blue-bd: #BFDBFE;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-bd: #99F6E4;
+    --rose: #BE123C;
+    --rose-bg: #FFF1F2;
+    --rose-bd: #FECDD3;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: #0F172A; color: #F8FAFC; border-radius: 12px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #93C5FD; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34, 197, 94, 0.16); color: #86EFAC;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #1D4ED8 100%);
+    color: #FFFFFF; border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(30, 58, 138, 0.16);
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #DBEAFE;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; font-weight: 800; }
+  .hero p { margin: 0; color: #DBEAFE; font-size: 14px; max-width: 860px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .preset-btn {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: #FFFFFF; color: #1E3A8A; border-color: #FFFFFF; }
+  .grid-main {
+    display: grid; grid-template-columns: minmax(320px, 415px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"], .field select {
+    width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus, .field select:focus { outline: 2px solid #60A5FA; border-color: var(--blue); }
+  .check-line {
+    display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+    border: 1px solid #CBD5E1; border-radius: 9px; background: #F8FAFC;
+    font-size: 13px; font-weight: 700; color: #0F172A; cursor: pointer; margin-bottom: 10px;
+  }
+  .check-line input { width: 16px; height: 16px; accent-color: var(--blue); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+  .btn.primary:hover { background: #1E40AF; }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: #1E40AF; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.blue { background: var(--blue-bg); border-color: var(--blue-bd); }
+  .kpi.blue .k-val { color: var(--blue); }
+  .kpi.rose { background: var(--rose-bg); border-color: var(--rose-bd); }
+  .kpi.rose .k-val { color: var(--rose); }
+  .kpi.teal { background: var(--teal-bg); border-color: var(--teal-bd); }
+  .kpi.teal .k-val { color: var(--teal); }
+  .policy-banner {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 14px; border: 1px solid var(--teal-bd); background: var(--teal-bg); color: var(--teal);
+  }
+  .policy-banner.warn { border-color: var(--rose-bd); background: var(--rose-bg); color: var(--rose); }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px; background: #FFFFFF; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #F8FAFC; color: #334155; font-weight: 700; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pill.free { background: #DCFCE7; color: #166534; }
+  .pill.pay { background: #FEE2E2; color: #B91C1C; }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #F8FAFC;
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block; background: #60A5FA; color: #0F172A; font-weight: 800;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+  }
+  .cta-btn:hover { background: #93C5FD; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #FFFFFF;
+    border: 1px solid var(--line); font-size: 12px; color: #475569;
+  }
+  .disclaimer strong { color: var(--ink); }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 26 合 1 工具箱</a>
+      <a href="provident_loan_cn.html">商转公省息</a>
+      <a href="rent_vs_buy_cn.html">买房 vs 租房</a>
+      <a href="renovation_budget_cn.html">装修防增项预算</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地房产过户全套税费算账器 · #26 免费隐私工具</div>
+    <h1>买房/二手房过户契税、增值税与个税全套税费算账器</h1>
+    <p>同步 2026 契税 140㎡ 分界新政（首套与二套 140㎡ 及以下统一 1%；超 140㎡ 首套 1.5% / 二套 2% / 三套 3%），一键核算二手房不满二年 5.3% 增值税、满五唯一免征个税与核定 1% vs 差额 20% 税负差，买卖双方每一笔税费清晰透明。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="first_home_120sqm_300w">首套满五唯一 · 120㎡ 300万</button>
+      <button type="button" class="preset-btn" data-preset="second_home_155sqm_500w">改善二套满二 · 155㎡ 500万</button>
+      <button type="button" class="preset-btn" data-preset="under2y_90sqm_220w">不满二年急售 · 90㎡ 220万</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="房产交易与过户参数输入">
+      <h2>房源属性与交易参数</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="propType">交易类型</label>
+          <select id="propType">
+            <option value="second_hand">二手房过户</option>
+            <option value="new_home">一手新房契税</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="homeTier">买方家庭套数</label>
+          <select id="homeTier">
+            <option value="1">首套住房</option>
+            <option value="2">二套住房</option>
+            <option value="3">三套及以上</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="areaSqm">建筑面积 <span class="hint">140㎡ 分界</span></label>
+          <input id="areaSqm" type="number" min="10" max="2000" step="1" value="120" />
+        </div>
+        <div class="field">
+          <label for="dealPrice">成交/核定总价 <span class="hint">元</span></label>
+          <input id="dealPrice" type="number" min="50000" max="100000000" step="50000" value="3000000" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="holdYears">卖方持房年限 <span class="hint">年</span></label>
+          <input id="holdYears" type="number" min="0" max="70" step="1" value="6" />
+        </div>
+        <div class="field">
+          <label for="origPrice">卖方原购房原值 <span class="hint">差额20%对照 元</span></label>
+          <input id="origPrice" type="number" min="0" max="100000000" step="50000" value="2100000" />
+        </div>
+      </div>
+
+      <label class="check-line">
+        <input id="isOnlyHome" type="checkbox" checked />
+        <span>卖方省内家庭唯一住房（满 5 年且唯一免征个税）</span>
+      </label>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="pitMode">个税计征方式</label>
+          <select id="pitMode">
+            <option value="assessed_1pct">核定征收（全额 1%）</option>
+            <option value="diff_20pct">据实征收（差额 20%）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="agencyPct">中介费率 <span class="hint">二手房 %</span></label>
+          <input id="agencyPct" type="number" min="0" max="5" step="0.1" value="1.5" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="miscFee">登记/权证/评估杂费 <span class="hint">元</span></label>
+        <input id="miscFee" type="number" min="0" max="50000" step="50" value="580" />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出税费明细 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成 900×1200 税费卡</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 A4 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>买卖双方过户税费与满二满五省税对比</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi blue">
+            <div class="k-label">买方税费与中介合计</div>
+            <div class="k-val" id="kpiBuyerTotal">¥75,580.00</div>
+            <div class="k-sub" id="kpiDeedSub">契税 1.0% = ¥30,000</div>
+          </div>
+          <div class="kpi rose" id="kpiSellerCard">
+            <div class="k-label">卖方增值税与个税合计</div>
+            <div class="k-val" id="kpiSellerTotal">¥0.00</div>
+            <div class="k-sub" id="kpiSellerSub">满五唯一全免</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">交易总税费与中介</div>
+            <div class="k-val" id="kpiAllFees">¥75,580.00</div>
+            <div class="k-sub" id="kpiFeeRatio">占总房款 2.52%</div>
+          </div>
+          <div class="kpi teal">
+            <div class="k-label">满二/满五唯一省税</div>
+            <div class="k-val" id="kpiSaved">¥189,000.00</div>
+            <div class="k-sub" id="kpiSavedSub">免增值税 + 免个税</div>
+          </div>
+        </div>
+
+        <div class="policy-banner" id="policyBanner">
+          政策红利已吃满：适用 140㎡ 及以下 1.0% 契税新政，叠加满五唯一免征增值税 ¥159,000 与个税 ¥30,000，合计省税 ¥189,000！
+        </div>
+
+        <h3>过户税费与中介费构成图（SVG 纯本地绘制）</h3>
+        <div class="svg-wrap">
+          <svg id="taxSvg" viewBox="0 0 700 176" width="100%" height="176" role="img" aria-label="房产过户各项税费对比条形图"></svg>
+        </div>
+
+        <h3>全套过户税费明细核对表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>费用科目</th>
+              <th>法定承担方</th>
+              <th class="num">适用税率/标准</th>
+              <th class="num">应付金额 (元)</th>
+              <th>政策状态</th>
+            </tr>
+          </thead>
+          <tbody id="taxTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">想把购房合同、网签备案表、契税完税证明与装修报价单统一私有归档？</strong>
+      <p>支持源构工坊 CaliperDev 爱发电专业版与 LocalVault AI NAS 本地隐私套件，家庭不动产档案全程离线保管，零云端泄密风险。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与税务政策免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地按公开 2026 住房交易契税新政（140㎡ 分界）、二手房增值税满二免征及个人所得税满五唯一政策口径执行税费数学测算，不上传任何房产与交易数据，不构成税务机关核税结论或房产交易建议；实际计税核定价、各地非普宅衔接细则及中介费率请以不动产登记中心与主管税务机关核算为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：所有契税、增值税、个税试算、CSV 表格与 900×1200 长图均在浏览器本地完成，不上传任何交易隐私。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地按公开 2026 住房交易契税新政（140㎡ 分界）、二手房增值税满二免征及个人所得税满五唯一政策口径执行税费数学测算，不上传任何房产与交易数据，不构成税务机关核税结论或房产交易建议；实际计税核定价、各地非普宅衔接细则及中介费率请以不动产登记中心与主管税务机关核算为准。";
+
+  var PRESETS = {
+    first_home_120sqm_300w: {
+      id: "first_home_120sqm_300w",
+      label: "首套满五唯一 · 120㎡ 300万",
+      property_type: "second_hand",
+      area_sqm: 120,
+      deal_price_cny: 3000000,
+      original_price_cny: 2100000,
+      buyer_home_tier: 1,
+      holding_years: 6,
+      is_only_home: true,
+      pit_mode: "assessed_1pct",
+      agency_fee_pct: 1.5,
+      misc_reg_fee_cny: 580
+    },
+    second_home_155sqm_500w: {
+      id: "second_home_155sqm_500w",
+      label: "改善二套满二 · 155㎡ 500万",
+      property_type: "second_hand",
+      area_sqm: 155,
+      deal_price_cny: 5000000,
+      original_price_cny: 3800000,
+      buyer_home_tier: 2,
+      holding_years: 3,
+      is_only_home: false,
+      pit_mode: "assessed_1pct",
+      agency_fee_pct: 1.5,
+      misc_reg_fee_cny: 880
+    },
+    under2y_90sqm_220w: {
+      id: "under2y_90sqm_220w",
+      label: "不满二年急售 · 90㎡ 220万",
+      property_type: "second_hand",
+      area_sqm: 90,
+      deal_price_cny: 2200000,
+      original_price_cny: 2050000,
+      buyer_home_tier: 1,
+      holding_years: 1,
+      is_only_home: false,
+      pit_mode: "assessed_1pct",
+      agency_fee_pct: 1.5,
+      misc_reg_fee_cny: 580
+    }
+  };
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numOr(v, fb) {
+    var x = Number(v);
+    return Number.isFinite(x) && x >= 0 ? x : fb;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function getDeedTaxRate(areaSqm, homeTier) {
+    var tier = Math.max(1, Math.min(3, Math.round(Number(homeTier) || 1)));
+    if (tier >= 3) return 3.0;
+    if (areaSqm <= 140) return 1.0;
+    return tier === 1 ? 1.5 : 2.0;
+  }
+
+  function calculate(rawInput) {
+    var p = rawInput || {};
+    var propType = p.property_type === "new_home" ? "new_home" : "second_hand";
+    var area = Math.max(1, numOr(p.area_sqm, 120));
+    var dealPrice = Math.max(1000, numOr(p.deal_price_cny, 3000000));
+    var origPrice = numOr(p.original_price_cny, 0);
+    var tier = Math.max(1, Math.min(3, Math.round(numOr(p.buyer_home_tier, 1))));
+    var holdYears = numOr(p.holding_years, 0);
+    var isOnly = Boolean(p.is_only_home);
+    var pitMode = p.pit_mode === "diff_20pct" ? "diff_20pct" : "assessed_1pct";
+    var agencyPct = Math.min(10, numOr(p.agency_fee_pct, 1.5));
+    var miscFee = round2(numOr(p.misc_reg_fee_cny, 580));
+
+    var deedRate = getDeedTaxRate(area, tier);
+    var deedTax = round2(dealPrice * deedRate / 100);
+
+    var vatExempt = propType === "new_home" || holdYears >= 2;
+    var vatRate = vatExempt ? 0 : 5.3;
+    var vatCny = vatExempt ? 0 : round2(dealPrice * 0.053);
+
+    var pitAssessed = round2(dealPrice * 0.01);
+    var pitDiff = round2(Math.max(0, dealPrice - origPrice) * 0.20);
+    var pitExempt = propType === "new_home" || (holdYears >= 5 && isOnly);
+    var pitCny = pitExempt ? 0 : (pitMode === "diff_20pct" ? pitDiff : pitAssessed);
+
+    var agencyFee = propType === "new_home" ? 0 : round2(dealPrice * agencyPct / 100);
+    var buyerTotal = round2(deedTax + agencyFee + miscFee);
+    var sellerTotal = round2(vatCny + pitCny);
+    var combinedTotal = round2(buyerTotal + sellerTotal);
+    var feeRatioPct = round2((combinedTotal / dealPrice) * 100);
+
+    var vatSaved = (propType === "second_hand" && holdYears >= 2) ? round2(dealPrice * 0.053) : 0;
+    var pitSaved = (propType === "second_hand" && holdYears >= 5 && isOnly) ? (pitMode === "diff_20pct" ? pitDiff : pitAssessed) : 0;
+    var policySaved = round2(vatSaved + pitSaved);
+
+    return {
+      params: {
+        property_type: propType,
+        area_sqm: round2(area),
+        deal_price_cny: round2(dealPrice),
+        original_price_cny: round2(origPrice),
+        buyer_home_tier: tier,
+        holding_years: round2(holdYears),
+        is_only_home: isOnly,
+        pit_mode: pitMode,
+        agency_fee_pct: round2(agencyPct),
+        misc_reg_fee_cny: miscFee
+      },
+      deed_tax_rate_pct: deedRate,
+      deed_tax_cny: deedTax,
+      vat_exempt: vatExempt,
+      vat_rate_pct: vatRate,
+      vat_cny: vatCny,
+      pit_exempt: pitExempt,
+      pit_assessed_1pct_cny: pitAssessed,
+      pit_diff_20pct_cny: pitDiff,
+      pit_cny: pitCny,
+      agency_fee_cny: agencyFee,
+      misc_reg_fee_cny: miscFee,
+      buyer_total_cost_cny: buyerTotal,
+      seller_total_tax_cny: sellerTotal,
+      combined_all_fees_cny: combinedTotal,
+      fee_ratio_pct: feeRatioPct,
+      vat_saved_by_2y_cny: vatSaved,
+      pit_saved_by_5y_only_cny: pitSaved,
+      total_policy_tax_saved_cny: policySaved,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  var state = { activePreset: "first_home_120sqm_300w", lastResult: null };
+  function el(id) { return document.getElementById(id); }
+
+  function readDom() {
+    return {
+      property_type: el("propType").value,
+      area_sqm: el("areaSqm").value,
+      deal_price_cny: el("dealPrice").value,
+      original_price_cny: el("origPrice").value,
+      buyer_home_tier: el("homeTier").value,
+      holding_years: el("holdYears").value,
+      is_only_home: el("isOnlyHome").checked,
+      pit_mode: el("pitMode").value,
+      agency_fee_pct: el("agencyPct").value,
+      misc_reg_fee_cny: el("miscFee").value
+    };
+  }
+
+  function renderSvg(r) {
+    var svg = el("taxSvg");
+    var rows = [
+      { label: "契税 (" + r.deed_tax_rate_pct.toFixed(1) + "%)", val: r.deed_tax_cny, color: "#1D4ED8" },
+      { label: "增值税 (5.3%/免)", val: r.vat_cny, color: "#BE123C" },
+      { label: "个人所得税", val: r.pit_cny, color: "#D97706" },
+      { label: "中介与登记杂费", val: round2(r.agency_fee_cny + r.misc_reg_fee_cny), color: "#0F766E" }
+    ];
+    var maxVal = Math.max(1, rows[0].val, rows[1].val, rows[2].val, rows[3].val);
+    var parts = [];
+    for (var i = 0; i < rows.length; i++) {
+      var item = rows[i];
+      var y = 12 + i * 40;
+      var bw = item.val > 0 ? Math.max(6, (item.val / maxVal) * 390) : 0;
+      parts.push('<text x="12" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="700">' + item.label + "</text>");
+      parts.push('<rect x="172" y="' + y + '" width="390" height="26" rx="6" fill="#F1F5F9"/>');
+      if (bw > 0) {
+        parts.push('<rect x="172" y="' + y + '" width="' + bw.toFixed(1) + '" height="26" rx="6" fill="' + item.color + '"/>');
+      }
+      parts.push('<text x="572" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="800">' + fmtMoney(item.val) + "</text>");
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    var r = calculate(readDom());
+    state.lastResult = r;
+
+    el("kpiBuyerTotal").textContent = fmtMoney(r.buyer_total_cost_cny);
+    el("kpiDeedSub").textContent = "契税 " + r.deed_tax_rate_pct.toFixed(1) + "% = " + fmtMoney(r.deed_tax_cny);
+    el("kpiSellerTotal").textContent = fmtMoney(r.seller_total_tax_cny);
+    el("kpiSellerSub").textContent = r.seller_total_tax_cny === 0 ? "增值税与个税全免" : ("增 " + fmtMoney(r.vat_cny) + " + 个 " + fmtMoney(r.pit_cny));
+    el("kpiSellerCard").className = "kpi " + (r.seller_total_tax_cny > 0 ? "rose" : "teal");
+    el("kpiAllFees").textContent = fmtMoney(r.combined_all_fees_cny);
+    el("kpiFeeRatio").textContent = "占总房款 " + r.fee_ratio_pct.toFixed(2) + "%";
+    el("kpiSaved").textContent = fmtMoney(r.total_policy_tax_saved_cny);
+    el("kpiSavedSub").textContent = r.total_policy_tax_saved_cny > 0 ? ("免增 " + fmtMoney(r.vat_saved_by_2y_cny) + " + 免个 " + fmtMoney(r.pit_saved_by_5y_only_cny)) : "未触发满二/满五免税";
+
+    var pb = el("policyBanner");
+    if (r.params.property_type === "second_hand" && !r.vat_exempt) {
+      pb.className = "policy-banner warn";
+      pb.textContent = "高税负提醒：该房源持房不满 2 年，需缴纳 5.3% 全额增值税 " + fmtMoney(r.vat_cny) + "；若等到满 2 年再网签过户可直接立省该笔税款！";
+    } else if (r.total_policy_tax_saved_cny > 0) {
+      pb.className = "policy-banner";
+      pb.textContent = "免税政策生效：2026 契税按 " + r.deed_tax_rate_pct.toFixed(1) + "% 计征，叠加满二/满五唯一红利累计省税 " + fmtMoney(r.total_policy_tax_saved_cny) + "。";
+    } else {
+      pb.className = "policy-banner";
+      pb.textContent = "一手新房契税测算：适用 2026 新政 " + r.deed_tax_rate_pct.toFixed(1) + "% 契税 " + fmtMoney(r.deed_tax_cny) + "，免二手房增值税、个税与中介费。";
+    }
+
+    renderSvg(r);
+
+    var pitNote = r.pit_exempt ? "<span class='pill free'>免征</span>" : ("<span class='pill pay'>应税 (核定1%=" + fmtMoney(r.pit_assessed_1pct_cny) + " / 差额20%=" + fmtMoney(r.pit_diff_20pct_cny) + ")</span>");
+    var rows = [
+      "<tr><td><strong>契税 (2026 140㎡ 新政)</strong></td><td>买方</td><td class='num'>" + r.deed_tax_rate_pct.toFixed(1) + "%</td><td class='num'><strong>" + fmtMoney(r.deed_tax_cny) + "</strong></td><td><span class='pill pay'>必缴</span></td></tr>",
+      "<tr><td><strong>二手房增值税及附加</strong></td><td>卖方</td><td class='num'>" + r.vat_rate_pct.toFixed(1) + "%</td><td class='num'><strong>" + fmtMoney(r.vat_cny) + "</strong></td><td>" + (r.vat_exempt ? "<span class='pill free'>满二年/新房免征</span>" : "<span class='pill pay'>不满二年全额征收</span>") + "</td></tr>",
+      "<tr><td><strong>个人所得税</strong></td><td>卖方</td><td class='num'>" + (r.pit_exempt ? "0%" : (r.params.pit_mode === "diff_20pct" ? "差额 20%" : "核定 1.0%")) + "</td><td class='num'><strong>" + fmtMoney(r.pit_cny) + "</strong></td><td>" + pitNote + "</td></tr>",
+      "<tr><td><strong>居间中介服务费</strong></td><td>买方(默认口径)</td><td class='num'>" + (r.params.property_type === "new_home" ? "0%" : r.params.agency_fee_pct.toFixed(1) + "%") + "</td><td class='num'><strong>" + fmtMoney(r.agency_fee_cny) + "</strong></td><td>可协商分摊</td></tr>",
+      "<tr><td><strong>不动产登记/权证/评估杂费</strong></td><td>买方</td><td class='num'>定额</td><td class='num'><strong>" + fmtMoney(r.misc_reg_fee_cny) + "</strong></td><td>登记中心实收</td></tr>",
+      '<tr style="background:#F8FAFC;font-weight:800;"><td>过户税费与中介总计</td><td>买方 + 卖方</td><td class="num">' + r.fee_ratio_pct.toFixed(2) + '%</td><td class="num" style="color:#1D4ED8;">' + fmtMoney(r.combined_all_fees_cny) + '</td><td>买方 ' + fmtMoney(r.buyer_total_cost_cny) + " + 卖方 " + fmtMoney(r.seller_total_tax_cny) + "</td></tr>"
+    ];
+    el("taxTbody").innerHTML = rows.join("");
+    return r;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("propType").value = p.property_type;
+    el("areaSqm").value = p.area_sqm;
+    el("dealPrice").value = p.deal_price_cny;
+    el("origPrice").value = p.original_price_cny;
+    el("homeTier").value = String(p.buyer_home_tier);
+    el("holdYears").value = p.holding_years;
+    el("isOnlyHome").checked = p.is_only_home;
+    el("pitMode").value = p.pit_mode;
+    el("agencyPct").value = p.agency_fee_pct;
+    el("miscFee").value = p.misc_reg_fee_cny;
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function buildCsv(resInput) {
+    var r = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["税费科目", "承担方", "适用标准", "金额(元)", "说明"].map(sanitizeCsvCell).join(","));
+    lines.push(["契税", "买方", r.deed_tax_rate_pct.toFixed(1) + "%", r.deed_tax_cny.toFixed(2), "2026 140平新政"].map(sanitizeCsvCell).join(","));
+    lines.push(["增值税及附加", "卖方", r.vat_rate_pct.toFixed(1) + "%", r.vat_cny.toFixed(2), r.vat_exempt ? "满二年免征" : "不满二年征收"].map(sanitizeCsvCell).join(","));
+    lines.push(["个人所得税", "卖方", r.pit_exempt ? "0%" : r.params.pit_mode, r.pit_cny.toFixed(2), r.pit_exempt ? "满五唯一免征" : "核定1%=" + r.pit_assessed_1pct_cny.toFixed(2) + " 差额20%=" + r.pit_diff_20pct_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    lines.push(["中介与杂费", "买方", r.params.agency_fee_pct.toFixed(1) + "%", round2(r.agency_fee_cny + r.misc_reg_fee_cny).toFixed(2), "含登记杂费 " + r.misc_reg_fee_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    lines.push(["过户总税费合计", "买卖合计", r.fee_ratio_pct.toFixed(2) + "%", r.combined_all_fees_cny.toFixed(2), "满二满五累计省税 " + r.total_policy_tax_saved_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var r = resInput || state.lastResult || render();
+    var c = document.createElement("canvas");
+    c.width = 900; c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+    var g = ctx.createLinearGradient(0, 0, 900, 260);
+    g.addColorStop(0, "#0F172A"); g.addColorStop(1, "#1D4ED8");
+    ctx.fillStyle = g;
+    ctx.fillRect(36, 36, 828, 220);
+
+    ctx.fillStyle = "#DBEAFE";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 买房/二手房过户全套税费核对单 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("过户总税费 " + fmtMoney(r.combined_all_fees_cny) + " (" + r.fee_ratio_pct.toFixed(2) + "%)", 68, 158);
+
+    ctx.fillStyle = "#BFDBFE";
+    ctx.font = "600 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(r.params.area_sqm + "㎡ · 总价 " + (r.params.deal_price_cny / 10000).toFixed(0) + "万 · 契税 " + r.deed_tax_rate_pct.toFixed(1) + "% · 政策省税 " + fmtMoney(r.total_policy_tax_saved_cny), 68, 212);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 282, 828, 430);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("过户税费逐项明细", 68, 336);
+
+    var rows = [
+      ["买方契税 (" + r.deed_tax_rate_pct.toFixed(1) + "%)", fmtMoney(r.deed_tax_cny)],
+      ["卖方增值税 (" + (r.vat_exempt ? "免征" : "5.3%") + ")", fmtMoney(r.vat_cny)],
+      ["卖方个人所得税 (" + (r.pit_exempt ? "免征" : "应税") + ")", fmtMoney(r.pit_cny)],
+      ["中介服务费与登记杂费", fmtMoney(round2(r.agency_fee_cny + r.misc_reg_fee_cny))],
+      ["买方合计支出", fmtMoney(r.buyer_total_cost_cny)],
+      ["卖方合计税款", fmtMoney(r.seller_total_tax_cny)]
+    ];
+    var y = 392;
+    for (var i = 0; i < rows.length; i++) {
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 23px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(rows[i][0], 68, y);
+      ctx.fillStyle = i === 4 ? "#1D4ED8" : (i === 5 && r.seller_total_tax_cny > 0 ? "#BE123C" : "#0F172A");
+      ctx.textAlign = "right";
+      ctx.fillText(rows[i][1], 830, y);
+      ctx.textAlign = "left";
+      y += 52;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 738, 828, 240);
+    ctx.fillStyle = "#93C5FD";
+    ctx.font = "800 25px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("满二 / 满五唯一省税对比", 68, 792);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("满二年免增值税节省：" + fmtMoney(r.vat_saved_by_2y_cny), 68, 854);
+    ctx.fillText("满五唯一免个税节省：" + fmtMoney(r.pit_saved_by_5y_only_cny), 68, 910);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学测算 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1068);
+    ctx.fillText("实际核定价与计税结果请以不动产登记中心及主管税务机关核算为准。", 68, 1106);
+    return c.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var ids = ["propType", "homeTier", "areaSqm", "dealPrice", "holdYears", "origPrice", "isOnlyHome", "pitMode", "agencyPct", "miscFee"];
+    for (var i = 0; i < ids.length; i++) {
+      el(ids[i]).addEventListener("input", render);
+      el(ids[i]).addEventListener("change", render);
+    }
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (btn) loadPreset(btn.getAttribute("data-preset"));
+    });
+    el("btnExportCsv").addEventListener("click", function () {
+      downloadBlob(buildCsv(state.lastResult), "house_transfer_tax_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+    el("btnExportPng").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = renderShareCardDataUrl(state.lastResult);
+      a.download = "house_transfer_tax_card_2026.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    el("btnPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  window.__houseTransferTaxEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    getDeedTaxRate: getDeedTaxRate,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; }
+  };
+
+  bindEvents();
+  loadPreset("first_home_120sqm_300w");
+})();
+</script>
+</body>
+</html>

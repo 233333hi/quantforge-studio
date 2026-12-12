@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SchemaGuard Pro v1.0.0 Interactive Offline JSON-Schema Contract Validator, 3-Provider Strict Tool Linter and Broken-LLM-JSON Auto-Repairer Workbench — zero API calls.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Cpath d='M10 9l-4 7 4 7M22 9l4 7-4 7M14 21l4-10' fill='none' stroke='%23818cf8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>SchemaGuard Pro v1.0.0 // Interactive JSON-Schema Validator &amp; LLM-JSON Repairer</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --ink: #14171c;
+    --muted: #525b68;
+    --line: #d8d3c8;
+    --accent: #4f46e5;
+    --accent-soft: #e0e7ff;
+    --ok: #059669;
+    --ok-soft: #d1fae5;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --err: #b91c1c;
+    --err-soft: #fee2e2;
+    --code-bg: #f1f5f9;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #111827;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --line: #334155;
+    --accent: #818cf8;
+    --accent-soft: #1e1b4b;
+    --ok: #10b981;
+    --ok-soft: #064e3b;
+    --warn: #f59e0b;
+    --warn-soft: #451a03;
+    --err: #f87171;
+    --err-soft: #450a0a;
+    --code-bg: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.48;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 -1px 0 0 var(--line);
+  }
+  .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+  .brand .sub { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn, a.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary, a.btn-primary { background: var(--accent); color: #ffffff; box-shadow: none; }
+  .btn.active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .preset-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .prov-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 820px) {
+    .kpis, .prov-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 8px 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .kpi-lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 1.48rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .err { color: var(--err); }
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .two-col { grid-template-columns: minmax(0, 1fr); }
+  }
+  textarea {
+    width: 100%;
+    min-height: 235px;
+    resize: vertical;
+    padding: 11px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: 8px;
+    background: var(--code-bg);
+    color: var(--ink);
+    font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.77rem;
+    line-height: 1.42;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .chip-ok { background: var(--ok-soft); color: var(--ok); }
+  .chip-warn { background: var(--warn-soft); color: var(--warn); }
+  .chip-err { background: var(--err-soft); color: var(--err); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  th, td {
+    padding: 7px 8px;
+    text-align: left;
+    box-shadow: inset 0 -1px 0 0 var(--line);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mono {
+    font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .nowrap { white-space: nowrap; }
+  pre {
+    margin: 0;
+    padding: 12px;
+    background: var(--code-bg);
+    border-radius: 8px;
+    max-height: 280px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .muted { color: var(--muted); font-size: 0.8rem; }
+  footer {
+    margin-top: 10px;
+    padding-top: 12px;
+    box-shadow: inset 0 1px 0 0 var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.79rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>SchemaGuard Pro v1.0.0 <span class="muted">// JSON-Schema Validator, 3-Provider Linter &amp; Auto-Repairer</span></h1>
+      <div class="sub">100% browser-local JSON contract check, OpenAI/Anthropic/Gemini schema lint &amp; deterministic LLM-JSON repair &middot; Zero network calls</div>
+    </div>
+    <div class="nav">
+      <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener">DevTools Portal</a>
+      <button class="btn" type="button" onclick="switchPalette()">Light / Dark</button>
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/schemaguard-pro" target="_blank" rel="noopener">Get SchemaGuard Pro ($19)</a>
+    </div>
+  </div>
+
+  <div class="preset-bar">
+    <span class="preset-label">Presets:</span>
+    <button class="btn" id="btnPreBroken" type="button" onclick="loadPreset('broken_fenced_agent_json')">1. Broken Fenced Agent JSON</button>
+    <button class="btn" id="btnPrePitfalls" type="button" onclick="loadPreset('provider_strict_pitfalls')">2. OpenAI / Gemini Strict Pitfalls</button>
+    <button class="btn" id="btnPreClean" type="button" onclick="loadPreset('clean_valid_payload')">3. Clean Valid Payload</button>
+    <span class="muted" id="kComputeMs">Local compute: -- ms</span>
+  </div>
+
+  <section class="kpis">
+    <div class="card">
+      <div class="kpi-lbl">JSON Auto-Repair</div>
+      <div class="kpi-val" id="kRepair">--</div>
+      <div class="kpi-sub" id="kRepairSub">-- ops applied</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">Contract Validation</div>
+      <div class="kpi-val" id="kVal">--</div>
+      <div class="kpi-sub" id="kValSub">Exact JSON-Path check</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">3-Provider Lint</div>
+      <div class="kpi-val" id="kLint">--</div>
+      <div class="kpi-sub" id="kLintSub">OpenAI &middot; Anthropic &middot; Gemini</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">CI Exit Code</div>
+      <div class="kpi-val" id="kExit">--</div>
+      <div class="kpi-sub" id="kPresetDesc">Offline gate status</div>
+    </div>
+  </section>
+
+  <section class="prov-grid">
+    <div class="card"><div class="kpi-lbl">OpenAI Strict Mode</div><div class="kpi-val" id="pOpenAI">--</div></div>
+    <div class="card"><div class="kpi-lbl">Anthropic Tool Use</div><div class="kpi-val" id="pAnthropic">--</div></div>
+    <div class="card"><div class="kpi-lbl">Gemini FunctionDecl</div><div class="kpi-val" id="pGemini">--</div></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card">
+      <h2><span>Raw LLM JSON Payload</span><button class="btn btn-primary" type="button" onclick="runAudit()">Repair &amp; Validate</button></h2>
+      <textarea id="txtPayload" spellcheck="false" aria-label="Raw LLM JSON payload"></textarea>
+      <div class="chips" id="repairChips"></div>
+    </section>
+
+    <section class="card">
+      <h2><span>Tool / Contract JSON Schema</span><button class="btn" type="button" onclick="runAudit()">Lint Schema</button></h2>
+      <textarea id="txtSchema" spellcheck="false" aria-label="JSON Schema input"></textarea>
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section class="card">
+      <h2><span>Contract Validation Diagnostics</span><span class="muted">Exact JSON-Path</span></h2>
+      <table>
+        <thead><tr><th>JSON-Path</th><th>Rule</th><th>Diagnostic</th></tr></thead>
+        <tbody id="valBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2><span>Repaired JSON Output</span><button class="btn" id="btnCopyJson" type="button" onclick="copyRepaired()">Copy JSON</button></h2>
+      <pre class="mono" id="repairedPre"></pre>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span>3-Provider Strict Tool-Schema Findings &amp; Remediations</span></h2>
+    <table>
+      <thead><tr><th>Provider</th><th>Severity</th><th>Path</th><th>Finding &amp; Remediation</th></tr></thead>
+      <tbody id="lintBody"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    <span>SchemaGuard Pro v1.0.0 &middot; Pure-Python CLI + MIT <code>schemaguard-oss</code> Core &middot; Offline <code>SCHG</code> License ($19/$49/$129, 14-day refund)</span>
+    <span>Runs 100% locally in your browser &middot; Zero external CDNs or network requests</span>
+  </footer>
+</div>
+
+<script>
+const BUNDLE = {"presets":{"broken_fenced_agent_json":{"preset_id":"broken_fenced_agent_json","title":"Broken Fenced Agent JSON + Nested Contract Violation","description":"Repairs markdown fence, single quotes, Python True/None, trailing comma & truncated brace, then flags $.items[2].score > 1.0.","tool_name":"rank_support_tickets","schema":{"type":"object","additionalProperties":false,"required":["batch_id","ok","note","items"],"properties":{"batch_id":{"type":"string","minLength":3},"ok":{"type":"boolean"},"note":{"type":["string","null"]},"items":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","score","priority"],"properties":{"id":{"type":"string"},"score":{"type":"number","minimum":0.0,"maximum":1.0},"priority":{"type":"string","enum":["low","med","high"]}}}}}},"raw_payload":"Here is the ranked JSON output:\n```json\n{\n  'batch_id': 'B-2026-04',\n  \"ok\": True,\n  \"note\": None,\n  \"items\": [\n    {\"id\": \"T-101\", \"score\": 0.92, \"priority\": \"high\"},\n    {\"id\": \"T-102\", \"score\": 0.64, \"priority\": \"med\"},\n    {\"id\": \"T-103\", \"score\": 1.45, \"priority\": \"high\"},\n  ]\n```\n"},"provider_strict_pitfalls":{"preset_id":"provider_strict_pitfalls","title":"OpenAI / Anthropic / Gemini Strict-Schema Pitfalls","description":"Schema misses additionalProperties: false & required keys, uses oneOf, $ref/$defs, and array type ['string','null'].","tool_name":"dispatch_ci_job","schema":{"type":"object","$defs":{"RetryPolicy":{"type":"object","properties":{"max_attempts":{"type":"integer","minimum":1}}}},"required":["repo"],"properties":{"repo":{"type":"string"},"branch":{"type":["string","null"]},"retry":{"$ref":"#/$defs/RetryPolicy"},"target":{"oneOf":[{"type":"string"},{"type":"integer"}]}}},"raw_payload":"{\n  \"repo\": \"acme/core-api\",\n  \"branch\": \"main\",\n  \"retry\": {\n    \"max_attempts\": 3\n  },\n  \"target\": \"linux-x64\"\n}"},"clean_valid_payload":{"preset_id":"clean_valid_payload","title":"Clean Valid Payload & 3-Provider Compatible Schema","description":"Valid JSON requiring 0 repairs, 0 contract errors, and 0 provider errors across OpenAI Strict, Anthropic & Gemini.","tool_name":"create_incident_ticket","schema":{"type":"object","additionalProperties":false,"required":["service","severity","summary","items"],"properties":{"service":{"type":"string","minLength":2},"severity":{"type":"string","enum":["sev1","sev2","sev3"]},"summary":{"type":"string","minLength":5},"items":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["step","score"],"properties":{"step":{"type":"string"},"score":{"type":"number","minimum":0.0,"maximum":1.0}}}}}},"raw_payload":"{\n  \"service\": \"billing-api\",\n  \"severity\": \"sev2\",\n  \"summary\": \"Elevated p99 latency on invoice worker\",\n  \"items\": [\n    {\n      \"step\": \"check-pool\",\n      \"score\": 0.95\n    },\n    {\n      \"step\": \"scale-replicas\",\n      \"score\": 0.88\n    }\n  ]\n}"}}};
+const OAI_UNSUPPORTED = ['oneOf', 'not', 'patternProperties', 'dependentRequired', 'minProperties', 'maxProperties', 'if', 'then', 'else'];
+const GEM_COMBINATORS = ['oneOf', 'anyOf', 'allOf', 'not', 'const'];
+let LAST_REPAIRED = '';
+
+function switchPalette() {
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme') || 'light';
+  root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function stripCommentsOutside(text) {
+  let out = '', i = 0, n = text.length, inDq = false, inSq = false, changed = false;
+  while (i < n) {
+    const ch = text[i];
+    if (inDq) {
+      out += ch;
+      if (ch === '\\' && i + 1 < n) { out += text[i + 1]; i += 2; continue; }
+      if (ch === '"') inDq = false;
+      i++; continue;
+    }
+    if (inSq) {
+      out += ch;
+      if (ch === '\\' && i + 1 < n) { out += text[i + 1]; i += 2; continue; }
+      if (ch === "'") inSq = false;
+      i++; continue;
+    }
+    if (ch === '"') { inDq = true; out += ch; i++; continue; }
+    if (ch === "'") { inSq = true; out += ch; i++; continue; }
+    if (ch === '/' && i + 1 < n && text[i + 1] === '/') {
+      changed = true; i += 2;
+      while (i < n && text[i] !== '\n') i++;
+      continue;
+    }
+    if (ch === '/' && i + 1 < n && text[i + 1] === '*') {
+      changed = true; i += 2;
+      while (i + 1 < n && !(text[i] === '*' && text[i + 1] === '/')) i++;
+      i = Math.min(n, i + 2);
+      continue;
+    }
+    out += ch; i++;
+  }
+  return { text: out, changed };
+}
+
+function normalizeSingleQuotes(text) {
+  let out = '', i = 0, n = text.length, inDq = false, changed = false;
+  while (i < n) {
+    const ch = text[i];
+    if (inDq) {
+      out += ch;
+      if (ch === '\\' && i + 1 < n) { out += text[i + 1]; i += 2; continue; }
+      if (ch === '"') inDq = false;
+      i++; continue;
+    }
+    if (ch === '"') { inDq = true; out += ch; i++; continue; }
+    if (ch === "'") {
+      changed = true; out += '"'; i++;
+      let closed = false;
+      while (i < n) {
+        const c2 = text[i];
+        if (c2 === '\\' && i + 1 < n) {
+          const nxt = text[i + 1];
+          if (nxt === "'") out += "'";
+          else if (nxt === '"') out += '\\"';
+          else out += '\\' + nxt;
+          i += 2; continue;
+        }
+        if (c2 === '"') { out += '\\"'; i++; continue; }
+        if (c2 === "'") { out += '"'; i++; closed = true; break; }
+        out += c2; i++;
+      }
+      if (!closed) out += '"';
+      continue;
+    }
+    out += ch; i++;
+  }
+  return { text: out, changed };
+}
+
+function isIdentChar(ch) {
+  return /[A-Za-z0-9_]/.test(ch);
+}
+
+function replacePyLiterals(text) {
+  const map = { True: 'true', False: 'false', None: 'null', NaN: 'null' };
+  const keys = Object.keys(map);
+  let out = '', i = 0, n = text.length, inDq = false, changed = false;
+  while (i < n) {
+    const ch = text[i];
+    if (inDq) {
+      out += ch;
+      if (ch === '\\' && i + 1 < n) { out += text[i + 1]; i += 2; continue; }
+      if (ch === '"') inDq = false;
+      i++; continue;
+    }
+    if (ch === '"') { inDq = true; out += ch; i++; continue; }
+    if (ch === 'T' || ch === 'F' || ch === 'N') {
+      let matched = false;
+      for (const kw of keys) {
+        if (text.slice(i, i + kw.length) === kw) {
+          const prevOk = i === 0 || !isIdentChar(text[i - 1]);
+          const nextOk = i + kw.length >= n || !isIdentChar(text[i + kw.length]);
+          if (prevOk && nextOk) {
+            out += map[kw]; i += kw.length; changed = true; matched = true; break;
+          }
+        }
+      }
+      if (matched) continue;
+    }
+    out += ch; i++;
+  }
+  return { text: out, changed };
+}
+
+function removeTrailingCommas(text) {
+  let out = '', i = 0, n = text.length, inDq = false, changed = false;
+  while (i < n) {
+    const ch = text[i];
+    if (inDq) {
+      out += ch;
+      if (ch === '\\' && i + 1 < n) { out += text[i + 1]; i += 2; continue; }
+      if (ch === '"') inDq = false;
+      i++; continue;
+    }
+    if (ch === '"') { inDq = true; out += ch; i++; continue; }
+    if (ch === ',') {
+      let j = i + 1;
+      while (j < n && (text[j] === ' ' || text[j] === '\t' || text[j] === '\r' || text[j] === '\n')) j++;
+      if (j < n && (text[j] === '}' || text[j] === ']')) { changed = true; i++; continue; }
+    }
+    out += ch; i++;
+  }
+  return { text: out, changed };
+}
+
+function closeTruncated(text) {
+  const stack = [];
+  let inDq = false, escNext = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inDq) {
+      if (escNext) escNext = false;
+      else if (ch === '\\') escNext = true;
+      else if (ch === '"') inDq = false;
+      continue;
+    }
+    if (ch === '"') inDq = true;
+    else if (ch === '{') stack.push('}');
+    else if (ch === '[') stack.push(']');
+    else if (ch === '}' || ch === ']') {
+      if (stack.length && stack[stack.length - 1] === ch) stack.pop();
+    }
+  }
+  if (!inDq && !stack.length) return { text, changed: false };
+  let fixed = text;
+  if (inDq) fixed += '"';
+  fixed = fixed.trimEnd();
+  if (fixed.endsWith(',')) fixed = fixed.slice(0, -1);
+  if (stack.length) fixed += stack.reverse().join('');
+  return { text: fixed, changed: true };
+}
+
+function repairLlmJson(raw) {
+  const src = String(raw || '');
+  try {
+    return { ok: true, originalValid: true, repairs: [], repairedText: src.trim(), parsed: JSON.parse(src), error: '' };
+  } catch (_e) {}
+
+  let cur = src.trim();
+  const repairs = [];
+  const fm = cur.match(/```(?:json|JSON)?\s*\n([\s\S]*?)```/);
+  if (fm) {
+    cur = fm[1].trim();
+    repairs.push('strip_markdown_fence');
+  } else if (cur.startsWith('```')) {
+    cur = cur.replace(/^\s*```(?:json|JSON)?\s*\n?/, '').replace(/\n?```\s*$/, '').trim();
+    repairs.push('strip_markdown_fence');
+  } else {
+    const i1 = cur.indexOf('{'), i2 = cur.indexOf('[');
+    const idxs = [i1, i2].filter(x => x >= 0);
+    if (idxs.length && Math.min(...idxs) > 0) {
+      cur = cur.slice(Math.min(...idxs)).trim();
+      repairs.push('extract_json_envelope');
+    }
+  }
+  let step = stripCommentsOutside(cur); cur = step.text; if (step.changed) repairs.push('strip_js_comments');
+  step = normalizeSingleQuotes(cur); cur = step.text; if (step.changed) repairs.push('normalize_single_quotes');
+  step = replacePyLiterals(cur); cur = step.text; if (step.changed) repairs.push('normalize_py_literals');
+  step = removeTrailingCommas(cur); cur = step.text; if (step.changed) repairs.push('remove_trailing_commas');
+  step = closeTruncated(cur); cur = step.text;
+  if (step.changed) {
+    repairs.push('close_truncated_delimiters');
+    const step2 = removeTrailingCommas(cur);
+    cur = step2.text;
+    if (step2.changed && repairs.indexOf('remove_trailing_commas') === -1) repairs.push('remove_trailing_commas');
+  }
+  try {
+    return { ok: true, originalValid: false, repairs, repairedText: cur, parsed: JSON.parse(cur), error: '' };
+  } catch (err) {
+    return { ok: false, originalValid: false, repairs, repairedText: cur, parsed: null, error: String(err.message || err) };
+  }
+}
+
+function matchType(val, t) {
+  if (t === 'null') return val === null;
+  if (t === 'array') return Array.isArray(val);
+  if (t === 'object') return val !== null && typeof val === 'object' && !Array.isArray(val);
+  if (t === 'string') return typeof val === 'string';
+  if (t === 'boolean') return typeof val === 'boolean';
+  if (t === 'integer') return typeof val === 'number' && Number.isInteger(val);
+  if (t === 'number') return typeof val === 'number' && Number.isFinite(val);
+  return true;
+}
+
+function validateNode(val, sch, path, errs) {
+  if (!sch || typeof sch !== 'object') return;
+  if (sch.type != null) {
+    const types = Array.isArray(sch.type) ? sch.type : [sch.type];
+    if (!types.some(t => matchType(val, t))) {
+      errs.push({ path, rule: 'type', message: 'Expected type ' + JSON.stringify(sch.type) + ', got ' + (val === null ? 'null' : (Array.isArray(val) ? 'array' : typeof val)) });
+      return;
+    }
+  }
+  if (Array.isArray(sch.enum)) {
+    if (!sch.enum.some(x => x === val)) {
+      errs.push({ path, rule: 'enum', message: 'Value ' + JSON.stringify(val) + ' is not in allowed enum ' + JSON.stringify(sch.enum) });
+    }
+  }
+  if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+    if (Array.isArray(sch.required)) {
+      for (const k of sch.required) {
+        if (!Object.prototype.hasOwnProperty.call(val, k)) {
+          errs.push({ path: path + '.' + k, rule: 'required', message: "Missing required property '" + k + "'" });
+        }
+      }
+    }
+    const props = sch.properties || null;
+    const addP = sch.additionalProperties == null ? true : sch.additionalProperties;
+    for (const k of Object.keys(val)) {
+      if (props && Object.prototype.hasOwnProperty.call(props, k)) {
+        validateNode(val[k], props[k], path + '.' + k, errs);
+      } else if (addP === false) {
+        errs.push({ path: path + '.' + k, rule: 'additionalProperties', message: "Unexpected additional property '" + k + "'" });
+      } else if (addP && typeof addP === 'object') {
+        validateNode(val[k], addP, path + '.' + k, errs);
+      }
+    }
+    return;
+  }
+  if (Array.isArray(val)) {
+    if (sch.minItems != null && val.length < sch.minItems) {
+      errs.push({ path, rule: 'minItems', message: 'Array length ' + val.length + ' is less than minItems ' + sch.minItems });
+    }
+    if (sch.maxItems != null && val.length > sch.maxItems) {
+      errs.push({ path, rule: 'maxItems', message: 'Array length ' + val.length + ' exceeds maxItems ' + sch.maxItems });
+    }
+    if (sch.items && typeof sch.items === 'object') {
+      for (let i = 0; i < val.length; i++) validateNode(val[i], sch.items, path + '[' + i + ']', errs);
+    }
+    return;
+  }
+  if (typeof val === 'string') {
+    if (sch.minLength != null && val.length < sch.minLength) errs.push({ path, rule: 'minLength', message: 'String length ' + val.length + ' < minLength ' + sch.minLength });
+    if (sch.maxLength != null && val.length > sch.maxLength) errs.push({ path, rule: 'maxLength', message: 'String length ' + val.length + ' > maxLength ' + sch.maxLength });
+    return;
+  }
+  if (typeof val === 'number') {
+    if (sch.minimum != null && val < sch.minimum) errs.push({ path, rule: 'minimum', message: 'Value ' + val + ' is less than minimum ' + sch.minimum });
+    if (sch.maximum != null && val > sch.maximum) errs.push({ path, rule: 'maximum', message: 'Value ' + val + ' exceeds maximum ' + sch.maximum });
+  }
+}
+
+function lintNode(node, path, isRoot, findings) {
+  if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+  const ntype = node.type;
+  if (isRoot) {
+    if (ntype !== 'object') {
+      [['openai_strict', 'OAI_ROOT_OBJECT'], ['anthropic_tools', 'ANTH_ROOT_OBJECT'], ['gemini_functions', 'GEM_ROOT_OBJECT']].forEach(([prov, rid]) => {
+        findings.push({ provider: prov, severity: 'ERROR', rule_id: rid, path, message: "Root tool schema must have type 'object'.", remediation: 'Set top-level "type": "object".' });
+      });
+    }
+    if (!node.properties || typeof node.properties !== 'object') {
+      findings.push({ provider: 'anthropic_tools', severity: 'WARNING', rule_id: 'ANTH_MISSING_PROPERTIES', path, message: "Root tool schema has no 'properties' object.", remediation: 'Declare "properties": {...} on root schema.' });
+    }
+    ['oneOf', 'allOf', 'anyOf'].forEach(comb => {
+      if (Object.prototype.hasOwnProperty.call(node, comb)) {
+        findings.push({ provider: 'anthropic_tools', severity: 'WARNING', rule_id: 'ANTH_ROOT_COMBINATOR', path, message: "Top-level '" + comb + "' degrades Anthropic tool call reliability.", remediation: "Flatten top-level '" + comb + "' into explicit root properties." });
+      }
+    });
+  }
+  if (ntype === 'object' || (node.properties && typeof node.properties === 'object')) {
+    if (node.additionalProperties !== false) {
+      findings.push({ provider: 'openai_strict', severity: 'ERROR', rule_id: 'OAI_STRICT_ADDITIONAL_PROPS', path, message: 'OpenAI Strict Mode requires "additionalProperties": false on every object node.', remediation: 'Add "additionalProperties": false at ' + path + '.' });
+    }
+    if (node.properties && typeof node.properties === 'object') {
+      const pKeys = Object.keys(node.properties);
+      const reqSet = new Set(Array.isArray(node.required) ? node.required : []);
+      const missing = pKeys.filter(k => !reqSet.has(k));
+      if (missing.length) {
+        findings.push({ provider: 'openai_strict', severity: 'ERROR', rule_id: 'OAI_STRICT_REQUIRED_ALL', path, message: "OpenAI Strict Mode requires every property in 'required'; missing " + JSON.stringify(missing) + '.', remediation: 'Add ' + JSON.stringify(missing) + ' to "required" at ' + path + '.' });
+      }
+    }
+  }
+  OAI_UNSUPPORTED.forEach(kw => {
+    if (Object.prototype.hasOwnProperty.call(node, kw)) {
+      findings.push({ provider: 'openai_strict', severity: 'ERROR', rule_id: 'OAI_UNSUPPORTED_' + kw.toUpperCase(), path, message: "Keyword '" + kw + "' is rejected by OpenAI Strict Mode.", remediation: "Replace '" + kw + "' at " + path + ' with explicit fields.' });
+    }
+  });
+  if (Object.prototype.hasOwnProperty.call(node, '$ref') || Object.prototype.hasOwnProperty.call(node, '$defs')) {
+    findings.push({ provider: 'gemini_functions', severity: 'ERROR', rule_id: 'GEM_NO_REF_OR_DEFS', path, message: "Gemini FunctionDeclaration rejects '$ref' and '$defs' pointers.", remediation: "Inline referenced sub-schemas at " + path + " and remove '$defs'/'$ref'." });
+    if (Object.prototype.hasOwnProperty.call(node, '$ref')) {
+      findings.push({ provider: 'gemini_functions', severity: 'ERROR', rule_id: 'GEM_RECURSIVE_OR_REF_CYCLE', path, message: "Indirect or recursive '$ref' pointer (" + node.$ref + ') fails Gemini schema compilation.', remediation: 'Unroll bounded depth at ' + path + ' into flat properties.' });
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(node, 'additionalProperties')) {
+    findings.push({ provider: 'gemini_functions', severity: 'WARNING', rule_id: 'GEM_ADDITIONAL_PROPS_UNSUPPORTED', path, message: "Gemini OpenAPI 3.0 subset rejects 'additionalProperties'.", remediation: "Strip 'additionalProperties' when serializing " + path + ' for Gemini.' });
+  }
+  if (Array.isArray(ntype)) {
+    findings.push({ provider: 'gemini_functions', severity: 'ERROR', rule_id: 'GEM_ARRAY_TYPE_UNSUPPORTED', path, message: 'Gemini requires single string type, not ' + JSON.stringify(ntype) + '.', remediation: 'Use single "type" plus "nullable": true at ' + path + '.' });
+  }
+  GEM_COMBINATORS.forEach(kw => {
+    if (Object.prototype.hasOwnProperty.call(node, kw)) {
+      findings.push({ provider: 'gemini_functions', severity: 'ERROR', rule_id: 'GEM_UNSUPPORTED_' + kw.toUpperCase(), path, message: "Keyword '" + kw + "' is unsupported in Gemini FunctionDeclaration.", remediation: "Replace '" + kw + "' at " + path + ' with flat typed properties.' });
+    }
+  });
+  if (node.properties && typeof node.properties === 'object') {
+    Object.keys(node.properties).forEach(k => lintNode(node.properties[k], path + '.' + k, false, findings));
+  }
+  if (node.items && typeof node.items === 'object') lintNode(node.items, path + '[]', false, findings);
+  ['anyOf', 'oneOf', 'allOf'].forEach(br => {
+    if (Array.isArray(node[br])) node[br].forEach((sub, idx) => lintNode(sub, path + '.' + br + '[' + idx + ']', false, findings));
+  });
+}
+
+function loadPreset(pid) {
+  const p = BUNDLE.presets[pid] || BUNDLE.presets.broken_fenced_agent_json;
+  document.getElementById('txtPayload').value = p.raw_payload;
+  document.getElementById('txtSchema').value = JSON.stringify(p.schema, null, 2);
+  document.getElementById('kPresetDesc').textContent = p.tool_name;
+  document.getElementById('btnPreBroken').className = 'btn' + (pid === 'broken_fenced_agent_json' ? ' active' : '');
+  document.getElementById('btnPrePitfalls').className = 'btn' + (pid === 'provider_strict_pitfalls' ? ' active' : '');
+  document.getElementById('btnPreClean').className = 'btn' + (pid === 'clean_valid_payload' ? ' active' : '');
+  runAudit();
+}
+
+function runAudit() {
+  const t0 = performance.now();
+  const rawPay = document.getElementById('txtPayload').value || '';
+  const rawSch = document.getElementById('txtSchema').value || '{}';
+  let schema = {};
+  let schemaErr = '';
+  try { schema = JSON.parse(rawSch); } catch (e) { schemaErr = String(e.message || e); }
+
+  const rep = repairLlmJson(rawPay);
+  LAST_REPAIRED = rep.ok ? JSON.stringify(rep.parsed, null, 2) : rep.repairedText;
+  document.getElementById('repairedPre').textContent = LAST_REPAIRED;
+
+  const valErrs = [];
+  if (schemaErr) valErrs.push({ path: '$schema', rule: 'schema_json', message: schemaErr });
+  else if (!rep.ok) valErrs.push({ path: '$', rule: 'json_parse', message: rep.error });
+  else validateNode(rep.parsed, schema, '$', valErrs);
+
+  const findings = [];
+  if (!schemaErr) lintNode(schema, '$', true, findings);
+
+  const provs = ['openai_strict', 'anthropic_tools', 'gemini_functions'];
+  const pScore = {}, pPass = {};
+  provs.forEach(pr => {
+    const pe = findings.filter(f => f.provider === pr && f.severity === 'ERROR').length;
+    const pw = findings.filter(f => f.provider === pr && f.severity === 'WARNING').length;
+    pScore[pr] = Math.max(0, 100 - pe * 25 - pw * 10);
+    pPass[pr] = pe === 0;
+  });
+  const lErrs = findings.filter(f => f.severity === 'ERROR').length;
+  const lWarns = findings.filter(f => f.severity === 'WARNING').length;
+  const ciExit = (valErrs.length === 0 && lErrs === 0) ? 0 : 1;
+
+  const kRep = document.getElementById('kRepair');
+  kRep.textContent = rep.ok ? (rep.repairs.length ? 'REPAIRED' : 'VALID') : 'FAILED';
+  kRep.className = 'kpi-val ' + (rep.ok ? (rep.repairs.length ? 'warn' : 'ok') : 'err');
+  document.getElementById('kRepairSub').textContent = rep.repairs.length + ' op(s) applied';
+
+  const kVal = document.getElementById('kVal');
+  kVal.textContent = valErrs.length + ' error(s)';
+  kVal.className = 'kpi-val ' + (valErrs.length === 0 ? 'ok' : 'err');
+
+  const kLint = document.getElementById('kLint');
+  kLint.textContent = lErrs + ' err / ' + lWarns + ' warn';
+  kLint.className = 'kpi-val ' + (lErrs === 0 ? 'ok' : 'err');
+
+  const kExit = document.getElementById('kExit');
+  kExit.textContent = ciExit === 0 ? 'EXIT 0 (PASS)' : 'EXIT 1 (FAIL)';
+  kExit.className = 'kpi-val ' + (ciExit === 0 ? 'ok' : 'err');
+
+  const setProv = (id, key) => {
+    const el = document.getElementById(id);
+    el.textContent = pScore[key] + '/100 (' + (pPass[key] ? 'PASS' : 'FAIL') + ')';
+    el.className = 'kpi-val ' + (pPass[key] ? 'ok' : 'err');
+  };
+  setProv('pOpenAI', 'openai_strict');
+  setProv('pAnthropic', 'anthropic_tools');
+  setProv('pGemini', 'gemini_functions');
+
+  document.getElementById('repairChips').innerHTML = rep.repairs.length
+    ? rep.repairs.map(op => '<span class="chip chip-warn">' + esc(op) + '</span>').join('')
+    : '<span class="chip chip-ok">0 repairs required</span>';
+
+  document.getElementById('valBody').innerHTML = valErrs.length
+    ? valErrs.map(e => '<tr><td class="mono nowrap"><strong>' + esc(e.path) + '</strong></td><td><span class="chip chip-err">' + esc(e.rule) + '</span></td><td>' + esc(e.message) + '</td></tr>').join('')
+    : '<tr><td colspan="3" class="ok"><strong>0 contract errors — payload valid.</strong></td></tr>';
+
+  document.getElementById('lintBody').innerHTML = findings.length
+    ? findings.map(f => '<tr><td class="mono nowrap">' + esc(f.provider) + '</td><td><span class="chip ' + (f.severity === 'ERROR' ? 'chip-err' : 'chip-warn') + '">' + esc(f.severity) + '</span></td><td class="mono nowrap">' + esc(f.path) + '</td><td><strong>' + esc(f.rule_id) + '</strong>: ' + esc(f.message) + '<br><span class="muted">Fix: ' + esc(f.remediation) + '</span></td></tr>').join('')
+    : '<tr><td colspan="4" class="ok"><strong>All 3 providers clean (0 errors, 0 warnings).</strong></td></tr>';
+
+  document.getElementById('kComputeMs').textContent = 'Local compute: ' + Math.max(0.05, performance.now() - t0).toFixed(2) + ' ms';
+}
+
+function copyRepaired() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(LAST_REPAIRED).catch(() => {});
+  }
+  const b = document.getElementById('btnCopyJson');
+  b.textContent = 'Copied JSON!';
+  setTimeout(() => { b.textContent = 'Copy JSON'; }, 1400);
+}
+
+loadPreset('broken_fenced_agent_json');
+</script>
+</body>
+</html>

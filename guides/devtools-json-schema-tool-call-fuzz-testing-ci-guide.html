@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deterministic JSON-Schema Tool-Call Fuzz Testing in Offline CI Pipelines</title>
+  <meta name="description" content="Run deterministic boundary fuzz probes on AI tool-call schemas inside air-gapped CI: catch missing required keys, wrong JSON types, path traversal strings, null bytes, and leaked child processes.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-json-schema-tool-call-fuzz-testing-ci-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Deterministic JSON-Schema Tool-Call Fuzz Testing in Offline CI Pipelines",
+  "description": "Run deterministic boundary fuzz probes on AI tool-call schemas inside air-gapped CI: catch missing required keys, wrong JSON types, path traversal strings, null bytes, and leaked child processes.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // JSON-SCHEMA FUZZING</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / JSON-Schema Tool-Call Fuzzing / devtools-json-schema-tool-call-fuzz-testing-ci-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // OFFLINE JSON-SCHEMA TOOL-CALL FUZZING</span>
+      <h1>Deterministic JSON-Schema Tool-Call Fuzz Testing in Offline CI Pipelines</h1>
+      <p>LLM tool hosts routinely emit malformed JSON arguments when context windows drift or prompt templates change. Unit tests that only pass valid payloads leave every parser edge case exposed until production. A deterministic offline fuzzer walks each tool <code>inputSchema</code>, injects five high-signal boundary mutations per parameter, enforces strict JSON-RPC error envelopes with zero stack traces on <code>stderr</code>, and reaps every child worker process cleanly before exiting.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Fuzz Categories</div><div class="val">5 Deterministic</div><div class="sub">Required, type, length, traversal, null</div></div>
+        <div class="kpi"><div class="label">Orphan Child Leak</div><div class="val">0 Processes</div><div class="sub">Strict EOF -&gt; terminate -&gt; kill -&gt; join</div></div>
+        <div class="kpi"><div class="label">Schema Audit Speed</div><div class="val">149k / sec</div><div class="sub">Pure standard-library AST checks</div></div>
+        <div class="kpi"><div class="label">Cloud API Keys</div><div class="val">0 Required</div><div class="sub">100% air-gapped CI execution</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Five Deterministic Fuzz Probes Every Tool-Call Handler Must Survive</h2>
+      <table>
+        <thead><tr><th>Fuzz Category</th><th>Injected Boundary Payload</th><th>Expected Safe Behavior</th><th>Common Bug Caught</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Missing Required Args</strong></td><td>Empty object <code>{}</code> or omitted mandatory key</td><td>Structured error code <code>-32602</code></td><td>Unhandled <code>KeyError</code> crashing stdio loop</td></tr>
+          <tr><td><strong>2. Wrong JSON Types</strong></td><td>Array / bool / int passed into string or object slot</td><td>Graceful validation error reply</td><td>Silent type coercion or attribute exception</td></tr>
+          <tr><td><strong>3. Path Traversal Text</strong></td><td><code>../../etc/passwd</code> or Windows UNC path</td><td>Strict root-jail rejection</td><td>Arbitrary file read outside workspace root</td></tr>
+          <tr><td><strong>4. Null &amp; Control Bytes</strong></td><td>Embedded <code>\u0000</code>, newline, ANSI escape bytes</td><td>Sanitized rejection, clean <code>stderr</code></td><td>C-string truncation or log injection</td></tr>
+          <tr><td><strong>5. Oversized Strings</strong></td><td>64 KB - 256 KB repeated ASCII / UTF-8 block</td><td>Bounded memory check + fast reject</td><td>Regex backtracking stall or OOM kill</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Subprocess cleanup pattern guaranteeing zero orphan workers in CI:
+try:
+    proc.stdin.close()
+    proc.wait(timeout=2.0)
+except TimeoutError:
+    proc.terminate()
+    proc.wait(timeout=2.0)
+finally:
+    if proc.poll() is None:
+        proc.kill()
+        proc.wait()</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Tool-Surface Fuzz Coverage &amp; Regression Risk Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="fzTools">Exposed Tool Count</label><input id="fzTools" type="number" value="10" min="1" max="500" step="1"></div>
+          <div><label for="fzParams">Avg Parameters per Tool</label><input id="fzParams" type="number" value="4" min="1" max="50" step="1"></div>
+          <div><label for="fzProbes">Active Fuzz Categories (1 - 5)</label><input id="fzProbes" type="number" value="5" min="1" max="5" step="1"></div>
+          <div><label for="fzUnhand">Unhandled Crashes / Stderr Leaks</label><input id="fzUnhand" type="number" value="0" min="0" max="50" step="1"></div>
+        </div>
+        <div class="calc-out" id="fzOut">Computing deterministic CI fuzz matrix...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Test Tool Schemas &amp; Prompt Diffs Locally in Browser Sandboxes</strong>
+        <p>Launch zero-signup interactive workbenches for MCPBench Pro and PromptDiff Pro, or inspect the complete CaliperDev offline CI suite.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/playgrounds/mcpbench_live_sandbox.html" target="_blank" rel="noopener noreferrer">MCPBench Sandbox</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/promptdiff_live_sandbox.html" target="_blank" rel="noopener noreferrer">PromptDiff Sandbox</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var tools = Math.max(1, Math.round(parseFloat(document.getElementById('fzTools').value) || 10));
+    var params = Math.max(1, Math.round(parseFloat(document.getElementById('fzParams').value) || 4));
+    var probes = Math.min(5, Math.max(1, Math.round(parseFloat(document.getElementById('fzProbes').value) || 5)));
+    var unhand = Math.max(0, Math.round(parseFloat(document.getElementById('fzUnhand').value) || 0));
+    var totalCases = tools * params * probes;
+    var estMs = totalCases * 0.35;
+    var verdict = unhand > 0 ? 'FAIL_UNHANDLED_CRASH (EXIT 1)' : (probes < 4 ? 'WARN_LOW_FUZZ_COVERAGE' : 'PASS_HARDENED_SURFACE (EXIT 0)');
+    document.getElementById('fzOut').textContent =
+      'Deterministic Fuzz Cases: ' + totalCases.toLocaleString() +
+      ' | Est. Offline CI Runtime: ' + estMs.toFixed(1) + ' ms | Unhandled Crashes: ' + unhand +
+      ' | CI Gate: ' + verdict;
+  }
+  ['fzTools', 'fzParams', 'fzProbes', 'fzUnhand'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

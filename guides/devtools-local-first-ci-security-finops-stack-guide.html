@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local-First AI DevTools Stack: CI Eval Gates, MCP Security &amp; Token FinOps</title>
+  <meta name="description" content="Engineering guide to running sub-millisecond OWASP LLM security checks, 385k/s deterministic CI eval gates, 1.1M events/sec token cost telemetry, and local SQLite WAL budget caps with zero cloud lock-in.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-local-first-ci-security-finops-stack-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Local-First AI DevTools Stack: CI Eval Gates, MCP Security & Token FinOps",
+  "description": "Engineering guide to running sub-millisecond OWASP LLM security checks, 385k/s deterministic CI eval gates, 1.1M events/sec token cost telemetry, and local SQLite WAL budget caps with zero cloud lock-in.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // LOCAL DEVELOPER SECURITY &amp; CI GUIDES</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="./index.html">All Guides</a><a href="https://caliperdev.site/terms.html">Terms</a><a href="https://caliperdev.site/refund.html">14-Day Refund</a><a href="https://caliperdev.site/support.html">Support</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Local DevTools &amp; CI Security / devtools-local-first-ci-security-finops-stack-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV PURE DEVTOOLS · PYTHON 3.10+ STDLIB · ZERO CLOUD TELEMETRY</span>
+      <h1>Local-First AI Engineering Stack: Deterministic CI Eval Gates, MCP Security &amp; Hard Budget Caps</h1>
+      <p>Engineering teams shipping multi-step coding agents and Model Context Protocol (MCP) tools run into three recurring production failures: flaky pull-request regression suites built on cloud LLM judges, untrusted MCP tool descriptions leaking credentials or hijacking execution, and runaway retry loops burning monthly inference budgets overnight. CaliperDev ships four pure-Python standard-library developer utilities that run locally on <code>127.0.0.1</code> with zero third-party runtime dependencies.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">AgentShield Latency</div><div class="val">0.127 ms</div></div>
+        <div class="kpi"><div class="lbl">EvalBench CI Speed</div><div class="val">385,870 /s</div></div>
+        <div class="kpi"><div class="lbl">TokenForge Analyzer</div><div class="val">1.1M ev/s</div></div>
+        <div class="kpi"><div class="lbl">CI Judge API Cost</div><div class="val">$0.00</div></div>
+      </div>
+      <div class="notice"><strong>Software Delivery &amp; Licensing:</strong> Every utility on <a href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">caliperdev.site/devtools.html</a> is standalone downloadable Python developer software delivered via instant ZIP package and offline Ed25519 license key, backed by a transparent 14-day refund policy.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Four Standalone Local Developer Utilities (MIT Core + Offline Pro Bundles)</h2>
+      <table>
+        <thead><tr><th>Utility</th><th>Engineering Job</th><th>Measured Local Benchmark</th><th>One-Time Pro Tier</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AgentShield Pro</strong></td><td>OWASP LLM01-LLM10 static scanner, MCP <code>tools/list</code> schema auditor, SARIF 2.1.0 CI gate &amp; 6-signal session attribution</td><td><code>0.127 ms</code> p50 firewall (132 cases: 100% recall, 0% FPR) + <code>0.606 ms</code> p50 attribution</td><td><a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">$19 / $49 / $149</a></td></tr>
+          <tr><td><strong>EvalBench Pro</strong></td><td>12 deterministic CI evaluators (JSON Schema, regex allow/block, latency SLA, token ceiling, tool sequence, USD ceiling) emitting JUnit XML &amp; PR diffs</td><td><code>385,870+</code> assertions/sec on 1 CPU core, <code>$0</code> LLM-judge API spend</td><td><a href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">$29 / $79 / $199</a></td></tr>
+          <tr><td><strong>TokenForge Pro</strong></td><td>Local JSONL inference log analyzer, prompt-cache hit debugger, provider rate comparator &amp; <code>127.0.0.1</code> SQLite WAL HTTP <code>429</code> budget limiter</td><td><code>50,000</code> log events audited in <code>45.24 ms</code> (<code>1.1M</code> events/sec)</td><td><a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">$29 / $79 / $199</a></td></tr>
+          <tr><td><strong>AgentOps Guard</strong></td><td>Unified local dual-gate proxy combining pre-request HTTP <code>403</code> security blocking and atomic HTTP <code>429</code> spend ceilings + PII-scrubbed audit reports</td><td><code>0.136 ms</code> average security gate overhead before upstream API egress</td><td><a href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">$129 Team / $299 Org</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Honest Scope: Where Deterministic Gates Stop</h2>
+      <p>Deterministic parsers and static rule packs do not score creative writing style, nor do they catch purely metaphorical social engineering that lacks structural, encoding, or tool-pivot signatures. Use these four local utilities as your fast Layer-0 CI and runtime perimeter to block 80%+ of mechanical regressions, malformed JSON payloads, leaked secrets, and retry spend spikes in sub-millisecond time before paying for human review or heavyweight cloud scoring.</p>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive CI LLM-Judge Cost &amp; Latency Savings Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="dtPrs">Pull Requests per Month</label><input id="dtPrs" type="number" value="180" min="10" max="5000" step="10"></div>
+          <div><label for="dtCases">Eval Cases per PR</label><input id="dtCases" type="number" value="120" min="10" max="2000" step="10"></div>
+          <div><label for="dtJudgeCents">Cloud Judge Cost per Case (USD Cents)</label><input id="dtJudgeCents" type="number" value="0.8" min="0.1" max="20" step="0.1"></div>
+        </div>
+        <div class="calc-out" id="dtOut">Calculating monthly CI savings...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Explore the CaliperDev Pure DevTools Catalog (14-Day Refund Policy)</strong>
+        <p>Inspect all four local-first security, CI testing, and token telemetry tools directly on the dedicated DevTools storefront or grab instant ZIP downloads on itch.io.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">Open CaliperDev DevTools</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">EvalBench Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">AgentOps Guard ($129)</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security &amp; CI Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var prs = Math.max(1, parseFloat(document.getElementById('dtPrs').value) || 180);
+    var cases = Math.max(1, parseFloat(document.getElementById('dtCases').value) || 120);
+    var cents = Math.max(0.05, parseFloat(document.getElementById('dtJudgeCents').value) || 0.8);
+    var totalRuns = prs * cases;
+    var monthlyUsd = totalRuns * (cents / 100.0);
+    var annualUsd = monthlyUsd * 12.0;
+    var savedMinutes = (totalRuns * 1.2) / 60.0;
+    var breakEvenDays = monthlyUsd > 0 ? Math.max(1, Math.ceil((29.0 / monthlyUsd) * 30.0)) : 30;
+    document.getElementById('dtOut').textContent =
+      'Cloud LLM-Judge Spend: $' + monthlyUsd.toFixed(2) + '/mo ($' + annualUsd.toFixed(0) +
+      '/yr across ' + totalRuns.toLocaleString() + ' eval runs) | EvalBench Pro ($29) Cost: $0/run -> Est. Break-Even: ~' +
+      breakEvenDays + ' days | CI Wait Saved: ~' + Math.round(savedMinutes) + ' min/mo';
+  }
+  ['dtPrs', 'dtCases', 'dtJudgeCents'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

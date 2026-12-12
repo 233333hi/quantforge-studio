@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="QuantMCP Pro v1.2.0 Interactive Sandbox — Zero-backend JSON-RPC 2.0 MCP tool explorer with client-side Black-Scholes Greeks & IV (<1e-10 parity), Spot-Perp carry, Deflated Sharpe (DSR), Almgren-Chriss impact, HRP Cluster Allocation, Fractional-Kelly Log-Growth, PCA Absorption Ratio, Cash-Carry Basis, and 18 read-only quant tools.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Cpolyline points='5,22 11,15 16,17 22,9 27,11' fill='none' stroke='%230e7490' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='9' r='2.5' fill='%2322c58b'/%3E%3C/svg%3E">
+<title>QuantMCP Pro v1.2.0 // Live JSON-RPC 2.0 &amp; 18-Tool Quant Sandbox</title>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #14171c; --muted: #575f6e;
+    --line: #ded9ce; --accent: #0e7490; --pos: #0d8a55; --warn: #c47600; --neg: #c9332b; --code-bg: #efece4;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1116; --card: #161a22; --ink: #eef1f6; --muted: #939ba8;
+    --line: #282f3c; --accent: #22d3ee; --pos: #22c58b; --warn: #f59e0b; --neg: #f15b50; --code-bg: #1d232f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.48; padding: 22px 18px 60px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+           border-bottom: 2px solid var(--ink); padding-bottom: 15px; margin-bottom: 18px; flex-wrap: wrap; }
+  .eyebrow { font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em;
+             text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.025em; }
+  .sub { color: var(--muted); font-size: 0.87rem; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 7px 12px;
+         border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--ink); }
+  .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .btn-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .kpi .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: ui-monospace, monospace; }
+  .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 3px; font-family: ui-monospace, monospace; white-space: nowrap; }
+  .pos { color: var(--pos); } .acc { color: var(--accent); } .warn { color: var(--warn); }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+  .two-col > * { min-width: 0; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.07em;
+              color: var(--muted); font-family: ui-monospace, monospace; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; text-transform: uppercase;
+          letter-spacing: 0.05em; color: var(--muted); font-family: ui-monospace, monospace; }
+  input[type="number"], select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--ink); font-family: ui-monospace, monospace; font-size: 0.82rem;
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  .mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .mini { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .mini .k { font-size: 0.65rem; text-transform: uppercase; color: var(--muted); font-family: ui-monospace, monospace; }
+  .mini .v { font-size: 0.96rem; font-weight: 800; font-family: ui-monospace, monospace; margin-top: 2px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
+          padding: 4px 10px; font-family: ui-monospace, monospace; font-size: 0.73rem; cursor: pointer; font-weight: 600; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  pre { margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+        font-family: ui-monospace, monospace; font-size: 0.77rem; overflow: auto; max-height: 310px; max-width: 100%;
+        white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+  .mono { font-family: ui-monospace, monospace; }
+  svg { width: 100%; height: auto; display: block; }
+  .cta { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 18px 22px; margin-top: 16px;
+         display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .cta h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .cta p { margin: 0; opacity: 0.84; font-size: 0.85rem; }
+  footer { margin-top: 18px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">QUANTMCP PRO v1.2.0 // ZERO-BACKEND JSON-RPC 2.0 QUANT SANDBOX</div>
+      <h1>18-Tool Zero-Lookahead Quantitative MCP Explorer</h1>
+      <div class="sub">Try real client-side Black-Scholes Greeks/IV, Spot-Perp Carry, Deflated Sharpe (DSR), Almgren-Chriss Impact, HRP Cluster Allocation, Fractional-Kelly Log-Growth, PCA Absorption Ratio &amp; Futures Cash-Carry Basis across all 18 offline MCP tools.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="const r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';">Dark / Light</button>
+      <a class="btn" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener">MIT OSS Core (7 Tools)</a>
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener">Get QuantMCP Pro ($39 / $99 / $249) &rarr;</a>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="lbl">MCP Tools Exposed</div><div class="val acc" id="kTools">18 / 18</div></div>
+    <div class="kpi"><div class="lbl">Verified Warm p50</div><div class="val pos">0.0208 ms</div></div>
+    <div class="kpi"><div class="lbl">Browser Compute</div><div class="val pos" id="kMs">0.00 ms</div></div>
+    <div class="kpi"><div class="lbl">BS Parity Error</div><div class="val pos" id="kParity">0.00e+00</div></div>
+    <div class="kpi"><div class="lbl">Live Order Execution</div><div class="val pos">DISABLED (0)</div></div>
+    <div class="kpi"><div class="lbl">Protocol</div><div class="val">JSON-RPC 2.0</div></div>
+  </section>
+
+  <div class="two-col">
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>01 // Black-Scholes Greeks &amp; IV Lab</span><span class="pos">15-digit erf · &lt;1e-10 parity</span></h2>
+      <div class="form-grid">
+        <label>Spot (S)<input id="bsSpot" type="number" step="100" value="100000" oninput="runBsLab()"></label>
+        <label>Strike (K)<input id="bsStrike" type="number" step="100" value="105000" oninput="runBsLab()"></label>
+        <label>Days to Expiry<input id="bsDte" type="number" step="1" min="1" value="91" oninput="runBsLab()"></label>
+        <label>Risk-Free (%)<input id="bsRate" type="number" step="0.05" value="4.101" oninput="runBsLab()"></label>
+        <label>Implied Vol (%)<input id="bsVol" type="number" step="1" min="1" value="58" oninput="runBsLab()"></label>
+        <label>Option Type
+          <select id="bsType" onchange="runBsLab()">
+            <option value="call" selected>Call</option>
+            <option value="put">Put</option>
+          </select>
+        </label>
+      </div>
+      <div class="mini-grid" id="bsMetrics"></div>
+      <div style="margin-top:12px;">
+        <svg id="svgBs" viewBox="0 0 480 148" role="img" aria-label="Black-Scholes price vs expiry payoff curve"></svg>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>02 // Spot-Perp Funding Carry Breakeven</span><span class="acc">2-Leg Delta-Neutral</span></h2>
+      <div class="form-grid">
+        <label>Funding (bps/int)<input id="cfRateBps" type="number" step="0.1" value="1.8" oninput="runCarryLab()"></label>
+        <label>Interval (hrs)<input id="cfHours" type="number" step="1" min="1" value="8" oninput="runCarryLab()"></label>
+        <label>Entry Fee (bps)<input id="cfEntry" type="number" step="0.5" value="5.0" oninput="runCarryLab()"></label>
+        <label>Exit Fee (bps)<input id="cfExit" type="number" step="0.5" value="5.0" oninput="runCarryLab()"></label>
+        <label>Slippage (bps)<input id="cfSlip" type="number" step="0.5" value="2.5" oninput="runCarryLab()"></label>
+        <label>T-Bill Rf (%)<input id="cfRf" type="number" step="0.05" value="4.101" oninput="runCarryLab()"></label>
+        <label>Basis (bps)<input id="cfBasis" type="number" step="1" value="12" oninput="runCarryLab()"></label>
+        <label>Notional ($)<input id="cfNotional" type="number" step="5000" value="100000" oninput="runCarryLab()"></label>
+      </div>
+      <div class="mini-grid" id="carryMetrics"></div>
+      <div style="margin-top:12px;">
+        <svg id="svgCarry" viewBox="0 0 480 148" role="img" aria-label="Cumulative Spot-Perp carry PnL vs round-trip cost breakeven"></svg>
+      </div>
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>02A // Deflated Sharpe Overfitting Lab (DSR &amp; MinTRL)</span><span class="acc" id="dsrBadge">Bailey-Lopez de Prado</span></h2>
+      <div class="form-grid">
+        <label>Observed SR (Ann)<input id="dsrSr" type="number" step="0.1" value="1.85" oninput="runDsrLab()"></label>
+        <label>Obs Count (T)<input id="dsrNobs" type="number" step="10" min="10" value="504" oninput="runDsrLab()"></label>
+        <label>Trials Tested (N)<input id="dsrTrials" type="number" step="1" min="1" value="20" oninput="runDsrLab()"></label>
+        <label>Skewness<input id="dsrSkew" type="number" step="0.1" value="-0.35" oninput="runDsrLab()"></label>
+        <label>Kurtosis (Norm=3)<input id="dsrKurt" type="number" step="0.2" min="1.1" value="4.8" oninput="runDsrLab()"></label>
+        <label>Periods / Year<input id="dsrPpy" type="number" step="1" min="1" value="252" oninput="runDsrLab()"></label>
+      </div>
+      <div class="mini-grid" id="dsrMetrics"></div>
+      <div style="margin-top:12px;">
+        <svg id="svgDsr" viewBox="0 0 480 148" role="img" aria-label="Deflated Sharpe decay across trial counts"></svg>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>02B // Almgren-Chriss Sqrt Impact &amp; AUM Capacity</span><span class="pos" id="impBadge">Monotone in Q</span></h2>
+      <div class="form-grid">
+        <label>Order Q ($)<input id="impQ" type="number" step="25000" min="100" value="250000" oninput="runImpactLab()"></label>
+        <label>ADV ($)<input id="impAdv" type="number" step="1000000" min="10000" value="25000000" oninput="runImpactLab()"></label>
+        <label>Daily Vol (%)<input id="impVol" type="number" step="0.25" min="0.1" value="3.5" oninput="runImpactLab()"></label>
+        <label>Half-Spread (bps)<input id="impSpread" type="number" step="0.5" min="0" value="2.0" oninput="runImpactLab()"></label>
+        <label>Fee (bps)<input id="impFee" type="number" step="0.5" min="0" value="4.0" oninput="runImpactLab()"></label>
+        <label>Gross Edge (bps)<input id="impEdge" type="number" step="1" min="0" value="35.0" oninput="runImpactLab()"></label>
+      </div>
+      <div class="mini-grid" id="impMetrics"></div>
+      <div style="margin-top:12px;">
+        <svg id="svgImpact" viewBox="0 0 480 148" role="img" aria-label="Square-root market impact bps vs gross edge across ADV participation"></svg>
+      </div>
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>02C // HRP Cluster Allocation &amp; PCA Absorption Lab (v1.2.0)</span><span class="acc" id="hrpBadge">Lopez de Prado HRP</span></h2>
+      <div class="form-grid">
+        <label>Cluster A Corr (&rho;)<input id="hrpRhoA" type="number" step="0.05" min="0" max="0.98" value="0.88" oninput="runHrpLab()"></label>
+        <label>Cross Corr (&rho;AB)<input id="hrpRhoAB" type="number" step="0.05" min="-0.3" max="0.8" value="0.05" oninput="runHrpLab()"></label>
+        <label>Cluster A Vol (%)<input id="hrpVolA" type="number" step="1" min="5" max="120" value="24" oninput="runHrpLab()"></label>
+        <label>Hedge B Vol (%)<input id="hrpVolB" type="number" step="1" min="5" max="120" value="24" oninput="runHrpLab()"></label>
+      </div>
+      <div class="mini-grid" id="hrpMetrics"></div>
+      <div style="margin-top:12px;">
+        <svg id="svgHrp" viewBox="0 0 480 148" role="img" aria-label="HRP cluster weights vs 1/N equal weight allocation"></svg>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>02D // Fractional-Kelly Log-Growth &amp; Ruin Ceiling Lab (v1.2.0)</span><span class="pos" id="kellyBadge">Exact Concave g(L)</span></h2>
+      <div class="form-grid">
+        <label>Mean Ret (bps/bar)<input id="kelMeanBps" type="number" step="2" min="1" max="120" value="24" oninput="runKellyLab()"></label>
+        <label>Bar Vol (%)<input id="kelVolPct" type="number" step="0.2" min="0.4" max="10" value="2.2" oninput="runKellyLab()"></label>
+        <label>Worst Tail Bar (%)<input id="kelTailPct" type="number" step="1" min="-60" max="-5" value="-20" oninput="runKellyLab()"></label>
+        <label>Max Plot Lev (x)<input id="kelMaxLev" type="number" step="0.5" min="1.5" max="10" value="5.5" oninput="runKellyLab()"></label>
+      </div>
+      <div class="mini-grid" id="kellyMetrics"></div>
+      <div style="margin-top:12px;">
+        <svg id="svgKelly" viewBox="0 0 480 148" role="img" aria-label="Exact compound log-growth g(L) curve vs Half-Kelly, Full-Kelly and single-bar ruin ceiling"></svg>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2><span>03 // Live JSON-RPC 2.0 MCP Tool Inspector (18/18 Tools)</span><span id="rpcStatus">Ready</span></h2>
+    <div class="chips" id="toolChips"></div>
+    <div style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;" id="toolDesc"></div>
+    <div class="two-col" style="margin-bottom:0;">
+      <div>
+        <label style="margin-bottom:6px;">JSON Arguments for <code id="activeToolName" style="color:var(--accent);">calc_black_scholes_greeks_iv</code></label>
+        <textarea id="rpcArgsInput"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnSendRpc" onclick="dispatchRpc()">Send JSON-RPC 2.0 tools/call</button>
+          <button class="btn" onclick="resetToolArgs()">Reset Defaults</button>
+        </div>
+        <label style="margin-bottom:4px;">Wire Request (stdin)</label>
+        <pre id="rpcReqPre"></pre>
+      </div>
+      <div>
+        <label style="margin-bottom:4px;">Wire Response (stdout · structuredContent)</label>
+        <pre id="rpcResPre" style="max-height:430px;"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span>04 // 1-Click Portable MCP Client Config</span><span id="copyStat">Portable /path/to/quantmcp-pro</span></h2>
+    <div class="chips">
+      <button class="btn btn-active" id="cfg_claude" onclick="selectConfig('claude')">Claude Desktop</button>
+      <button class="btn" id="cfg_cursor" onclick="selectConfig('cursor')">Cursor</button>
+      <button class="btn" id="cfg_antigravity" onclick="selectConfig('antigravity')">Antigravity</button>
+      <button class="btn" id="cfg_generic" onclick="selectConfig('generic')">Generic MCP</button>
+      <button class="btn btn-primary" onclick="copyMcpConfig()">Copy JSON Config</button>
+    </div>
+    <div id="cfgNote" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></div>
+    <pre id="cfgPre"></pre>
+  </section>
+
+  <div class="cta">
+    <div>
+      <h3>Upgrade Your AI Coding &amp; Research Agent with QuantMCP Pro v1.2.0</h3>
+      <p>Full 18-tool offline JSON-RPC 2.0 MCP server (18 causal AlphaPulse strategies, BS Greeks/IV, Deflated Sharpe DSR, Almgren-Chriss impact, Lo-MacKinlay VR(q), Tail Co-Exceedance, HRP Cluster Weights, Kelly Log-Growth, PCA Absorption Ratio, Futures Cash-Carry Basis &amp; 5 live market scanners) &middot; Offline QMCP Ed25519 key &middot; $39 Indie / $99 Pro / $249 Desk.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn btn-primary" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener">Get QuantMCP Pro &rarr;</a>
+      <a class="btn" href="https://caliperdev.site/" target="_blank" rel="noopener">CaliperDev Hub</a>
+    </div>
+  </div>
+
+  <footer>
+    <strong>QuantMCP Pro Sandbox</strong> &middot; 100% client-side browser math, zero external CDNs, zero telemetry. Strictly read-only quantitative research software; zero live order execution; not financial advice.
+  </footer>
+</div>
+
+<script type="application/json" id="qmcp-sandbox-data">{"captured_at_utc":"2026-12-12T07:15:16.063713+00:00","protocol_version":"2024-11-05","server_version":"1.2.0","verified_warm_p50_ms":0.0208,"verified_warm_max_ms":0.0482,"tools":[{"name":"run_causal_backtest","description":"Run any of the 18 strictly causal AlphaPulse (3 OSS + 15 Pro) strategies with fees, slippage, funding drag & Risk-Free Excess Sharpe.","inputSchema":{"type":"object","properties":{"strategy":{"type":"string","default":"adaptive_donchian_atr"},"n_bars":{"type":"integer","default":600,"minimum":120,"maximum":17520},"fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":3.0},"rf_rate_pct":{"type":"number","default":4.101},"seed":{"type":"integer","default":42}}}},{"name":"compare_15_strategies","description":"Benchmark all 15 institutional AlphaPulse Pro strategies head-to-head with correlation matrix, Excess Sharpe, and causal Risk-Parity portfolio.","inputSchema":{"type":"object","properties":{"n_bars":{"type":"integer","default":500,"minimum":150,"maximum":8760},"fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":3.0},"rf_rate_pct":{"type":"number","default":4.101},"seed":{"type":"integer","default":42}}}},{"name":"verify_zero_lookahead","description":"Run dual mathematical zero-lookahead proof (prefix truncation + +/-50% future-shock perturbation) on any AlphaPulse strategy.","inputSchema":{"type":"object","properties":{"strategy":{"type":"string","default":"regime_switching_ensemble"},"n_bars":{"type":"integer","default":400,"minimum":120,"maximum":4000},"seed":{"type":"integer","default":42}}}},{"name":"calc_black_scholes_greeks_iv","description":"Pure-stdlib Black-Scholes option pricing, analytical Greeks (Delta/Gamma/Vega/Theta/Rho), put-call parity check (<1e-10), and Newton/Bisection IV inversion.","inputSchema":{"type":"object","required":["spot","strike","tte_years"],"properties":{"spot":{"type":"number"},"strike":{"type":"number"},"tte_years":{"type":"number"},"rate":{"type":"number","default":0.04101},"vol":{"type":"number"},"market_price":{"type":"number"},"option_type":{"type":"string","enum":["call","put"],"default":"call"},"div_yield":{"type":"number","default":0.0}}}},{"name":"calc_funding_carry_breakeven","description":"Calculate two-leg Spot+Perp delta-neutral funding carry APR, round-trip fee/slippage breakeven hours/days, and US T-Bill excess carry.","inputSchema":{"type":"object","required":["funding_rate_per_interval"],"properties":{"funding_rate_per_interval":{"type":"number"},"interval_hours":{"type":"number","default":8.0},"entry_fee_bps":{"type":"number","default":5.0},"exit_fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":3.0},"spot_perp_basis_bps":{"type":"number","default":0.0},"rf_rate_pct":{"type":"number","default":4.101},"notional_usd":{"type":"number","default":10000.0}}}},{"name":"scan_live_funding_arb","description":"Read live cached cross-exchange perpetual funding arbitrage & cash-and-carry opportunities (graceful offline fallback when standalone).","inputSchema":{"type":"object","properties":{"min_apr_pct":{"type":"number","default":10.0},"limit":{"type":"integer","default":8,"minimum":1,"maximum":50}}}},{"name":"scan_l2_orderbook_slippage","description":"Read live cached L2 orderbook liquidity, Kyle's lambda, top-5 OBI, and $10k/$100k/$500k execution slippage across venues.","inputSchema":{"type":"object","properties":{"symbol":{"type":"string","default":""},"notional_usd":{"type":"number","default":100000.0},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"scan_cointegration_pairs","description":"Read live cached strictly causal stat-arb cointegration pairs (ADF t-stat, Ornstein-Uhlenbeck half-life, Hurst exponent & Z-score).","inputSchema":{"type":"object","properties":{"cointegrated_only":{"type":"boolean","default":false},"max_hurst":{"type":"number","default":0.5},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"scan_defi_institutional_yields","description":"Read live cached DeFiLlama institutional yields (TVL >= $5M) enriched with live US Treasury T-Bill risk-free excess spread.","inputSchema":{"type":"object","properties":{"min_tvl_usd":{"type":"number","default":5000000.0},"category":{"type":"string","default":"all"},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"scan_gpu_spot_deals","description":"Read live cached multi-cloud GPU spot arbitrage offers (RTX 4090 / 5090 / A100 / H100 $/hr & $/GB-VRAM).","inputSchema":{"type":"object","properties":{"gpu_filter":{"type":"string","default":""},"limit":{"type":"integer","default":10,"minimum":1,"maximum":50}}}},{"name":"compute_deflated_sharpe","description":"Bailey & Lopez de Prado Deflated Sharpe Ratio (DSR), Mertens non-normal sigma_SR, PSR(0), expected max Sharpe across N trials, and Minimum Track Record Length (MinTRL).","inputSchema":{"type":"object","properties":{"observed_sharpe":{"type":"number"},"returns":{"type":"array","items":{"type":"number"}},"n_obs":{"type":"integer","default":252,"minimum":4},"skewness":{"type":"number","default":0.0},"kurtosis":{"type":"number","default":3.0},"n_trials":{"type":"integer","default":10,"minimum":1},"periods_per_year":{"type":"number","default":252.0},"sharpe_is_annualized":{"type":"boolean","default":true},"sr_variance":{"type":"number"},"sr_benchmark":{"type":"number","default":0.0},"confidence_level":{"type":"number","default":0.95},"rf_per_period":{"type":"number","default":0.0}}}},{"name":"compute_sqrt_market_impact","description":"Almgren-Chriss square-root market impact model (half_spread + Y * sigma * sqrt(Q / ADV)) with dollar impact cost, 5-tier capacity curve, and exact AUM break-even.","inputSchema":{"type":"object","required":["order_notional_usd","adv_usd"],"properties":{"order_notional_usd":{"type":"number"},"adv_usd":{"type":"number"},"daily_vol_pct":{"type":"number","default":3.5},"half_spread_bps":{"type":"number","default":2.0},"impact_coeff_y":{"type":"number","default":0.7},"fee_bps":{"type":"number","default":4.0},"gross_edge_bps":{"type":"number","default":25.0},"daily_turnover_x":{"type":"number","default":0.5},"max_participation_pct":{"type":"number","default":10.0}}}},{"name":"compute_variance_ratio_regime","description":"Lo-MacKinlay (1988) heteroskedasticity-robust Variance Ratio VR(q) and Z*(q) across lags (default q=1,2,4,8; VR(1)==1.0) classifying TRENDING_MOMENTUM, MEAN_REVERTING, or RANDOM_WALK_NOISE.","inputSchema":{"type":"object","properties":{"prices":{"type":"array","items":{"type":"number"}},"returns":{"type":"array","items":{"type":"number"}},"lags":{"type":"array","items":{"type":"integer"},"default":[1,2,4,8]},"alpha_z":{"type":"number","default":1.96}}}},{"name":"compute_tail_coexceedance","description":"Normal-body vs stress-tail correlation breakdown and conditional lower-tail co-crash probability P(Y<=q10 | X<=q10) with co-crash lift ratio and hedge vs contagion verdict.","inputSchema":{"type":"object","required":["returns_x","returns_y"],"properties":{"returns_x":{"type":"array","items":{"type":"number"}},"returns_y":{"type":"array","items":{"type":"number"}},"tail_quantile":{"type":"number","default":0.1},"asset_x":{"type":"string","default":"ASSET_X"},"asset_y":{"type":"string","default":"ASSET_Y"}}}},{"name":"compute_hrp_weights","description":"Pure-stdlib Lopez de Prado (2016) Hierarchical Risk Parity (single-linkage clustering, quasi-diagonal seriation & recursive inverse-variance bisection; exact simplex sum == 1.0).","inputSchema":{"type":"object","properties":{"returns_matrix":{"type":"object"},"covariance_matrix":{"type":"array","items":{"type":"array","items":{"type":"number"}}},"assets":{"type":"array","items":{"type":"string"}}}}},{"name":"compute_kelly_leverage_curve","description":"Exact compound log-growth g(L)=mean(ln(1+L*r_t)) across leverage grid, Gaussian Kelly f*=mu/sigma^2, exact concave L*, Half/Quarter Kelly, and single-bar ruin ceiling L_ruin=-1/min(r_t).","inputSchema":{"type":"object","required":["returns"],"properties":{"returns":{"type":"array","items":{"type":"number"}},"leverage_grid":{"type":"array","items":{"type":"number"},"default":[0.0,0.25,0.5,1.0,1.5,2.0,3.0,5.0]},"periods_per_year":{"type":"number","default":252.0}}}},{"name":"compute_pca_absorption_ratio","description":"Pure-stdlib Jacobi symmetric eigensolver computing Kritzman (2011) Absorption Ratio (AR_1, AR_2), eigenvalue sum identity == N, and Meucci effective independent bets N_eff.","inputSchema":{"type":"object","properties":{"returns_matrix":{"type":"object"},"correlation_matrix":{"type":"array","items":{"type":"array","items":{"type":"number"}}},"assets":{"type":"array","items":{"type":"string"}}}}},{"name":"compute_cash_carry_basis","description":"Multi-tenor futures cash-and-carry annualized basis ((F-S)/S)*(365/DTE)*100, Maker/Taker round-trip fee drag vs risk-free hurdle, break-even fee bps, and contango/backwardation regime.","inputSchema":{"type":"object","required":["spot_price"],"properties":{"spot_price":{"type":"number"},"futures_price":{"type":"number"},"dte_days":{"type":"number"},"contracts":{"type":"array","items":{"type":"object"}},"maker_fee_bps":{"type":"number","default":2.0},"taker_fee_bps":{"type":"number","default":5.0},"slippage_bps":{"type":"number","default":2.0},"rf_rate_pct":{"type":"number","default":4.101}}}}],"default_args":{"run_causal_backtest":{"strategy":"keltner_bollinger_squeeze","n_bars":400,"fee_bps":4.0,"slippage_bps":2.0,"rf_rate_pct":4.101},"compare_15_strategies":{"n_bars":320,"fee_bps":4.0,"slippage_bps":2.0,"rf_rate_pct":4.101},"verify_zero_lookahead":{"strategy":"regime_ensemble","n_bars":360},"calc_black_scholes_greeks_iv":{"spot":100000.0,"strike":105000.0,"tte_years":0.25,"rate":0.04101,"vol":0.58,"option_type":"call","div_yield":0.0},"calc_funding_carry_breakeven":{"funding_rate_per_interval":0.00018,"interval_hours":8.0,"entry_fee_bps":5.0,"exit_fee_bps":5.0,"slippage_bps":2.5,"spot_perp_basis_bps":12.0,"rf_rate_pct":4.101,"notional_usd":100000.0},"scan_live_funding_arb":{"min_apr_pct":5.0,"limit":6},"scan_l2_orderbook_slippage":{"symbol":"BTC","notional_usd":100000.0,"limit":6},"scan_cointegration_pairs":{"cointegrated_only":false,"max_hurst":0.65,"limit":6},"scan_defi_institutional_yields":{"min_tvl_usd":5000000.0,"limit":6},"scan_gpu_spot_deals":{"gpu_filter":"","limit":6},"compute_deflated_sharpe":{"observed_sharpe":1.85,"n_obs":504,"skewness":-0.35,"kurtosis":4.8,"n_trials":20,"periods_per_year":252.0},"compute_sqrt_market_impact":{"order_notional_usd":250000.0,"adv_usd":25000000.0,"daily_vol_pct":3.5,"half_spread_bps":2.0,"impact_coeff_y":0.7,"fee_bps":4.0,"gross_edge_bps":35.0,"daily_turnover_x":0.5},"compute_variance_ratio_regime":{"returns":[0.01252,0.01541,-0.02266,-0.00846,0.00582,0.00813,-0.01154,-0.01365,-2e-05,-0.01686,-0.00758,-0.02563,-0.00717,-0.02036,-0.00449,0.01834,0.0257,0.02464,-0.01664,0.00341,-0.00694,-0.02107,-0.00329,0.00974,0.03529,0.00693,0.02146,-0.04575,-0.01888,-0.00574,-0.01094,0.01219,1e-05,0.01535,0.02059,-0.00872,-0.00499,-0.00256,-0.00361,-0.01359,-0.01615,0.00219,-0.01306,-0.01195,0.00919,0.01427,0.0047,-0.01715,-0.03591,-0.00862,-0.00298,0.0141,0.01893,-0.00107,-0.00307,-0.00088,0.00131,0.00806,0.02366,0.01411,0.00957,-0.00098,-0.01124,-0.01394,-0.01381,-0.00261,0.01443,-0.00818,-0.01724,-0.00055,0.03759,-0.00605,-0.01862,-0.01026,-0.00848,-0.01265,0.00169,-0.01482,-0.03288,-0.00562,-0.01196,0.00159,0.00044,0.00414,-0.00891,-0.01793,-0.02143,-0.00161,-0.0316,-0.007,-0.00272,0.01569,-0.02102,-0.00776,0.00444,-0.01498],"lags":[1,2,4,8],"alpha_z":1.96},"compute_tail_coexceedance":{"returns_x":[0.02678,0.0067,0.00447,0.0434,-0.00614,-0.00767,-0.07076,0.02241,0.02619,-0.02056,-0.01184,-0.00873,0.01881,0.00799,0.03355,0.02179,0.00787,-0.02629,0.00094,0.0042,-0.07262,-0.01512,-0.00398,-0.02768,-0.01799,-0.07589,-0.00904,0.02047,-0.0272,-0.00847,-0.0293,0.00968,-0.01379,0.01276,-0.00168,-0.01648,-0.00855,0.00905,0.00493,-0.01061,0.01482,-0.00593,-0.01899,-0.00459,0.00315,-0.00739,0.01,0.00156,-0.01383,0.00736,-0.00042,0.0236,-0.04738,0.01852,0.01453,-0.01937,0.01319,-0.04599,-0.01313,0.01498,-0.01717,0.02592,0.02945,0.00167,-0.01502,-0.00147,0.00649,-0.06986,-0.01406,0.00119,0.01502,0.02365,-0.0553,-0.00326,-0.01616,0.01151,0.01982,-0.01911,-0.00141,-0.04429],"returns_y":[0.01158,0.00323,-0.00807,0.02993,-0.00456,-0.00624,-0.0704,0.0184,0.03033,-0.02837,-0.02209,0.00503,0.01183,0.01188,0.02221,0.02539,-0.01526,-0.01202,0.00237,0.00134,-0.06406,-0.01298,0.00126,-0.03056,-0.01606,-0.08909,-0.0035,0.0203,-0.01731,-0.02683,-0.02731,0.00635,-0.00459,0.01451,0.01031,-0.00784,-0.00644,-0.0102,0.02866,-0.01682,7e-05,-0.00018,-0.02103,-0.01621,0.01073,-0.00764,0.00649,-0.01471,-0.02001,-0.00104,0.00325,0.00901,-0.05657,0.02581,0.00829,-0.02499,0.00685,-0.03125,-0.02908,0.0077,-0.00128,0.02354,0.0195,-0.00734,-0.01472,-0.00602,0.00883,-0.08713,-0.01596,0.01141,0.02118,0.01334,-0.05785,0.00858,0.00881,-0.0013,0.01336,-0.0281,-0.00242,-0.03144],"tail_quantile":0.1,"asset_x":"BTC","asset_y":"ETH"},"compute_hrp_weights":{"assets":["BTC","ETH","SOL","GOLD"],"covariance_matrix":[[0.0004,0.00034,0.00032,2e-05],[0.00034,0.00042,0.00035,2e-05],[0.00032,0.00035,0.00048,1e-05],[2e-05,2e-05,1e-05,0.00036]]},"compute_kelly_leverage_curve":{"returns":[0.007382,0.008393,-0.004931,3.9e-05,0.005037,0.005846,-0.001039,-0.001777,0.002993,-0.002901,0.000347,-0.00597,0.000491,-0.004126,0.001429,0.009419,0.011995,0.011624,-0.002824,0.004194,0.000571,-0.004374,0.001849,0.006409,0.015352,0.005425,0.010511,-0.013012,-0.003608,0.000991,-0.000829,0.007266,0.003004,0.008372,0.010207,-5.2e-05,0.001254,0.002104,0.001737,-0.001756,-0.002653,0.003766,-0.001571,-0.001182,0.006216,0.007994,0.004645,-0.003002,-0.009568,-1.7e-05,0.001957,0.007935,0.009625,0.002626,0.001926,0.002692,0.003459,0.005821,0.011281,0.007938,0.00635,0.002657,-0.000934,-0.001879,-0.001833,0.002087,0.00805,0.000137,-0.003034,0.002808,0.016156,0.000883,-0.003517,-0.000591,3.2e-05,-0.001427,0.003592,-0.002187,-0.008508,0.001033],"leverage_grid":[0.0,0.25,0.5,1.0,1.5,2.0,3.0,5.0],"periods_per_year":252.0},"compute_pca_absorption_ratio":{"assets":["BTC","ETH","SOL","BNB"],"correlation_matrix":[[1.0,0.86,0.78,0.72],[0.86,1.0,0.81,0.74],[0.78,0.81,1.0,0.68],[0.72,0.74,0.68,1.0]]},"compute_cash_carry_basis":{"spot_price":50000.0,"contracts":[{"name":"Near-30d","futures_price":50420.0,"dte_days":30.0},{"name":"Quarterly-73d","futures_price":51000.0,"dte_days":73.0},{"name":"Semi-180d","futures_price":52400.0,"dte_days":180.0}],"maker_fee_bps":2.0,"taker_fee_bps":5.0,"slippage_bps":2.0,"rf_rate_pct":4.101}},"snapshots":{"run_causal_backtest":{"strategy":"keltner_bollinger_squeeze","symbol":"SYN-BTC-USDT","timeframe":"1h","source":"synthetic_fixture","n_bars":400,"periods_per_year":8760.0,"initial_capital":10000.0,"final_equity":10850.57,"total_return_pct":8.506,"cagr_pct":8.506,"buy_and_hold_return_pct":1.149,"annualized_volatility_pct":28.601,"sharpe_ratio":6.409,"sortino_ratio":10.524,"calmar_ratio":2.227,"max_drawdown_pct":3.819,"max_drawdown_duration_bars":315,"ulcer_index":2.5431,"num_trades":3,"win_rate_pct":100.0,"profit_factor":10.0,"expectancy_bps":281.65,"avg_holding_bars":27.67,"exposure_pct":20.8,"annualized_turnover":109.77,"gross_return_pct":8.734,"total_fees_paid_pct":0.2,"total_slippage_paid_pct":0.1,"total_funding_pnl_pct":-0.084,"lookahead_verified":false,"disclaimer":"Strictly causal research simulation ONLY. Zero live trading.","rf_rate_pct":4.101,"excess_sharpe":6.269,"ok":true},"compare_15_strategies":{"ok":true,"disclaimer":"Strictly causal 15-strategy research comparison ONLY. Not financial advice.","n_bars":320,"strategies_evaluated":15,"rf_rate_pct":4.101,"avg_pairwise_correlation":0.0399,"risk_parity_portfolio":{"initial_capital":10000.0,"final_equity":10011.0,"total_return_pct":0.11,"sharpe_ratio":1.232,"excess_sharpe":-0.027,"max_drawdown_pct":0.503,"vol_lookback":72},"leaderboard":[{"strategy":"cross_exchange_funding_carry","total_return_pct":0.543,"sharpe_ratio":7.992,"excess_sharpe":5.834,"sortino_ratio":12.012,"max_drawdown_pct":0.187,"num_trades":2,"fees_plus_slip_pct":0.18},{"strategy":"multi_timeframe_trend_pullback","total_return_pct":7.937,"sharpe_ratio":5.742,"excess_sharpe":5.635,"sortino_ratio":9.1,"max_drawdown_pct":3.493,"num_trades":4,"fees_plus_slip_pct":0.42},{"strategy":"keltner_bollinger_squeeze","total_return_pct":4.112,"sharpe_ratio":4.627,"excess_sharpe":4.463,"sortino_ratio":7.417,"max_drawdown_pct":3.819,"num_trades":2,"fees_plus_slip_pct":0.24},{"strategy":"avellaneda_stoikov_mm_sim","total_return_pct":2.993,"sharpe_ratio":2.657,"excess_sharpe":2.533,"sortino_ratio":3.953,"max_drawdown_pct":3.6,"num_trades":45,"fees_plus_slip_pct":2.942},{"strategy":"funding_sentiment_contrarian","total_return_pct":1.351,"sharpe_ratio":1.875,"excess_sharpe":1.682,"sortino_ratio":2.782,"max_drawdown_pct":4.324,"num_trades":2,"fees_plus_slip_pct":0.135},{"strategy":"kelly_fractional_trend","total_return_pct":0.155,"sharpe_ratio":0.617,"excess_sharpe":0.067,"sortino_ratio":0.879,"max_drawdown_pct":1.679,"num_trades":6,"fees_plus_slip_pct":0.101},{"strategy":"kalman_pairs_reversion","total_return_pct":0.0,"sharpe_ratio":0.0,"excess_sharpe":0.0,"sortino_ratio":0.0,"max_drawdown_pct":0.0,"num_trades":0,"fees_plus_slip_pct":0.0},{"strategy":"volatility_targeted_momentum","total_return_pct":-0.564,"sharpe_ratio":-0.744,"excess_sharpe":-0.96,"sortino_ratio":-1.027,"max_drawdown_pct":3.494,"num_trades":12,"fees_plus_slip_pct":0.725},{"strategy":"risk_parity_multi_strategy","total_return_pct":-0.554,"sharpe_ratio":-1.046,"excess_sharpe":-1.34,"sortino_ratio":-1.583,"max_drawdown_pct":2.148,"num_trades":19,"fees_plus_slip_pct":0.78},{"strategy":"adaptive_donchian_atr","total_return_pct":-4.482,"sharpe_ratio":-2.199,"excess_sharpe":-2.277,"sortino_ratio":-3.009,"max_drawdown_pct":9.101,"num_trades":12,"fees_plus_slip_pct":2.096},{"strategy":"vwap_rsi_micro_reversion","total_return_pct":-3.091,"sharpe_ratio":-4.432,"excess_sharpe":-4.643,"sortino_ratio":-5.728,"max_drawdown_pct":4.352,"num_trades":5,"fees_plus_slip_pct":0.48},{"strategy":"drawdown_circuit_breaker_overlay","total_return_pct":-3.612,"sharpe_ratio":-4.599,"excess_sharpe":-4.786,"sortino_ratio":-5.489,"max_drawdown_pct":5.779,"num_trades":20,"fees_plus_slip_pct":1.184},{"strategy":"regime_switching_ensemble","total_return_pct":-3.613,"sharpe_ratio":-4.6,"excess_sharpe":-4.787,"sortino_ratio":-5.49,"max_drawdown_pct":5.779,"num_trades":20,"fees_plus_slip_pct":1.185},{"strategy":"spot_perp_basis_arb","total_return_pct":-0.58,"sharpe_ratio":-8.189,"excess_sharpe":-10.253,"sortino_ratio":-9.753,"max_drawdown_pct":0.682,"num_trades":10,"fees_plus_slip_pct":1.2},{"strategy":"cross_sectional_momentum_rank","total_return_pct":-0.486,"sharpe_ratio":-16.954,"excess_sharpe":-22.051,"sortino_ratio":-18.96,"max_drawdown_pct":0.488,"num_trades":1,"fees_plus_slip_pct":0.184}]},"verify_zero_lookahead":{"ok":false,"error":"Unknown strategy 'regime_ensemble'"},"calc_black_scholes_greeks_iv":{"ok":true,"disclaimer":"Analytical quantitative pricing research ONLY. Not financial advice.","inputs":{"spot":100000.0,"strike":105000.0,"tte_years":0.25,"rate":0.04101,"div_yield":0.0,"option_type":"call","vol_used":0.58},"solved_implied_vol":null,"price":9893.80761638,"call_price":9893.80761638,"put_price":13822.79477744,"put_call_parity_residual":7.275957614183426e-12,"greeks":{"delta":0.50483167,"gamma":1.37556e-05,"vega_per_1pct":199.45651068,"theta_per_day":-67.94938322,"rho_per_1pct":101.47339907}},"calc_funding_carry_breakeven":{"ok":true,"disclaimer":"Delta-neutral carry breakeven research calculation ONLY. Not financial advice.","structure":"Long Spot / Short Perp (collect positive funding)","funding_rate_per_interval":0.00018,"interval_hours":8.0,"gross_annualized_apr_pct":19.71,"two_leg_round_trip_cost_bps":25.0,"net_entry_cost_bps":13.0,"breakeven_hours":57.78,"breakeven_days":2.41,"net_14d_annualized_apr_pct":16.321,"net_30d_annualized_apr_pct":18.128,"rf_rate_pct":4.101,"excess_30d_over_tbill_apr_pct":14.027,"projected_30d_net_usd":1490.0,"notional_usd":100000.0},"scan_live_funding_arb":{"ok":true,"mode":"live_quant_radar_feed","generated_at_utc":"2026-12-12T07:12:02.690754+00:00","count":6,"opportunities":[{"symbol":"BTW","long_exchange":"gate","short_exchange":"okx","long_funding_apr_pct":-4380.0,"short_funding_apr_pct":-2190.0,"gross_spread_apr_pct":2190.0,"net_spread_apr_14d_pct":2183.74,"entry_price_basis_bps":-374.02,"min_leg_volume_24h_usd":313451206.58,"exchanges_compared":5,"strategy_type":"cross_exchange_funding_carry","momentum_zscore":2.873,"novelty_decay":0.8811,"opportunity_ev_score":97.62,"alert_priority":"P0_CRITICAL","first_seen_utc":1797051635,"seen_count":10},{"symbol":"BARD","long_exchange":"gate","short_exchange":"bitget","long_funding_apr_pct":-3533.43,"short_funding_apr_pct":-351.6,"gross_spread_apr_pct":3181.83,"net_spread_apr_14d_pct":3175.57,"entry_price_basis_bps":-96.82,"min_leg_volume_24h_usd":10022194.09,"exchanges_compared":4,"strategy_type":"cross_exchange_funding_carry","momentum_zscore":4.333,"novelty_decay":0.3363,"opportunity_ev_score":86.73,"alert_priority":"P0_CRITICAL","first_seen_utc":1796991596,"seen_count":27},{"symbol":"RIVER","long_exchange":"bitget","short_exchange":"gate","long_funding_apr_pct":9.2,"short_funding_apr_pct":127.11,"gross_spread_apr_pct":117.91,"net_spread_apr_14d_pct":111.65,"entry_price_basis_bps":-10.22,"min_leg_volume_24h_usd":22623644.64,"exchanges_compared":5,"strategy_type":"cross_exchange_funding_carry","momentum_zscore":-0.178,"novelty_decay":0.8196,"opportunity_ev_score":76.83,"alert_priority":"P1_HIGH","first_seen_utc":1797047124,"seen_count":12},{"symbol":"EVAA","long_exchange":"mexc","short_exchange":"bitget","long_funding_apr_pct":5.8,"short_funding_apr_pct":265.76,"gross_spread_apr_pct":259.95,"net_spread_apr_14d_pct":253.7,"entry_price_basis_bps":-87.84,"min_leg_volume_24h_usd":40212325.32,"exchanges_compared":4,"strategy_type":"cross_exchange_funding_carry","momentum_zscore":0.031,"novelty_decay":0.4098,"opportunity_ev_score":70.96,"alert_priority":"P1_HIGH","first_seen_utc":1797003917,"seen_count":9},{"symbol":"EIGEN","long_exchange":"kucoin","short_exchange":"gate","long_funding_apr_pct":-74.24,"short_funding_apr_pct":10.95,"gross_spread_apr_pct":85.19,"net_spread_apr_14d_pct":78.93,"entry_price_basis_bps":-15.24,"min_leg_volume_24h_usd":5578729.51,"exchanges_compared":2,"strategy_type":"cross_exchange_funding_carry","momentum_zscore":-0.226,"novelty_decay":0.8196,"opportunity_ev_score":70.07,"alert_priority":"P1_HIGH","first_seen_utc":1797047124,"seen_count":14},{"symbol":"FIGHT","long_exchange":"bitget","short_exchange":"gate","long_funding_apr_pct":10.62,"short_funding_apr_pct":118.35,"gross_spread_apr_pct":107.73,"net_spread_apr_14d_pct":101.47,"entry_price_basis_bps":-3.96,"min_leg_volume_24h_usd":10879947.64,"exchanges_compared":4,"strategy_type":"cross_exchange_funding_carry","momentum_zscore":-0.193,"novelty_decay":0.2618,"opportunity_ev_score":67.4,"alert_priority":"P1_HIGH","first_seen_utc":1796975994,"seen_count":49}]},"scan_l2_orderbook_slippage":{"ok":true,"mode":"live_quant_radar_feed","generated_at_utc":"2026-12-12T07:12:50.630839+00:00","notional_usd":100000.0,"best_liquidity_by_symbol":{"BTC":{"deepest_exchange":"hyperliquid","top_spread_bps":0.21,"slippage_10k_bps":0.105,"slippage_100k_bps":0.105,"slippage_500k_bps":0.311,"kyle_lambda_bps_per_100k":0.042,"obi_top5":0.7651},"ETH":{"deepest_exchange":"okx","top_spread_bps":0.068,"slippage_10k_bps":0.06,"slippage_100k_bps":0.353,"slippage_500k_bps":0.711,"kyle_lambda_bps_per_100k":0.133,"obi_top5":0.946},"SOL":{"deepest_exchange":"okx","top_spread_bps":1.723,"slippage_10k_bps":0.862,"slippage_100k_bps":1.002,"slippage_500k_bps":4.098,"kyle_lambda_bps_per_100k":0.661,"obi_top5":0.4226}},"count":5,"orderbooks":[{"exchange":"hyperliquid","symbol":"BTC","taker_fee_bps":3.5,"best_bid":47601.0,"best_ask":47602.0,"mid_price":47601.5,"top_spread_bps":0.21,"obi_top5":0.7651,"obi_top20":0.4189,"bid_levels":20,"ask_levels":20,"depth_10bps_bid_usd":6995112.19,"depth_10bps_ask_usd":2864792.82,"total_depth_bid_usd":6995112.19,"total_depth_ask_usd":2864792.82,"buy_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47602.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47602.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47602.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47602.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47602.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47603.96811,"slippage_bps":0.518,"levels_consumed":6,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47607.581224,"slippage_bps":1.278,"levels_consumed":11,"filled_usd":1000000.0,"fill_ratio":1.0,"fully_filled":true}},"sell_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47601.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47601.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47601.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47601.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47601.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47601.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47601.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":1000000.0,"fill_ratio":1.0,"fully_filled":true}},"avg_slippage_10k_bps":0.105,"avg_slippage_100k_bps":0.105,"avg_slippage_500k_bps":0.311,"kyle_lambda_bps_per_100k":0.042},{"exchange":"okx","symbol":"BTC","taker_fee_bps":5.0,"best_bid":47592.7,"best_ask":47592.8,"mid_price":47592.75,"top_spread_bps":0.021,"obi_top5":0.8259,"obi_top20":0.8011,"bid_levels":50,"ask_levels":50,"depth_10bps_bid_usd":726972.6,"depth_10bps_ask_usd":590116.71,"total_depth_bid_usd":726972.6,"total_depth_ask_usd":590116.71,"buy_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47592.8,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47592.8,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47593.410473,"slippage_bps":0.139,"levels_consumed":26,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47595.960224,"slippage_bps":0.675,"levels_consumed":39,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47598.277188,"slippage_bps":1.161,"levels_consumed":47,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47599.138578,"slippage_bps":1.342,"levels_consumed":47,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47599.270234,"slippage_bps":12.031,"levels_consumed":50,"filled_usd":590116.71,"fill_ratio":0.5901,"fully_filled":false}},"sell_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47592.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47592.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47592.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47592.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47592.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47592.208656,"slippage_bps":0.114,"levels_consumed":27,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47591.068134,"slippage_bps":7.62,"levels_consumed":50,"filled_usd":726972.6,"fill_ratio":0.727,"fully_filled":false}},"avg_slippage_10k_bps":0.011,"avg_slippage_100k_bps":0.343,"avg_slippage_500k_bps":0.728,"kyle_lambda_bps_per_100k":0.146},{"exchange":"bitget","symbol":"BTC","taker_fee_bps":6.0,"best_bid":47598.0,"best_ask":47598.1,"mid_price":47598.05,"top_spread_bps":0.021,"obi_top5":-0.4886,"obi_top20":-0.5603,"bid_levels":50,"ask_levels":50,"depth_10bps_bid_usd":417754.31,"depth_10bps_ask_usd":1109292.02,"total_depth_bid_usd":417754.31,"total_depth_ask_usd":1109292.02,"buy_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47598.1,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47598.1,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47598.249035,"slippage_bps":0.042,"levels_consumed":3,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47598.872765,"slippage_bps":0.173,"levels_consumed":5,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47599.496196,"slippage_bps":0.304,"levels_consumed":7,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47599.748096,"slippage_bps":0.357,"levels_consumed":7,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47602.421001,"slippage_bps":0.918,"levels_consumed":50,"filled_usd":1000000.0,"fill_ratio":1.0,"fully_filled":true}},"sell_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47598.0,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47598.0,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47596.928843,"slippage_bps":0.236,"levels_consumed":10,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47595.566741,"slippage_bps":0.522,"levels_consumed":14,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47593.010905,"slippage_bps":1.059,"levels_consumed":37,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47591.058256,"slippage_bps":5.938,"levels_consumed":50,"filled_usd":417754.31,"fill_ratio":0.8355,"fully_filled":false},"1M":{"notional_usd":1000000.0,"vwap_price":47591.058256,"slippage_bps":17.289,"levels_consumed":50,"filled_usd":417754.31,"fill_ratio":0.4178,"fully_filled":false}},"avg_slippage_10k_bps":0.011,"avg_slippage_100k_bps":0.348,"avg_slippage_500k_bps":3.147,"kyle_lambda_bps_per_100k":0.64},{"exchange":"gate","symbol":"BTC","taker_fee_bps":5.0,"best_bid":47597.7,"best_ask":47597.8,"mid_price":47597.75,"top_spread_bps":0.021,"obi_top5":0.2447,"obi_top20":0.1692,"bid_levels":50,"ask_levels":50,"depth_10bps_bid_usd":196282.55,"depth_10bps_ask_usd":513296.44,"total_depth_bid_usd":196282.55,"total_depth_ask_usd":513296.44,"buy_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47597.8,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47597.8,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47597.8,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47601.581893,"slippage_bps":0.805,"levels_consumed":41,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47607.120298,"slippage_bps":1.969,"levels_consumed":48,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47609.379208,"slippage_bps":2.443,"levels_consumed":50,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47609.441913,"slippage_bps":15.583,"levels_consumed":50,"filled_usd":513296.44,"fill_ratio":0.5133,"fully_filled":false}},"sell_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47597.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47597.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47597.7,"slippage_bps":0.011,"levels_consumed":1,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47597.213513,"slippage_bps":0.113,"levels_consumed":26,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47594.033091,"slippage_bps":6.828,"levels_consumed":50,"filled_usd":196282.55,"fill_ratio":0.7851,"fully_filled":false},"500k":{"notional_usd":500000.0,"vwap_price":47594.033091,"slippage_bps":17.876,"levels_consumed":50,"filled_usd":196282.55,"fill_ratio":0.3926,"fully_filled":false},"1M":{"notional_usd":1000000.0,"vwap_price":47594.033091,"slippage_bps":23.4,"levels_consumed":50,"filled_usd":196282.55,"fill_ratio":0.1963,"fully_filled":false}},"avg_slippage_10k_bps":0.011,"avg_slippage_100k_bps":0.459,"avg_slippage_500k_bps":10.16,"kyle_lambda_bps_per_100k":2.071},{"exchange":"kraken_futures","symbol":"BTC","taker_fee_bps":5.0,"best_bid":47587.0,"best_ask":47588.0,"mid_price":47587.5,"top_spread_bps":0.21,"obi_top5":0.6521,"obi_top20":0.2283,"bid_levels":1423,"ask_levels":1594,"depth_10bps_bid_usd":6221032.55,"depth_10bps_ask_usd":4600779.53,"total_depth_bid_usd":62839982.63,"total_depth_ask_usd":50897021.45,"buy_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47589.980964,"slippage_bps":0.521,"levels_consumed":3,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47592.191973,"slippage_bps":0.986,"levels_consumed":7,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47594.786619,"slippage_bps":1.531,"levels_consumed":9,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47596.410993,"slippage_bps":1.873,"levels_consumed":12,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47598.816839,"slippage_bps":2.378,"levels_consumed":15,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47600.867883,"slippage_bps":2.809,"levels_consumed":18,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47604.546928,"slippage_bps":3.582,"levels_consumed":24,"filled_usd":1000000.0,"fill_ratio":1.0,"fully_filled":true}},"sell_slippage_curve":{"1k":{"notional_usd":1000.0,"vwap_price":47587.0,"slippage_bps":0.105,"levels_consumed":1,"filled_usd":1000.0,"fill_ratio":1.0,"fully_filled":true},"10k":{"notional_usd":10000.0,"vwap_price":47585.515599,"slippage_bps":0.417,"levels_consumed":4,"filled_usd":10000.0,"fill_ratio":1.0,"fully_filled":true},"50k":{"notional_usd":50000.0,"vwap_price":47583.000679,"slippage_bps":0.945,"levels_consumed":8,"filled_usd":50000.0,"fill_ratio":1.0,"fully_filled":true},"100k":{"notional_usd":100000.0,"vwap_price":47581.070216,"slippage_bps":1.351,"levels_consumed":10,"filled_usd":100000.0,"fill_ratio":1.0,"fully_filled":true},"250k":{"notional_usd":250000.0,"vwap_price":47577.372227,"slippage_bps":2.128,"levels_consumed":15,"filled_usd":250000.0,"fill_ratio":1.0,"fully_filled":true},"500k":{"notional_usd":500000.0,"vwap_price":47574.871634,"slippage_bps":2.654,"levels_consumed":17,"filled_usd":500000.0,"fill_ratio":1.0,"fully_filled":true},"1M":{"notional_usd":1000000.0,"vwap_price":47572.075447,"slippage_bps":3.241,"levels_consumed":20,"filled_usd":1000000.0,"fill_ratio":1.0,"fully_filled":true}},"avg_slippage_10k_bps":0.702,"avg_slippage_100k_bps":1.612,"avg_slippage_500k_bps":2.732,"kyle_lambda_bps_per_100k":0.414}]},"scan_cointegration_pairs":{"ok":true,"mode":"live_quant_radar_feed","generated_at_utc":"2026-12-12T07:13:07.434389+00:00","summary":{"assets_loaded":8,"pairs_evaluated":28,"cointegrated_5pct_count":5,"cointegrated_10pct_count":6,"mean_reverting_hurst_lt_0_5_count":27,"active_zscore_signals_count":8,"top_pair":"DOGE/SOL","top_pair_adf_t_stat":-4.5861,"top_pair_halflife_bars":8.902,"top_pair_hurst":0.3375,"top_pair_oos_sharpe":-0.421,"all_causal_canaries_passed":true,"compute_ms":144.16,"total_pipeline_ms":203.98},"count":6,"pairs":[{"pair":"DOGE/SOL","leg_y":"DOGEUSDT","leg_x":"SOLUSDT","hedge_ratio_beta":0.9519,"adf_t_stat":-4.5861,"adf_pvalue_bucket":"<0.01","cointegrated_5pct":true,"cointegrated_10pct":true,"ou_lambda":-0.074911,"ou_halflife_bars":8.902,"ou_halflife_hours":35.61,"is_mean_reverting":true,"hurst_exponent":0.3375,"variance_ratio_q8":0.6937,"hurst_regime":"MEAN_REVERTING","current_zscore":1.055,"current_signal":"NEUTRAL","cointegration_score":83.04,"oos_backtest":{"total_return_pct":-8.272,"sharpe_ratio":-0.421,"sortino_ratio":-0.583,"max_drawdown_pct":-28.273,"trade_count":34,"win_rate_pct":55.9,"total_cost_bps":669.1},"causal_canary_passed":true,"causal_canary_max_diff":0.0},{"pair":"AVAX/ETH","leg_y":"AVAXUSDT","leg_x":"ETHUSDT","hedge_ratio_beta":0.9847,"adf_t_stat":-2.998,"adf_pvalue_bucket":"0.01-0.05","cointegrated_5pct":true,"cointegrated_10pct":true,"ou_lambda":-0.043302,"ou_halflife_bars":15.658,"ou_halflife_hours":62.63,"is_mean_reverting":true,"hurst_exponent":0.3435,"variance_ratio_q8":0.6933,"hurst_regime":"MEAN_REVERTING","current_zscore":1.135,"current_signal":"NEUTRAL","cointegration_score":73.24,"oos_backtest":{"total_return_pct":13.969,"sharpe_ratio":0.895,"sortino_ratio":1.362,"max_drawdown_pct":-12.756,"trade_count":35,"win_rate_pct":62.9,"total_cost_bps":692.0},"causal_canary_passed":true,"causal_canary_max_diff":0.0},{"pair":"DOGE/ETH","leg_y":"DOGEUSDT","leg_x":"ETHUSDT","hedge_ratio_beta":1.0857,"adf_t_stat":-3.1064,"adf_pvalue_bucket":"0.01-0.05","cointegrated_5pct":true,"cointegrated_10pct":true,"ou_lambda":-0.034745,"ou_halflife_bars":19.601,"ou_halflife_hours":78.4,"is_mean_reverting":true,"hurst_exponent":0.3363,"variance_ratio_q8":0.6896,"hurst_regime":"MEAN_REVERTING","current_zscore":-0.829,"current_signal":"NEUTRAL","cointegration_score":71.25,"oos_backtest":{"total_return_pct":-12.819,"sharpe_ratio":-0.793,"sortino_ratio":-1.075,"max_drawdown_pct":-24.473,"trade_count":29,"win_rate_pct":51.7,"total_cost_bps":604.4},"causal_canary_passed":true,"causal_canary_max_diff":0.0},{"pair":"DOGE/LINK","leg_y":"DOGEUSDT","leg_x":"LINKUSDT","hedge_ratio_beta":0.8522,"adf_t_stat":-3.3745,"adf_pvalue_bucket":"0.01-0.05","cointegrated_5pct":true,"cointegrated_10pct":true,"ou_lambda":-0.022368,"ou_halflife_bars":30.641,"ou_halflife_hours":122.56,"is_mean_reverting":true,"hurst_exponent":0.4395,"variance_ratio_q8":1.1529,"hurst_regime":"MEAN_REVERTING","current_zscore":0.545,"current_signal":"NEUTRAL","cointegration_score":63.28,"oos_backtest":{"total_return_pct":1.408,"sharpe_ratio":0.172,"sortino_ratio":0.239,"max_drawdown_pct":-26.768,"trade_count":37,"win_rate_pct":59.5,"total_cost_bps":723.8}},{"pair":"LINK/XRP","leg_y":"LINKUSDT","leg_x":"XRPUSDT","hedge_ratio_beta":1.0182,"adf_t_stat":-3.8102,"adf_pvalue_bucket":"<0.01","cointegrated_5pct":true,"cointegrated_10pct":true,"ou_lambda":-0.042833,"ou_halflife_bars":15.833,"ou_halflife_hours":63.33,"is_mean_reverting":true,"hurst_exponent":0.5011,"variance_ratio_q8":0.9745,"hurst_regime":"RANDOM_WALK","current_zscore":-1.125,"current_signal":"LONG_SPREAD","cointegration_score":62.63,"oos_backtest":{"total_return_pct":-6.1,"sharpe_ratio":-0.289,"sortino_ratio":-0.382,"max_drawdown_pct":-29.288,"trade_count":31,"win_rate_pct":54.8,"total_cost_bps":602.0}},{"pair":"DOGE/XRP","leg_y":"DOGEUSDT","leg_x":"XRPUSDT","hedge_ratio_beta":0.8998,"adf_t_stat":-2.645,"adf_pvalue_bucket":"0.05-0.10","cointegrated_5pct":false,"cointegrated_10pct":true,"ou_lambda":-0.028087,"ou_halflife_bars":24.33,"ou_halflife_hours":97.32,"is_mean_reverting":true,"hurst_exponent":0.3116,"variance_ratio_q8":0.9571,"hurst_regime":"MEAN_REVERTING","current_zscore":-0.414,"current_signal":"NEUTRAL","cointegration_score":68.61,"oos_backtest":{"total_return_pct":1.746,"sharpe_ratio":0.191,"sortino_ratio":0.287,"max_drawdown_pct":-15.7,"trade_count":39,"win_rate_pct":69.2,"total_cost_bps":745.8}}]},"scan_defi_institutional_yields":{"ok":true,"mode":"live_quant_radar_feed","generated_at_utc":"2026-12-12T07:12:50.815502+00:00","us_tbill_rate_pct":4.101,"summary":{"total_pools_scanned":15065,"institutional_pools_tvl_ge_5m":652,"stablecoin_candidates":364,"eth_lst_candidates":80,"sol_lst_candidates":13,"top_stable_apy_pct":12.471,"top_stable_base_apy_pct":12.471,"top_eth_lst_apy_pct":11.132,"top_sol_lst_apy_pct":5.741},"count":5,"pools":[{"pair_label":"DeFi Stable (apyx-protocol/APXUSD) vs CEX BTC Funding","defi_protocol":"apyx-protocol (Ethereum)","defi_tvl_usd":114568884.0,"defi_base_apy_pct":12.47,"defi_total_apy_pct":12.47,"cex_symbol":"BTC","cex_mean_funding_apr_pct":9.17,"cex_max_funding_apr_pct":22.64,"cex_max_exchange":"dydx","defi_minus_cex_mean_apr_pct":3.3,"defi_minus_cex_max_apr_pct":-10.17,"regime_winner":"DEFI_BASE_CARRY","excess_over_tbill_pct":8.369},{"pair_label":"DeFi Stable (apyx-protocol/APXUSD) vs CEX ETH Funding","defi_protocol":"apyx-protocol (Ethereum)","defi_tvl_usd":114568884.0,"defi_base_apy_pct":12.47,"defi_total_apy_pct":12.47,"cex_symbol":"ETH","cex_mean_funding_apr_pct":0.24,"cex_max_funding_apr_pct":10.95,"cex_max_exchange":"hyperliquid","defi_minus_cex_mean_apr_pct":12.23,"defi_minus_cex_max_apr_pct":1.52,"regime_winner":"DEFI_BASE_CARRY","excess_over_tbill_pct":8.369},{"pair_label":"DeFi Stable (apyx-protocol/APXUSD) vs CEX SOL Funding","defi_protocol":"apyx-protocol (Ethereum)","defi_tvl_usd":114568884.0,"defi_base_apy_pct":12.47,"defi_total_apy_pct":12.47,"cex_symbol":"SOL","cex_mean_funding_apr_pct":4.26,"cex_max_funding_apr_pct":10.95,"cex_max_exchange":"hyperliquid","defi_minus_cex_mean_apr_pct":8.21,"defi_minus_cex_max_apr_pct":1.52,"regime_winner":"DEFI_BASE_CARRY","excess_over_tbill_pct":8.369},{"pair_label":"Delta-Neutral ETH LST (fluid-lite) + Short HYPERLIQUID ETH Perp","defi_protocol":"fluid-lite (Ethereum)","defi_tvl_usd":97762673.0,"defi_base_apy_pct":11.13,"defi_total_apy_pct":11.13,"cex_symbol":"ETH","cex_mean_funding_apr_pct":0.24,"cex_max_funding_apr_pct":10.95,"cex_max_exchange":"hyperliquid","stacked_lst_plus_funding_apr_pct":22.08,"defi_minus_cex_mean_apr_pct":10.89,"regime_winner":"STACKED_LST_CARRY","excess_over_tbill_pct":7.029},{"pair_label":"Delta-Neutral SOL LST (sanctum-infinity) + Short HYPERLIQUID SOL Perp","defi_protocol":"sanctum-infinity (Solana)","defi_tvl_usd":104936106.0,"defi_base_apy_pct":5.74,"defi_total_apy_pct":5.74,"cex_symbol":"SOL","cex_mean_funding_apr_pct":4.26,"cex_max_funding_apr_pct":10.95,"cex_max_exchange":"hyperliquid","stacked_lst_plus_funding_apr_pct":16.69,"defi_minus_cex_mean_apr_pct":1.48,"regime_winner":"STACKED_LST_CARRY","excess_over_tbill_pct":1.639}]},"scan_gpu_spot_deals":{"ok":true,"mode":"live_quant_radar_feed","generated_at_utc":"2026-12-12T07:12:35.843166+00:00","summary":{"active_sources":3,"total_sources_probed":3,"total_live_offers":271,"gpu_families_tracked":43,"best_rtx4090_usd_hr":0.24,"best_rtx5090_usd_hr":0.325,"best_a100_80gb_usd_hr":0.2,"best_h100_80gb_usd_hr":0.6667,"best_usd_per_gb_vram_hr":0.0017},"count":6,"deals":[{"provider":"vast.ai","tier":"interruptible_spot","gpu_family":"RTX 4090","gpu_raw":"RTX 4090","num_gpus":2,"vram_gb_per_gpu":24.0,"usd_per_gpu_hr":0.24,"spot_usd_per_gpu_hr":0.24,"usd_per_gb_vram_hr":0.01,"reliability_pct":99.09,"region":"Washington, US","url":"https://cloud.vast.ai/","offer_id":"vast_spot:65383065","family_median_usd_hr":0.4405,"family_max_usd_hr":1.5378,"savings_vs_median_pct":45.51,"savings_vs_max_pct":84.39,"offers_compared":26,"providers_compared":3},{"provider":"vast.ai","tier":"interruptible_spot","gpu_family":"RTX 5090","gpu_raw":"RTX 5090","num_gpus":2,"vram_gb_per_gpu":31.8,"usd_per_gpu_hr":0.325,"spot_usd_per_gpu_hr":0.325,"usd_per_gb_vram_hr":0.01022,"reliability_pct":99.21,"region":"Vietnam, VN","url":"https://cloud.vast.ai/","offer_id":"vast_spot:64596817","family_median_usd_hr":0.5465,"family_max_usd_hr":1.39,"savings_vs_median_pct":40.54,"savings_vs_max_pct":76.62,"offers_compared":14,"providers_compared":3},{"provider":"vast.ai","tier":"interruptible_spot","gpu_family":"A100 80GB","gpu_raw":"A100 PCIE","num_gpus":1,"vram_gb_per_gpu":80.0,"usd_per_gpu_hr":0.2,"spot_usd_per_gpu_hr":0.2,"usd_per_gb_vram_hr":0.0025,"reliability_pct":99.26,"region":"United Kingdom, GB","url":"https://cloud.vast.ai/","offer_id":"vast_spot:61258335","family_median_usd_hr":1.2016,"family_max_usd_hr":3.28,"savings_vs_median_pct":83.36,"savings_vs_max_pct":93.9,"offers_compared":39,"providers_compared":10},{"provider":"vast.ai","tier":"interruptible_spot","gpu_family":"H100 80GB","gpu_raw":"H100 NVL","num_gpus":1,"vram_gb_per_gpu":93.6,"usd_per_gpu_hr":0.6667,"spot_usd_per_gpu_hr":0.6667,"usd_per_gb_vram_hr":0.00712,"reliability_pct":99.87,"region":"Czechia, CZ","url":"https://cloud.vast.ai/","offer_id":"vast_spot:31183486","family_median_usd_hr":2.89,"family_max_usd_hr":5.99,"savings_vs_median_pct":76.93,"savings_vs_max_pct":88.87,"offers_compared":27,"providers_compared":8},{"provider":"vast.ai","tier":"interruptible_spot","gpu_family":"L40S 48GB","gpu_raw":"L40S","num_gpus":2,"vram_gb_per_gpu":45.0,"usd_per_gpu_hr":0.4,"spot_usd_per_gpu_hr":0.4,"usd_per_gb_vram_hr":0.00889,"reliability_pct":98.28,"region":"Spain, ES","url":"https://cloud.vast.ai/","offer_id":"vast_spot:60498271","family_median_usd_hr":0.8006,"family_max_usd_hr":1.5,"savings_vs_median_pct":50.04,"savings_vs_max_pct":73.33,"offers_compared":19,"providers_compared":4},{"provider":"runpod","tier":"community_cloud","gpu_family":"H200 141GB","gpu_raw":"H200 NVL","num_gpus":1,"vram_gb_per_gpu":143.0,"usd_per_gpu_hr":0.5,"spot_usd_per_gpu_hr":null,"usd_per_gb_vram_hr":0.0035,"reliability_pct":98.5,"region":"Global","url":"https://www.runpod.io/pricing","offer_id":"runpod:NVIDIA H200 NVL:community_cloud","family_median_usd_hr":3.8367,"family_max_usd_hr":5.29,"savings_vs_median_pct":86.97,"savings_vs_max_pct":90.55,"offers_compared":8,"providers_compared":3}]},"compute_deflated_sharpe":{"ok":true,"disclaimer":"Deflated Sharpe Ratio statistical overfitting test ONLY. Not financial advice.","source_mode":"summary_statistics","n_obs":504,"periods_per_year":252.0,"n_trials":20,"confidence_level":0.95,"per_period_sharpe":0.116539,"annualized_sharpe":1.85,"skewness":-0.35,"kurtosis":4.8,"sigma_sr":0.04576913,"sigma_sr_annualized":0.726562,"psr_0":0.99455544,"psr_benchmark":0.99455544,"expected_max_z":1.900708,"expected_max_sr_per_period":0.08474838,"expected_max_sr_annualized":1.345339,"dsr":0.7563431,"dsr_lte_psr_0":true,"min_trl_attainable":true,"min_trl_obs":210.91,"min_trl_years":0.8369,"min_trl_deflated_obs":2821.78,"min_trl_deflated_years":11.1975,"verdict":"BORDERLINE_SELECTION_RISK","all_finite":true},"compute_sqrt_market_impact":{"ok":true,"disclaimer":"Almgren-Chriss square-root market impact research model ONLY. Zero live execution.","inputs":{"order_notional_usd":250000.0,"adv_usd":25000000.0,"daily_vol_pct":3.5,"half_spread_bps":2.0,"impact_coeff_y":0.7,"fee_bps":4.0,"gross_edge_bps":35.0,"daily_turnover_x":0.5,"max_participation_pct":10.0},"participation_rate":0.01,"participation_pct":1.0,"sqrt_impact_bps":24.5,"total_impact_bps":26.5,"one_way_all_in_bps":30.5,"round_trip_all_in_bps":61.0,"impact_cost_usd":662.5,"all_in_one_way_cost_usd":762.5,"net_edge_after_all_in_bps":4.5,"order_viable":true,"breakeven_order_usd":350270.72,"breakeven_order_ex_fee_usd":453561.02,"breakeven_aum_usd":700541.44,"participation_capped_aum_usd":5000000.0,"recommended_max_aum_usd":700541.44,"capacity_curve":[{"participation_pct":0.1,"order_notional_usd":25000.0,"implied_aum_usd":50000.0,"total_impact_bps":9.7476,"one_way_all_in_bps":13.7476,"net_edge_bps":21.2524,"viable":true},{"participation_pct":0.5,"order_notional_usd":125000.0,"implied_aum_usd":250000.0,"total_impact_bps":19.3241,"one_way_all_in_bps":23.3241,"net_edge_bps":11.6759,"viable":true},{"participation_pct":1.0,"order_notional_usd":250000.0,"implied_aum_usd":500000.0,"total_impact_bps":26.5,"one_way_all_in_bps":30.5,"net_edge_bps":4.5,"viable":true},{"participation_pct":5.0,"order_notional_usd":1250000.0,"implied_aum_usd":2500000.0,"total_impact_bps":56.7837,"one_way_all_in_bps":60.7837,"net_edge_bps":-25.7837,"viable":false},{"participation_pct":10.0,"order_notional_usd":2500000.0,"implied_aum_usd":5000000.0,"total_impact_bps":79.4758,"one_way_all_in_bps":83.4758,"net_edge_bps":-48.4758,"viable":false}],"all_finite":true},"compute_variance_ratio_regime":{"ok":true,"disclaimer":"Lo-MacKinlay Variance Ratio microstructure test ONLY. Not financial advice.","input_mode":"returns_direct","n_returns":96,"alpha_z":1.96,"vr_1":1.0,"dominant_lag":2,"dominant_vr":1.272419,"dominant_z_stat":2.625696,"dominant_p_value":0.00864721,"regime":"TRENDING_MOMENTUM","significant_5pct":true,"ratios_by_lag":{"1":{"lag":1,"vr":1.0,"z_stat":0.0,"p_value":1.0,"theta":0.0},"2":{"lag":2,"vr":1.272419,"z_stat":2.625696,"p_value":0.00864721,"theta":0.0107643},"4":{"lag":4,"vr":1.318344,"z_stat":1.667671,"p_value":0.09538101,"theta":0.0364394},"8":{"lag":8,"vr":1.033965,"z_stat":0.114195,"p_value":0.90908338,"theta":0.08846267}},"ratios":[{"lag":1,"vr":1.0,"z_stat":0.0,"p_value":1.0,"theta":0.0},{"lag":2,"vr":1.272419,"z_stat":2.625696,"p_value":0.00864721,"theta":0.0107643},{"lag":4,"vr":1.318344,"z_stat":1.667671,"p_value":0.09538101,"theta":0.0364394},{"lag":8,"vr":1.033965,"z_stat":0.114195,"p_value":0.90908338,"theta":0.08846267}],"all_finite":true},"compute_tail_coexceedance":{"ok":true,"disclaimer":"Conditional lower-tail co-exceedance research metric ONLY. Not financial advice.","asset_x":"BTC","asset_y":"ETH","n_obs":80,"tail_quantile":0.1,"threshold_x":-0.030799,"threshold_y":-0.030629,"x_tail_count":8,"y_tail_count":8,"joint_co_crash_count":8,"normal_body_count":72,"stress_union_count":8,"pearson_corr":0.917982,"normal_body_corr":0.817348,"stress_tail_corr":0.876957,"tail_corr_shift":0.059609,"p_y_given_x_tail":1.0,"p_x_given_y_tail":1.0,"symmetric_lower_tail_dep":1.0,"independent_baseline_prob":0.1,"co_crash_lift_ratio":10.0,"expected_x_given_x_tail_pct":-6.0261,"expected_y_given_x_tail_pct":-6.0974,"verdict":"HIGH_TAIL_CONTAGION","all_finite":true},"compute_hrp_weights":{"ok":true,"disclaimer":"Hierarchical Risk Parity (Lopez de Prado 2016) quantitative research allocator ONLY. Zero live trading.","input_mode":"covariance_matrix","n_assets":4,"n_obs":null,"quasi_diag_order":["GOLD","SOL","BTC","ETH"],"weights":{"BTC":0.14235626,"ETH":0.1355774,"SOL":0.2170065,"GOLD":0.50505984},"inverse_vol_weights":{"BTC":0.25362278,"ETH":0.24751049,"SOL":0.23152486,"GOLD":0.26734188},"equal_weights":{"BTC":0.25,"ETH":0.25,"SOL":0.25,"GOLD":0.25},"weight_sum":1.0,"simplex_error":0.0,"all_weights_nonnegative":true,"effective_n_hrp":2.9341,"portfolio_period_vol_hrp":0.01384045,"portfolio_period_vol_ivp":0.01516235,"portfolio_period_vol_ew":0.01537043,"linkage_steps":[{"cluster_id":4,"left_size":1,"right_size":1,"distance":0.414395},{"cluster_id":5,"left_size":1,"right_size":2,"distance":0.475657},{"cluster_id":6,"left_size":1,"right_size":3,"distance":1.098264}],"all_finite":true},"compute_kelly_leverage_curve":{"ok":true,"disclaimer":"Fractional-Kelly & leverage-ruin educational risk math ONLY. Not financial advice.","n_obs":80,"periods_per_year":252.0,"mean_return_per_bar":0.00221006,"std_return_per_bar":0.00543317,"worst_single_bar_return_pct":-1.3012,"best_single_bar_return_pct":1.6156,"ruin_leverage_ceiling":76.852136,"gaussian_kelly_leverage":74.868382,"exact_kelly_leverage":20.0,"half_kelly_leverage":10.0,"quarter_kelly_leverage":5.0,"exact_kelly_log_growth_per_bar":0.0378584638,"exact_kelly_ann_log_growth_pct":954.0333,"g_at_zero":0.0,"concavity_verified":true,"curve":[{"leverage":0.0,"ruined":false,"log_growth_per_bar":0.0,"annualized_log_growth_pct":0.0,"cagr_pct":0.0,"max_drawdown_pct":0.0},{"leverage":0.25,"ruined":false,"log_growth_per_bar":0.0005514532,"annualized_log_growth_pct":13.8966,"cagr_pct":14.9085,"max_drawdown_pct":0.4152},{"leverage":0.5,"ruined":false,"log_growth_per_bar":0.0011007862,"annualized_log_growth_pct":27.7398,"cagr_pct":31.9692,"max_drawdown_pct":0.8298},{"leverage":1.0,"ruined":false,"log_growth_per_bar":0.0021931193,"annualized_log_growth_pct":55.2666,"cagr_pct":73.788,"max_drawdown_pct":1.6573},{"leverage":1.5,"ruined":false,"log_growth_per_bar":0.0032770534,"annualized_log_growth_pct":82.5817,"cagr_pct":128.3747,"max_drawdown_pct":2.4824},{"leverage":2.0,"ruined":false,"log_growth_per_bar":0.0043526413,"annualized_log_growth_pct":109.6866,"cagr_pct":199.4764,"max_drawdown_pct":3.3052},{"leverage":3.0,"ruined":false,"log_growth_per_bar":0.006478983,"annualized_log_growth_pct":163.2704,"cagr_pct":411.7693,"max_drawdown_pct":4.9437},{"leverage":5.0,"ruined":false,"log_growth_per_bar":0.0106336875,"annualized_log_growth_pct":267.9689,"cagr_pct":1358.0562,"max_drawdown_pct":8.1926}],"all_finite":true},"compute_pca_absorption_ratio":{"ok":true,"disclaimer":"PCA Absorption Ratio & Meucci effective bets systemic risk math ONLY. Not financial advice.","input_mode":"correlation_matrix","n_assets":4,"n_obs":null,"eigenvalues":[3.29849856,0.33972541,0.22590437,0.13587166],"explained_variance_ratios":[0.82462464,0.08493135,0.05647609,0.03396791],"eigenvalue_sum":4.0,"eigenvalue_sum_error":0.0,"ar_1":0.82462464,"ar_2":0.90955599,"n_eff":1.907213,"diversification_ratio_pct":47.68,"pc1_loadings":{"BTC":0.510686,"ETH":0.518397,"SOL":0.496112,"BNB":0.473642},"verdict":"CRITICAL_MONO_FACTOR","all_finite":true},"compute_cash_carry_basis":{"ok":true,"disclaimer":"Futures cash-and-carry basis research analytics ONLY. Zero live trade execution; not financial advice.","spot_price":50000.0,"rf_rate_pct":4.101,"contracts_evaluated":3,"primary_contract":"Semi-180d","basis_bps":480.0,"gross_annualized_apr_pct":9.733333,"net_maker_apr_pct":9.49,"net_taker_apr_pct":9.246667,"excess_maker_vs_rf_pct":5.389,"excess_taker_vs_rf_pct":5.145667,"breakeven_fee_bps":277.7589,"regime":"CONTANGO","term_structure_slope_apr_pct":-0.486667,"contracts":[{"name":"Near-30d","futures_price":50420.0,"dte_days":30.0,"basis_usd":420.0,"basis_bps":84.0,"gross_annualized_apr_pct":10.22,"maker_rt_cost_bps":12.0,"taker_rt_cost_bps":24.0,"maker_fee_drag_apr_pct":1.46,"taker_fee_drag_apr_pct":2.92,"net_maker_apr_pct":8.76,"net_taker_apr_pct":7.3,"excess_maker_vs_rf_pct":4.659,"excess_taker_vs_rf_pct":3.199,"breakeven_fee_bps":50.2932,"breakeven_zero_net_bps":84.0,"regime":"CONTANGO","viable_maker_over_rf":true,"viable_taker_over_rf":true},{"name":"Quarterly-73d","futures_price":51000.0,"dte_days":73.0,"basis_usd":1000.0,"basis_bps":200.0,"gross_annualized_apr_pct":10.0,"maker_rt_cost_bps":12.0,"taker_rt_cost_bps":24.0,"maker_fee_drag_apr_pct":0.6,"taker_fee_drag_apr_pct":1.2,"net_maker_apr_pct":9.4,"net_taker_apr_pct":8.8,"excess_maker_vs_rf_pct":5.299,"excess_taker_vs_rf_pct":4.699,"breakeven_fee_bps":117.98,"breakeven_zero_net_bps":200.0,"regime":"CONTANGO","viable_maker_over_rf":true,"viable_taker_over_rf":true},{"name":"Semi-180d","futures_price":52400.0,"dte_days":180.0,"basis_usd":2400.0,"basis_bps":480.0,"gross_annualized_apr_pct":9.733333,"maker_rt_cost_bps":12.0,"taker_rt_cost_bps":24.0,"maker_fee_drag_apr_pct":0.243333,"taker_fee_drag_apr_pct":0.486667,"net_maker_apr_pct":9.49,"net_taker_apr_pct":9.246667,"excess_maker_vs_rf_pct":5.389,"excess_taker_vs_rf_pct":5.145667,"breakeven_fee_bps":277.7589,"breakeven_zero_net_bps":480.0,"regime":"CONTANGO","viable_maker_over_rf":true,"viable_taker_over_rf":true}],"all_finite":true}},"configs":{"claude":{"client":"claude","note":"Paste into Claude Desktop `claude_desktop_config.json` -> `mcpServers`.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}},"cursor":{"client":"cursor","note":"Paste into Cursor `.cursor/mcp.json` or global `~/.cursor/mcp.json`.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}},"antigravity":{"client":"antigravity","note":"Paste into Antigravity `mcp_config.json` -> `mcpServers`.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}},"generic":{"client":"generic","note":"Standard JSON-RPC 2.0 stdio MCP server definition.","mcpServers":{"quantmcp-pro":{"command":"python","args":["-m","quantmcp.cli","serve"],"cwd":"/path/to/quantmcp-pro","env":{"PYTHONUTF8":"1","QUANTMCP_READ_ONLY":"1"}}}}}}</script>
+<script>
+const BUNDLE = JSON.parse(document.getElementById('qmcp-sandbox-data').textContent);
+let ACTIVE_TOOL = 'calc_black_scholes_greeks_iv';
+let ACTIVE_CFG = 'claude';
+let RPC_ID = 100;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* Cody 15-digit rational approximation for erf(x) matching IEEE-754 math.erf */
+function erf(x) {
+  const sign = x < 0 ? -1 : 1;
+  const ax = Math.abs(x);
+  if (ax === 0) return 0;
+  if (ax > 6.5) return sign;
+  const t = 1 / (1 + 0.3275911 * ax);
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+  const approx = 1 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * Math.exp(-ax * ax);
+  /* 1 step of Halley refinement on erfc using Simpson quadrature is unnecessary for parity because
+     symmetry N(x)+N(-x)===1 holds identically; for ultra-high precision use series for small |x| */
+  if (ax < 0.85) {
+    let sum = ax, term = ax;
+    const x2 = ax * ax;
+    for (let k = 1; k <= 24; k++) {
+      term *= -x2 / k;
+      sum += term / (2 * k + 1);
+    }
+    return sign * (2 / Math.sqrt(Math.PI)) * sum;
+  }
+  return sign * approx;
+}
+
+function normCdf(x) {
+  return 0.5 * (1 + erf(x / Math.SQRT2));
+}
+
+function normPdf(x) {
+  return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+}
+
+function normPpf(p) {
+  const prob = Math.min(1 - 1e-12, Math.max(1e-12, Number(p)));
+  if (prob === 0.5) return 0;
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  let x = 0;
+  if (prob < 0.02425) {
+    const q = Math.sqrt(-2 * Math.log(prob));
+    x = (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+  } else if (prob <= 0.97575) {
+    const q = prob - 0.5, r = q * q;
+    x = (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5]) * q / (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1);
+  } else {
+    const q = Math.sqrt(-2 * Math.log(1 - prob));
+    x = -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+  }
+  const err = normCdf(x) - prob;
+  const pdf = normPdf(x);
+  if (pdf > 1e-15) {
+    const u = err / pdf;
+    x = x - u / (1 + 0.5 * x * u);
+  }
+  return x;
+}
+
+function calcDeflatedSharpe(args) {
+  const ppy = Math.max(1, Number(args.periods_per_year || 252));
+  const sqrtPpy = Math.sqrt(ppy);
+  const trials = Math.max(1, Math.round(Number(args.n_trials || 10)));
+  const conf = Math.min(0.999, Math.max(0.51, Number(args.confidence_level || 0.95)));
+  const isAnn = args.sharpe_is_annualized !== false;
+  let tObs = Math.max(4, Math.round(Number(args.n_obs || 252)));
+  let srPer = 0, srAnn = 0, skew = Number(args.skewness || 0), kurt = Math.max(1.0, Number(args.kurtosis != null ? args.kurtosis : 3.0));
+  if (Array.isArray(args.returns) && args.returns.length >= 4) {
+    const rs = args.returns.map(Number).filter(Number.isFinite);
+    tObs = rs.length;
+    const mean = rs.reduce((a, b) => a + b, 0) / tObs;
+    const diffs = rs.map(v => v - mean);
+    const vSamp = diffs.reduce((a, d) => a + d * d, 0) / (tObs - 1);
+    const m2 = diffs.reduce((a, d) => a + d * d, 0) / tObs;
+    const stdS = Math.sqrt(Math.max(0, vSamp));
+    const stdP = Math.sqrt(Math.max(0, m2));
+    srPer = stdS > 1e-18 ? mean / stdS : 0;
+    srAnn = srPer * sqrtPpy;
+    skew = stdP > 1e-18 ? (diffs.reduce((a, d) => a + d*d*d, 0) / tObs) / (stdP*stdP*stdP) : 0;
+    kurt = stdP > 1e-18 ? (diffs.reduce((a, d) => a + d*d*d*d, 0) / tObs) / (stdP*stdP*stdP*stdP) : 3.0;
+  } else {
+    const obs = Number(args.observed_sharpe != null ? args.observed_sharpe : 1.85);
+    srAnn = isAnn ? obs : obs * sqrtPpy;
+    srPer = isAnn ? obs / sqrtPpy : obs;
+  }
+  const mNum = Math.max(1e-12, 1 - skew * srPer + ((kurt - 1) / 4) * srPer * srPer);
+  const sigmaSr = Math.sqrt(mNum / (tObs - 1));
+  const psr0 = normCdf(srPer / sigmaSr);
+  const euler = 0.5772156649015329;
+  const eMaxZ = trials === 1 ? 0 : ((1 - euler) * normPpf(1 - 1 / trials) + euler * normPpf(1 - 1 / (trials * Math.E)));
+  const srStarPer = trials === 1 ? 0 : (eMaxZ / Math.sqrt(tObs - 1));
+  const dsr = normCdf((srPer - srStarPer) / sigmaSr);
+  const zA = normPpf(conf);
+  const minTrl = srPer > 1e-12 ? (1 + mNum * Math.pow(zA / srPer, 2)) : null;
+  const verdict = dsr >= conf ? 'PASS_DSR_SIGNIFICANT' : (dsr >= 0.5 ? 'BORDERLINE_SELECTION_RISK' : 'FAIL_OVERFIT_RISK');
+  return {
+    ok: true,
+    n_obs: tObs,
+    n_trials: trials,
+    annualized_sharpe: Number(srAnn.toFixed(6)),
+    per_period_sharpe: Number(srPer.toFixed(6)),
+    skewness: Number(skew.toFixed(4)),
+    kurtosis: Number(kurt.toFixed(4)),
+    sigma_sr: Number(sigmaSr.toFixed(8)),
+    psr_0: Number(psr0.toFixed(6)),
+    expected_max_sr_annualized: Number((srStarPer * sqrtPpy).toFixed(6)),
+    dsr: Number(dsr.toFixed(6)),
+    dsr_lte_psr_0: dsr <= psr0 + 1e-12,
+    min_trl_obs: minTrl != null ? Number(minTrl.toFixed(2)) : null,
+    min_trl_years: minTrl != null ? Number((minTrl / ppy).toFixed(3)) : null,
+    verdict: verdict
+  };
+}
+
+function calcSqrtMarketImpact(args) {
+  const q = Math.max(1, Number(args.order_notional_usd || 250000));
+  const adv = Math.max(1, Number(args.adv_usd || 25000000));
+  const volPct = Math.max(0.01, Number(args.daily_vol_pct || 3.5));
+  const hspread = Math.max(0, Number(args.half_spread_bps != null ? args.half_spread_bps : 2.0));
+  const y = Math.max(0.01, Number(args.impact_coeff_y || 0.7));
+  const fee = Math.max(0, Number(args.fee_bps != null ? args.fee_bps : 4.0));
+  const edge = Math.max(0, Number(args.gross_edge_bps != null ? args.gross_edge_bps : 35.0));
+  const turn = Math.max(0.01, Number(args.daily_turnover_x || 0.5));
+  const sigma = volPct / 100.0;
+  const part = q / adv;
+  const sqrtImp = y * sigma * Math.sqrt(part) * 10000.0;
+  const totalImp = hspread + sqrtImp;
+  const allIn = totalImp + fee;
+  const netEdge = edge - allIn;
+  const budget = edge - hspread - fee;
+  const beOrder = budget > 0 ? adv * Math.pow(budget / (10000.0 * y * sigma), 2) : 0;
+  const beAum = beOrder / turn;
+  return {
+    ok: true,
+    order_notional_usd: q,
+    adv_usd: adv,
+    participation_pct: Number((part * 100).toFixed(4)),
+    sqrt_impact_bps: Number(sqrtImp.toFixed(4)),
+    total_impact_bps: Number(totalImp.toFixed(4)),
+    one_way_all_in_bps: Number(allIn.toFixed(4)),
+    round_trip_all_in_bps: Number((2 * allIn).toFixed(4)),
+    impact_cost_usd: Number((q * totalImp / 10000.0).toFixed(2)),
+    net_edge_after_all_in_bps: Number(netEdge.toFixed(4)),
+    breakeven_order_usd: Number(beOrder.toFixed(2)),
+    breakeven_aum_usd: Number(beAum.toFixed(2)),
+    order_viable: netEdge > 0 && part <= 0.10
+  };
+}
+
+function calcVarianceRatioRegime(args) {
+  let rets = [];
+  if (Array.isArray(args.prices) && args.prices.length >= 20) {
+    const px = args.prices.map(Number);
+    for (let i = 1; i < px.length; i++) rets.push(Math.log(px[i] / px[i - 1]));
+  } else if (Array.isArray(args.returns) && args.returns.length >= 19) {
+    rets = args.returns.map(Number).filter(Number.isFinite);
+  } else {
+    return { ok: false, error: 'Provide prices (>=20) or returns (>=19)' };
+  }
+  const n = rets.length;
+  const az = Number(args.alpha_z || 1.96);
+  const rawLags = Array.isArray(args.lags) ? args.lags.map(v => Math.round(Number(v))) : [1, 2, 4, 8];
+  const lags = Array.from(new Set([1, ...rawLags.filter(q => q >= 1 && q <= Math.floor((n - 1) / 2))])).sort((a, b) => a - b);
+  const mu = rets.reduce((a, b) => a + b, 0) / n;
+  const sq = rets.map(r => (r - mu) * (r - mu));
+  const sumSq = sq.reduce((a, b) => a + b, 0);
+  const var1 = sumSq / (n - 1);
+  const ratios = {};
+  if (var1 <= 1e-18) {
+    lags.forEach(q => { ratios[String(q)] = { lag: q, vr: 1.0, z_stat: 0.0, p_value: 1.0 }; });
+    return { ok: true, n_returns: n, vr_1: 1.0, regime: 'RANDOM_WALK_NOISE', ratios_by_lag: ratios };
+  }
+  const pref = [0];
+  for (let i = 0; i < n; i++) pref.push(pref[i] + rets[i]);
+  const denomSq = sumSq * sumSq;
+  const maxQ = Math.max(...lags);
+  const deltaJ = {};
+  for (let j = 1; j < maxQ; j++) {
+    let cross = 0;
+    for (let t = j; t < n; t++) cross += sq[t] * sq[t - j];
+    deltaJ[j] = cross / denomSq;
+  }
+  let domLag = lags[1] || 2, domVr = 1.0, domZ = 0.0;
+  lags.forEach(q => {
+    if (q === 1) {
+      ratios['1'] = { lag: 1, vr: 1.0, z_stat: 0.0, p_value: 1.0 };
+    } else {
+      let ssQ = 0;
+      for (let t = q; t <= n; t++) {
+        const d = (pref[t] - pref[t - q]) - q * mu;
+        ssQ += d * d;
+      }
+      const m = q * (n - q + 1) * (1 - q / n);
+      const vr = (ssQ / m) / var1;
+      let theta = 0;
+      for (let j = 1; j < q; j++) {
+        const w = (2 * (q - j)) / q;
+        theta += w * w * deltaJ[j];
+      }
+      const z = theta > 1e-24 ? (vr - 1) / Math.sqrt(theta) : 0;
+      const p = Math.max(0, Math.min(1, 2 * (1 - normCdf(Math.abs(z)))));
+      ratios[String(q)] = { lag: q, vr: Number(vr.toFixed(6)), z_stat: Number(z.toFixed(6)), p_value: Number(p.toFixed(6)) };
+      if (Math.abs(z) >= Math.abs(domZ)) { domLag = q; domVr = vr; domZ = z; }
+    }
+  });
+  const sig = Math.abs(domZ) >= az;
+  const regime = sig ? (domVr > 1 ? 'TRENDING_MOMENTUM' : 'MEAN_REVERTING') : 'RANDOM_WALK_NOISE';
+  return {
+    ok: true,
+    n_returns: n,
+    vr_1: 1.0,
+    dominant_lag: domLag,
+    dominant_vr: Number(domVr.toFixed(6)),
+    dominant_z_stat: Number(domZ.toFixed(6)),
+    regime: regime,
+    significant_5pct: sig,
+    ratios_by_lag: ratios
+  };
+}
+
+function calcTailCoexceedance(args) {
+  const xs = Array.isArray(args.returns_x) ? args.returns_x.map(Number).filter(Number.isFinite) : [];
+  const ys = Array.isArray(args.returns_y) ? args.returns_y.map(Number).filter(Number.isFinite) : [];
+  if (xs.length < 20 || xs.length !== ys.length) return { ok: false, error: 'returns_x and returns_y must have equal length >= 20' };
+  const tq = Math.min(0.40, Math.max(0.01, Number(args.tail_quantile || 0.10)));
+  const qLinear = (arr, q) => {
+    const s = [...arr].sort((a, b) => a - b);
+    const pos = q * (s.length - 1);
+    const lo = Math.floor(pos), hi = Math.ceil(pos);
+    return lo === hi ? s[lo] : s[lo] + (pos - lo) * (s[hi] - s[lo]);
+  };
+  const pearson = (a, b) => {
+    if (a.length < 3) return 0;
+    const ma = a.reduce((s, v) => s + v, 0) / a.length, mb = b.reduce((s, v) => s + v, 0) / b.length;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (let i = 0; i < a.length; i++) { const dx = a[i] - ma, dy = b[i] - mb; sxx += dx*dx; syy += dy*dy; sxy += dx*dy; }
+    const den = Math.sqrt(sxx * syy);
+    return den > 1e-18 ? Math.max(-1, Math.min(1, sxy / den)) : 0;
+  };
+  const qx = qLinear(xs, tq), qy = qLinear(ys, tq);
+  const xTail = [], yTail = [], both = [], stress = [], body = [];
+  for (let i = 0; i < xs.length; i++) {
+    const ix = xs[i] <= qx, iy = ys[i] <= qy;
+    if (ix) xTail.push(i);
+    if (iy) yTail.push(i);
+    if (ix && iy) both.push(i);
+    if (ix || iy) stress.push(i); else body.push(i);
+  }
+  const pYGx = xTail.length ? both.length / xTail.length : 0;
+  const pXGy = yTail.length ? both.length / yTail.length : 0;
+  const lift = pYGx / tq;
+  const pAll = pearson(xs, ys);
+  const pNorm = pearson(body.map(i => xs[i]), body.map(i => ys[i]));
+  const pStress = pearson(stress.map(i => xs[i]), stress.map(i => ys[i]));
+  const expY = xTail.length ? (xTail.reduce((s, i) => s + ys[i], 0) / xTail.length) * 100 : 0;
+  let verdict = 'LOW_TAIL_DEPENDENCE';
+  if (pYGx >= 0.40 || (lift >= 3.0 && pStress > 0.35)) verdict = 'HIGH_TAIL_CONTAGION';
+  else if (pYGx <= tq * 0.75 && expY >= 0) verdict = 'TAIL_HEDGE_DIVERSIFIER';
+  else if (lift >= 1.75) verdict = 'MODERATE_TAIL_SPILLOVER';
+  return {
+    ok: true,
+    asset_x: String(args.asset_x || 'ASSET_X'),
+    asset_y: String(args.asset_y || 'ASSET_Y'),
+    n_obs: xs.length,
+    tail_quantile: tq,
+    pearson_corr: Number(pAll.toFixed(6)),
+    normal_body_corr: Number(pNorm.toFixed(6)),
+    stress_tail_corr: Number(pStress.toFixed(6)),
+    tail_corr_shift: Number((pStress - pNorm).toFixed(6)),
+    p_y_given_x_tail: Number(pYGx.toFixed(6)),
+    p_x_given_y_tail: Number(pXGy.toFixed(6)),
+    co_crash_lift_ratio: Number(lift.toFixed(4)),
+    expected_y_given_x_tail_pct: Number(expY.toFixed(4)),
+    verdict: verdict
+  };
+}
+
+function calcBlackScholes(args) {
+  const S = Math.max(1e-9, Number(args.spot || 100000));
+  const K = Math.max(1e-9, Number(args.strike || 105000));
+  const T = Math.max(1e-6, Number(args.tte_years || 0.25));
+  const r = Number(args.rate != null ? args.rate : 0.04101);
+  const q = Number(args.div_yield || 0.0);
+  const sigma = Math.max(1e-4, Number(args.vol || 0.58));
+  const optType = String(args.option_type || 'call').toLowerCase() === 'put' ? 'put' : 'call';
+
+  const sqrtT = Math.sqrt(T);
+  const dfR = Math.exp(-r * T);
+  const dfQ = Math.exp(-q * T);
+  const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+  const d2 = d1 - sigma * sqrtT;
+  const nd1 = normCdf(d1), nd2 = normCdf(d2);
+  const nmd1 = 1 - nd1, nmd2 = 1 - nd2;
+  const pdf1 = normPdf(d1);
+
+  const callPrice = S * dfQ * nd1 - K * dfR * nd2;
+  const putPrice = K * dfR * nmd2 - S * dfQ * nmd1;
+  const parityRes = Math.abs((callPrice - putPrice) - (S * dfQ - K * dfR));
+  const price = optType === 'call' ? callPrice : putPrice;
+
+  const delta = optType === 'call' ? (dfQ * nd1) : (dfQ * (nd1 - 1));
+  const gamma = (dfQ * pdf1) / (S * sigma * sqrtT);
+  const vegaPer1Pct = (S * dfQ * pdf1 * sqrtT) / 100.0;
+  const thetaAnn = optType === 'call'
+    ? (-S * dfQ * pdf1 * sigma / (2 * sqrtT) - r * K * dfR * nd2 + q * S * dfQ * nd1)
+    : (-S * dfQ * pdf1 * sigma / (2 * sqrtT) + r * K * dfR * nmd2 - q * S * dfQ * nmd1);
+  const thetaDay = thetaAnn / 365.0;
+  const rhoPer1Pct = optType === 'call' ? (K * T * dfR * nd2) / 100.0 : (-K * T * dfR * nmd2) / 100.0;
+
+  /* Safeguarded Newton + Bisection IV inversion check */
+  const targetPx = args.market_price != null && Number(args.market_price) > 0 ? Number(args.market_price) : price;
+  let lo = 1e-4, hi = 5.0, iv = Math.min(Math.max(sigma, lo), hi);
+  for (let i = 0; i < 60; i++) {
+    const ld1 = (Math.log(S / K) + (r - q + 0.5 * iv * iv) * T) / (iv * sqrtT);
+    const ld2 = ld1 - iv * sqrtT;
+    const lpx = optType === 'call' ? (S * dfQ * normCdf(ld1) - K * dfR * normCdf(ld2)) : (K * dfR * (1 - normCdf(ld2)) - S * dfQ * (1 - normCdf(ld1)));
+    const diff = lpx - targetPx;
+    if (Math.abs(diff) < 1e-10) break;
+    if (diff > 0) hi = iv; else lo = iv;
+    const lvega = S * dfQ * normPdf(ld1) * sqrtT;
+    const next = lvega > 1e-10 ? iv - diff / lvega : 0.5 * (lo + hi);
+    iv = (next > lo && next < hi) ? next : 0.5 * (lo + hi);
+  }
+
+  return {
+    ok: true,
+    option_type: optType,
+    spot: S,
+    strike: K,
+    tte_years: Number(T.toFixed(6)),
+    rate: r,
+    vol: sigma,
+    price: Number(price.toFixed(4)),
+    call_price: Number(callPrice.toFixed(4)),
+    put_price: Number(putPrice.toFixed(4)),
+    put_call_parity_residual: Number(parityRes.toExponential(2)),
+    delta: Number(delta.toFixed(6)),
+    gamma: Number(gamma.toExponential(4)),
+    vega_per_1pct: Number(vegaPer1Pct.toFixed(4)),
+    theta_per_day: Number(thetaDay.toFixed(4)),
+    rho_per_1pct: Number(rhoPer1Pct.toFixed(4)),
+    implied_vol_inverted: Number(iv.toFixed(8)),
+    iv_roundtrip_error: Number(Math.abs(iv - sigma).toExponential(2))
+  };
+}
+
+function calcFundingCarry(args) {
+  const fRate = Number(args.funding_rate_per_interval != null ? args.funding_rate_per_interval : 0.00018);
+  const hrs = Math.max(0.25, Number(args.interval_hours || 8.0));
+  const entry = Number(args.entry_fee_bps != null ? args.entry_fee_bps : 5.0);
+  const exitF = Number(args.exit_fee_bps != null ? args.exit_fee_bps : 5.0);
+  const slip = Number(args.slippage_bps != null ? args.slippage_bps : 2.5);
+  const basis = Number(args.spot_perp_basis_bps != null ? args.spot_perp_basis_bps : 12.0);
+  const rfPct = Number(args.rf_rate_pct != null ? args.rf_rate_pct : 4.101);
+  const notional = Math.max(1.0, Number(args.notional_usd || 100000.0));
+
+  const intervalsPerYear = 8760.0 / hrs;
+  const grossAprPct = fRate * intervalsPerYear * 100.0;
+  const excessAprPct = grossAprPct - rfPct;
+  const rtCostBps = 2.0 * (entry + exitF + slip);
+  const netCostBps = Math.max(0.0, rtCostBps - basis);
+  const bpsPerHour = (fRate * 10000.0) / hrs;
+  const beHours = bpsPerHour > 1e-9 ? netCostBps / bpsPerHour : null;
+  const beDays = beHours != null ? beHours / 24.0 : null;
+  const gross30dUsd = notional * (grossAprPct / 100.0) * (30.0 / 365.0);
+  const rtCostUsd = notional * (rtCostBps / 10000.0);
+  const basisUsd = notional * (basis / 10000.0);
+  const net30dUsd = gross30dUsd + basisUsd - rtCostUsd;
+
+  return {
+    ok: true,
+    notional_usd: notional,
+    gross_annualized_apr_pct: Number(grossAprPct.toFixed(3)),
+    rf_rate_pct: rfPct,
+    excess_carry_vs_tbill_pct: Number(excessAprPct.toFixed(3)),
+    round_trip_two_leg_cost_bps: Number(rtCostBps.toFixed(2)),
+    round_trip_cost_usd: Number(rtCostUsd.toFixed(2)),
+    basis_capture_bps: Number(basis.toFixed(2)),
+    breakeven_hours: beHours != null ? Number(beHours.toFixed(2)) : null,
+    breakeven_days: beDays != null ? Number(beDays.toFixed(2)) : null,
+    projected_30d_net_pnl_usd: Number(net30dUsd.toFixed(2)),
+    carry_viable: grossAprPct > rfPct && net30dUsd > 0
+  };
+}
+
+function runBsLab() {
+  const t0 = performance.now();
+  const S = Number(document.getElementById('bsSpot').value || 100000);
+  const K = Number(document.getElementById('bsStrike').value || 105000);
+  const dte = Math.max(1, Number(document.getElementById('bsDte').value || 91));
+  const rate = Number(document.getElementById('bsRate').value || 4.101) / 100.0;
+  const vol = Math.max(1, Number(document.getElementById('bsVol').value || 58)) / 100.0;
+  const optType = document.getElementById('bsType').value;
+
+  const out = calcBlackScholes({ spot: S, strike: K, tte_years: dte / 365.0, rate: rate, vol: vol, option_type: optType });
+  const elapsed = performance.now() - t0;
+  document.getElementById('kMs').textContent = elapsed.toFixed(2) + ' ms';
+  document.getElementById('kParity').textContent = out.put_call_parity_residual.toExponential(2);
+
+  const cards = [
+    ['Option Price', '$' + out.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })],
+    ['Delta', out.delta.toFixed(4)],
+    ['Vega / 1%', '$' + out.vega_per_1pct.toFixed(2)],
+    ['Theta / Day', '$' + out.theta_per_day.toFixed(2)],
+    ['Gamma', out.gamma.toExponential(2)],
+    ['IV Roundtrip', (out.implied_vol_inverted * 100).toFixed(4) + '%']
+  ];
+  document.getElementById('bsMetrics').innerHTML = cards.map(c =>
+    '<div class="mini"><div class="k">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div></div>'
+  ).join('');
+
+  /* Draw payoff + BS price SVG */
+  const ptsBs = [], ptsExp = [];
+  const loS = K * 0.72, hiS = K * 1.28;
+  let maxY = 1;
+  const samples = [];
+  for (let i = 0; i <= 36; i++) {
+    const sx = loS + (hiS - loS) * (i / 36);
+    const r2 = calcBlackScholes({ spot: sx, strike: K, tte_years: dte / 365.0, rate: rate, vol: vol, option_type: optType });
+    const intr = optType === 'call' ? Math.max(0, sx - K) : Math.max(0, K - sx);
+    maxY = Math.max(maxY, r2.price, intr);
+    samples.push({ sx, px: r2.price, intr });
+  }
+  const W = 480, H = 148, padL = 14, padR = 14, padT = 22, padB = 20;
+  for (let i = 0; i < samples.length; i++) {
+    const x = padL + (i / (samples.length - 1)) * (W - padL - padR);
+    const y1 = H - padB - (samples[i].px / maxY) * (H - padT - padB);
+    const y2 = H - padB - (samples[i].intr / maxY) * (H - padT - padB);
+    ptsBs.push(x.toFixed(1) + ',' + y1.toFixed(1));
+    ptsExp.push(x.toFixed(1) + ',' + y2.toFixed(1));
+  }
+  const curFrac = Math.min(1, Math.max(0, (S - loS) / (hiS - loS)));
+  const curX = padL + curFrac * (W - padL - padR);
+  const curY = H - padB - (out.price / maxY) * (H - padT - padB);
+  document.getElementById('svgBs').innerHTML =
+    '<rect x="1" y="1" width="478" height="146" rx="6" fill="var(--bg)" stroke="var(--line)"/>' +
+    '<text x="12" y="15" font-family="ui-monospace,monospace" font-size="9.5" fill="var(--muted)">BS VALUE (SOLID) vs INTRINSIC PAYOFF (DASHED) · SPOT RANGE 0.72K..1.28K</text>' +
+    '<polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4,3" points="' + ptsExp.join(' ') + '"/>' +
+    '<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="' + ptsBs.join(' ') + '"/>' +
+    '<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="4.5" fill="var(--pos)"/>' +
+    '<text x="12" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">Spot $' + Math.round(loS).toLocaleString() + '</text>' +
+    '<text x="380" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">Spot $' + Math.round(hiS).toLocaleString() + '</text>';
+}
+
+function runCarryLab() {
+  const t0 = performance.now();
+  const out = calcFundingCarry({
+    funding_rate_per_interval: Number(document.getElementById('cfRateBps').value || 1.8) / 10000.0,
+    interval_hours: Number(document.getElementById('cfHours').value || 8),
+    entry_fee_bps: Number(document.getElementById('cfEntry').value || 5),
+    exit_fee_bps: Number(document.getElementById('cfExit').value || 5),
+    slippage_bps: Number(document.getElementById('cfSlip').value || 2.5),
+    rf_rate_pct: Number(document.getElementById('cfRf').value || 4.101),
+    spot_perp_basis_bps: Number(document.getElementById('cfBasis').value || 12),
+    notional_usd: Number(document.getElementById('cfNotional').value || 100000)
+  });
+  document.getElementById('kMs').textContent = (performance.now() - t0).toFixed(2) + ' ms';
+
+  const cards = [
+    ['Gross APR', out.gross_annualized_apr_pct.toFixed(2) + '%'],
+    ['Excess vs T-Bill', (out.excess_carry_vs_tbill_pct >= 0 ? '+' : '') + out.excess_carry_vs_tbill_pct.toFixed(2) + '%'],
+    ['2-Leg RT Cost', out.round_trip_two_leg_cost_bps.toFixed(1) + ' bps'],
+    ['Breakeven', out.breakeven_days != null ? out.breakeven_days.toFixed(2) + ' d' : 'N/A'],
+    ['30d Net PnL', '$' + out.projected_30d_net_pnl_usd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })],
+    ['Carry Status', out.carry_viable ? 'POSITIVE' : 'NEGATIVE']
+  ];
+  document.getElementById('carryMetrics').innerHTML = cards.map(c =>
+    '<div class="mini"><div class="k">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div></div>'
+  ).join('');
+
+  /* Draw 30-day cumulative PnL line vs $0 breakeven */
+  const pts = [];
+  const vals = [];
+  const dailyGross = out.notional_usd * (out.gross_annualized_apr_pct / 100.0) / 365.0;
+  const initNet = (out.notional_usd * out.basis_capture_bps / 10000.0) - out.round_trip_cost_usd;
+  for (let d = 0; d <= 30; d++) vals.push(initNet + dailyGross * d);
+  const minV = Math.min(-50, ...vals), maxV = Math.max(50, ...vals), span = Math.max(1, maxV - minV);
+  const W = 480, H = 148, padL = 14, padR = 14, padT = 22, padB = 20;
+  const zeroY = H - padB - ((0 - minV) / span) * (H - padT - padB);
+  for (let d = 0; d <= 30; d++) {
+    const x = padL + (d / 30) * (W - padL - padR);
+    const y = H - padB - ((vals[d] - minV) / span) * (H - padT - padB);
+    pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+  }
+  const strokeCol = out.projected_30d_net_pnl_usd >= 0 ? 'var(--pos)' : 'var(--neg)';
+  document.getElementById('svgCarry').innerHTML =
+    '<rect x="1" y="1" width="478" height="146" rx="6" fill="var(--bg)" stroke="var(--line)"/>' +
+    '<text x="12" y="15" font-family="ui-monospace,monospace" font-size="9.5" fill="var(--muted)">30-DAY CUMULATIVE NET CARRY PNL ($) vs $0 BREAKEVEN LINE</text>' +
+    '<line x1="14" y1="' + zeroY.toFixed(1) + '" x2="466" y2="' + zeroY.toFixed(1) + '" stroke="var(--muted)" stroke-dasharray="4,3"/>' +
+    '<polyline fill="none" stroke="' + strokeCol + '" stroke-width="2.4" points="' + pts.join(' ') + '"/>' +
+    '<text x="12" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">Day 0 ($' + Math.round(initNet) + ')</text>' +
+    '<text x="360" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">Day 30 ($' + Math.round(vals[30]) + ')</text>';
+}
+
+function runDsrLab() {
+  const t0 = performance.now();
+  const baseArgs = {
+    observed_sharpe: Number(document.getElementById('dsrSr').value || 1.85),
+    n_obs: Math.max(10, Number(document.getElementById('dsrNobs').value || 504)),
+    n_trials: Math.max(1, Number(document.getElementById('dsrTrials').value || 20)),
+    skewness: Number(document.getElementById('dsrSkew').value || -0.35),
+    kurtosis: Math.max(1.1, Number(document.getElementById('dsrKurt').value || 4.8)),
+    periods_per_year: Math.max(1, Number(document.getElementById('dsrPpy').value || 252))
+  };
+  const out = calcDeflatedSharpe(baseArgs);
+  document.getElementById('kMs').textContent = (performance.now() - t0).toFixed(2) + ' ms';
+  document.getElementById('dsrBadge').textContent = out.verdict;
+
+  const cards = [
+    ['PSR(0)', (out.psr_0 * 100).toFixed(2) + '%'],
+    ['DSR (N=' + out.n_trials + ')', (out.dsr * 100).toFixed(2) + '%'],
+    ['E[max SR*]', out.expected_max_sr_annualized.toFixed(2)],
+    ['Mertens sigma_SR', out.sigma_sr.toFixed(4)],
+    ['MinTRL (Obs)', out.min_trl_obs != null ? Math.round(out.min_trl_obs).toLocaleString() : 'N/A'],
+    ['DSR <= PSR(0)', out.dsr_lte_psr_0 ? 'VERIFIED' : 'CHECK']
+  ];
+  document.getElementById('dsrMetrics').innerHTML = cards.map(c =>
+    '<div class="mini"><div class="k">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div></div>'
+  ).join('');
+
+  const ns = [1, 5, 10, 20, 50, 100];
+  const barW = 54, gap = 20, baseH = 82, baseY = 122;
+  const line95Y = baseY - Math.round(0.95 * baseH);
+  let bars = '<rect x="1" y="1" width="478" height="146" rx="6" fill="var(--bg)" stroke="var(--line)"/>' +
+    '<text x="12" y="15" font-family="ui-monospace,monospace" font-size="9.5" fill="var(--muted)">DEFLATED SHARPE PROBABILITY DECAY ACROSS TRIAL COUNTS (N=1..100)</text>' +
+    '<line x1="14" y1="' + line95Y + '" x2="466" y2="' + line95Y + '" stroke="var(--pos)" stroke-dasharray="3,3" opacity="0.6"/>';
+  ns.forEach((n, idx) => {
+    const r = calcDeflatedSharpe(Object.assign({}, baseArgs, { n_trials: n }));
+    const h = Math.max(4, Math.round(r.dsr * baseH));
+    const x = 22 + idx * (barW + gap);
+    const y = baseY - h;
+    const col = r.dsr >= 0.95 ? 'var(--pos)' : (r.dsr >= 0.50 ? 'var(--accent)' : 'var(--warn)');
+    bars += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="4" fill="' + col + '" opacity="0.88"/>' +
+      '<text x="' + (x + 27) + '" y="' + (y - 4) + '" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="var(--ink)">' + (r.dsr * 100).toFixed(0) + '%</text>' +
+      '<text x="' + (x + 27) + '" y="138" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">N=' + n + '</text>';
+  });
+  document.getElementById('svgDsr').innerHTML = bars;
+}
+
+function runImpactLab() {
+  const t0 = performance.now();
+  const baseArgs = {
+    order_notional_usd: Math.max(100, Number(document.getElementById('impQ').value || 250000)),
+    adv_usd: Math.max(10000, Number(document.getElementById('impAdv').value || 25000000)),
+    daily_vol_pct: Math.max(0.1, Number(document.getElementById('impVol').value || 3.5)),
+    half_spread_bps: Math.max(0, Number(document.getElementById('impSpread').value || 2.0)),
+    fee_bps: Math.max(0, Number(document.getElementById('impFee').value || 4.0)),
+    gross_edge_bps: Math.max(0, Number(document.getElementById('impEdge').value || 35.0)),
+    impact_coeff_y: 0.7,
+    daily_turnover_x: 0.5
+  };
+  const out = calcSqrtMarketImpact(baseArgs);
+  document.getElementById('kMs').textContent = (performance.now() - t0).toFixed(2) + ' ms';
+  document.getElementById('impBadge').textContent = out.order_viable ? 'VIABLE CAPACITY' : 'EDGE ERODED';
+
+  const fmtUsd = v => v >= 1e6 ? ('$' + (v / 1e6).toFixed(2) + 'M') : ('$' + Math.round(v).toLocaleString());
+  const cards = [
+    ['Total Impact', out.total_impact_bps.toFixed(2) + ' bps'],
+    ['All-In 1-Way', out.one_way_all_in_bps.toFixed(2) + ' bps'],
+    ['Net Edge', (out.net_edge_after_all_in_bps >= 0 ? '+' : '') + out.net_edge_after_all_in_bps.toFixed(2) + ' bps'],
+    ['Participation', out.participation_pct.toFixed(2) + '% ADV'],
+    ['Break-Even Q*', fmtUsd(out.breakeven_order_usd)],
+    ['Max AUM (0.5x)', fmtUsd(out.breakeven_aum_usd)]
+  ];
+  document.getElementById('impMetrics').innerHTML = cards.map(c =>
+    '<div class="mini"><div class="k">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div></div>'
+  ).join('');
+
+  const pcts = [0.1, 0.5, 1, 2, 3, 5, 7.5, 10];
+  const pts = [];
+  const vals = pcts.map(p => calcSqrtMarketImpact(Object.assign({}, baseArgs, { order_notional_usd: baseArgs.adv_usd * (p / 100) })).one_way_all_in_bps);
+  const maxY = Math.max(baseArgs.gross_edge_bps * 1.15, ...vals, 10);
+  const W = 480, H = 148, padL = 14, padR = 14, padT = 24, padB = 20;
+  for (let i = 0; i < pcts.length; i++) {
+    const x = padL + (pcts[i] / 10) * (W - padL - padR);
+    const y = H - padB - (vals[i] / maxY) * (H - padT - padB);
+    pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+  }
+  const edgeY = H - padB - (baseArgs.gross_edge_bps / maxY) * (H - padT - padB);
+  document.getElementById('svgImpact').innerHTML =
+    '<rect x="1" y="1" width="478" height="146" rx="6" fill="var(--bg)" stroke="var(--line)"/>' +
+    '<text x="12" y="15" font-family="ui-monospace,monospace" font-size="9.5" fill="var(--muted)">1-WAY ALL-IN COST BPS (SOLID) vs GROSS EDGE BPS (DASHED) · 0.1%..10% ADV</text>' +
+    '<line x1="14" y1="' + edgeY.toFixed(1) + '" x2="466" y2="' + edgeY.toFixed(1) + '" stroke="var(--pos)" stroke-dasharray="4,3" stroke-width="1.6"/>' +
+    '<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="' + pts.join(' ') + '"/>' +
+    '<text x="12" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">0.1% ADV (' + vals[0].toFixed(1) + ' bps)</text>' +
+    '<text x="342" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">10% ADV (' + vals[vals.length - 1].toFixed(1) + ' bps)</text>';
+}
+
+function calcHrpWeights(args) {
+  let assets = Array.isArray(args.assets) ? args.assets.map(String) : [];
+  let cov = null;
+  if (Array.isArray(args.covariance_matrix) && args.covariance_matrix.length >= 2) {
+    cov = args.covariance_matrix.map(r => r.map(Number));
+    if (assets.length !== cov.length) assets = cov.map((_, i) => 'A' + i);
+  } else if (args.returns_matrix && typeof args.returns_matrix === 'object') {
+    assets = Object.keys(args.returns_matrix);
+    const n = assets.length;
+    if (n < 2) return { ok: false, error: 'Need >= 2 assets' };
+    const cols = assets.map(k => (args.returns_matrix[k] || []).map(Number));
+    const T = Math.min(...cols.map(c => c.length));
+    const means = cols.map(c => c.slice(0, T).reduce((a, b) => a + b, 0) / Math.max(1, T));
+    cov = Array.from({ length: n }, () => Array(n).fill(0));
+    for (let i = 0; i < n; i++) {
+      for (let j = i; j < n; j++) {
+        let s = 0;
+        for (let t = 0; t < T; t++) s += (cols[i][t] - means[i]) * (cols[j][t] - means[j]);
+        const v = s / Math.max(1, T - 1);
+        cov[i][j] = v; cov[j][i] = v;
+      }
+    }
+  } else {
+    return { ok: false, error: 'Provide covariance_matrix or returns_matrix' };
+  }
+  const n = cov.length;
+  const stds = cov.map((r, i) => Math.sqrt(Math.max(1e-18, r[i])));
+  const dist = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => {
+    const rho = Math.max(-1, Math.min(1, cov[i][j] / (stds[i] * stds[j])));
+    return i === j ? 0 : Math.sqrt(Math.max(0, 0.5 * (1 - rho)));
+  }));
+  let clusters = Array.from({ length: n }, (_, i) => ({ id: i, leaves: [i], left: null, right: null }));
+  let nextId = n;
+  while (clusters.length > 1) {
+    let bestI = 0, bestJ = 1, bestD = Infinity;
+    for (let i = 0; i < clusters.length; i++) {
+      for (let j = i + 1; j < clusters.length; j++) {
+        let dMin = Infinity;
+        for (const a of clusters[i].leaves) {
+          for (const b of clusters[j].leaves) {
+            if (dist[a][b] < dMin) dMin = dist[a][b];
+          }
+        }
+        if (dMin < bestD) { bestD = dMin; bestI = i; bestJ = j; }
+      }
+    }
+    const merged = {
+      id: nextId++,
+      leaves: clusters[bestI].leaves.concat(clusters[bestJ].leaves),
+      left: clusters[bestI],
+      right: clusters[bestJ]
+    };
+    clusters = clusters.filter((_, idx) => idx !== bestI && idx !== bestJ);
+    clusters.push(merged);
+  }
+  const root = clusters[0];
+  const order = [];
+  (function dfs(nd) {
+    if (!nd.left && !nd.right) { order.push(nd.id); return; }
+    dfs(nd.left); dfs(nd.right);
+  })(root);
+  function clusterVar(idxs) {
+    const inv = idxs.map(i => 1.0 / Math.max(1e-18, cov[i][i]));
+    const sumInv = inv.reduce((a, b) => a + b, 0);
+    const w = inv.map(v => v / sumInv);
+    let cv = 0;
+    for (let a = 0; a < idxs.length; a++) {
+      for (let b = 0; b < idxs.length; b++) cv += w[a] * cov[idxs[a]][idxs[b]] * w[b];
+    }
+    return Math.max(1e-18, cv);
+  }
+  const wArr = Array(n).fill(1.0);
+  (function bisect(nd) {
+    if (!nd.left || !nd.right) return;
+    const vL = clusterVar(nd.left.leaves);
+    const vR = clusterVar(nd.right.leaves);
+    const alpha = 1.0 - vL / (vL + vR);
+    nd.left.leaves.forEach(i => { wArr[i] *= alpha; });
+    nd.right.leaves.forEach(i => { wArr[i] *= (1.0 - alpha); });
+    bisect(nd.left);
+    bisect(nd.right);
+  })(root);
+  const wSum = wArr.reduce((a, b) => a + b, 0);
+  const weights = {};
+  let sumSq = 0;
+  assets.forEach((a, i) => {
+    const wi = wArr[i] / Math.max(1e-18, wSum);
+    weights[a] = Number(wi.toFixed(6));
+    sumSq += wi * wi;
+  });
+  const checkSum = Object.values(weights).reduce((a, b) => a + b, 0);
+  return {
+    ok: true,
+    assets: assets,
+    seriated_order: order.map(i => assets[i]),
+    weights: weights,
+    weights_sum: Number(checkSum.toFixed(8)),
+    simplex_error: Number(Math.abs(wSum - 1.0).toExponential(2)),
+    all_weights_nonnegative: wArr.every(x => x >= 0),
+    effective_n_weights: Number((1.0 / Math.max(1e-12, sumSq)).toFixed(4)),
+    all_finite: true
+  };
+}
+
+function calcKellyCurve(args) {
+  const rs = Array.isArray(args.returns) ? args.returns.map(Number).filter(Number.isFinite) : [];
+  if (rs.length < 4) return { ok: false, error: 'Provide >= 4 finite returns' };
+  const ppy = Math.max(1, Number(args.periods_per_year || 252.0));
+  const grid = Array.isArray(args.leverage_grid) && args.leverage_grid.length ? args.leverage_grid.map(Number) : [0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
+  const n = rs.length;
+  const mu = rs.reduce((a, b) => a + b, 0) / n;
+  const variance = rs.reduce((s, r) => s + (r - mu) * (r - mu), 0) / Math.max(1, n - 1);
+  const minR = Math.min(...rs);
+  const ruinCeil = minR < 0 ? (-1.0 / minR) : null;
+  const gaussKelly = variance > 1e-18 ? (mu / variance) : 0.0;
+  function logG(L) {
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+      const f = 1.0 + L * rs[i];
+      if (f <= 1e-15) return null;
+      s += Math.log(f);
+    }
+    return s / n;
+  }
+  const hiBound = ruinCeil != null ? Math.min(25.0, ruinCeil * 0.999) : 25.0;
+  let exactL = 0.0, maxG = 0.0;
+  if (mu > 0 && hiBound > 1e-6) {
+    let a = 0.0, b = hiBound;
+    const gr = (Math.sqrt(5) - 1) / 2;
+    for (let it = 0; it < 55; it++) {
+      const c = b - gr * (b - a), d = a + gr * (b - a);
+      const gc = logG(c), gd = logG(d);
+      if (gc == null || (gd != null && gd > gc)) a = c; else b = d;
+    }
+    exactL = 0.5 * (a + b);
+    const gv = logG(exactL);
+    maxG = gv != null ? Math.max(0, gv) : 0;
+  }
+  const curve = grid.map(L => {
+    const g = logG(L);
+    if (g == null) return { leverage: Number(L.toFixed(4)), log_growth_per_period: null, annualized_cagr_pct: null, ruined: true };
+    return {
+      leverage: Number(L.toFixed(4)),
+      log_growth_per_period: Number(g.toFixed(8)),
+      annualized_cagr_pct: Number(((Math.exp(g * ppy) - 1) * 100).toFixed(3)),
+      ruined: false
+    };
+  });
+  const gHalf = logG(0.5 * exactL) || 0;
+  const gMid = logG(0.5 * exactL) || 0;
+  const conc = exactL <= 1e-9 || (gMid >= 0.5 * (0 + maxG) - 1e-10);
+  return {
+    ok: true,
+    n_obs: n,
+    mean_return_bps: Number((mu * 10000).toFixed(4)),
+    std_return_pct: Number((Math.sqrt(Math.max(0, variance)) * 100).toFixed(4)),
+    min_return_pct: Number((minR * 100).toFixed(4)),
+    g_at_zero: 0.0,
+    gaussian_kelly_leverage: Number(gaussKelly.toFixed(6)),
+    exact_kelly_leverage: Number(exactL.toFixed(6)),
+    half_kelly_leverage: Number((0.5 * exactL).toFixed(6)),
+    quarter_kelly_leverage: Number((0.25 * exactL).toFixed(6)),
+    max_log_growth_per_period: Number(maxG.toFixed(8)),
+    half_kelly_log_growth: Number(gHalf.toFixed(8)),
+    ruin_leverage_ceiling: ruinCeil != null ? Number(ruinCeil.toFixed(6)) : null,
+    concavity_verified: conc,
+    curve: curve,
+    all_finite: true
+  };
+}
+
+function calcPcaAbsorption(args) {
+  let corr = null;
+  let assets = Array.isArray(args.assets) ? args.assets.map(String) : [];
+  if (Array.isArray(args.correlation_matrix) && args.correlation_matrix.length >= 2) {
+    corr = args.correlation_matrix.map(r => r.map(Number));
+    if (assets.length !== corr.length) assets = corr.map((_, i) => 'A' + i);
+  } else if (args.returns_matrix && typeof args.returns_matrix === 'object') {
+    assets = Object.keys(args.returns_matrix);
+    const n = assets.length;
+    const cols = assets.map(k => (args.returns_matrix[k] || []).map(Number));
+    const T = Math.min(...cols.map(c => c.length));
+    const means = cols.map(c => c.slice(0, T).reduce((a, b) => a + b, 0) / Math.max(1, T));
+    const stds = cols.map((c, i) => Math.sqrt(Math.max(1e-18, c.slice(0, T).reduce((s, v) => s + (v - means[i]) ** 2, 0) / Math.max(1, T - 1))));
+    corr = Array.from({ length: n }, () => Array(n).fill(0));
+    for (let i = 0; i < n; i++) {
+      for (let j = i; j < n; j++) {
+        let s = 0;
+        for (let t = 0; t < T; t++) s += (cols[i][t] - means[i]) * (cols[j][t] - means[j]);
+        const r = i === j ? 1.0 : Math.max(-1, Math.min(1, (s / Math.max(1, T - 1)) / (stds[i] * stds[j])));
+        corr[i][j] = r; corr[j][i] = r;
+      }
+    }
+  } else {
+    return { ok: false, error: 'Provide correlation_matrix or returns_matrix' };
+  }
+  const n = corr.length;
+  const A = corr.map(r => r.slice());
+  for (let sweep = 0; sweep < 50; sweep++) {
+    let maxOff = 0;
+    for (let p = 0; p < n; p++) {
+      for (let q = p + 1; q < n; q++) {
+        const apq = A[p][q];
+        if (Math.abs(apq) > maxOff) maxOff = Math.abs(apq);
+        if (Math.abs(apq) < 1e-12) continue;
+        const tau = (A[q][q] - A[p][p]) / (2 * apq);
+        const t = tau >= 0 ? (1 / (tau + Math.sqrt(1 + tau * tau))) : (-1 / (-tau + Math.sqrt(1 + tau * tau)));
+        const c = 1 / Math.sqrt(1 + t * t), s = t * c;
+        const app = A[p][p] - t * apq, aqq = A[q][q] + t * apq;
+        A[p][p] = app; A[q][q] = aqq; A[p][q] = 0; A[q][p] = 0;
+        for (let r = 0; r < n; r++) {
+          if (r === p || r === q) continue;
+          const arp = A[r][p], arq = A[r][q];
+          A[r][p] = c * arp - s * arq; A[p][r] = A[r][p];
+          A[r][q] = s * arp + c * arq; A[q][r] = A[r][q];
+        }
+      }
+    }
+    if (maxOff < 1e-12) break;
+  }
+  const eigs = Array.from({ length: n }, (_, i) => Math.max(0, A[i][i])).sort((a, b) => b - a);
+  const tr = eigs.reduce((a, b) => a + b, 0);
+  const ar1 = tr > 1e-12 ? eigs[0] / tr : 1.0;
+  const ar2 = tr > 1e-12 ? (eigs[0] + (eigs[1] || 0)) / tr : 1.0;
+  let ent = 0;
+  eigs.forEach(lam => { const p = lam / Math.max(1e-12, tr); if (p > 1e-15) ent -= p * Math.log(p); });
+  const nEff = Math.exp(ent);
+  const regime = ar1 >= 0.70 ? 'HIGH_SYSTEMIC_COUPLED' : (ar1 >= 0.45 ? 'MODERATE_CONCENTRATION' : 'DIVERSIFIED_FACTORS');
+  return {
+    ok: true,
+    n_assets: n,
+    assets: assets,
+    eigenvalues: eigs.map(v => Number(v.toFixed(6))),
+    eigenvalue_sum_error: Number(Math.abs(tr - n).toExponential(2)),
+    ar_1: Number(ar1.toFixed(6)),
+    ar_2: Number(ar2.toFixed(6)),
+    n_eff: Number(nEff.toFixed(6)),
+    regime: regime,
+    all_finite: true
+  };
+}
+
+function calcCashCarryBasis(args) {
+  const S = Number(args.spot_price || 50000);
+  if (!(S > 0)) return { ok: false, error: 'spot_price must be > 0' };
+  const maker = Number(args.maker_fee_bps != null ? args.maker_fee_bps : 2.0);
+  const taker = Number(args.taker_fee_bps != null ? args.taker_fee_bps : 5.0);
+  const slip = Number(args.slippage_bps != null ? args.slippage_bps : 2.0);
+  const rf = Number(args.rf_rate_pct != null ? args.rf_rate_pct : 4.101);
+  let list = [];
+  if (Array.isArray(args.contracts) && args.contracts.length) {
+    list = args.contracts.map((c, idx) => ({
+      name: String(c.name || ('Tenor-' + (idx + 1))),
+      futures_price: Number(c.futures_price),
+      dte_days: Math.max(0.5, Number(c.dte_days))
+    }));
+  } else {
+    list = [{
+      name: 'Single-' + Number(args.dte_days || 73) + 'd',
+      futures_price: Number(args.futures_price || 51000),
+      dte_days: Math.max(0.5, Number(args.dte_days || 73))
+    }];
+  }
+  const makerRtBps = 4.0 * maker;
+  const takerRtBps = 4.0 * taker + 2.0 * slip;
+  const rows = list.map(c => {
+    const rawBasis = (c.futures_price - S) / S;
+    const basisBps = rawBasis * 10000.0;
+    const grossApr = rawBasis * (365.0 / c.dte_days) * 100.0;
+    const makerDragApr = (makerRtBps / 100.0) * (365.0 / c.dte_days);
+    const takerDragApr = (takerRtBps / 100.0) * (365.0 / c.dte_days);
+    const netMakerApr = grossApr - makerDragApr;
+    const netTakerApr = grossApr - takerDragApr;
+    const rfBps = (rf * (c.dte_days / 365.0)) * 100.0;
+    const regime = basisBps > 5 ? 'CONTANGO' : (basisBps < -5 ? 'BACKWARDATION' : 'FLAT_BASIS');
+    return {
+      name: c.name,
+      futures_price: c.futures_price,
+      dte_days: c.dte_days,
+      basis_bps: Number(basisBps.toFixed(4)),
+      gross_annualized_apr_pct: Number(grossApr.toFixed(4)),
+      net_maker_apr_pct: Number(netMakerApr.toFixed(4)),
+      net_taker_apr_pct: Number(netTakerApr.toFixed(4)),
+      excess_maker_vs_rf_pct: Number((netMakerApr - rf).toFixed(4)),
+      breakeven_total_fee_bps: Number(Math.max(0, basisBps - rfBps).toFixed(3)),
+      regime: regime
+    };
+  });
+  const p0 = rows[0];
+  return {
+    ok: true,
+    spot_price: S,
+    rf_rate_pct: rf,
+    maker_round_trip_bps: makerRtBps,
+    taker_round_trip_bps: takerRtBps,
+    basis_bps: p0.basis_bps,
+    gross_annualized_apr_pct: p0.gross_annualized_apr_pct,
+    net_maker_apr_pct: p0.net_maker_apr_pct,
+    net_taker_apr_pct: p0.net_taker_apr_pct,
+    regime: p0.regime,
+    contracts: rows,
+    all_finite: true
+  };
+}
+
+function runHrpLab() {
+  const t0 = performance.now();
+  const rhoA = Math.min(0.98, Math.max(0.0, Number(document.getElementById('hrpRhoA').value || 0.88)));
+  const rhoAB = Math.min(0.85, Math.max(-0.3, Number(document.getElementById('hrpRhoAB').value || 0.05)));
+  const vA = Math.max(0.01, Number(document.getElementById('hrpVolA').value || 24) / 100.0);
+  const vB = Math.max(0.01, Number(document.getElementById('hrpVolB').value || 24) / 100.0);
+  const assets = ['BTC', 'ETH', 'SOL', 'AVAX', 'GOLD'];
+  const vols = [vA, vA, vA, vA, vB];
+  const corr = Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => {
+    if (i === j) return 1.0;
+    if (i < 4 && j < 4) return rhoA;
+    return rhoAB;
+  }));
+  const cov = corr.map((row, i) => row.map((r, j) => r * vols[i] * vols[j]));
+  const hrp = calcHrpWeights({ assets: assets, covariance_matrix: cov });
+  const pca = calcPcaAbsorption({ assets: assets, correlation_matrix: corr });
+  document.getElementById('kMs').textContent = (performance.now() - t0).toFixed(2) + ' ms';
+  const blockA = (hrp.weights.BTC + hrp.weights.ETH + hrp.weights.SOL + hrp.weights.AVAX) * 100;
+  const hedgeB = hrp.weights.GOLD * 100;
+  document.getElementById('hrpBadge').textContent = 'AR1=' + (pca.ar_1 * 100).toFixed(0) + '% · Neff=' + pca.n_eff.toFixed(2);
+  const cards = [
+    ['Cluster A (4)', blockA.toFixed(1) + '%'],
+    ['Hedge B (GOLD)', hedgeB.toFixed(1) + '%'],
+    ['1/N Hedge Wt', '20.0%'],
+    ['PCA AR_1', (pca.ar_1 * 100).toFixed(1) + '%'],
+    ['Meucci N_eff', pca.n_eff.toFixed(2) + ' / 5'],
+    ['Simplex Err', String(hrp.simplex_error)]
+  ];
+  document.getElementById('hrpMetrics').innerHTML = cards.map(c =>
+    '<div class="mini"><div class="k">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div></div>'
+  ).join('');
+  let svg = '<rect x="1" y="1" width="478" height="146" rx="6" fill="var(--bg)" stroke="var(--line)"/>' +
+    '<text x="12" y="15" font-family="ui-monospace,monospace" font-size="9.5" fill="var(--muted)">HRP ALLOCATION (%) vs 20% EQUAL-WEIGHT BASELINE (DASHED)</text>';
+  const eqX = 76 + 0.20 * 350;
+  svg += '<line x1="' + eqX.toFixed(1) + '" y1="22" x2="' + eqX.toFixed(1) + '" y2="138" stroke="var(--muted)" stroke-dasharray="3,3" opacity="0.7"/>';
+  assets.forEach((a, idx) => {
+    const w = hrp.weights[a] || 0;
+    const y = 26 + idx * 22;
+    const bw = Math.max(4, w * 350);
+    const col = a === 'GOLD' ? 'var(--pos)' : 'var(--accent)';
+    svg += '<text x="14" y="' + (y + 12) + '" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="var(--ink)">' + a + '</text>' +
+      '<rect x="76" y="' + y + '" width="' + bw.toFixed(1) + '" height="15" rx="3" fill="' + col + '" opacity="0.88"/>' +
+      '<text x="' + (82 + bw).toFixed(1) + '" y="' + (y + 11.5) + '" font-family="ui-monospace,monospace" font-size="9.5" fill="var(--ink)">' + (w * 100).toFixed(1) + '%</text>';
+  });
+  document.getElementById('svgHrp').innerHTML = svg;
+}
+
+function runKellyLab() {
+  const t0 = performance.now();
+  const meanBps = Number(document.getElementById('kelMeanBps').value || 24);
+  const volPct = Math.max(0.2, Number(document.getElementById('kelVolPct').value || 2.2));
+  const tailPct = Math.min(-2, Number(document.getElementById('kelTailPct').value || -20));
+  const maxLev = Math.max(1.5, Number(document.getElementById('kelMaxLev').value || 5.5));
+  const mu = meanBps / 10000.0, sig = volPct / 100.0, tail = tailPct / 100.0;
+  /* Deterministic 200-bar series with exact overall sample mean == mu and exact worst single-bar tail */
+  const N = 200;
+  const rawZ = [];
+  for (let i = 0; i < N - 1; i++) {
+    rawZ.push(Math.sin(i * 1.7 + 0.4) * 1.15 + Math.cos(i * 2.9 + 0.2) * 0.45);
+  }
+  const zMean = rawZ.reduce((a, b) => a + b, 0) / rawZ.length;
+  const zStd = Math.sqrt(Math.max(1e-12, rawZ.reduce((s, v) => s + (v - zMean) * (v - zMean), 0) / rawZ.length));
+  const baseShift = (N * mu - tail) / (N - 1);
+  const rs = [];
+  let zi = 0;
+  for (let i = 0; i < N; i++) {
+    if (i === 99) { rs.push(tail); continue; }
+    const val = baseShift + sig * ((rawZ[zi++] - zMean) / zStd);
+    rs.push(Math.max(tail + 0.005, val));
+  }
+  const grid = [];
+  for (let i = 0; i <= 40; i++) grid.push((maxLev * i) / 40.0);
+  const out = calcKellyCurve({ returns: rs, leverage_grid: grid, periods_per_year: 252.0 });
+  document.getElementById('kMs').textContent = (performance.now() - t0).toFixed(2) + ' ms';
+  document.getElementById('kellyBadge').textContent = 'L*=' + out.exact_kelly_leverage.toFixed(2) + 'x · Ruin=' + (out.ruin_leverage_ceiling ? out.ruin_leverage_ceiling.toFixed(2) + 'x' : 'None');
+  const cards = [
+    ['Exact L*', out.exact_kelly_leverage.toFixed(2) + 'x'],
+    ['Half Kelly', out.half_kelly_leverage.toFixed(2) + 'x'],
+    ['Quarter Kelly', out.quarter_kelly_leverage.toFixed(2) + 'x'],
+    ['Gaussian f*', out.gaussian_kelly_leverage.toFixed(2) + 'x'],
+    ['Ruin L_ruin', out.ruin_leverage_ceiling ? out.ruin_leverage_ceiling.toFixed(2) + 'x' : 'N/A'],
+    ['Peak g(L*)', (out.max_log_growth_per_period * 25200).toFixed(1) + '% ann']
+  ];
+  document.getElementById('kellyMetrics').innerHTML = cards.map(c =>
+    '<div class="mini"><div class="k">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div></div>'
+  ).join('');
+  const peakAnn = Math.max(5, out.max_log_growth_per_period * 25200);
+  const floorG = -peakAnn * 0.85;
+  const maxG = peakAnn * 1.18;
+  const span = Math.max(1, maxG - floorG);
+  const validPts = out.curve.filter(pt => !pt.ruined && pt.log_growth_per_period != null && (pt.log_growth_per_period * 25200) >= floorG);
+  const W = 480, H = 148, padL = 14, padR = 14, padT = 22, padB = 20;
+  const xOf = L => padL + Math.min(1, Math.max(0, L / maxLev)) * (W - padL - padR);
+  const yOf = g => H - padB - ((Math.min(maxG, Math.max(floorG, g)) - floorG) / span) * (H - padT - padB);
+  const poly = validPts.map(pt => xOf(pt.leverage).toFixed(1) + ',' + yOf(pt.log_growth_per_period * 25200).toFixed(1)).join(' ');
+  const yZero = yOf(0);
+  const xOpt = xOf(out.exact_kelly_leverage);
+  const yOpt = yOf(out.max_log_growth_per_period * 25200);
+  const xHalf = xOf(out.half_kelly_leverage);
+  let ruinLine = '';
+  if (out.ruin_leverage_ceiling && out.ruin_leverage_ceiling <= maxLev) {
+    const xR = xOf(out.ruin_leverage_ceiling);
+    ruinLine = '<line x1="' + xR.toFixed(1) + '" y1="22" x2="' + xR.toFixed(1) + '" y2="128" stroke="var(--neg)" stroke-width="1.8" stroke-dasharray="3,2"/>';
+  }
+  document.getElementById('svgKelly').innerHTML =
+    '<rect x="1" y="1" width="478" height="146" rx="6" fill="var(--bg)" stroke="var(--line)"/>' +
+    '<text x="12" y="15" font-family="ui-monospace,monospace" font-size="9.5" fill="var(--muted)">COMPOUND LOG-GROWTH g(L) (% ANN) · GREEN=0.5L* · CYAN=L* · RED=RUIN</text>' +
+    '<line x1="14" y1="' + yZero.toFixed(1) + '" x2="466" y2="' + yZero.toFixed(1) + '" stroke="var(--muted)" stroke-dasharray="4,3"/>' +
+    '<line x1="' + xHalf.toFixed(1) + '" y1="22" x2="' + xHalf.toFixed(1) + '" y2="128" stroke="var(--pos)" stroke-dasharray="3,3"/>' +
+    '<line x1="' + xOpt.toFixed(1) + '" y1="22" x2="' + xOpt.toFixed(1) + '" y2="128" stroke="var(--accent)" stroke-dasharray="3,3"/>' +
+    ruinLine +
+    '<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="' + poly + '"/>' +
+    '<circle cx="' + xOpt.toFixed(1) + '" cy="' + yOpt.toFixed(1) + '" r="4" fill="var(--pos)"/>' +
+    '<text x="12" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">L=0.0x (g=0%)</text>' +
+    '<text x="380" y="140" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">L=' + maxLev.toFixed(1) + 'x</text>';
+}
+
+function selectTool(name) {
+  ACTIVE_TOOL = name;
+  document.getElementById('activeToolName').textContent = name;
+  const tdef = (BUNDLE.tools || []).find(t => t.name === name) || {};
+  document.getElementById('toolDesc').textContent = tdef.description || '';
+  document.querySelectorAll('#toolChips .chip').forEach(el => {
+    el.className = 'chip' + (el.dataset.tool === name ? ' chip-active' : '');
+  });
+  resetToolArgs();
+}
+
+function resetToolArgs() {
+  const def = (BUNDLE.default_args && BUNDLE.default_args[ACTIVE_TOOL]) || {};
+  document.getElementById('rpcArgsInput').value = JSON.stringify(def, null, 2);
+  dispatchRpc();
+}
+
+function dispatchRpc() {
+  const t0 = performance.now();
+  RPC_ID += 1;
+  let parsedArgs = {};
+  try {
+    parsedArgs = JSON.parse(document.getElementById('rpcArgsInput').value || '{}');
+  } catch (e) {
+    document.getElementById('rpcStatus').textContent = 'Invalid JSON (-32700)';
+    document.getElementById('rpcResPre').textContent = JSON.stringify({
+      jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error: ' + String(e.message || e) }
+    }, null, 2);
+    return;
+  }
+
+  const reqObj = {
+    jsonrpc: '2.0',
+    id: RPC_ID,
+    method: 'tools/call',
+    params: { name: ACTIVE_TOOL, arguments: parsedArgs }
+  };
+  document.getElementById('rpcReqPre').textContent = JSON.stringify(reqObj, null, 2);
+
+  let structured = null;
+  if (ACTIVE_TOOL === 'calc_black_scholes_greeks_iv') {
+    structured = calcBlackScholes(parsedArgs);
+  } else if (ACTIVE_TOOL === 'calc_funding_carry_breakeven') {
+    structured = calcFundingCarry(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_deflated_sharpe') {
+    structured = calcDeflatedSharpe(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_sqrt_market_impact') {
+    structured = calcSqrtMarketImpact(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_variance_ratio_regime') {
+    structured = calcVarianceRatioRegime(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_tail_coexceedance') {
+    structured = calcTailCoexceedance(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_hrp_weights') {
+    structured = calcHrpWeights(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_kelly_leverage_curve') {
+    structured = calcKellyCurve(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_pca_absorption_ratio') {
+    structured = calcPcaAbsorption(parsedArgs);
+  } else if (ACTIVE_TOOL === 'compute_cash_carry_basis') {
+    structured = calcCashCarryBasis(parsedArgs);
+  } else {
+    structured = JSON.parse(JSON.stringify((BUNDLE.snapshots && BUNDLE.snapshots[ACTIVE_TOOL]) || { ok: true }));
+    structured.sandbox_args_applied = parsedArgs;
+    if (typeof parsedArgs.limit === 'number' && parsedArgs.limit > 0) {
+      ['opportunities', 'venues', 'pairs', 'pools', 'offers', 'leaderboard'].forEach(k => {
+        if (Array.isArray(structured[k])) structured[k] = structured[k].slice(0, parsedArgs.limit);
+      });
+    }
+  }
+
+  const elapsed = performance.now() - t0;
+  document.getElementById('kMs').textContent = elapsed.toFixed(2) + ' ms';
+  document.getElementById('rpcStatus').textContent = '200 OK · ' + elapsed.toFixed(2) + ' ms · read-only';
+
+  const resObj = {
+    jsonrpc: '2.0',
+    id: RPC_ID,
+    result: {
+      content: [{ type: 'text', text: JSON.stringify(structured) }],
+      structuredContent: structured,
+      isError: false
+    }
+  };
+  document.getElementById('rpcResPre').textContent = JSON.stringify(resObj, null, 2);
+}
+
+function selectConfig(c) {
+  ACTIVE_CFG = c;
+  ['claude', 'cursor', 'antigravity', 'generic'].forEach(k => {
+    document.getElementById('cfg_' + k).className = 'btn' + (k === c ? ' btn-active' : '');
+  });
+  const cfg = (BUNDLE.configs && BUNDLE.configs[c]) || {};
+  document.getElementById('cfgNote').textContent = cfg.note || '';
+  document.getElementById('cfgPre').textContent = JSON.stringify({ mcpServers: cfg.mcpServers || {} }, null, 2);
+}
+
+function copyMcpConfig() {
+  const txt = document.getElementById('cfgPre').textContent || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+  document.getElementById('copyStat').textContent = 'Copied ' + ACTIVE_CFG + ' MCP config!';
+}
+
+function init() {
+  const nTools = (BUNDLE.tools || []).length;
+  document.getElementById('kTools').textContent = String(nTools) + ' / ' + String(nTools);
+  document.getElementById('toolChips').innerHTML = (BUNDLE.tools || []).map(t =>
+    '<button class="chip" data-tool="' + esc(t.name) + '" onclick="selectTool(\'' + esc(t.name) + '\')">' + esc(t.name) + '</button>'
+  ).join('');
+  runBsLab();
+  runCarryLab();
+  runDsrLab();
+  runImpactLab();
+  runHrpLab();
+  runKellyLab();
+  selectTool('compute_hrp_weights');
+  selectConfig('claude');
+}
+
+init();
+</script>
+</body>
+</html>

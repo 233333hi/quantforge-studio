@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Exchange Futures Basis Term-Structure &amp; Cash-and-Carry vs. T-Bill Guide</title>
+  <meta name="description" content="Live OKX and Deribit dated-futures basis curves across 32 contracts: annualized Maker vs Taker net carry against the 4.101% US T-Bill hurdle, plus an interactive basis break-even calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-multi-exchange-basis-term-structure-carry-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Multi-Exchange Futures Basis Term-Structure & Cash-and-Carry vs. T-Bill Guide",
+  "description": "Live OKX and Deribit dated-futures basis curves across 32 contracts: annualized Maker vs Taker net carry against the 4.101% US T-Bill hurdle, plus an interactive basis break-even calculator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Multi-Exchange Basis Term Structure / quant-multi-exchange-basis-term-structure-carry-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE MULTI-EXCHANGE TERM STRUCTURE · OKX &amp; DERIBIT · 32 DATED CONTRACTS</span>
+      <h1>Multi-Exchange Dated-Futures Basis Term Structure &amp; Cash-and-Carry Hurdle Analysis</h1>
+      <p>Headline annualized basis numbers on short-dated quarterly futures often hide two structural realities: round-trip execution fees scale inversely with days to expiry (<code>DTE</code>), and positive nominal basis still destroys risk-adjusted return if it trails risk-free US Treasury bills. Scanning <strong>32 live contracts</strong> across <strong>5 OKX and Deribit curves</strong> shows only <strong>0 / 32</strong> contracts beat the <strong>4.101%</strong> US T-Bill hurdle net of 4 bps Maker round-trip fees, led by <code>BTC-USD-271231</code> (okx, 384.03d DTE) at <strong>+3.70%</strong> Maker net APR (<strong>-0.41%</strong> over T-Bills).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Live Curves / Contracts</div><div class="val">5 / 32</div><div class="sub">OKX &amp; Deribit live REST</div></div>
+        <div class="kpi"><div class="label">Beating 4.101% T-Bill</div><div class="val">0 / 32</div><div class="sub">19 below hurdle · 13 negative</div></div>
+        <div class="kpi"><div class="label">Top Maker Net APR</div><div class="val">+3.70%</div><div class="sub">BTC-USD-271231 (Taker +3.60%)</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.0</div><div class="sub">Ann. formula err &lt;= 0.0005%</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Market Structure Research Notice:</strong> All basis curves and fee-adjusted carry figures are live public exchange telemetry for statistical research only. This guide is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live OKX &amp; Deribit Multi-Tenor Term-Structure Curves (<code>basis_term_structure_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Curve</th><th class="num">Contracts</th><th class="num">Tenor Span</th><th>Slope Regime</th><th>Best Tenor</th><th class="num">Gross APR</th><th class="num">Maker Net (4bps)</th><th class="num">Taker Net (14bps)</th><th class="num">Spread vs T-Bill</th><th>Verdict</th></tr></thead>
+        <tbody><tr><td><strong><code>deribit:BTC</code></strong></td><td class='num'>8</td><td class='num'>6.0d - 286.0d</td><td><code>CONTANGO_MILD</code></td><td><code>BTC-24SEP27</code> (286.0d)</td><td class='num'>+3.50%</td><td class='num'><strong>+3.44%</strong></td><td class='num'>+3.32%</td><td class='num'>-0.66%</td><td><code>POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong><code>deribit:ETH</code></strong></td><td class='num'>8</td><td class='num'>6.0d - 286.0d</td><td><code>CONTANGO_MILD</code></td><td><code>ETH-24SEP27</code> (286.0d)</td><td class='num'>+3.04%</td><td class='num'><strong>+2.99%</strong></td><td class='num'>+2.86%</td><td class='num'>-1.11%</td><td><code>POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong><code>okx:BTC</code></strong></td><td class='num'>6</td><td class='num'>13.0d - 384.0d</td><td><code>CONTANGO_MILD</code></td><td><code>BTC-USD-271231</code> (384.0d)</td><td class='num'>+3.73%</td><td class='num'><strong>+3.70%</strong></td><td class='num'>+3.60%</td><td class='num'>-0.41%</td><td><code>POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong><code>okx:ETH</code></strong></td><td class='num'>6</td><td class='num'>13.0d - 384.0d</td><td><code>CONTANGO_MILD</code></td><td><code>ETH-USD-271231</code> (384.0d)</td><td class='num'>+3.07%</td><td class='num'><strong>+3.03%</strong></td><td class='num'>+2.93%</td><td class='num'>-1.07%</td><td><code>POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong><code>okx:SOL</code></strong></td><td class='num'>4</td><td class='num'>13.0d - 195.0d</td><td><code>BACKWARDATION</code></td><td><code>SOL-USD_UM-270625</code> (195.0d)</td><td class='num'>-1.61%</td><td class='num'><strong>-1.69%</strong></td><td class='num'>-1.87%</td><td class='num'>-5.79%</td><td><code>UNATTRACTIVE_NEGATIVE_CARRY</code></td></tr></tbody>
+      </table>
+      <p>Notice the sharp regime split across tenors: near-dated expiries can slip into mild backwardation (worst contract currently <code>SOL-USD_UM-261225</code> at <strong>-14.96%</strong> gross APR) while longer tenors trade in mild contango. Because annualized fee drag equals <code>(RT_bps / 100) * (365 / DTE)</code>, a 14 bps Taker round-trip costs <strong>7.30%</strong> annualized on a 7-day contract versus only <strong>0.18%</strong> annualized on a 286-day contract.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Contango, Backwardation &amp; Invariant Audit Checks</h2>
+      <ul>
+        <li><strong>Annualized Basis Identity:</strong> <code>Gross_APR = ((F - S) / S) * (365 / DTE) * 100</code>, checked across all 32 contracts with max formula discrepancy <code>0.0005%</code>.</li>
+        <li><strong>Fee Monotonicity:</strong> Every contract enforces <code>Gross_APR &gt;= Maker_Net_APR &gt;= Taker_Net_APR</code> (comparing 4 bps Maker vs 14 bps Taker round-trip execution).</li>
+        <li><strong>Prefix-Invariance Guard:</strong> Rolling spot-vs-perp basis z-scores pass strict causal canary verification with <code>causal_canary_max_diff = 0.0</code>.</li>
+        <li><strong>Best Contract Snapshot:</strong> <code>BTC-USD-271231</code> on <code>okx</code> (384.03d DTE) prints <strong>+3.73%</strong> Gross, <strong>+3.70%</strong> Maker Net, and <strong>+3.60%</strong> Taker Net APR.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Cash-and-Carry Basis Annualization &amp; Break-Even Fee Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="btSpot">Spot Reference Price ($)</label><input id="btSpot" type="number" value="50000" min="1" step="100"></div>
+          <div><label for="btFut">Dated Futures Price ($)</label><input id="btFut" type="number" value="51000" min="1" step="100"></div>
+          <div><label for="btDte">Days to Expiry (DTE)</label><input id="btDte" type="number" value="73" min="1" max="730" step="1"></div>
+          <div><label for="btFeeBps">Round-Trip Fee (bps)</label><input id="btFeeBps" type="number" value="4" min="0" max="100" step="1"></div>
+          <div><label for="btTbill">US T-Bill Hurdle APR (%)</label><input id="btTbill" type="number" value="4.101" min="0" max="20" step="0.1"></div>
+        </div>
+        <div class="calc-out" id="btOut">Calculating annualized cash-and-carry yield...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Query Live Multi-Exchange Term Curves &amp; Fee-Adjusted Carry Locally</strong>
+        <p>Use QuantMCP Pro v1.1.0 ($39 · 14 stdlib MCP tools), AlphaPulse Pro ($29 · causal backtester), or CaliperDev All-Access ($249 · all 6 tools) with offline Ed25519 keys.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.1.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access 6-in-1 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Try 6-in-1 Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function fmtSign(v, dec) {
+    return (v >= 0 ? '+' : '') + v.toFixed(dec);
+  }
+  function upd() {
+    var spot = Math.max(0.01, parseFloat(document.getElementById('btSpot').value) || 50000);
+    var fut = Math.max(0.01, parseFloat(document.getElementById('btFut').value) || 51000);
+    var dte = Math.max(1, parseFloat(document.getElementById('btDte').value) || 73);
+    var feeBps = Math.max(0, parseFloat(document.getElementById('btFeeBps').value) || 0);
+    var tbill = Math.max(0, parseFloat(document.getElementById('btTbill').value) || 0);
+    var rawPct = ((fut - spot) / spot) * 100.0;
+    var rawBps = rawPct * 100.0;
+    var grossApr = rawPct * (365.0 / dte);
+    var feeDragApr = (feeBps / 100.0) * (365.0 / dte);
+    var netApr = grossApr - feeDragApr;
+    var spread = netApr - tbill;
+    var regime = fut > spot ? 'CONTANGO' : (fut < spot ? 'BACKWARDATION' : 'FLAT');
+    var verdict = netApr <= 0
+      ? 'UNATTRACTIVE_NEGATIVE_CARRY'
+      : (spread > 1.0 ? 'ATTRACTIVE_OVER_TBILL' : (spread > 0 ? 'MARGINAL_OVER_TBILL' : 'POSITIVE_BELOW_TBILL'));
+    document.getElementById('btOut').textContent =
+      'Raw Basis: ' + fmtSign(rawBps, 1) + ' bps (' + regime + ') | Gross APR: ' + fmtSign(grossApr, 2) +
+      '% | Fee Drag: -' + feeDragApr.toFixed(2) + '% | Net APR: ' + fmtSign(netApr, 2) +
+      '% | Spread vs T-Bill: ' + fmtSign(spread, 2) + '% | Break-Even RT Fee: ' +
+      Math.max(0, rawBps).toFixed(1) + ' bps | Verdict: ' + verdict;
+  }
+  ['btSpot', 'btFut', 'btDte', 'btFeeBps', 'btTbill'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

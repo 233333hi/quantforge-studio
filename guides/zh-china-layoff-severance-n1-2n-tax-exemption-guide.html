@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 离职赔偿 N / N+1 / 2N、社平三倍封顶与个税免征额纯本地测算指南</title>
+  <meta name="description" content="按《劳动合同法》第 47/87 条与财税〔2018〕164 号口径，讲清高薪员工 3 倍社平月薪与 12 年双封顶、+1 代通知金不封顶规则，以及 3 倍社平年薪个税免征额，附纯本地 N/N+1/2N 实到手速算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-china-layoff-severance-n1-2n-tax-exemption-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2026 离职赔偿 N / N+1 / 2N、社平三倍封顶与个税免征额纯本地测算指南",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按《劳动合同法》第 47/87 条与财税〔2018〕164 号口径，讲清高薪员工 3 倍社平月薪与 12 年双封顶、+1 代通知金不封顶规则，以及 3 倍社平年薪个税免征额，附纯本地 N/N+1/2N 实到手速算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 2026 离职赔偿 N/N+1/2N 精算 / zh-china-layoff-severance-n1-2n-tax-exemption-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">2026 离职赔偿精算 · 劳动合同法 47/87 条 · 纯浏览器 0 字节上传</span>
+      <h1>2026 离职赔偿 N / N+1 / 2N、社平三倍封顶与个税免征额一次算清</h1>
+      <p>遇到协商解除或裁员谈判时，最容易吃亏的两个细节是“高薪封顶口径”和“超免税额扣税”。按《劳动合同法》第 47 条，当离职前 12 个月平均月薪超过当地社平工资 3 倍时，经济补偿金 <strong>N</strong> 与违法解除赔偿金 <strong>2N</strong> 的基数按 3 倍社平封顶且年限最高 12 年，但 <strong>+1 代通知金</strong> 按劳动者上月实发工资计算不受 3 倍封顶限制；按财税〔2018〕164 号，当地上年度职工平均工资 <strong>3 倍年薪</strong>以内免征个税，超出部分单独适用综合所得税率表。以上海社平 ¥12,307、月薪 ¥45,000、司龄 6.5 年为例，免税额为 <strong>¥443,052</strong>，2N 税前 ¥479,973 仅需缴税 <strong>¥1,172.10</strong>，实到手 <strong>¥478,800.90</strong>。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">上海示例免税红线</div><div class="val">¥443,052</div><div class="sub">3 倍上年度社平年薪以内免个税</div></div>
+        <div class="kpi"><div class="label">高薪月基数封顶</div><div class="val">¥36,921</div><div class="sub">3×社平封顶 (+1 代通知金不封顶)</div></div>
+        <div class="kpi"><div class="label">2N 税后实到手</div><div class="val">¥478,801</div><div class="sub">超出部分单独计税 ¥1,172.10</div></div>
+        <div class="kpi"><div class="label">云端上传字节</div><div class="val">0 B</div><div class="sub">纯本机 JS 运算，薪资隐私零泄露</div></div>
+      </div>
+      <div class="notice"><strong>【劳动赔偿与税务试算边界及国内直连提示 · #160】</strong>本工具仅在浏览器本地按《中华人民共和国劳动合同法》及财税〔2018〕164号公开口径进行数学测算，不上传任何薪资与劳动关系数据，不构成正式法律意见或仲裁结论；实际赔偿基数、当地社平口径及纳税申报请以当地人社仲裁机构、税务机关及执业律师意见为准。 访问国内零上传工具中心与爱发电主页请保持 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 离职谈判最常踩坑的 4 条核心口径对照</h2>
+      <table>
+        <thead><tr><th>条款 / 场景</th><th>法定计算口径</th><th>高薪员工（&gt;3 倍社平）注意点</th></tr></thead>
+        <tbody>
+          <tr><td><strong>司龄折算 N</strong></td><td>满 1 年算 1 个月；6 个月以上不满 1 年按 1 年；不满 6 个月算 0.5 个月</td><td>超过 3 倍社平工资时，N 与 2N 最高封顶 12 年</td></tr>
+          <tr><td><strong>+1 代通知金</strong></td><td>未提前 30 日书面通知时额外支付 1 个月工资</td><td>按解除前上月实发工资计算，不适用 3 倍社平封顶</td></tr>
+          <tr><td><strong>一次性补偿免税额</strong></td><td>当地上年度职工年平均工资 × 3 以内免征个税</td><td>超出部分不并入当年工资，单独按年度综合税率表扣税</td></tr>
+          <tr><td><strong>未休年假折算</strong></td><td>日工资收入 × 200% × 当年应休未休年假天数（已发正常工资外另付）</td><td>谈判签字前务必单独核对剩余年假、年终奖与报销款</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 交互式 2026 离职赔偿 N / N+1 / 2N 免税与实到手速算器（纯本机运行）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="svWage">离职前 12 个月税前平均月薪（元）</label><input id="svWage" type="number" value="45000" min="2000" max="500000" step="1000"></div>
+          <div><label for="svYears">折算后司龄 N（如 6.5 代表 6 年 4 个月）</label><input id="svYears" type="number" value="6.5" min="0.5" max="40" step="0.5"></div>
+          <div><label for="svCityAvg">当地上年度社平月工资（元）</label><input id="svCityAvg" type="number" value="12307" min="4000" max="30000" step="100"></div>
+        </div>
+        <div class="calc-out" id="svOut">正在本地按 3 倍社平封顶与财税〔2018〕164 号口径测算实到手金额...</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">如需按具体入离职年月自动折算司龄、加入未休年假 200% 折算与多城市预设导出 CSV/图片，请打开免费全功能页面 <a href="https://caliperdev.site/cn-tools/severance_n1_cn.html" target="_blank" rel="noopener noreferrer">2026 离职赔偿 N/N+1/2N 纯本地精算器</a>。</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>打开完整版 2026 离职赔偿精算器（纯本机运行，不上传薪资与司龄）</strong>
+        <p>支持北上广深杭等多地社平口径、3 倍封顶提醒与 A4 打印导出，如需离线效率工具包欢迎直连爱发电主页。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/severance_n1_cn.html" target="_blank" rel="noopener noreferrer">打开离职赔偿精算器</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">18 合 1 零上传中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电主页 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var ANN_BRACKETS = [
+    [36000, 0.03, 0],
+    [144000, 0.10, 2520],
+    [300000, 0.20, 16920],
+    [420000, 0.25, 31920],
+    [660000, 0.30, 52920],
+    [960000, 0.35, 85920],
+    [Infinity, 0.45, 181920]
+  ];
+  function taxOnExcess(ex) {
+    if (ex <= 0) return 0;
+    for (var i = 0; i < ANN_BRACKETS.length; i++) {
+      if (ex <= ANN_BRACKETS[i][0]) return ex * ANN_BRACKETS[i][1] - ANN_BRACKETS[i][2];
+    }
+    return 0;
+  }
+  function upd() {
+    var wage = Math.max(1000, parseFloat(document.getElementById('svWage').value) || 45000);
+    var nRaw = Math.max(0.5, parseFloat(document.getElementById('svYears').value) || 6.5);
+    var cityAvg = Math.max(2000, parseFloat(document.getElementById('svCityAvg').value) || 12307);
+    var capMonthly = cityAvg * 3.0;
+    var isHigh = wage > capMonthly;
+    var base = isHigh ? capMonthly : wage;
+    var nEff = isHigh ? Math.min(12.0, nRaw) : nRaw;
+    var exempt = cityAvg * 12.0 * 3.0;
+
+    var grossN = base * nEff;
+    var grossN1 = grossN + wage;
+    var gross2N = grossN * 2.0;
+
+    var taxN = taxOnExcess(grossN - exempt);
+    var taxN1 = taxOnExcess(grossN1 - exempt);
+    var tax2N = taxOnExcess(gross2N - exempt);
+
+    var netN = grossN - taxN;
+    var netN1 = grossN1 - taxN1;
+    var net2N = gross2N - tax2N;
+
+    document.getElementById('svOut').textContent =
+      '免税额(3倍社平年薪): ¥' + Math.round(exempt).toLocaleString() +
+      ' | N 实到手: ¥' + netN.toFixed(2) +
+      ' | N+1 实到手: ¥' + netN1.toFixed(2) +
+      ' | 2N 实到手: ¥' + net2N.toFixed(2) +
+      ' (2N扣税 ¥' + tax2N.toFixed(2) + ')';
+  }
+  ['svWage', 'svYears', 'svCityAvg'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

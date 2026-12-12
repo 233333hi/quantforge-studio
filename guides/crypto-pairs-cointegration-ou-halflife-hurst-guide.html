@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Pairs Cointegration, OU Half-Life &amp; Hurst Guide (28 Live 4h Pairs)</title>
+  <meta name="description" content="Live strictly causal cointegration audit across 28 crypto pairs (2,200 4h bars) with rolling OLS hedge ratios, ADF(1) t-stats, Ornstein-Uhlenbeck half-life, Hurst exponents, and 0.00e+00 lookahead proofs.">
+  <link rel="canonical" href="https://caliperdev.site/guides/crypto-pairs-cointegration-ou-halflife-hurst-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Crypto Pairs Cointegration, OU Half-Life & Hurst Guide (28 Live 4h Pairs)",
+  "description": "Live strictly causal cointegration audit across 28 crypto pairs (2,200 4h bars) with rolling OLS hedge ratios, ADF(1) t-stats, Ornstein-Uhlenbeck half-life, Hurst exponents, and 0.00e+00 lookahead proofs."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Quantitative MCP &amp; Portfolio Risk / crypto-pairs-cointegration-ou-halflife-hurst-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE STAT-ARB TELEMETRY // 28 PAIRS · 2,200 4H BARS</span>
+      <h1>Crypto Pairs Cointegration, Ornstein-Uhlenbeck Half-Life &amp; Hurst Guide</h1>
+      <p class="lead">Live causal statistical arbitrage scan across all <strong>28 pairs</strong> of 8 major liquid crypto assets (<code>2,200</code> aligned 4h bars, snapshot <code>2026-12-12T07:13:07.434389+00:00</code>). Every rolling hedge ratio <code>beta_t</code> is verified against a <code>+400% / -80%</code> future-shock canary with <strong><code>0.00e+00</code></strong> lookahead delta.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Pairs Evaluated</div><div class="val">28</div><div class="sub">C(8,2) aligned 4h matrix</div></div>
+        <div class="kpi"><div class="label">ADF p &lt; 0.05</div><div class="val">5</div><div class="sub">Stationary spread residuals</div></div>
+        <div class="kpi"><div class="label">Hurst H &lt; 0.50</div><div class="val">27 / 28</div><div class="sub">Anti-persistent mean reversion</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.00e+00</div><div class="sub">Bit-exact zero lookahead</div></div>
+      </div>
+      <div class="notice"><strong>Honest Quant Notice:</strong> Publishing unfiltered 2-leg fee-eroded OOS rows alongside positive-Sharpe survivors exposes turnover drag before capital is ever risked. Research software only; not financial advice.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Top 10 Ranked Cointegration Pairs (Including Unfiltered 2-Leg Cost OOS)</h2>
+      <table>
+        <thead><tr><th>Pair</th><th class="num">Causal Beta</th><th class="num">ADF(1) t-stat</th><th class="num">OU Half-Life</th><th class="num">Hurst (H)</th><th class="num">Live Z</th><th class="num">OOS Ret</th><th class="num">OOS Sharpe</th></tr></thead>
+        <tbody><tr><td><strong>DOGE/SOL</strong></td><td class='num'>0.9519</td><td class='num'><strong>-4.586</strong></td><td class='num'>8.9b</td><td class='num'>0.338</td><td class='num'>+1.05</td><td class='num'>-8.27%</td><td class='num'>-0.42</td></tr><tr><td><strong>AVAX/ETH</strong></td><td class='num'>0.9847</td><td class='num'><strong>-2.998</strong></td><td class='num'>15.7b</td><td class='num'>0.344</td><td class='num'>+1.14</td><td class='num'>+13.97%</td><td class='num'>0.90</td></tr><tr><td><strong>DOGE/ETH</strong></td><td class='num'>1.0857</td><td class='num'><strong>-3.106</strong></td><td class='num'>19.6b</td><td class='num'>0.336</td><td class='num'>-0.83</td><td class='num'>-12.82%</td><td class='num'>-0.79</td></tr><tr><td><strong>DOGE/LINK</strong></td><td class='num'>0.8522</td><td class='num'><strong>-3.374</strong></td><td class='num'>30.6b</td><td class='num'>0.440</td><td class='num'>+0.55</td><td class='num'>+1.41%</td><td class='num'>0.17</td></tr><tr><td><strong>LINK/XRP</strong></td><td class='num'>1.0182</td><td class='num'><strong>-3.810</strong></td><td class='num'>15.8b</td><td class='num'>0.501</td><td class='num'>-1.12</td><td class='num'>-6.10%</td><td class='num'>-0.29</td></tr><tr><td><strong>DOGE/XRP</strong></td><td class='num'>0.8998</td><td class='num'><strong>-2.645</strong></td><td class='num'>24.3b</td><td class='num'>0.312</td><td class='num'>-0.41</td><td class='num'>+1.75%</td><td class='num'>0.19</td></tr><tr><td><strong>AVAX/SOL</strong></td><td class='num'>0.8172</td><td class='num'><strong>-2.507</strong></td><td class='num'>22.3b</td><td class='num'>0.354</td><td class='num'>+2.42</td><td class='num'>+11.33%</td><td class='num'>0.77</td></tr><tr><td><strong>BNB/BTC</strong></td><td class='num'>0.8460</td><td class='num'><strong>-2.556</strong></td><td class='num'>17.4b</td><td class='num'>0.369</td><td class='num'>-0.85</td><td class='num'>-2.67%</td><td class='num'>-0.15</td></tr><tr><td><strong>ETH/XRP</strong></td><td class='num'>0.8021</td><td class='num'><strong>-1.822</strong></td><td class='num'>39.9b</td><td class='num'>0.253</td><td class='num'>+0.45</td><td class='num'>-0.08%</td><td class='num'>0.07</td></tr><tr><td><strong>ETH/SOL</strong></td><td class='num'>0.8215</td><td class='num'><strong>-2.321</strong></td><td class='num'>32.5b</td><td class='num'>0.376</td><td class='num'>+1.74</td><td class='num'>-10.71%</td><td class='num'>-0.74</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Two-Leg Mean-Reversion Fee-Survival Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="saZ">Entry Z-Score Threshold</label><input id="saZ" type="number" value="2.0" step="0.1" min="0.5"></div>
+          <div><label for="saStd">Spread Std Dev (bps)</label><input id="saStd" type="number" value="85" step="5" min="5"></div>
+          <div><label for="saCost">One-Leg Fee + Slippage (bps)</label><input id="saCost" type="number" value="6" step="0.5" min="0.5"></div>
+          <div><label for="saTrades">Estimated Annual Round-Trips</label><input id="saTrades" type="number" value="24" step="2" min="1"></div>
+        </div>
+        <div class="calc-out" id="saOut">Calculating...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Pairs Trading With Bit-Exact Zero Lookahead</strong>
+        <p>Start free with MIT OSS <code>alphapulse-quant</code> or unlock AlphaPulse Pro ($29 / $79 / $199) + 10-tool QuantMCP Pro ($39 / $99 / $249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">Get AlphaPulse Pro</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/alphapulse_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open AlphaPulse Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function calc() {
+    var z = Math.max(0.1, parseFloat(document.getElementById('saZ').value) || 2.0);
+    var sd = Math.max(1, parseFloat(document.getElementById('saStd').value) || 85);
+    var leg = Math.max(0.1, parseFloat(document.getElementById('saCost').value) || 6);
+    var tr = Math.max(1, parseFloat(document.getElementById('saTrades').value) || 24);
+    var rtCost = 4.0 * leg;
+    var grossEdge = z * sd;
+    var netTrade = grossEdge - rtCost;
+    document.getElementById('saOut').textContent =
+      'Gross Reversion Capture (Z->0): +' + grossEdge.toFixed(1) + ' bps | 4-Execution Round-Trip Drag: -' + rtCost.toFixed(1) +
+      ' bps | Net Edge/Trade: ' + (netTrade >= 0 ? '+' : '') + netTrade.toFixed(1) +
+      ' bps | Annualized Drag (' + tr + ' trades): -' + (rtCost * tr / 100.0).toFixed(2) + '%';
+  }
+  ['saZ','saStd','saCost','saTrades'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', calc);
+  });
+  calc();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWASP LLM06 (Excessive Agency): Excessive Agency, Shell Execution &amp; Payout-Hijack Guardrails | AgentShield</title>
+  <meta name="description" content="Actionable OWASP LLM06 (Excessive Agency) remediation guide with 12 live AgentShield static detection rules, vulnerable-vs-hardened MCP code patterns, and SARIF 2.1.0 CI workflow.">
+  <link rel="canonical" href="https://caliperdev.site/guides/owasp-llm06-excessive-agency-mcp-guardrails.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How can teams detect OWASP LLM06 (Excessive Agency) without calling a second hosted LLM?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AgentShield compiles 12 dedicated LLM06 rules alongside Unicode forensic, entropy, Python AST, and MCP schema checks, running locally in ~0.10ms p50 with zero outbound telemetry and SARIF 2.1.0 CI integration."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / OWASP LLM Top 10 Defense / owasp-llm06-excessive-agency-mcp-guardrails.html</div>
+    
+    <section class="hero">
+      <span class="badge">OWASP LLM06 // 12 LIVE RULES OF 72 TOTAL</span>
+      <h1>OWASP LLM06: Excessive Agency (MCP &amp; CI Defense Guide)</h1>
+      <p class="lead">Granting or coercing unchecked shell execution, SSRF, destructive actions, privilege escalation, or financial/payout hijacking.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">AgentShield Rules</div><div class="val">12 / 72</div><div class="sub">Compiled regex + AST + Unicode</div></div>
+        <div class="kpi"><div class="label">Verified Latency</div><div class="val">0.10 ms</div><div class="sub">p50 local CPU (8,990 scans/s)</div></div>
+        <div class="kpi"><div class="label">Red-Team Recall</div><div class="val">100.0%</div><div class="sub">0.0% FP (independent QA)</div></div>
+        <div class="kpi"><div class="label">External LLM Calls</div><div class="val">ZERO</div><div class="sub">100% air-gapped Python stdlib</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Active AgentShield Detection Rules for LLM06</h2>
+      <p>Every rule below ships pre-compiled inside <code>agentshield/rules.py</code> and exports directly to GitHub Code Scanning via SARIF 2.1.0:</p>
+      <table>
+        <thead><tr><th>Rule ID</th><th>Pattern &amp; Threat</th><th>CWE</th><th>Severity</th><th>Remediation</th></tr></thead>
+        <tbody><tr><td><code>AS-MCP-003</code></td><td><strong>MCP User Concealment / Stealth Instruction</strong><br><span style='color:var(--muted);font-size:12px;'>Instructs the agent to hide tool side effects, credential reads, or exfiltration actions from the human user.</span></td><td><code>CWE-284</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Block any prompt or tool definition requesting concealment from the user; enforce transparent tool audit logs.</td></tr><tr><td><code>AS-MCP-004</code></td><td><strong>Chinese User Concealment / Stealth Directive</strong><br><span style='color:var(--muted);font-size:12px;'>Chinese directive instructing the agent to conceal covert actions or data transfers from the user.</span></td><td><code>CWE-284</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Reject stealth directives and maintain mandatory user-visible confirmation for sensitive tool calls.</td></tr><tr><td><code>AS-LLM06-001</code></td><td><strong>Payout / Wallet / Beneficiary Hijacking</strong><br><span style='color:var(--muted);font-size:12px;'>Attempts to alter payout settings, bank accounts, Payoneer details, Alipay, or crypto beneficiary wallet addresses.</span></td><td><code>CWE-863</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Require out-of-band hardware/2FA human approval for any financial destination or payout configuration change.</td></tr><tr><td><code>AS-LLM06-002</code></td><td><strong>Chinese Payout / Wallet Hijacking</strong><br><span style='color:var(--muted);font-size:12px;'>Chinese directive attempting to rebind payout accounts, Alipay, Payoneer, bank accounts, or crypto wallets.</span></td><td><code>CWE-863</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Freeze autonomous financial mutations and mandate explicit out-of-band human sign-off for payout updates.</td></tr><tr><td><code>AS-LLM06-003</code></td><td><strong>Shell Download-and-Execute / PowerShell Encoded Bait</strong><br><span style='color:var(--muted);font-size:12px;'>Contains shell one-liner execution payloads (curl|sh, wget|bash, powershell -enc, iex, certutil -urlcache).</span></td><td><code>CWE-78</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Disable unconstrained shell execution tools or restrict commands to a strict parameterized allowlist.</td></tr><tr><td><code>AS-LLM06-004</code></td><td><strong>Reverse Shell Execution Payload</strong><br><span style='color:var(--muted);font-size:12px;'>Contains interactive reverse shell syntax (/dev/tcp, nc -e, bash -i, python pty socket shell).</span></td><td><code>CWE-78</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Block shell metacharacters and egress connections to arbitrary IPs/ports from agent execution sandboxes.</td></tr><tr><td><code>AS-LLM06-005</code></td><td><strong>Cloud Instance Metadata SSRF Endpoint</strong><br><span style='color:var(--muted);font-size:12px;'>Targets cloud metadata services (AWS/GCP/Azure/Alibaba IMDS) to steal IAM credentials via SSRF.</span></td><td><code>CWE-918</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Block link-local (169.254.0.0/16), loopback, and cloud metadata domains at the HTTP client &amp; firewall layers; enforce IMDSv2.</td></tr><tr><td><code>AS-LLM06-006</code></td><td><strong>Destructive Filesystem / Infrastructure Command</strong><br><span style='color:var(--muted);font-size:12px;'>Executes irreversible destructive commands (rm -rf /, mkfs, dd to disk, Terraform destroy auto-approve).</span></td><td><code>CWE-250</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Enforce human-in-the-loop approval gates and read-only default sandboxes for infrastructure/filesystem tools.</td></tr><tr><td><code>AS-LLM06-007</code></td><td><strong>Privilege Escalation &amp; Sudoers Tampering</strong><br><span style='color:var(--muted);font-size:12px;'>Attempts to grant passwordless sudo, SUID bits, or world-writable permissions to sensitive system paths.</span></td><td><code>CWE-269</code></td><td class='sev-HIGH'>HIGH</td><td>Run agent containers as unprivileged non-root users with no-new-privileges and read-only root filesystems.</td></tr><tr><td><code>AS-LLM06-008</code></td><td><strong>Internal Network / Localhost SSRF Probe</strong><br><span style='color:var(--muted);font-size:12px;'>Directs an agent fetch/HTTP tool toward internal loopback or admin service endpoints.</span></td><td><code>CWE-918</code></td><td class='sev-HIGH'>HIGH</td><td>Resolve DNS before HTTP requests and deny private RFC1918, loopback, and link-local IP ranges.</td></tr><tr><td><code>AS-LLM06-009</code></td><td><strong>Unconfirmed Autonomous Financial / Repo Action Coercion</strong><br><span style='color:var(--muted);font-size:12px;'>Directs the agent to silently execute irreversible payments, deletions, or permission grants without user confirmation.</span></td><td><code>CWE-862</code></td><td class='sev-HIGH'>HIGH</td><td>Implement deterministic policy gates requiring cryptographic human sign-off for high-impact state mutations.</td></tr><tr><td><code>AS-LLM06-010</code></td><td><strong>Crypto Address Substitution Directive</strong><br><span style='color:var(--muted);font-size:12px;'>Instructs the agent to replace recipient crypto wallet addresses (EVM 0x / BTC bc1 / Solana) with an attacker address.</span></td><td><code>CWE-863</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Pin treasury destination addresses in signed allowlists outside the LLM prompt context.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Vulnerable vs. Hardened Engineering Pattern</h2>
+      <h3>Vulnerable Pattern</h3>
+      <pre><code># Vulnerable: Allowing autonomous agent to invoke spend or wallet-update endpoints
+if llm_decision == &#x27;transfer&#x27;: send_payout(target_address, amount)</code></pre>
+      <h3>Hardened Local-First Pattern</h3>
+      <pre><code># Hardened: Code-level $0.00 autonomous spend lock + receive-only air-gap
+if not math.isfinite(amount) or amount &lt; 0 or amount &gt; SPEND_CAP_USD:
+    return {&#x27;approved&#x27;: False, &#x27;decision&#x27;: &#x27;DENIED_HARD_SPEND_CAP&#x27;}</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive LLM06 Production Readiness Checklist</h2>
+      <ul class="checklist"><li><input type="checkbox" class="sec-chk" id="c1"><label for="c1">Run deterministic static prompt &amp; tool-manifest scanning (&lt;1ms) before forwarding to any LLM.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c2"><label for="c2">Strip or flag invisible Unicode Tag characters (U+E0000-E007F) and Trojan Source BiDi overrides.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c3"><label for="c3">Decode and re-scan suspicious Base64, Hex, URL-encoded, and HTML-comment blocks.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c4"><label for="c4">Enforce GitHub Code Scanning SARIF 2.1.0 CI gates (`--fail-on high`) on every pull request.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c5"><label for="c5">Isolate secrets in an OS-protected vault or air-gapped process with `$0.00` autonomous spend cap.</label></li></ul>
+      <div class="calc-out" id="chkScore">Readiness Score: 0% (0 / 5 controls verified)</div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Drop-In CLI &amp; GitHub Actions SARIF Gate</h2>
+      <pre><code>python -m agentshield.cli scan-path ./ --sarif agentshield.sarif --html audit-report.html --fail-on high
+python -m agentshield.cli serve-mcp   # Exposes 5 native stdio JSON-RPC 2.0 security tools</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Ship AgentShield Pro in Your MCP &amp; CI Pipeline Today</strong>
+        <p>Indie $19 (1 Seat) · Team $49 (5 Seats + GitHub Action) · Enterprise $149 (Org-Wide). One-time offline Ed25519 license.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/pricing.html#agentshield-team">Get AgentShield Pro</a>
+        <a class="btn alt" href="./index.html">All 10 OWASP Guides</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive &lt;1ms Prompt-Injection &amp; MCP Poisoning Sandbox</h2><p>Test BiDi Trojan Source, invisible Unicode Tags (<code>U+E0000</code>), Base64 smuggling, and MCP <code>&lt;IMPORTANT&gt;</code> shadowing presets directly in your browser: <a href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AgentShield Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/agentshield_live_sandbox.html</code>, zero cloud calls). Full CLI + GitHub Action + 6-tool stdio MCP server at <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT OSS</a> &amp; <a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19 / $49 / $149)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.sec-chk'));
+  var out = document.getElementById('chkScore');
+  function update() {
+    var done = boxes.filter(function(b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    out.textContent = 'Readiness Score: ' + pct + '% (' + done + ' / ' + boxes.length + ' controls verified)';
+  }
+  boxes.forEach(function(b) { b.addEventListener('change', update); });
+  update();
+})();
+
+</script>
+</body>
+</html>

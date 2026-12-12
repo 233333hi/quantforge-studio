@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Market Vig (Polymarket vs. Kalshi), negRiskAugmented Traps &amp; Quarter-Kelly Sizing</title>
+  <meta name="description" content="Read-only microstructure audit across 376 live prediction markets (299 real-money): Polymarket tight-vig books vs Kalshi spreads, negRiskAugmented unlisted-outcome traps, and 5%-capped Quarter-Kelly sizing.">
+  <link rel="canonical" href="https://caliperdev.site/guides/arb-prediction-market-vig-kelly-sizing-bankroll-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Prediction Market Vig (Polymarket vs. Kalshi), negRiskAugmented Traps & Quarter-Kelly Sizing",
+  "description": "Read-only microstructure audit across 376 live prediction markets (299 real-money): Polymarket tight-vig books vs Kalshi spreads, negRiskAugmented unlisted-outcome traps, and 5%-capped Quarter-Kelly sizing."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Prediction Market Vig &amp; Quarter-Kelly / arb-prediction-market-vig-kelly-sizing-bankroll-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE READ-ONLY PREDICTION MICROSTRUCTURE · 376 MARKETS · $0.00 SPEND CAP</span>
+      <h1>Prediction Market Vig, <code>negRiskAugmented</code> Traps &amp; 5%-Capped Quarter-Kelly Sizing</h1>
+      <p>Binary event contracts look mathematically clean until order-book vig and unlisted-outcome rules invert headline edges. Scanning <strong>376 live prediction markets</strong> across Polymarket, Kalshi, and Manifold (299 real-money books evaluated), Polymarket's tightest liquid contracts trade down to <strong>10-70 bps</strong> vig (median <strong>100 bps</strong>, <strong>50</strong> markets under 150 bps) while wide thin Kalshi contracts print a median <strong>3100 bps</strong> two-sided vig. Meanwhile, <strong>11</strong> multi-outcome NegRisk baskets flag raw sum-of-YES deviations where <code>negRiskAugmented</code> / <code>negRiskOther=true</code> hides an unlisted candidate outcome that invalidates naive buy-all-YES math. Strict Quarter-Kelly sizing capped at <strong>&lt;= 5%</strong> of a dedicated micro-reserve prevents small edge miscalibration from compounding into ruin.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Live Markets Scanned</div><div class="val">376</div><div class="sub">299 real-money (Poly + Kalshi)</div></div>
+        <div class="kpi"><div class="label">Median Vig (Poly / Kalshi)</div><div class="val">100 / 3100 bp</div><div class="sub">50 Poly tight-vig (&lt;=150 bp)</div></div>
+        <div class="kpi"><div class="label">NegRisk Trap Alerts</div><div class="val">11</div><div class="sub">Verify negRiskOther before modeling</div></div>
+        <div class="kpi"><div class="label">Single-Ticket Hard Cap</div><div class="val">&lt;= 5.0%</div><div class="sub">Quarter-Kelly · $0.00 auto-spend</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Research &amp; Risk Notice:</strong> All venue vig statistics, NegRisk flags, and Quarter-Kelly caps are strictly <code>read_only</code> public market snapshots (<code>auto_trade_enabled: false</code>, <code>$0.00</code> spend cap). This guide is <strong>not financial advice</strong>.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Risk-Controlled Capital Tiers &amp; Quarter-Kelly Micro-Reserve Schedule (<code>capital_allocation_plans.json</code>)</h2>
+      <p>Below ¥2,000 total seed capital, the prediction reserve stays locked at <strong>¥0</strong> to avoid splitting small capital into high-friction overseas books. Above ¥2,000, the micro-reserve is capped at <strong>12%</strong> of capital with every single ticket strictly capped at <strong>5%</strong> of that reserve (<code>Quarter-Kelly = min(0.05, max(0, 0.25 * (p - c) / (1 - c)))</code>):</p>
+      <table>
+        <thead><tr><th>Seed Tier</th><th class="num">Hardware Bucket</th><th class="num">Ad-ROI Cap</th><th class="num">Prediction Reserve</th><th class="num">Max Single Ticket</th><th class="num">Cash Buffer (15%)</th></tr></thead>
+        <tbody><tr><td><strong>¥500</strong></td><td class='num'>¥375 (0/55 SKUs)</td><td class='num'>¥50</td><td class='num'><strong>¥0</strong> (0%)</td><td class='num'><strong>¥0</strong> (&lt;=5% cap)</td><td class='num'>¥75</td></tr><tr><td><strong>¥2,000</strong></td><td class='num'>¥1,260 (2/55 SKUs)</td><td class='num'>¥200</td><td class='num'><strong>¥240</strong> (12%)</td><td class='num'><strong>¥12</strong> (&lt;=5% cap)</td><td class='num'>¥300</td></tr><tr><td><strong>¥5,000</strong></td><td class='num'>¥3,450 (27/55 SKUs)</td><td class='num'>¥200</td><td class='num'><strong>¥600</strong> (12%)</td><td class='num'><strong>¥30</strong> (&lt;=5% cap)</td><td class='num'>¥750</td></tr><tr><td><strong>¥10,000</strong></td><td class='num'>¥7,100 (53/55 SKUs)</td><td class='num'>¥200</td><td class='num'><strong>¥1,200</strong> (12%)</td><td class='num'><strong>¥60</strong> (&lt;=5% cap)</td><td class='num'>¥1,500</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Quarter-Kelly Cap &amp; Vig-Adjusted EV Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="qkProb">Calibrated True Probability (%)</label><input id="qkProb" type="number" value="62" min="1" max="99" step="1"></div>
+          <div><label for="qkAsk">Quoted YES Ask Price (cents)</label><input id="qkAsk" type="number" value="50" min="1" max="98" step="1"></div>
+          <div><label for="qkVigBps">Venue Half-Spread + Fee Drag (bps)</label><input id="qkVigBps" type="number" value="70" min="0" max="1500" step="10"></div>
+          <div><label for="qkBankroll">Dedicated Micro-Reserve ($)</label><input id="qkBankroll" type="number" value="500" min="50" max="100000" step="50"></div>
+        </div>
+        <div class="calc-out" id="qkOut">Computing vig-adjusted EV and 5%-capped Quarter-Kelly stake...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit NegRisk Traps &amp; Kelly Caps Offline with PolyArb OSS</strong>
+        <p>Inspect pure-stdlib MIT polyarb-oss, test scenarios in the zero-upload sandbox, or unlock full multi-venue paper diagnostics in PolyArb Radar Pro ($49).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/polyarb-oss" target="_blank" rel="noopener noreferrer">MIT polyarb-oss</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/polyarb_live_sandbox.html" target="_blank" rel="noopener noreferrer">PolyArb Sandbox</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/polyarb-radar-pro" target="_blank" rel="noopener noreferrer">PolyArb Radar Pro ($49)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var prob = Math.min(99, Math.max(1, parseFloat(document.getElementById('qkProb').value) || 50));
+    var ask = Math.min(98, Math.max(1, parseFloat(document.getElementById('qkAsk').value) || 50));
+    var vigBps = Math.max(0, parseFloat(document.getElementById('qkVigBps').value) || 0);
+    var bank = Math.max(10, parseFloat(document.getElementById('qkBankroll').value) || 500);
+    var p = prob / 100.0;
+    var cEff = Math.min(0.99, Math.max(0.01, (ask / 100.0) + (vigBps / 10000.0)));
+    var netEdge = p - cEff;
+    var fullK = netEdge > 0 ? (netEdge / (1.0 - cEff)) : 0.0;
+    var qkRaw = 0.25 * fullK;
+    var qkCap = Math.min(0.05, Math.max(0.0, qkRaw));
+    var maxTkt = bank * qkCap;
+    var evPct = (netEdge / cEff) * 100.0;
+    var verdict = netEdge <= 0
+      ? 'NO_EDGE_AFTER_VIG (PASS)'
+      : (qkRaw > 0.05 ? 'CAPPED_AT_5PCT_HARD_LIMIT' : 'WITHIN_QUARTER_KELLY_LIMIT');
+    document.getElementById('qkOut').textContent =
+      'Eff Cost: ' + (cEff * 100.0).toFixed(2) + 'c | Net Edge: ' + (netEdge * 100.0).toFixed(2) +
+      '% (EV ' + evPct.toFixed(1) + '%) | Full Kelly: ' + (fullK * 100.0).toFixed(2) +
+      '% | 0.25x Capped: ' + (qkCap * 100.0).toFixed(2) + '% | Max Ticket: $' + maxTkt.toFixed(2) +
+      ' | ' + verdict;
+  }
+  ['qkProb', 'qkAsk', 'qkVigBps', 'qkBankroll'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

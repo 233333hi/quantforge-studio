@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Euler Risk Parity (ERC), Historical/Cornish-Fisher VaR/CVaR &amp; 12-Asset Crash Beta Guide</title>
+  <meta name="description" content="Institutional portfolio risk decomposition backed by live 54.15% -&gt; 52.74% ERC vol reduction, bit-exact 1.11e-16 Euler identity, 12-asset asymmetric crash beta, Kupiec POF VaR backtest, and 3 stress replays.">
+  <link rel="canonical" href="https://caliperdev.site/guides/portfolio-euler-risk-parity-var-cvar-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Euler Risk Parity (ERC), Historical/Cornish-Fisher VaR/CVaR & 12-Asset Crash Beta Guide",
+  "description": "Institutional portfolio risk decomposition backed by live 54.15% -> 52.74% ERC vol reduction, bit-exact 1.11e-16 Euler identity, 12-asset asymmetric crash beta, Kupiec POF VaR backtest, and 3 stress replays."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Quantitative MCP &amp; Portfolio Risk / portfolio-euler-risk-parity-var-cvar-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">INSTITUTIONAL TAIL-RISK ANALYTICS // EULER ERR 1.11e-16</span>
+      <h1>Euler Risk Parity (ERC), VaR/CVaR &amp; 12-Asset Crash Beta Decomposition</h1>
+      <p class="lead">Equal capital allocation is NOT equal risk allocation. Backed live by <code>portfolio_risk_report.json</code> (snapshot <code>2026-12-12T07:13:07.635049+00:00</code>), exact Equal Risk Contribution reduces annualized portfolio volatility from <strong>54.150%</strong> to <strong>52.740%</strong> (<strong>-1.410 pp</strong>) while satisfying Euler's identity to <strong><code>1.11e-16</code></strong>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">ERC Ann. Vol</div><div class="val">52.74%</div><div class="sub">vs 54.15% Equal-Weight</div></div>
+        <div class="kpi"><div class="label">Euler Sum Error</div><div class="val">1.11e-16</div><div class="sub">Machine precision verified</div></div>
+        <div class="kpi"><div class="label">ERC 95% / 99% CVaR</div><div class="val">2.88% / 4.54%</div><div class="sub">4h Expected Shortfall</div></div>
+        <div class="kpi"><div class="label">Causal VaR Canary</div><div class="val">0.0</div><div class="sub">Kupiec p = 0.0850</div></div>
+      </div>
+      <div class="notice"><strong>Research &amp; Risk Analytics Only:</strong> Deterministic statistical risk decomposition and stress replays. Zero live trading execution; not investment advice.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Equal-Weight vs. Exact Euler Risk Parity (ERC = 12.50% Risk / Asset)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Standalone Vol</th><th class="num">EW Risk Share</th><th class="num">ERC Weight</th><th class="num">ERC Risk Share</th></tr></thead>
+        <tbody><tr><td><strong>AVAX</strong></td><td class='num'>73.06%</td><td class='num'>14.67%</td><td class='num'><strong>10.48%</strong></td><td class='num'><strong>12.50%</strong></td></tr><tr><td><strong>BNB</strong></td><td class='num'>45.34%</td><td class='num'>9.18%</td><td class='num'><strong>16.37%</strong></td><td class='num'><strong>12.50%</strong></td></tr><tr><td><strong>BTC</strong></td><td class='num'>45.41%</td><td class='num'>9.50%</td><td class='num'><strong>15.86%</strong></td><td class='num'><strong>12.50%</strong></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>65.36%</td><td class='num'>13.79%</td><td class='num'><strong>11.07%</strong></td><td class='num'><strong>12.50%</strong></td></tr><tr><td><strong>ETH</strong></td><td class='num'>58.56%</td><td class='num'>12.55%</td><td class='num'><strong>12.09%</strong></td><td class='num'><strong>12.50%</strong></td></tr><tr><td><strong>LINK</strong></td><td class='num'>65.37%</td><td class='num'>14.05%</td><td class='num'><strong>10.89%</strong></td><td class='num'><strong>12.50%</strong></td></tr><tr><td><strong>SOL</strong></td><td class='num'>63.20%</td><td class='num'>13.60%</td><td class='num'><strong>11.19%</strong></td><td class='num'><strong>12.50%</strong></td></tr><tr><td><strong>XRP</strong></td><td class='num'>62.35%</td><td class='num'>12.65%</td><td class='num'><strong>12.04%</strong></td><td class='num'><strong>12.50%</strong></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 12-Asset Asymmetric Crash Beta (8 Crypto + 4 TradFi ETFs: SPY / QQQ / TLT / GLD)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th>Class</th><th class="num">Full Beta</th><th class="num">Down-Tail Beta</th><th class="num">Up-Tail Beta</th><th class="num">Avg Ret on BTC Crash</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+1.000</td><td class='num'><strong>+1.000</strong></td><td class='num'>+1.000</td><td class='num'><strong>-1.846%</strong></td></tr><tr><td><strong>DOGE</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+1.137</td><td class='num'><strong>+0.962</strong></td><td class='num'>+0.917</td><td class='num'><strong>-2.220%</strong></td></tr><tr><td><strong>BNB</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+0.823</td><td class='num'><strong>+0.907</strong></td><td class='num'>+0.638</td><td class='num'><strong>-1.641%</strong></td></tr><tr><td><strong>ETH</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+1.137</td><td class='num'><strong>+0.885</strong></td><td class='num'>+1.122</td><td class='num'><strong>-2.202%</strong></td></tr><tr><td><strong>SOL</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+1.180</td><td class='num'><strong>+0.878</strong></td><td class='num'>+1.003</td><td class='num'><strong>-2.309%</strong></td></tr><tr><td><strong>LINK</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+1.156</td><td class='num'><strong>+0.837</strong></td><td class='num'>+0.877</td><td class='num'><strong>-2.264%</strong></td></tr><tr><td><strong>AVAX</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+1.157</td><td class='num'><strong>+0.808</strong></td><td class='num'>+0.832</td><td class='num'><strong>-2.298%</strong></td></tr><tr><td><strong>XRP</strong></td><td><code>CRYPTO_4H</code></td><td class='num'>+1.054</td><td class='num'><strong>+0.729</strong></td><td class='num'>+0.972</td><td class='num'><strong>-1.984%</strong></td></tr><tr><td><strong>SPY</strong></td><td><code>TRADFI_ETF_1D</code></td><td class='num'>+0.169</td><td class='num'><strong>+0.080</strong></td><td class='num'>-0.352</td><td class='num'><strong>-1.277%</strong></td></tr><tr><td><strong>QQQ</strong></td><td><code>TRADFI_ETF_1D</code></td><td class='num'>+0.256</td><td class='num'><strong>+0.056</strong></td><td class='num'>-0.450</td><td class='num'><strong>-2.020%</strong></td></tr><tr><td><strong>TLT</strong></td><td><code>TRADFI_ETF_1D</code></td><td class='num'>-0.002</td><td class='num'><strong>-0.068</strong></td><td class='num'>+0.123</td><td class='num'><strong>+0.185%</strong></td></tr><tr><td><strong>GLD</strong></td><td><code>TRADFI_ETF_1D</code></td><td class='num'>+0.233</td><td class='num'><strong>-0.324</strong></td><td class='num'>-0.103</td><td class='num'><strong>-1.178%</strong></td></tr></tbody>
+      </table>
+      <h3>3 Deterministic Stress-Test Replays</h3>
+      <ul><li><strong>-20% BTC Flash Crash (Empirical Crash-Beta Replay)</strong>: <code>BTC -20.0%; each asset shocked by -20% * beta_down</code></li><li><strong>3x Volatility Shock + Crisis Correlation Floor (0.85)</strong>: <code>Asset vols x3.0; off-diagonal correlations floored at +0.85</code></li><li><strong>Perpetual Funding Rate Inversion (-30% APR / 14d + Depth Unwind)</strong>: <code>Carry flips to -30% APR for 14 days + 2-leg taker + live L2 $100k slip</code></li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Tail-Loss &amp; Crash-Beta Dollar Impact Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="rkNav">Research Portfolio Notional ($ USD)</label><input id="rkNav" type="number" value="100000" step="5000" min="1000"></div>
+          <div><label for="rkShock">BTC Flash-Crash Shock (%)</label><input id="rkShock" type="number" value="20" step="2" min="1" max="80"></div>
+          <div><label for="rkBeta">Portfolio Down-Tail Beta</label><input id="rkBeta" type="number" value="0.88" step="0.05" min="-0.5" max="2.5"></div>
+        </div>
+        <div class="calc-out" id="rkOut">Calculating...</div>
+      </div>
+    </section>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function run() {
+    var nav = Math.max(100, parseFloat(document.getElementById('rkNav').value) || 100000);
+    var shock = Math.max(1, parseFloat(document.getElementById('rkShock').value) || 20);
+    var beta = parseFloat(document.getElementById('rkBeta').value);
+    if (isNaN(beta)) beta = 0.88;
+    var pctImpact = -(shock * beta);
+    var usdImpact = nav * (pctImpact / 100.0);
+    var ercCvar95Usd = nav * (2.8836 / 100.0);
+    document.getElementById('rkOut').textContent =
+      'Conditional Crash-Beta Impact: ' + pctImpact.toFixed(2) + '% ($' + Math.round(usdImpact).toLocaleString() + ') | ' +
+      'Live ERC 4h 95% CVaR Equivalent: -$' + Math.round(ercCvar95Usd).toLocaleString() +
+      ' | Query live via GET /api/v1/portfolio-risk or QuantMCP Pro';
+  }
+  ['rkNav','rkShock','rkBeta'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', run);
+  });
+  run();
+})();
+
+</script>
+</body>
+</html>

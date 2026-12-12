@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preventing Runaway AI Agent Token Loops: Velocity Caps &amp; Context-Bloat Limits</title>
+  <meta name="description" content="Why monthly provider billing alerts fail against autonomous retry loops, how to detect oversized tool bloat (&gt;12k chars) &amp; repeated tool signatures, and how to enforce hard per-minute USD velocity caps.">
+  <link rel="canonical" href="https://caliperdev.site/guides/preventing-runaway-agent-token-loops.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Preventing Runaway AI Agent Token Loops: Velocity Caps & Context-Bloat Limits",
+  "description": "Why monthly provider billing alerts fail against autonomous retry loops, how to detect oversized tool bloat (>12k chars) & repeated tool signatures, and how to enforce hard per-minute USD velocity caps.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  },
+  "datePublished": "2026-12-11"
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / AI Agent FinOps &amp; Cost Control / preventing-runaway-agent-token-loops.html</div>
+    
+    <section class="hero">
+      <span class="badge amber">OWASP LLM10 + FINOPS CIRCUIT-BREAKER</span>
+      <h1>Preventing Runaway AI Agent Token Loops Before They Drain Your API Balance</h1>
+      <p class="lead">Provider spending limits are built for monthly accounting, not 3 AM infinite retry loops. An unchecked coding or MCP agent repeating a 35k-token tool schema error every 4 seconds can burn <strong>$25–$120 in under 15 minutes</strong> before an email alert fires.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Loop Repeat Trigger</div><div class="val">&gt;= 3x</div><div class="sub">Identical error/tool signature</div></div>
+        <div class="kpi"><div class="label">Tool Bloat Threshold</div><div class="val">12,000 ch</div><div class="sub">Or &gt;25k input token jump</div></div>
+        <div class="kpi"><div class="label">Hard Proxy Action</div><div class="val">HTTP 429</div><div class="sub">BUDGET_CAP_EXCEEDED locally</div></div>
+        <div class="kpi"><div class="label">Upstream Socket</div><div class="val">0 OPENED</div><div class="sub">Blocked pre-flight on 127.0.0.1</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Interactive Runaway Agent Loop Blast-Radius Estimator</h2>
+      <p>Estimate how much an undetected retry loop burns versus capping it with a local per-minute &amp; per-session hard circuit-breaker:</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="rlInRate">Input Rate ($ / 1M tok)</label><input id="rlInRate" type="number" value="3.0" step="0.25" min="0.05"></div>
+          <div><label for="rlOutRate">Output Rate ($ / 1M tok)</label><input id="rlOutRate" type="number" value="15.0" step="0.5" min="0.1"></div>
+          <div><label for="rlCtx">Context per Retry (k tok)</label><input id="rlCtx" type="number" value="35" step="5" min="1"></div>
+          <div><label for="rlRpm">Retries per Minute</label><input id="rlRpm" type="number" value="12" step="1" min="1"></div>
+          <div><label for="rlMin">Minutes Undetected</label><input id="rlMin" type="number" value="20" step="5" min="1"></div>
+          <div><label for="rlCap">Local Session Cap ($)</label><input id="rlCap" type="number" value="2.0" step="0.5" min="0.1"></div>
+        </div>
+        <div class="calc-out" id="rlOut">Calculating...</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Four-Layer Loop &amp; Bloat Defense Matrix</h2>
+      <table>
+        <thead><tr><th>Failure Mode</th><th>Detection Signal</th><th>Deterministic Guardrail</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Schema / Validation Retry Loop</strong></td><td>Same `(session_id, model, tool_name, error_code)` repeated `&gt;= 3` times</td><td>Short-circuit after 3 identical failures; escalate to human or cheaper fallback model.</td></tr>
+          <tr><td><strong>Oversized Tool Output Bloat</strong></td><td>Single tool return `&gt; 12,000` chars or input jump `&gt; 25,000` tokens</td><td>Truncate raw stdout/HTML to head+tail summary before appending to conversation history.</td></tr>
+          <tr><td><strong>Parallel Subagent Fork Storm</strong></td><td>Per-minute aggregate USD velocity spikes across concurrent workers</td><td>Enforce atomic SQLite WAL `--minute-cap` across all processes hitting `127.0.0.1:8415`.</td></tr>
+          <tr><td><strong>Prompt-Injection DoS (OWASP LLM10)</strong></td><td>Untrusted page/issue injects infinite recursive tool instructions</td><td>Front-load AgentShield Pro (&lt;0.2ms static LLM10 rule gate) + TokenForge hard USD cap.</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Start local hard budget circuit-breaker ($2/session, $10/day, $1/min velocity cap)
+python -m tokenforge.cli proxy --port 8415 --session-cap 2.0 --daily-cap 10.0 --minute-cap 1.0</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div><strong>Kill Runaway Loops Before the Request Leaves Localhost</strong><p>Pair TokenForge Pro ($29/$79/$199) with AgentShield Pro ($19/$49/$149) for complete local FinOps + OWASP LLM10 protection.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/tokenforge-pro">Get TokenForge Pro</a>
+        <a class="btn alt" href="./owasp-llm10-unbounded-consumption-rate-limits.html">Read OWASP LLM10 Guide</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive AI Agent FinOps Sandbox: TokenForge Pro + AgentShield Pro</h2><p><a href="https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live TokenForge &lt;5ms Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/tokenforge_live_sandbox.html</code>) or inspect our offline tearsheet at <code>global-products/tokenforge-pro/examples/finops_demo_tearsheet.html</code> (1.1M events/sec verified analyzer + <code>127.0.0.1</code> SQLite WAL HTTP <code>429 BUDGET_CAP_EXCEEDED</code> circuit-breaker): <a href="https://github.com/233333hi/tokenforge-finops" target="_blank" rel="noopener noreferrer">GitHub OSS</a> · <a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29 / $79 / $199)</a> · <a href="https://caliperdev.site/pricing.html#agentops-bundle-team" target="_blank" rel="noopener noreferrer">AgentOps Guard Dual Firewall ($129 / $299)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function recalc() {
+    var inR = Math.max(0, parseFloat(document.getElementById('rlInRate').value) || 0);
+    var outR = Math.max(0, parseFloat(document.getElementById('rlOutRate').value) || 0);
+    var ctxM = Math.max(1, parseFloat(document.getElementById('rlCtx').value) || 1) / 1000.0;
+    var rpm = Math.max(1, parseFloat(document.getElementById('rlRpm').value) || 1);
+    var mins = Math.max(1, parseFloat(document.getElementById('rlMin').value) || 1);
+    var cap = Math.max(0.01, parseFloat(document.getElementById('rlCap').value) || 0.01);
+    var calls = rpm * mins;
+    var costPerCall = ctxM * inR + 0.0006 * outR;
+    var uncapped = calls * costPerCall;
+    var saved = Math.max(0, uncapped - cap);
+    var minsToTrip = (cap / (rpm * costPerCall));
+    document.getElementById('rlOut').textContent =
+      'Uncapped Blast Radius (' + calls + ' calls): $' + uncapped.toFixed(2) +
+      ' | Cost/Call: $' + costPerCall.toFixed(4) +
+      ' | Local Cap Trips In: ' + minsToTrip.toFixed(2) + ' min' +
+      ' | Capital Saved by HTTP 429 Circuit-Breaker: $' + saved.toFixed(2);
+  }
+  ['rlInRate','rlOutRate','rlCtx','rlRpm','rlMin','rlCap'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', recalc);
+  });
+  recalc();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline RAG Retrieval nDCG@K, Citation Grounding &amp; Context-Poisoning CI Gates</title>
+  <meta name="description" content="Audit Retrieval-Augmented Generation pipelines offline in CI with zero LLM API calls: measure Recall@K, MRR, nDCG@K, duplicate chunk bloat, ungrounded numeric claims, dangling citations, and retrieved-context poisoning.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-rag-retrieval-ndcg-citation-grounding-ci-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Offline RAG Retrieval nDCG@K, Citation Grounding & Context-Poisoning CI Gates",
+  "description": "Audit Retrieval-Augmented Generation pipelines offline in CI with zero LLM API calls: measure Recall@K, MRR, nDCG@K, duplicate chunk bloat, ungrounded numeric claims, dangling citations, and retrieved-context poisoning.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // OFFLINE RAG CI AUDIT</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Offline RAG Retrieval &amp; Grounding CI / devtools-rag-retrieval-ndcg-citation-grounding-ci-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // OFFLINE RAG RETRIEVAL &amp; GROUNDING CI GATE</span>
+      <h1>Offline RAG Retrieval nDCG@K, Citation Grounding &amp; Context-Poisoning CI Gates</h1>
+      <p>LLM-as-a-judge suites are noisy, slow, and expensive to run on every pull request. Most production RAG bugs are structural and deterministic: broken chunking that creates 45% duplicate token bloat, retrieval ranking drift that drops relevant documents below rank 3, numeric hallucinations that never existed in cited chunks, dangling <code>[chunk_id]</code> references, or indirect instruction-override strings hidden inside ingested knowledge-base documents. A pure-stdlib offline auditor grades all four pillars in under one millisecond per test case with zero cloud API keys.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Audit Throughput</div><div class="val">3,658 / sec</div><div class="sub">0.27 ms mean per full RAG case</div></div>
+        <div class="kpi"><div class="label">Ranking Metrics</div><div class="val">R@K · MRR · nDCG</div><div class="sub">Exact closed-form duplicate-safe math</div></div>
+        <div class="kpi"><div class="label">Safety Gates</div><div class="val">4 Injection Rules</div><div class="sub">Override, exfil, delimiter, tool-hijack</div></div>
+        <div class="kpi"><div class="label">Cloud API Calls</div><div class="val">0 Requests</div><div class="sub">100% air-gapped CI runner safe</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Four Deterministic RAG Audit Pillars That Block Regressions in CI</h2>
+      <table>
+        <thead><tr><th>CI Pillar</th><th>Deterministic Check</th><th>Failure Signal</th><th>CI Exit Action</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Retrieval Ranking</strong></td><td>Exact <code>Recall@K</code>, <code>Precision@K</code>, <code>MRR</code>, <code>nDCG@K</code> with duplicate-ID guard</td><td>Relevant chunk drops below top-K cutoff</td><td>Score penalty / warn</td></tr>
+          <tr><td><strong>2. Chunk Hygiene</strong></td><td>Token Jaccard similarity <code>&gt;= 0.80</code>, tiny/oversized span check</td><td>Redundant overlapping chunks bloat input bill</td><td>Flag duplicate bloat %</td></tr>
+          <tr><td><strong>3. Citation Grounding</strong></td><td>Cross-check every number, percent, and <code>[chunk_id]</code> against retrieved text</td><td>Fabricated figure or missing citation ID</td><td>HIGH severity (exit 1)</td></tr>
+          <tr><td><strong>4. Context Poisoning</strong></td><td>Scan retrieved passages for override, data-exfil, delimiter, and tool-hijack tags</td><td>Untrusted document hijacks assistant prompt</td><td>HIGH severity (exit 1)</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Run deterministic air-gapped RAG audit in GitHub Actions (zero LLM judge spend):
+python -m ragaudit.cli audit --input eval_cases.json --min-score 80 --format markdown</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive RAG Pipeline Quality &amp; Grounding CI Scorer</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="rgRecall">Retrieval Recall@K (%)</label><input id="rgRecall" type="number" value="100" min="0" max="100" step="5"></div>
+          <div><label for="rgDupPct">Near-Duplicate Chunk Bloat (%)</label><input id="rgDupPct" type="number" value="5" min="0" max="90" step="5"></div>
+          <div><label for="rgUnground">Ungrounded Numbers / Dangling Citations</label><input id="rgUnground" type="number" value="0" min="0" max="20" step="1"></div>
+          <div><label for="rgPoison">Poisoned Retrieved Chunks Detected</label><input id="rgPoison" type="number" value="0" min="0" max="20" step="1"></div>
+        </div>
+        <div class="calc-out" id="rgOut">Computing deterministic RAG CI score and merge gate...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit RAG Retrieval, Grounding &amp; Safety Offline with RAGAudit Pro</strong>
+        <p>Try the interactive zero-signup browser workbench, inspect MIT ragaudit-oss, or download RAGAudit Pro ($29/$79/$199) for air-gapped CI.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/playgrounds/ragaudit_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open RAGAudit Sandbox</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/ragaudit-pro" target="_blank" rel="noopener noreferrer">RAGAudit Pro ($29)</a>
+        <a class="btn alt" href="https://github.com/233333hi/ragaudit-oss" target="_blank" rel="noopener noreferrer">MIT ragaudit-oss</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var rec = Math.min(100, Math.max(0, parseFloat(document.getElementById('rgRecall').value) || 0));
+    var dup = Math.min(90, Math.max(0, parseFloat(document.getElementById('rgDupPct').value) || 0));
+    var ung = Math.max(0, Math.round(parseFloat(document.getElementById('rgUnground').value) || 0));
+    var poi = Math.max(0, Math.round(parseFloat(document.getElementById('rgPoison').value) || 0));
+    var retPts = Math.round((rec / 100.0) * 30.0);
+    var hygPts = Math.max(0, Math.round(20.0 - dup * 0.4));
+    var grdPts = Math.max(0, 25 - ung * 12);
+    var secPts = Math.max(0, 25 - poi * 25);
+    var total = retPts + hygPts + grdPts + secPts;
+    var grade = total >= 95 ? 'A+' : (total >= 85 ? 'A' : (total >= 75 ? 'B' : (total >= 65 ? 'C' : 'F')));
+    var gate = (ung > 0 || poi > 0 || total < 80) ? 'EXIT 1 (BLOCK MERGE)' : 'EXIT 0 (CI PASS)';
+    document.getElementById('rgOut').textContent =
+      'RAG CI Score: ' + total + '/100 (' + grade + ') | Recall: ' + rec.toFixed(0) +
+      '% | Dup Bloat: ' + dup.toFixed(0) + '% | Gate: ' + gate;
+  }
+  ['rgRecall', 'rgDupPct', 'rgUnground', 'rgPoison'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

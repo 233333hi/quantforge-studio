@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto L2 Orderbook Slippage, Almgren-Chriss AUM Capacity Curves &amp; Carry Cost Reality</title>
+  <meta name="description" content="Real L2 depth walks ($1k to $1M) and square-root market impact across BTC/ETH/SOL plus term-structure carry reality where 12/25 setups are UNATTRACTIVE_AFTER_COSTS vs 4.101% US T-Bills.">
+  <link rel="canonical" href="https://caliperdev.site/guides/crypto-orderbook-l2-slippage-aum-capacity-curve-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Crypto L2 Orderbook Slippage, Almgren-Chriss AUM Capacity Curves & Carry Cost Reality",
+  "description": "Real L2 depth walks ($1k to $1M) and square-root market impact across BTC/ETH/SOL plus term-structure carry reality where 12/25 setups are UNATTRACTIVE_AFTER_COSTS vs 4.101% US T-Bills."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / L2 Execution &amp; Capacity Modeling / crypto-orderbook-l2-slippage-aum-capacity-curve-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">EXECUTION REALITY // L2 DEPTH WALK &amp; TERM-STRUCTURE CARRY</span>
+      <h1>L2 Orderbook Slippage, AUM Capacity Decay &amp; Why 12/25 Carry Setups Fail After Costs</h1>
+      <p class="lead">Candle-only backtests pretend a $1M order fills at the mid-price. Walking real 50-level L2 books plus Almgren-Chriss square-root impact tells a blunt story: $1M L2 walk cost averages <strong>0.69 bps</strong> on BTC, <strong>1.35 bps</strong> on ETH, and <strong>7.13 bps</strong> on SOL, capping 50% Sharpe-decay capacity for our top momentum sleeve near <strong>$2.17M</strong>. On the carry side, deducting fees, L2 slippage, and the <strong>4.101%</strong> US T-Bill hurdle marks <strong>12/25</strong> setups <code>UNATTRACTIVE_AFTER_COSTS</code>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">BTC $1M L2 Walk</div><div class="val">0.69 bps</div><div class="sub">SOL $1M walk: 7.13 bps</div></div>
+        <div class="kpi"><div class="label">50% Sharpe Capacity</div><div class="val">$2.17M</div><div class="sub">Meta 100bps drag cap: $6.48M</div></div>
+        <div class="kpi"><div class="label">Carry After Costs</div><div class="val">12 / 25</div><div class="sub">Flagged UNATTRACTIVE_AFTER_COSTS</div></div>
+        <div class="kpi"><div class="label">US T-Bill Hurdle</div><div class="val">4.101%</div><div class="sub">Live risk-free carry benchmark</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Research Disclaimer:</strong> Execution and capacity modeling research software only. Zero live order routing and not financial advice.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live $1k to $1M L2 Walk &amp; Square-Root Impact Table (`capacity_impact_report.json`)</h2>
+      <table>
+        <thead><tr><th>Asset (Deepest Venue)</th><th class="num">30d ADV</th><th class="num">$1k</th><th class="num">$50k</th><th class="num">$250k</th><th class="num">$1M (L2 / Sqrt)</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong> (hyperliquid)</td><td class='num'>$2,018M</td><td class='num'>0.30 bps</td><td class='num'>1.46 bps</td><td class='num'>3.14 bps</td><td class='num'><strong>0.69 / 6.17 bps</strong></td></tr><tr><td><strong>ETH</strong> (okx)</td><td class='num'>$772M</td><td class='num'>0.37 bps</td><td class='num'>2.39 bps</td><td class='num'>5.31 bps</td><td class='num'><strong>1.35 / 10.58 bps</strong></td></tr><tr><td><strong>SOL</strong> (okx)</td><td class='num'>$256M</td><td class='num'>1.46 bps</td><td class='num'>5.07 bps</td><td class='num'>10.27 bps</td><td class='num'><strong>7.13 / 19.67 bps</strong></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Live Deribit BTC Term-Structure Carry After Costs (`term_structure_arb.json`)</h2>
+      <table>
+        <thead><tr><th>Expiry (DTE)</th><th class="num">Gross APR</th><th class="num">RT Cost</th><th class="num">Net Excess vs T-Bill</th><th>Verdict</th></tr></thead>
+        <tbody><tr><td><code>2026-12-18</code> (6.0d)</td><td class='num'>-3.86%</td><td class='num'>25.4 bps</td><td class='num'>-23.41%</td><td><code>UNATTRACTIVE_AFTER_COSTS</code></td></tr><tr><td><code>2026-12-25</code> (13.0d)</td><td class='num'>-0.98%</td><td class='num'>25.4 bps</td><td class='num'>-12.20%</td><td><code>UNATTRACTIVE_AFTER_COSTS</code></td></tr><tr><td><code>2027-01-01</code> (20.0d)</td><td class='num'>-0.35%</td><td class='num'>25.4 bps</td><td class='num'>-9.09%</td><td><code>UNATTRACTIVE_AFTER_COSTS</code></td></tr><tr><td><code>2027-01-29</code> (48.0d)</td><td class='num'>+0.64%</td><td class='num'>25.4 bps</td><td class='num'>-5.39%</td><td><code>UNATTRACTIVE_AFTER_COSTS</code></td></tr><tr><td><code>2027-02-26</code> (76.0d)</td><td class='num'>+1.43%</td><td class='num'>25.4 bps</td><td class='num'>-3.89%</td><td><code>UNATTRACTIVE_AFTER_COSTS</code></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Ticket Impact &amp; Carry Breakeven Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="capAsset">Asset Profile</label><select id="capAsset"><option value="btc">BTC (ADV $2,011M, sigma 417 bps)</option><option value="eth">ETH (ADV $800M, sigma 490 bps)</option><option value="sol">SOL (ADV $223M, sigma 620 bps)</option></select></div>
+          <div><label for="capTicket">Single-Leg Ticket Size ($ USD)</label><input id="capTicket" type="number" value="50000" step="5000" min="1000" max="10000000"></div>
+          <div><label for="capGrossApr">Headline Gross Carry APR (%)</label><input id="capGrossApr" type="number" value="14.0" step="0.5" min="-50" max="500"></div>
+          <div><label for="capHoldDays">Expected Hold Period (Days)</label><input id="capHoldDays" type="number" value="14" min="1" max="365"></div>
+        </div>
+        <div class="calc-out" id="capOut">Calculating...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Model Real L2 Execution Drag Before Scaling Capital</strong>
+        <p>AlphaPulse Pro ($29 Starter / $79 Trader / $199 Desk, 14-day refund) and our live Micro-APIs (`/api/v1/capacity-impact` &amp; `/api/v1/term-structure-carry`) keep execution math honest.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29+)</a>
+        <a class="btn alt" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener noreferrer">View Full Pricing</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var PROF = {
+    btc: { adv: 2011407909, sigma: 417.22, half: 0.011 },
+    eth: { adv: 800000000, sigma: 490.0, half: 0.02 },
+    sol: { adv: 223000000, sigma: 620.0, half: 0.05 }
+  };
+  var TBILL = 4.101;
+  function upd() {
+    var p = PROF[document.getElementById('capAsset').value] || PROF.btc;
+    var q = Math.max(1000, parseFloat(document.getElementById('capTicket').value) || 50000);
+    var gross = parseFloat(document.getElementById('capGrossApr').value) || 14.0;
+    var days = Math.max(1, parseFloat(document.getElementById('capHoldDays').value) || 14);
+    var oneWayImpact = p.half + 0.65 * p.sigma * Math.sqrt(q / p.adv);
+    var rtCostBps = 20.0 + 2.0 * oneWayImpact;
+    var annDrag = (rtCostBps / 100.0) * (365.0 / days);
+    var netExcess = gross - annDrag - TBILL;
+    var verdict = netExcess > 2.0 ? 'ATTRACTIVE_AFTER_COSTS' : (netExcess > 0 ? 'MARGINAL' : 'UNATTRACTIVE_AFTER_COSTS');
+    document.getElementById('capOut').textContent =
+      'Est. 1-Way Sqrt Impact: ' + oneWayImpact.toFixed(2) + ' bps | RT Cost (20bps fee + 2x impact): ' +
+      rtCostBps.toFixed(2) + ' bps | Annualized Drag: ' + annDrag.toFixed(2) + '% | Net Excess vs T-Bill: ' +
+      (netExcess >= 0 ? '+' : '') + netExcess.toFixed(2) + '% (' + verdict + ')';
+  }
+  ['capAsset','capTicket','capGrossApr','capHoldDays'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perpetual Funding-Rate Carry Reality Check: Fee Drag vs. 4.1% T-Bill Hurdle</title>
+  <meta name="description" content="Honest causal 8-asset OKX perpetual carry audit (567 bars / 94.3d): +3.04% gross / +1.21% Maker net / -1.23% Taker net vs 4.101% US T-Bill hurdle, 4.98 bp/leg break-even, plus interactive fee-drag calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-perpetual-funding-carry-fee-drag-vs-tbill-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Perpetual Funding-Rate Carry Reality Check: Fee Drag vs. 4.1% T-Bill Hurdle",
+  "description": "Honest causal 8-asset OKX perpetual carry audit (567 bars / 94.3d): +3.04% gross / +1.21% Maker net / -1.23% Taker net vs 4.101% US T-Bill hurdle, 4.98 bp/leg break-even, plus interactive fee-drag calculator.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Funding Carry &amp; Fee-Drag Audit / quant-perpetual-funding-carry-fee-drag-vs-tbill-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL CARRY AUDIT · 567 BARS (94.3D) · MAX_DIFF = 0.0</span>
+      <h1>Perpetual Funding Carry vs. T-Bills: Why Taker Execution Turns +3.04% Gross Into -1.23% Net</h1>
+      <p>Delta-neutral cash-and-carry (long 1x spot, short 1x perpetual) looks effortless on annualized headline funding tables. Once you model strictly causal <code>t-1</code> inverse-volatility sizing, realistic 2-leg execution fees, and negative-funding exit turnover across real OKX 8-hour settlements, the net picture is far more sober: <strong>0/8</strong> assets beat the <strong>4.101%</strong> US T-Bill hurdle over the last 94.3 days.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">8-Asset Gross Carry</div><div class="val">+3.04%</div></div>
+        <div class="kpi"><div class="lbl">Maker Net / Taker Net</div><div class="val">+1.21% / -1.23%</div></div>
+        <div class="kpi"><div class="lbl">US T-Bill Hurdle</div><div class="val">4.101%</div></div>
+        <div class="kpi"><div class="lbl">Break-Even Cost / Leg</div><div class="val">4.98 bp</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Statistical Research Disclaimer:</strong> All numbers below are loaded from live historical simulation feed <code>funding_carry_sim_report.json</code> (adversarial future-shock canary verified across <code>1,636</code> prefix values with exact <code>max_diff=0.0</code>). Strictly read-only research; <strong>not financial advice</strong>, no guaranteed yields, and zero live execution.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Brutally Honest 8-Asset Carry vs. Fee Drag Table (OKX 8h Settlements)</h2>
+      <p>Maker execution assumes <code>2 bps</code> fee + <code>1 bp</code> slip per leg (<code>6 bps</code> one-way across 2 legs); Taker assumes <code>5 bps</code> fee + <code>2 bps</code> slip per leg (<code>14 bps</code> one-way). Result split: <strong>0/8</strong> above T-Bill, <strong>7/8</strong> positive below T-Bill (led by <strong>BTC</strong> at <code>+3.58%</code> Maker net), and <strong>1/8</strong> net negative drag (<strong>AVAX</strong> at <code>-1.61%</code> Maker net):</p>
+      <table>
+        <thead><tr><th>Asset / Book</th><th class="num">Gross APR</th><th class="num">Maker Drag</th><th class="num">Maker Net APR</th><th class="num">Taker Net APR</th><th class="num">Break-Even / Leg</th><th>Verdict</th></tr></thead>
+        <tbody><tr style='background:#F0FDFA;'><td><strong>8-Asset Inv-Vol Book</strong></td><td class="num"><strong>+3.04%</strong></td><td class="num">-1.83%</td><td class="num"><strong>+1.21%</strong></td><td class="num"><strong>-1.23%</strong></td><td class="num">4.98 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>BTC</strong></td><td class="num">+4.67%</td><td class="num">-1.09%</td><td class="num">+3.58%</td><td class="num">+2.13%</td><td class="num">12.88 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>BNB</strong></td><td class="num">+4.06%</td><td class="num">-1.50%</td><td class="num">+2.55%</td><td class="num">+0.55%</td><td class="num">8.09 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>DOGE</strong></td><td class="num">+3.69%</td><td class="num">-2.04%</td><td class="num">+1.65%</td><td class="num">-1.07%</td><td class="num">5.43 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>XRP</strong></td><td class="num">+3.04%</td><td class="num">-2.00%</td><td class="num">+1.04%</td><td class="num">-1.62%</td><td class="num">4.56 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>ETH</strong></td><td class="num">+2.71%</td><td class="num">-1.77%</td><td class="num">+0.94%</td><td class="num">-1.41%</td><td class="num">4.60 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>LINK</strong></td><td class="num">+2.82%</td><td class="num">-1.95%</td><td class="num">+0.86%</td><td class="num">-1.74%</td><td class="num">4.33 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>SOL</strong></td><td class="num">+2.43%</td><td class="num">-1.79%</td><td class="num">+0.64%</td><td class="num">-1.75%</td><td class="num">4.07 bp</td><td><code>NET_POSITIVE_BELOW_TBILL</code></td></tr><tr><td><strong>AVAX</strong></td><td class="num">+0.88%</td><td class="num">-2.48%</td><td class="num">-1.61%</td><td class="num">-4.92%</td><td class="num">1.06 bp</td><td><code>FEE_OR_NEG_FUNDING_DRAG</code></td></tr></tbody>
+      </table>
+      <p><strong>Why report negative excess vs. T-Bills openly?</strong> Because publishing only cherry-picked bull-market 40% APR snapshots misleads builders. In stressed low-carry regimes, crossing the spread at Taker fees flips portfolio net carry from <code>+1.21%</code> to <code>-1.23%</code>; passive maker discipline and strict hurdle comparison against <code>4.101%</code> risk-free bills keep capital allocation grounded.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Carry vs. Fee-Drag &amp; T-Bill Hurdle Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="fcAsset">Asset / Book (Live Historical Window)</label><select id="fcAsset"><option value="8-Asset Book">8-Asset Book (Gross +3.04%, BE 4.98 bp/leg)</option><option value="BTC">BTC (Gross +4.67%, BE 12.88 bp/leg)</option><option value="BNB">BNB (Gross +4.06%, BE 8.09 bp/leg)</option><option value="DOGE">DOGE (Gross +3.69%, BE 5.43 bp/leg)</option><option value="XRP">XRP (Gross +3.04%, BE 4.56 bp/leg)</option><option value="ETH">ETH (Gross +2.71%, BE 4.60 bp/leg)</option><option value="LINK">LINK (Gross +2.82%, BE 4.33 bp/leg)</option><option value="SOL">SOL (Gross +2.43%, BE 4.07 bp/leg)</option><option value="AVAX">AVAX (Gross +0.88%, BE 1.06 bp/leg)</option></select></div>
+          <div><label for="fcFeeBps">All-In Cost per Leg (Fee + Slip, bps)</label><input id="fcFeeBps" type="number" value="3.0" min="0.5" max="30" step="0.5"></div>
+          <div><label for="fcTbill">Risk-Free T-Bill Hurdle (% APR)</label><input id="fcTbill" type="number" value="4.101" min="0" max="15" step="0.1"></div>
+        </div>
+        <div class="calc-out" id="fcOut">Computing net carry vs T-Bill hurdle...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Causal Funding &amp; Basis Costs Offline (Pure Python Stdlib, 14-Day Refund)</strong>
+        <p>Run bit-exact causal backtests in AlphaPulse Pro ($29), query 14 offline econometric tools in QuantMCP Pro v1.1.0 ($39), or unlock all 6 Pro suites in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.1.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access 6-in-1 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Browser Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var ITEMS = [{"asset": "8-Asset Book", "gross": 3.035, "turnoverAnn": 30.47, "beBps": 4.98, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "BTC", "gross": 4.666, "turnoverAnn": 18.12, "beBps": 12.88, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "BNB", "gross": 4.057, "turnoverAnn": 25.09, "beBps": 8.09, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "DOGE", "gross": 3.685, "turnoverAnn": 33.93, "beBps": 5.43, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "XRP", "gross": 3.035, "turnoverAnn": 33.25, "beBps": 4.56, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "ETH", "gross": 2.711, "turnoverAnn": 29.46, "beBps": 4.6, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "LINK", "gross": 2.816, "turnoverAnn": 32.54, "beBps": 4.33, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "SOL", "gross": 2.433, "turnoverAnn": 29.9, "beBps": 4.07, "verdict": "NET_POSITIVE_BELOW_TBILL"}, {"asset": "AVAX", "gross": 0.877, "turnoverAnn": 41.39, "beBps": 1.06, "verdict": "FEE_OR_NEG_FUNDING_DRAG"}];
+  var BY_KEY = {};
+  ITEMS.forEach(function(x) { BY_KEY[x.asset] = x; });
+  function upd() {
+    var key = document.getElementById('fcAsset').value;
+    var item = BY_KEY[key] || ITEMS[0];
+    var bps = Math.max(0.1, parseFloat(document.getElementById('fcFeeBps').value) || 3.0);
+    var tbill = Math.max(0.0, parseFloat(document.getElementById('fcTbill').value) || 4.101);
+    var dragPct = item.turnoverAnn * (bps * 2.0) / 100.0;
+    var netApr = item.gross - dragPct;
+    var excess = netApr - tbill;
+    var status = excess > 0 ? 'BEATS T-BILL HURDLE' : (netApr > 0 ? 'POSITIVE BUT BELOW T-BILL' : 'NET NEGATIVE AFTER FEES');
+    document.getElementById('fcOut').textContent =
+      item.asset + ' @ ' + bps.toFixed(1) + ' bp/leg: Gross ' + (item.gross >= 0 ? '+' : '') + item.gross.toFixed(2) +
+      '% - Drag ' + dragPct.toFixed(2) + '% = Net ' + (netApr >= 0 ? '+' : '') + netApr.toFixed(2) +
+      '% APR (Excess vs ' + tbill.toFixed(2) + '% T-Bill: ' + (excess >= 0 ? '+' : '') + excess.toFixed(2) +
+      '%) | Break-Even: ' + item.beBps.toFixed(2) + ' bp/leg | ' + status;
+  }
+  ['fcAsset', 'fcFeeBps', 'fcTbill'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>
