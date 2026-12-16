@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>给 AI 喂合同和简历前怎么本地脱敏：可逆占位替换与截图打码指南</title>
+  <meta name="description" content="把合同、简历、报错日志或银行流水直接贴进云端大模型对话框很容易泄露真实隐私。详解浏览器断网本地可逆脱敏（[手机_1]/[公司_1]）、截图马赛克打码与交互式本地敏感字段试扫。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-ai-document-redaction-privacy-before-llm-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "给 AI 喂合同和简历前怎么本地脱敏：可逆占位替换与截图打码指南",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "把合同、简历、报错日志或银行流水直接贴进云端大模型对话框很容易泄露真实隐私。详解浏览器断网本地可逆脱敏（[手机_1]/[公司_1]）、截图马赛克打码与交互式本地敏感字段试扫。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / AI 隐私脱敏指南 / zh-ai-document-redaction-privacy-before-llm-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">给 AI 喂文档防泄密 · 浏览器断网本地脱敏与截图打码</span>
+      <h1>把合同、简历、日志贴给云端大模型前，先用 3 秒做一遍本地可逆脱敏</h1>
+      <p>现在很多人改简历、审外包合同、排查线上报错日志，习惯直接整段复制粘进 ChatGPT、DeepSeek 或 Kimi 对话框。可原文里往往夹着真实手机号、公司全称、客户邮箱、银行账号甚至测试密钥；一旦发出去，内容会进入云端会话记录甚至人工审核与训练语料池，真出合规问题很难追回。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">云端上传字节</div><div class="val">0 B</div></div>
+        <div class="kpi"><div class="lbl">可逆还原存储</div><div class="val">仅本机内存</div></div>
+        <div class="kpi"><div class="lbl">双模式支持</div><div class="val">文本 + 截图</div></div>
+        <div class="kpi"><div class="lbl">断网可用性</div><div class="val">飞行模式可跑</div></div>
+      </div>
+      <div class="notice"><strong>【网络访问提示 · #160】</strong>访问爱发电 <code>afdian.com</code>、闲鱼 <code>goofish.com</code>、小红书、知乎及国内中文隐私工具页时，请务必走 <strong><code>DIRECT</code> 国内直连</strong>（关闭或绕过海外代理），打开更快也更稳。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 为什么手动逐行删改既容易漏，还会让 AI 看不明白上下文</h2>
+      <ul>
+        <li><strong>人工肉眼找很容易看漏：</strong>十几页合同或几百行日志里，页眉、附件表格和 URL 参数里经常藏着客户公司名、联系手机号或内网邮箱，手动改十处漏两处就白防了。</li>
+        <li><strong>全都替换成“XXX”会破坏语义对应：</strong>如果把甲方公司和乙方公司都改成“某公司”，大模型在帮你改合同条款时分不清谁该承担违约责任，改完还得自己费劲重新往回填真实名称。</li>
+        <li><strong>正确解法是“本地可逆占位替换”：</strong>在浏览器本地把敏感字段分别替换成带编号的占位符（如 <code>[手机_1]</code>、<code>[邮箱_1]</code>、<code>[公司_1]</code>），对照映射表只留在本机内存里；等大模型润色或总结完，把结果贴回本地一键还原成原名即可。</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>2. 发群和发帖截图打码，别再用低透明画笔涂两下</h2>
+      <p>发小红书、知乎复盘或者在工作大群发报错截图时，很多人顺手用系统自带半透明荧光笔涂几下盖住姓名或金额。其实把图片拉高对比度或调暗亮度，下面盖着的字经常还能看清。我们配套的 <a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">本地一键脱敏打码工具</a>（8 合 1 零上传中心成员）把文本脱敏和图片打码合在了一个断网也能开的页面里：</p>
+      <ol>
+        <li><strong>文本可逆脱敏标签页：</strong>粘贴合同、简历或日志后，本地自动识别手机号、18 位证件号格式、银行卡号格式、邮箱、密钥前缀以及你自定义的敏感词（如公司名、人名），生成 <code>[手机_1]</code> / <code>[公司_1]</code> 等干净占位符；AI 改完再点一次“本地还原映射”，映射表绝不上传也不落云盘。</li>
+        <li><strong>截图局部马赛克/实心黑框打码标签页：</strong>基于浏览器原生 HTML5 <code>&lt;canvas&gt;</code>，支持用内置零隐私示例图试手或拖入本地截图，鼠标框选直接打像素马赛克或实心黑块，支持撤销和导出干净 PNG（全程 <code>0</code> 外部网络请求，可按 F12 面板或断网验真）。</li>
+        <li><strong>900×1200 安全分享卡防误泄设计：</strong>一键导出的防泄密自查分享图强制只画内置安全清单，绝不会把你粘贴的真实原文或真实截图画进分享图。</li>
+      </ol>
+      <p><strong>诚实边界提醒：</strong>正则与自定义词表只能拦住结构化敏感字段和明确填入的专有名词，如果原文里有非常口语化的隐性商业机密（比如未公开的精确营收口径），发给外部模型前仍需人工最后过一眼。</p>
+    </section>
+
+    <section class="panel">
+      <h2>3. 交互式 PII 敏感字段本地试扫与可逆脱敏预览（纯本机运行）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div style="grid-column:1 / -1;"><label for="rdInput">试扫文本（默认使用零真实隐私合成示例，可自由修改）</label><input id="rdInput" type="text" value="甲方联系人：林某，电话 13800138000，联系邮箱 ops@example.com，主体单位：星辰示例软件有限公司。"></div>
+          <div><label for="rdCustom">自定义敏感词（逗号分隔，如公司名/人名）</label><input id="rdCustom" type="text" value="星辰示例软件有限公司,林某"></div>
+          <div><label for="rdMode">当前显示模式</label><select id="rdMode"><option value="masked" selected>脱敏后文本（安全发给 AI）</option><option value="restored">本地一键还原校验</option></select></div>
+        </div>
+        <div class="calc-out" id="rdOut">正在本地检测敏感字段...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>打开免费离线脱敏打码工具（文本可逆脱敏 + 截图马赛克，0 字节上传）</strong>
+        <p>完全在浏览器内存本地完成，断网也能直接用；需要本地批量文档和表格自动化工具包，可在爱发电或闲鱼按需选购。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">打开离线脱敏打码器</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">8 合 1 零上传中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电主页 (DIRECT)</a>
+        <a class="btn alt" href="https://www.goofish.com" target="_blank" rel="noopener noreferrer">闲鱼正规服务 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function runRedact() {
+    var src = document.getElementById('rdInput').value || '';
+    var customRaw = document.getElementById('rdCustom').value || '';
+    var mode = document.getElementById('rdMode').value || 'masked';
+    var pairs = [];
+    var counters = { phone: 0, email: 0, id18: 0, card: 0, custom: 0 };
+    var out = src;
+
+    function swap(val, kind, tagPrefix) {
+      for (var i = 0; i < pairs.length; i++) {
+        if (pairs[i].orig === val) return pairs[i].token;
+      }
+      counters[kind] += 1;
+      var tok = '[' + tagPrefix + '_' + counters[kind] + ']';
+      pairs.push({ orig: val, token: tok });
+      return tok;
+    }
+
+    var customTerms = customRaw.split(/[,，]/).map(function(s) { return s.trim(); }).filter(Boolean);
+    customTerms.sort(function(a, b) { return b.length - a.length; });
+    customTerms.forEach(function(term) {
+      if (out.indexOf(term) !== -1) {
+        var tok = swap(term, 'custom', '敏感词');
+        out = out.split(term).join(tok);
+      }
+    });
+
+    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, function(m) {
+      return swap(m, 'email', '邮箱');
+    });
+    out = out.replace(/(?<!\d)1[3-9]\d{9}(?!\d)/g, function(m) {
+      return swap(m, 'phone', '手机');
+    });
+    out = out.replace(/(?<!\d)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?!\d)/g, function(m) {
+      return swap(m, 'id18', '证件');
+    });
+    out = out.replace(/(?<!\d)(?:4\d{15}|5[1-5]\d{14}|62\d{14,17})(?!\d)/g, function(m) {
+      return swap(m, 'card', '卡号');
+    });
+
+    var restored = out;
+    pairs.forEach(function(p) {
+      restored = restored.split(p.token).join(p.orig);
+    });
+
+    var el = document.getElementById('rdOut');
+    if (mode === 'restored') {
+      el.textContent = '还原校验 (' + (restored === src ? '100% 无损一致' : '已还原') + '): ' + restored;
+    } else {
+      el.textContent = '已本地拦截 ' + pairs.length + ' 处敏感项 (0 字节上传) | 脱敏文本: ' + out;
+    }
+  }
+  ['rdInput', 'rdCustom', 'rdMode'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', runRedact); el.addEventListener('change', runRedact); }
+  });
+  runRedact();
+})();
+
+</script>
+</body>
+</html>

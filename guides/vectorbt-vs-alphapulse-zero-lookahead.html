@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VectorBT vs AlphaPulse: Zero-Lookahead Quant Backtesting Architecture Comparison</title>
+  <meta name="description" content="Objective engineering comparison between VectorBT and AlphaPulse MIT OSS/Pro: speed benchmarks (13.7ms indicators, 193ms 2-year proof), causal lookahead invariance, and real BTCUSDT 4h results.">
+  <link rel="canonical" href="https://caliperdev.site/guides/vectorbt-vs-alphapulse-zero-lookahead.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "VectorBT vs AlphaPulse: Zero-Lookahead Quant Backtesting Architecture Comparison",
+  "description": "Objective engineering comparison between VectorBT and AlphaPulse MIT OSS/Pro: speed benchmarks (13.7ms indicators, 193ms 2-year proof), causal lookahead invariance, and real BTCUSDT 4h results.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  },
+  "datePublished": "2026-12-11"
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Quant Backtester Comparisons / vectorbt-vs-alphapulse-zero-lookahead.html</div>
+    
+    <section class="hero">
+      <span class="badge">ARCHITECTURE BENCHMARK // 26/26 CAUSAL CANARY PASS</span>
+      <h1>VectorBT vs AlphaPulse: Zero-Lookahead Backtesting Comparison</h1>
+      <p class="lead">An honest, reproducible engineering comparison covering execution model, lookahead-bias proofs, two-leg funding accounting, and measured latency on Windows Python 3.13.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">2yr (17,520 Bar) Proof</div><div class="val">193.6 ms</div><div class="sub">6 indicators in 13.68 ms</div></div>
+        <div class="kpi"><div class="label">8-Strat 4,400-Bar Suite</div><div class="val">28.6 ms</div><div class="sub">22 indicators in 5.36 ms</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.00e+00</div><div class="sub">Bit-exact prefix invariance</div></div>
+        <div class="kpi"><div class="label">ERC Multi-Asset OOS</div><div class="val">+29.75%</div><div class="sub">1.438 Sharpe / -10.65% DD</div></div>
+      </div>
+      <div class="notice"><strong>Scientific Integrity Note:</strong> Every framework serves a distinct stage of the quant stack. All backtest figures below include real fees (5 bps/leg) and slippage (2 bps/leg) and are strictly historical research simulations, not investment advice.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Side-by-Side Architectural Tradeoffs</h2>
+      <table>
+        <thead><tr><th>Dimension</th><th>VectorBT</th><th>AlphaPulse (MIT OSS + Pro)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Core Paradigm</strong></td><td>Numba-compiled full-matrix portfolio simulation</td><td>Pure-Python + Auto-NumPy Vectorized Causal Research Engine</td></tr>
+          <tr><td><strong>Where It Excels</strong></td><td>Massive hyperparameter grid sweeps over large historical datasets once configured carefully.</td><td>AlphaPulse bakes automated dual prefix-truncation + future-perturbation invariance proofs directly into the CLI (`--verify-lookahead`, verified bit-exact `0.00e+00` across 26/26 strategies) with zero Numba/C++ compile overhead on Windows Python 3.13.</td></tr>
+          <tr><td><strong>Primary Tradeoff</strong></td><td>Vectorized DataFrame slicing makes accidental full-series normalization or unshifted windows easy to miss without explicit prefix-invariance tests.</td><td>Strictly research &amp; backtest simulation; no live exchange order routing by design.</td></tr>
+          <tr><td><strong>Lookahead Guard</strong></td><td>Manual discipline / user code review</td><td>Automated multi-checkpoint prefix truncation + future-shock canary (<code>--verify-lookahead</code>)</td></tr>
+          <tr><td><strong>Two-Leg Perp Funding</strong></td><td>Custom implementation needed</td><td>Native Spot+Perp dual-leg fees, slippage, and 1h/8h venue funding accrual</td></tr>
+          <tr><td><strong>License &amp; Footprint</strong></td><td>Open Source (varied heavy C++/Rust deps)</td><td>MIT OSS Core ($0) · Optional Pro ($29/$79/$199 one-time) · 38–69 MB RSS</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Unfiltered Real-Data Backtest Table (4,400 Real BTCUSDT 4h Bars)</h2>
+      <p>Measured against real Binance Vision Spot + 2,000 OKX Perpetual bars + 281 funding events (Buy &amp; Hold over same window: <strong>-53.71%</strong>). Both outperforming and fee-eroded strategies are shown transparently:</p>
+      <table>
+        <thead><tr><th>Strategy</th><th>Category</th><th class="num">Total Return</th><th class="num">Sharpe</th><th class="num">Max DD</th><th class="num">Trades</th><th class="num">Compute</th></tr></thead>
+        <tbody><tr><td><strong>Cross-Exchange Funding Carry</strong></td><td>Delta-Neutral Carry</td><td class='num'>-1.30%</td><td class='num'>-10.32</td><td class='num'>-1.35%</td><td class='num'>3</td><td class='num'>4.50 ms</td></tr><tr><td><strong>Spot-Perp Basis Arbitrage</strong></td><td>Delta-Neutral Basis</td><td class='num'>-5.07%</td><td class='num'>-7.29</td><td class='num'>-5.07%</td><td class='num'>10</td><td class='num'>3.46 ms</td></tr><tr><td><strong>Adaptive Donchian / ATR Trend</strong></td><td>Trend Following</td><td class='num'>-9.51%</td><td class='num'>-0.12</td><td class='num'>-39.37%</td><td class='num'>71</td><td class='num'>5.61 ms</td></tr><tr><td><strong>Volatility-Targeted Dual Momentum</strong></td><td>Momentum &amp; Risk Parity</td><td class='num'>+25.61%</td><td class='num'>0.50</td><td class='num'>-20.02%</td><td class='num'>112</td><td class='num'>7.06 ms</td></tr><tr><td><strong>Kalman / Z-Score Mean-Reversion</strong></td><td>Statistical Arbitrage</td><td class='num'>-12.77%</td><td class='num'>-0.50</td><td class='num'>-33.88%</td><td class='num'>47</td><td class='num'>4.72 ms</td></tr><tr><td><strong>Breakout Squeeze + Volume Imbalance</strong></td><td>Volatility Breakout</td><td class='num'>-20.22%</td><td class='num'>-0.60</td><td class='num'>-39.27%</td><td class='num'>62</td><td class='num'>6.89 ms</td></tr><tr><td><strong>Regime-Switching Ensemble</strong></td><td>Meta-Ensemble</td><td class='num'>-54.62%</td><td class='num'>-2.46</td><td class='num'>-62.51%</td><td class='num'>403</td><td class='num'>20.92 ms</td></tr><tr><td><strong>RSI / VWAP Micro-Reversion</strong></td><td>Microstructure Reversion</td><td class='num'>-42.21%</td><td class='num'>-1.02</td><td class='num'>-55.79%</td><td class='num'>76</td><td class='num'>4.76 ms</td></tr></tbody>
+      </table>
+      <p>In multi-asset Inverse-Vol ERC portfolio testing across 2,199 aligned BTC/ETH/SOL 4h bars, strictly causal <code>vol_targeted_dual_momentum</code> delivered <strong>+29.75% return, 1.438 Sharpe, and -10.65% max drawdown</strong> (passing adversarial +400%/-80% future-shock invariance at <code>0.00e+00</code> difference).</p>
+    </section>
+
+    <section class="panel">
+      <h2>3. Verify Prefix-Invariance Yourself (30 Seconds)</h2>
+      <pre><code>git clone https://github.com/233333hi/alphapulse-quant
+pip install -e .
+python -m alphapulse.cli backtest --strategy donchian_breakout --symbol BTC-USDT --limit 300 --verify-lookahead --html tearsheet.html
+python -m alphapulse.cli benchmark --bars 17520</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Start Free with AlphaPulse MIT OSS, Upgrade Only When You Want the 12 Pro Modules</strong>
+        <p>Starter $29 · Trader $79 (Walk-Forward OOS + 500x Monte Carlo + Live Alerts) · Desk $199 (5 Seats). Offline Ed25519 license.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/alphapulse-quant">Try MIT OSS Free</a>
+        <a class="btn alt" href="https://caliperdev.site/pricing.html">View Pro Tiers</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive Zero-Setup Sandbox: Try AlphaPulse Live in Browser</h2><p>Test real 4h BTC/ETH/SOL OHLCV &amp; funding carry interactively (&lt;15ms client-side causal recompute, zero signup): <a href="https://caliperdev.site/playgrounds/alphapulse_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AlphaPulse Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/alphapulse_live_sandbox.html</code>) or explore <a href="https://github.com/233333hi/alphapulse-quant" target="_blank" rel="noopener noreferrer">MIT OSS Repo</a> &amp; <a href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29 / $79 / $199)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  
+</body>
+</html>

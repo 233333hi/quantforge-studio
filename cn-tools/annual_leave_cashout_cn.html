@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 离职未休年假 300% 折现工资与法定折算天数纯本地算账器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 离职未休年假折现算账器：严格按《职工带薪年休假条例》累计社会工龄（0/5/10/15天）与实施办法第 12 条年中离职向下取整折算天数，按前 12 个月月均工资 ÷ 21.75 核算额外 200% 现金折现与 300% 总值，支持 SVG 图表、CSV 与 900x1200 长图导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Crect x='12' y='18' width='40' height='34' rx='5' fill='none' stroke='%2338BDF8' stroke-width='4'/%3E%3Cpath d='M22 12v10M42 12v10M12 28h40' stroke='%23FBBF24' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F6FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --navy: #0F2942;
+    --sky: #0284C7;
+    --sky-bg: #F0F9FF;
+    --sky-bd: #BAE6FD;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-bd: #99F6E4;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--sky); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: #0F172A; color: #F8FAFC; border-radius: 12px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #7DD3FC; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34, 197, 94, 0.16); color: #86EFAC;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0F2942 0%, #0369A1 58%, #0284C7 100%);
+    color: #FFFFFF; border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(3, 105, 161, 0.16);
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #E0F2FE;
+    background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; font-weight: 800; }
+  .hero p { margin: 0; color: #E0F2FE; font-size: 14px; max-width: 860px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .preset-btn {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: #FFFFFF; color: #0369A1; border-color: #FFFFFF; }
+  .grid-main {
+    display: grid; grid-template-columns: minmax(320px, 415px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"] {
+    width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus { outline: 2px solid #38BDF8; border-color: var(--sky); }
+  .rule-box {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; color: #334155; margin: 10px 0 12px; line-height: 1.65;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--sky); border-color: var(--sky); color: #FFFFFF; }
+  .btn.primary:hover { background: #0369A1; }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: #0369A1; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.sky { background: var(--sky-bg); border-color: var(--sky-bd); }
+  .kpi.sky .k-val { color: var(--sky); }
+  .kpi.teal { background: var(--teal-bg); border-color: var(--teal-bd); }
+  .kpi.teal .k-val { color: var(--teal); }
+  .kpi.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .kpi.amber .k-val { color: var(--amber); }
+  .summary-box {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 14px; border: 1px solid var(--sky-bd); background: var(--sky-bg); color: #0369A1;
+  }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px; background: #FFFFFF; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #F8FAFC; color: #334155; font-weight: 700; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #F8FAFC;
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block; background: #38BDF8; color: #0F172A; font-weight: 800;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+  }
+  .cta-btn:hover { background: #7DD3FC; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #FFFFFF;
+    border: 1px solid var(--line); font-size: 12px; color: #475569;
+  }
+  .disclaimer strong { color: var(--ink); }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 30 合 1 工具箱</a>
+      <a href="probation_salary_cn.html">试用期合规赔付</a>
+      <a href="severance_n1_cn.html">离职赔偿 N+1/2N</a>
+      <a href="overtime_audit_cn.html">加班费 1.5x/2x/3x</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地离职未休年假折现算账器 · #30 免费隐私工具（30 合 1 里程碑）</div>
+    <h1>离职未休年假 300% 折现工资与法定折算天数算账器</h1>
+    <p>按《职工带薪年休假条例》累计全部社会工龄（0 / 5 / 10 / 15 天）及实施办法第 12 条年中离职向下取整折算公式，用离职前 12 个月剔除加班后的月均工资 ÷ 21.75 精确核对额外 200% 现金折现与 300% 总值。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="midyear_5y_worker">5 年工龄年中离职 · 在职 240 天</button>
+      <button type="button" class="preset-btn" data-preset="senior_12y_full">12 年资深员工满年离职 · 含福利假</button>
+      <button type="button" class="preset-btn" data-preset="veteran_21y_oct">21 年老员工 10 月离职 · 15 天档</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="年假工龄与薪资基数输入">
+      <h2>工龄、本年在职天数与薪资基数</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="cumYears">累计社会工作年限 <span class="hint">跨单位累加 年</span></label>
+          <input id="cumYears" type="number" min="0" max="50" step="1" value="5" />
+        </div>
+        <div class="field">
+          <label for="daysThisYear">本年在职公历天数 <span class="hint">1-365 天</span></label>
+          <input id="daysThisYear" type="number" min="1" max="365" step="1" value="240" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="takenDays">本年已休法定年假 <span class="hint">天</span></label>
+          <input id="takenDays" type="number" min="0" max="20" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="welfareDays">未休福利年假 <span class="hint">100%参考</span></label>
+          <input id="welfareDays" type="number" min="0" max="30" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="avg12mSal">离职前 12 个月月均工资 <span class="hint">剔除加班费 元</span></label>
+        <input id="avg12mSal" type="number" min="1000" max="500000" step="500" value="18000" />
+      </div>
+
+      <div class="rule-box">
+        <strong>带薪年休假条例与实施办法硬核口径：</strong><br>
+        • 累计社会工龄（非仅本司工龄）：满1年不满10年 <strong>5 天</strong>；满10年不满20年 <strong>10 天</strong>；满20年 <strong>15 天</strong>。<br>
+        • 年中离职折算：<code>floor(当年度在职日历天数 ÷ 365 × 全年天数)</code>，不足 1 整天不折算。<br>
+        • 折现口径：因正常工作 100% 工资已发，离职时单位须<strong>额外再付 200%</strong> 日工资（合计 300%）。
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出年假折现表 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成 900×1200 算账卡</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 A4 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>法定折算天数与额外 200% 现金折现结果</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi sky">
+            <div class="k-label">法定额外 200% 现金折现</div>
+            <div class="k-val" id="kpiExtra200">¥3,310.34</div>
+            <div class="k-sub" id="kpiTotal300">含已发100%共 300% ¥4,965.52</div>
+          </div>
+          <div class="kpi teal">
+            <div class="k-label">本年剩余应折现年假</div>
+            <div class="k-val" id="kpiRemainDays">2 天</div>
+            <div class="k-sub" id="kpiEntitledSub">折算应享 3 天 - 已休 1 天</div>
+          </div>
+          <div class="kpi amber">
+            <div class="k-label">折算日工资基数 (÷21.75)</div>
+            <div class="k-val" id="kpiDaily">¥827.59</div>
+            <div class="k-sub" id="kpiFullTier">全年法定档位 5 天</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">含福利假参考总折现</div>
+            <div class="k-val" id="kpiCombined">¥3,310.34</div>
+            <div class="k-sub" id="kpiWelfareSub">福利假 0 天 (¥0.00)</div>
+          </div>
+        </div>
+
+        <div class="summary-box" id="summaryBox">
+          结算结论：累计工龄 5 年享全年 5 天年假，本年在职 240 天向下取整折算应享 3 天，扣已休 1 天剩 2 天未休，离职须额外现金支付 200% 折现 ¥3,310.34！
+        </div>
+
+        <h3>未休年假现金折现结构图（SVG 纯本地绘制）</h3>
+        <div class="svg-wrap">
+          <svg id="alvSvg" viewBox="0 0 700 176" width="100%" height="176" role="img" aria-label="未休年假额外200%折现与300%总值对比柱状图"></svg>
+        </div>
+
+        <h3>离职年假折算与折现明细表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>结算项目</th>
+              <th class="num">天数 / 倍率</th>
+              <th class="num">折算金额 (元)</th>
+              <th>法规依据与说明</th>
+            </tr>
+          </thead>
+          <tbody id="alvTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">离职交接要把社保工龄证明、年假审批截图、工资单与离职协议全套留在本机？</strong>
+      <p>升级 CaliperDev 爱发电专业版与 LocalVault AI NAS 本地隐私套件，30 款免费工具与私有文档归档全程离线零上传。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与法律免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地按《职工带薪年休假条例》及《企业职工带薪年休假实施办法》第十条、第十二条公开折算口径执行未休年假天数与 300% 折现工资数学测算，不上传任何工龄与薪资数据，不构成正式法律意见或劳动仲裁裁决结论；实际累计工龄认定、前 12 个月剔除加班工资后的月均基数及公司福利年假制度请以书面劳动合同、当地人社仲裁机构及执业律师意见为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：所有年假天数折算、CSV 表格与 900×1200 长图均在当前浏览器内存中完成，零字节上传。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地按《职工带薪年休假条例》及《企业职工带薪年休假实施办法》第十条、第十二条公开折算口径执行未休年假天数与 300% 折现工资数学测算，不上传任何工龄与薪资数据，不构成正式法律意见或劳动仲裁裁决结论；实际累计工龄认定、前 12 个月剔除加班工资后的月均基数及公司福利年假制度请以书面劳动合同、当地人社仲裁机构及执业律师意见为准。";
+
+  var PRESETS = {
+    midyear_5y_worker: {
+      id: "midyear_5y_worker",
+      label: "5 年工龄年中离职 · 在职 240 天",
+      cumulative_work_years: 5,
+      days_employed_this_year: 240,
+      taken_days: 1,
+      avg_12m_salary_cny: 18000,
+      company_welfare_unused_days: 0
+    },
+    senior_12y_full: {
+      id: "senior_12y_full",
+      label: "12 年资深员工满年离职 · 含福利假",
+      cumulative_work_years: 12,
+      days_employed_this_year: 365,
+      taken_days: 2,
+      avg_12m_salary_cny: 28000,
+      company_welfare_unused_days: 3
+    },
+    veteran_21y_oct: {
+      id: "veteran_21y_oct",
+      label: "21 年老员工 10 月离职 · 15 天档",
+      cumulative_work_years: 21,
+      days_employed_this_year: 295,
+      taken_days: 3,
+      avg_12m_salary_cny: 24000,
+      company_welfare_unused_days: 0
+    }
+  };
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numOr(v, fb) {
+    var x = Number(v);
+    return Number.isFinite(x) && x >= 0 ? x : fb;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function getStatutoryAnnualLeaveDays(cumWorkYears) {
+    if (cumWorkYears >= 20) return 15;
+    if (cumWorkYears >= 10) return 10;
+    if (cumWorkYears >= 1) return 5;
+    return 0;
+  }
+
+  function calculate(rawInput) {
+    var p = rawInput || {};
+    var cumYears = numOr(p.cumulative_work_years, 5);
+    var daysThisYear = Math.max(0, Math.min(365, Math.round(numOr(p.days_employed_this_year, 365))));
+    var takenDays = Math.round(numOr(p.taken_days, 0));
+    var avg12m = round2(Math.max(100, numOr(p.avg_12m_salary_cny, 18000)));
+    var welfareDays = Math.round(numOr(p.company_welfare_unused_days, 0));
+
+    var fullYearDays = getStatutoryAnnualLeaveDays(cumYears);
+    var entitledDays = Math.floor((daysThisYear / 365) * fullYearDays + 1e-12);
+    var remainDays = Math.max(0, entitledDays - takenDays);
+
+    var rawDaily = avg12m / 21.75;
+    var dailyWage = round2(rawDaily);
+    var extra200 = round2(rawDaily * 2.0 * remainDays);
+    var normal100 = round2(rawDaily * 1.0 * remainDays);
+    var total300 = round2(extra200 + normal100);
+    var welfare100 = round2(rawDaily * 1.0 * welfareDays);
+    var combined = round2(extra200 + welfare100);
+
+    return {
+      params: {
+        cumulative_work_years: round2(cumYears),
+        days_employed_this_year: daysThisYear,
+        taken_days: takenDays,
+        avg_12m_salary_cny: avg12m,
+        company_welfare_unused_days: welfareDays
+      },
+      statutory_full_year_days: fullYearDays,
+      entitled_days: entitledDays,
+      remaining_unused_days: remainDays,
+      daily_wage_cny: dailyWage,
+      extra_200pct_cashout_cny: extra200,
+      normal_100pct_already_paid_cny: normal100,
+      total_300pct_equiv_cny: total300,
+      welfare_100pct_ref_cny: welfare100,
+      combined_cashout_with_welfare_cny: combined,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  var state = { activePreset: "midyear_5y_worker", lastResult: null };
+  function el(id) { return document.getElementById(id); }
+
+  function readDom() {
+    return {
+      cumulative_work_years: el("cumYears").value,
+      days_employed_this_year: el("daysThisYear").value,
+      taken_days: el("takenDays").value,
+      avg_12m_salary_cny: el("avg12mSal").value,
+      company_welfare_unused_days: el("welfareDays").value
+    };
+  }
+
+  function renderSvg(r) {
+    var svg = el("alvSvg");
+    var rows = [
+      { label: "已发正常工资 (100%)", val: r.normal_100pct_already_paid_cny, color: "#64748B" },
+      { label: "额外现金折现 (200%)", val: r.extra_200pct_cashout_cny, color: "#0284C7" },
+      { label: "法定 300% 总价值", val: r.total_300pct_equiv_cny, color: "#0F766E" },
+      { label: "福利假 100% 参考", val: r.welfare_100pct_ref_cny, color: "#D97706" }
+    ];
+    var maxVal = Math.max(1, rows[0].val, rows[1].val, rows[2].val, rows[3].val);
+    var parts = [];
+    for (var i = 0; i < rows.length; i++) {
+      var item = rows[i];
+      var y = 12 + i * 40;
+      var bw = item.val > 0 ? Math.max(6, (item.val / maxVal) * 390) : 0;
+      parts.push('<text x="12" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="700">' + item.label + "</text>");
+      parts.push('<rect x="172" y="' + y + '" width="390" height="26" rx="6" fill="#F1F5F9"/>');
+      if (bw > 0) {
+        parts.push('<rect x="172" y="' + y + '" width="' + bw.toFixed(1) + '" height="26" rx="6" fill="' + item.color + '"/>');
+      }
+      parts.push('<text x="572" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="800">' + fmtMoney(item.val) + "</text>");
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    var r = calculate(readDom());
+    state.lastResult = r;
+
+    el("kpiExtra200").textContent = fmtMoney(r.extra_200pct_cashout_cny);
+    el("kpiTotal300").textContent = "含已发100%共 300% " + fmtMoney(r.total_300pct_equiv_cny);
+    el("kpiRemainDays").textContent = r.remaining_unused_days + " 天";
+    el("kpiEntitledSub").textContent = "折算应享 " + r.entitled_days + " 天 - 已休 " + r.params.taken_days + " 天";
+    el("kpiDaily").textContent = fmtMoney(r.daily_wage_cny);
+    el("kpiFullTier").textContent = "全年法定档位 " + r.statutory_full_year_days + " 天";
+    el("kpiCombined").textContent = fmtMoney(r.combined_cashout_with_welfare_cny);
+    el("kpiWelfareSub").textContent = "福利假 " + r.params.company_welfare_unused_days + " 天 (" + fmtMoney(r.welfare_100pct_ref_cny) + ")";
+
+    el("summaryBox").textContent = "结算结论：累计工龄 " + r.params.cumulative_work_years + " 年对应全年法定 " + r.statutory_full_year_days + " 天，本年在职 " + r.params.days_employed_this_year + " 天向下取整应享 " + r.entitled_days + " 天，剩余未休 " + r.remaining_unused_days + " 天须额外现金折现 200% 共 " + fmtMoney(r.extra_200pct_cashout_cny) + "（含正常薪资合计 300% 为 " + fmtMoney(r.total_300pct_equiv_cny) + "）。";
+
+    renderSvg(r);
+
+    var rows = [
+      "<tr><td><strong>全年法定年假档位</strong></td><td class='num'>" + r.statutory_full_year_days + " 天</td><td class='num'>工龄 " + r.params.cumulative_work_years + " 年</td><td>按全社会累计工作年限判定（1/10/20年分档）</td></tr>",
+      "<tr><td><strong>本年折算应享年假 (第12条)</strong></td><td class='num'>" + r.entitled_days + " 天</td><td class='num'>在职 " + r.params.days_employed_this_year + " / 365</td><td>向下取整（不足 1 整天不计）</td></tr>",
+      "<tr><td><strong>剩余未休法定年假</strong></td><td class='num'>" + r.remaining_unused_days + " 天</td><td class='num'>已休 " + r.params.taken_days + " 天</td><td>max(0, 折算应享天数 - 本年已休天数)</td></tr>",
+      "<tr><td><strong>法定额外 200% 现金折现</strong></td><td class='num'>200% × " + r.remaining_unused_days + " 天</td><td class='num'><strong style='color:#0284C7;'>" + fmtMoney(r.extra_200pct_cashout_cny) + "</strong></td><td>前 12 月均薪 ÷ 21.75 × 200% × 未休天数</td></tr>",
+      "<tr><td><strong>等价 300% 总计价值</strong></td><td class='num'>300% 总值</td><td class='num'>" + fmtMoney(r.total_300pct_equiv_cny) + "</td><td>含正常在职期间已发 100% 工资 " + fmtMoney(r.normal_100pct_already_paid_cny) + "</td></tr>",
+      "<tr><td><strong>公司福利年假 100% 参考</strong></td><td class='num'>" + r.params.company_welfare_unused_days + " 天</td><td class='num'>" + fmtMoney(r.welfare_100pct_ref_cny) + "</td><td>视公司规章制度约定是否支持折现（与法定年假分开）</td></tr>"
+    ];
+    el("alvTbody").innerHTML = rows.join("");
+    return r;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("cumYears").value = p.cumulative_work_years;
+    el("daysThisYear").value = p.days_employed_this_year;
+    el("takenDays").value = p.taken_days;
+    el("avg12mSal").value = p.avg_12m_salary_cny;
+    el("welfareDays").value = p.company_welfare_unused_days;
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function buildCsv(resInput) {
+    var r = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["项目", "天数/倍率", "金额(元)", "说明"].map(sanitizeCsvCell).join(","));
+    lines.push(["本年折算应享法定年假", r.entitled_days + "天", r.daily_wage_cny.toFixed(2), "日工资基数(前12月均薪/21.75)"].map(sanitizeCsvCell).join(","));
+    lines.push(["剩余未休额外200%折现", r.remaining_unused_days + "天", r.extra_200pct_cashout_cny.toFixed(2), "离职时单位额外现金支付"].map(sanitizeCsvCell).join(","));
+    lines.push(["等价300%总价值", "300%", r.total_300pct_equiv_cny.toFixed(2), "含正常在职已发100%部分"].map(sanitizeCsvCell).join(","));
+    lines.push(["含福利假参考现金合计", r.params.company_welfare_unused_days + "天福利假", r.combined_cashout_with_welfare_cny.toFixed(2), "福利假100%参考 " + r.welfare_100pct_ref_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var r = resInput || state.lastResult || render();
+    var c = document.createElement("canvas");
+    c.width = 900; c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+    var g = ctx.createLinearGradient(0, 0, 900, 260);
+    g.addColorStop(0, "#0F2942"); g.addColorStop(1, "#0284C7");
+    ctx.fillStyle = g;
+    ctx.fillRect(36, 36, 828, 220);
+
+    ctx.fillStyle = "#E0F2FE";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 离职未休年假 300% 折现工资核对单 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("额外 200% 折现 " + fmtMoney(r.extra_200pct_cashout_cny), 68, 158);
+
+    ctx.fillStyle = "#BAE6FD";
+    ctx.font = "600 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("剩余未休 " + r.remaining_unused_days + " 天 · 日薪 " + fmtMoney(r.daily_wage_cny) + " · 300% 总值 " + fmtMoney(r.total_300pct_equiv_cny), 68, 212);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 282, 828, 420);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("法定折算与现金折现明细", 68, 336);
+
+    var rows = [
+      ["累计社会工龄 / 全年档位", r.params.cumulative_work_years + " 年 (" + r.statutory_full_year_days + " 天)"],
+      ["本年折算应享年假 (向下取整)", r.entitled_days + " 天 (在职 " + r.params.days_employed_this_year + " 天)"],
+      ["本年剩余未休法定年假", r.remaining_unused_days + " 天 (已休 " + r.params.taken_days + " 天)"],
+      ["额外 200% 现金折现", fmtMoney(r.extra_200pct_cashout_cny)],
+      ["等价 300% 总计价值", fmtMoney(r.total_300pct_equiv_cny)],
+      ["含福利假参考总折现", fmtMoney(r.combined_cashout_with_welfare_cny)]
+    ];
+    var y = 392;
+    for (var i = 0; i < rows.length; i++) {
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 23px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(rows[i][0], 68, y);
+      ctx.fillStyle = i === 3 || i === 5 ? "#0284C7" : "#0F172A";
+      ctx.textAlign = "right";
+      ctx.fillText(rows[i][1], 830, y);
+      ctx.textAlign = "left";
+      y += 50;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 728, 828, 230);
+    ctx.fillStyle = "#7DD3FC";
+    ctx.font = "800 25px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("法定折算公式速查", 68, 782);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("应享天数 = floor(在职日历天数 ÷ 365 × 全年法定天数)", 68, 844);
+    ctx.fillText("额外现金折现 = 前12月均薪 ÷ 21.75 × 200% × 未休天数", 68, 900);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学测算 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1068);
+    ctx.fillText("不构成正式法律意见或仲裁结论，实际核算以当地人社仲裁机构为准。", 68, 1106);
+    return c.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var ids = ["cumYears", "daysThisYear", "takenDays", "welfareDays", "avg12mSal"];
+    for (var i = 0; i < ids.length; i++) {
+      el(ids[i]).addEventListener("input", render);
+    }
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (btn) loadPreset(btn.getAttribute("data-preset"));
+    });
+    el("btnExportCsv").addEventListener("click", function () {
+      downloadBlob(buildCsv(state.lastResult), "annual_leave_cashout_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+    el("btnExportPng").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = renderShareCardDataUrl(state.lastResult);
+      a.download = "annual_leave_cashout_card_2026.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    el("btnPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  window.__annualLeaveCashoutEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    getStatutoryAnnualLeaveDays: getStatutoryAnnualLeaveDays,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; }
+  };
+
+  bindEvents();
+  loadPreset("midyear_5y_worker");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractional-Kelly &amp; Drawdown-Constrained Leverage Survival Guide (Live Risk Math)</title>
+  <meta name="description" content="Live strictly causal compound log-growth g(L), single-bar ruin ceiling L_ruin, and p95 MaxDD &lt;= 25% safe leverage audit across 8 crypto assets, plus an interactive Kelly &amp; ruin-ceiling calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-fractional-kelly-drawdown-constrained-leverage-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Fractional-Kelly & Drawdown-Constrained Leverage Survival Guide (Live Risk Math)",
+  "description": "Live strictly causal compound log-growth g(L), single-bar ruin ceiling L_ruin, and p95 MaxDD <= 25% safe leverage audit across 8 crypto assets, plus an interactive Kelly & ruin-ceiling calculator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Fractional-Kelly &amp; Leverage Survival / quant-fractional-kelly-drawdown-constrained-leverage-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL LEVERAGE SURVIVAL AUDIT · 8 ASSETS · 2,199 4H RETURNS</span>
+      <h1>Fractional-Kelly Criterion, Single-Bar Ruin Ceilings &amp; Drawdown-Constrained Leverage</h1>
+      <p>Leverage magnifies volatility drag quadratically (<code>-0.5 * L^2 * sigma^2</code>) while pushing a portfolio toward irreversible single-bar ruin at <code>L_ruin = -1 / min(r_t)</code>. Auditing 2,199 real aligned 4h returns across 8 major crypto assets shows <strong>0 / 8</strong> assets carry positive exact long-only Kelly leverage (8 negative trailing drift). Requiring BOTH empirical and stationary-block-bootstrap <code>p95</code> max drawdown <code>&lt;= 25%</code> with <code>0%</code> ruin caps mean exposure at <strong>0.305x</strong> (safest <strong>BTC 0.362x</strong>, fragilest <strong>DOGE 0.252x</strong>; mean single-bar ruin ceiling <strong>11.70x</strong>).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Positive Long Kelly</div><div class="val">0 / 8</div><div class="sub">8 neg-drift -&gt; L* = 0.00x</div></div>
+        <div class="kpi"><div class="label">Mean DD&lt;=25% Safe Cap</div><div class="val">0.305x</div><div class="sub">BTC 0.362x .. DOGE 0.252x</div></div>
+        <div class="kpi"><div class="label">Mean 1-Bar Ruin Cap</div><div class="val">11.70x</div><div class="sub">L_ruin = -1 / min(r_t)</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.0</div><div class="sub">g(0)==0.0 &amp; concavity verified</div></div>
+      </div>
+      <div class="notice"><strong>Educational Risk-Math Disclaimer:</strong> This page presents strictly read-only statistical leverage-survival math on public historical data. It is <strong>not financial advice</strong>, executes zero live trades, and highlights why excessive leverage causes rapid capital loss.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Fractional-Kelly, Ruin-Ceiling &amp; <code>DD &lt;= 25%</code> Cap Audit (<code>kelly_leverage_audit_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Worst 4h Drop</th><th class="num">Ruin L_ruin</th><th class="num">Gauss f*</th><th class="num">Exact / Half / Qtr L</th><th class="num">DD&lt;=25% Safe L</th><th class="num">1x MaxDD</th><th class="num">5x MaxDD</th><th>Verdict</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>-6.76%</td><td class='num'>14.78x</td><td class='num'>-2.70x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.362x</strong></td><td class='num'>-56.5%</td><td class='num'>-99.8%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>-8.67%</td><td class='num'>11.53x</td><td class='num'>-1.89x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.324x</strong></td><td class='num'>-62.0%</td><td class='num'>-100.0%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>-7.72%</td><td class='num'>12.95x</td><td class='num'>-1.64x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.277x</strong></td><td class='num'>-63.2%</td><td class='num'>-100.0%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>-10.88%</td><td class='num'>9.19x</td><td class='num'>-2.80x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.352x</strong></td><td class='num'>-56.7%</td><td class='num'>-99.8%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>-6.73%</td><td class='num'>14.86x</td><td class='num'>-1.99x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.266x</strong></td><td class='num'>-70.3%</td><td class='num'>-100.0%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>-13.06%</td><td class='num'>7.66x</td><td class='num'>-2.09x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.252x</strong></td><td class='num'>-72.4%</td><td class='num'>-100.0%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>-8.48%</td><td class='num'>11.80x</td><td class='num'>-1.18x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.285x</strong></td><td class='num'>-65.1%</td><td class='num'>-100.0%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>-9.23%</td><td class='num'>10.83x</td><td class='num'>-1.05x</td><td class='num'>0.00x / 0.00x / 0.00x</td><td class='num'><strong>0.324x</strong></td><td class='num'>-54.9%</td><td class='num'>-100.0%</td><td><code>ZERO_LONG_KELLY_NEG_DRIFT</code></td></tr></tbody>
+      </table>
+      <p>Every asset satisfies exact mathematical invariants: zero-exposure identity <code>g(0) == 0.0</code>, strict concavity of compound log-growth <code>g(L) = mean(ln(1 + L * r_t))</code>, deterministic block-bootstrap <code>p95</code> drawdown screening, and adversarial future-shock prefix invariance (<code>causal_canary_max_diff = 0.0</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. BTC Exact Compound Log-Growth Grid Across <code>0.0x .. 5.0x</code> Leverage</h2>
+      <table>
+        <thead><tr><th class="num">Leverage L</th><th class="num">Ann. Log-Growth g(L)</th><th class="num">Ann. CAGR</th><th class="num">Empirical MaxDD</th><th>Single-Bar Ruin</th></tr></thead>
+        <tbody><tr><td class='num'><strong>0.00x</strong></td><td class='num'>+0.00%</td><td class='num'>+0.00%</td><td class='num'>0.00%</td><td><code>SURVIVED</code></td></tr><tr><td class='num'><strong>0.25x</strong></td><td class='num'>-14.53%</td><td class='num'>-13.53%</td><td class='num'>-17.39%</td><td><code>SURVIVED</code></td></tr><tr><td class='num'><strong>0.50x</strong></td><td class='num'>-30.36%</td><td class='num'>-26.18%</td><td class='num'>-32.53%</td><td><code>SURVIVED</code></td></tr><tr><td class='num'><strong>1.00x</strong></td><td class='num'>-65.90%</td><td class='num'>-48.27%</td><td class='num'>-56.54%</td><td><code>SURVIVED</code></td></tr><tr><td class='num'><strong>1.50x</strong></td><td class='num'>-106.67%</td><td class='num'>-65.59%</td><td class='num'>-73.28%</td><td><code>SURVIVED</code></td></tr><tr><td class='num'><strong>2.00x</strong></td><td class='num'>-152.72%</td><td class='num'>-78.29%</td><td class='num'>-84.33%</td><td><code>SURVIVED</code></td></tr><tr><td class='num'><strong>3.00x</strong></td><td class='num'>-260.89%</td><td class='num'>-92.64%</td><td class='num'>-95.33%</td><td><code>SURVIVED</code></td></tr><tr><td class='num'><strong>5.00x</strong></td><td class='num'>-543.81%</td><td class='num'>-99.56%</td><td class='num'>-99.77%</td><td><code>SURVIVED</code></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Fractional-Kelly &amp; Ruin-Ceiling Survival Calculator</h2>
+      <p>Test how expected excess return <code>mu</code>, annualized volatility <code>sigma</code>, and worst single-bar shock govern Full Kelly (<code>f* = mu / sigma^2</code>), Half-Kelly, Quarter-Kelly, and single-bar ruin ceiling (<code>L_ruin = 1 / |r_min|</code>):</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="klMu">Expected Ann. Excess Return (%)</label><input id="klMu" type="number" value="20" min="-100" max="200" step="2"></div>
+          <div><label for="klVol">Annualized Volatility (%)</label><input id="klVol" type="number" value="50" min="5" max="250" step="5"></div>
+          <div><label for="klWorstDrop">Worst Single-Bar Drop Magnitude (%)</label><input id="klWorstDrop" type="number" value="10" min="0.5" max="99" step="0.5"></div>
+          <div><label for="klLev">Proposed Leverage (L)</label><input id="klLev" type="number" value="1.0" min="0" max="50" step="0.25"></div>
+        </div>
+        <div class="calc-out" id="klOut">Computing fractional Kelly sizing and single-bar ruin ceiling...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Causal Drawdown &amp; Kelly Sizing Offline on Your Own Return Series</strong>
+        <p>Run 14 stdlib read-only quant tools in QuantMCP Pro v1.1.0 ($39), zero-lookahead backtests in AlphaPulse Pro ($29), or unlock all 6 tools in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.1.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access 6-in-1 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Try 6-in-1 Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var muPct = parseFloat(document.getElementById('klMu').value);
+    if (isNaN(muPct)) muPct = 20;
+    var volPct = Math.max(1, parseFloat(document.getElementById('klVol').value) || 50);
+    var dropPct = Math.max(0.5, Math.min(99, parseFloat(document.getElementById('klWorstDrop').value) || 10));
+    var lev = Math.max(0, parseFloat(document.getElementById('klLev').value) || 0);
+    var mu = muPct / 100.0;
+    var sigma = volPct / 100.0;
+    var fStar = Math.max(0.0, mu / (sigma * sigma));
+    var halfK = 0.5 * fStar;
+    var qtrK = 0.25 * fStar;
+    var lRuin = 100.0 / dropPct;
+    var gApproxPct = (lev * mu - 0.5 * lev * lev * sigma * sigma) * 100.0;
+    var status = lev >= lRuin
+      ? 'SINGLE_BAR_RUIN_TRIGGERED'
+      : (lev > fStar ? 'OVER_KELLY_VOL_DRAG' : (lev <= halfK ? 'CONSERVATIVE_SUB_HALF_KELLY' : 'BETWEEN_HALF_AND_FULL_KELLY'));
+    document.getElementById('klOut').textContent =
+      'Full Kelly f*: ' + fStar.toFixed(2) + 'x | Half-Kelly: ' + halfK.toFixed(2) +
+      'x | Quarter-Kelly: ' + qtrK.toFixed(2) + 'x | 1-Bar Ruin L_ruin: ' + lRuin.toFixed(2) +
+      'x | Approx g(L=' + lev.toFixed(2) + 'x): ' + (gApproxPct >= 0 ? '+' : '') +
+      gApproxPct.toFixed(2) + '% | Status: ' + status;
+  }
+  ['klMu', 'klVol', 'klWorstDrop', 'klLev'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

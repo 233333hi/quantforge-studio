@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Sectional Return Dispersion &amp; Shannon Sign-Entropy Pair-Alpha Regime Guide</title>
+  <meta name="description" content="Live 8-asset strictly causal cross-sectional dispersion, binary Shannon sign entropy, and dispersion-to-market-vol alpha opportunity ratio across 2,200 4h bars, plus an interactive pair-alpha estimator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-cross-sectional-dispersion-shannon-entropy-regime-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cross-Sectional Return Dispersion & Shannon Sign-Entropy Pair-Alpha Regime Guide",
+  "description": "Live 8-asset strictly causal cross-sectional dispersion, binary Shannon sign entropy, and dispersion-to-market-vol alpha opportunity ratio across 2,200 4h bars, plus an interactive pair-alpha estimator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Cross-Sectional Dispersion &amp; Entropy / quant-cross-sectional-dispersion-shannon-entropy-regime-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL DISPERSION &amp; SIGN-ENTROPY TELEMETRY · 8 ASSETS · 2,200 4H BARS</span>
+      <h1>Cross-Sectional Return Dispersion &amp; Shannon Sign-Entropy for Pair-Alpha Timing</h1>
+      <p>Market-neutral pair and relative-value strategies starve when macro beta drags every asset up and down in lockstep. Measuring per-bar cross-sectional standard deviation (<code>xs_disp_t</code>), binary Shannon sign entropy (<code>H_sign_t in [0, 1]</code>), and the dispersion-to-market-vol ratio across <strong>8 aligned assets</strong> (2,200 4h bars, 180-bar 30d window), live 30d cross-sectional dispersion prints <strong>52.57 bps/bar</strong> (full sample <strong>47.32 bps</strong>) against 30d equal-weight market volatility of <strong>169.84 bps</strong>, yielding an alpha opportunity ratio of <strong>0.3095</strong> (full <strong>0.4074</strong>) and 30d sign entropy of <strong>0.2954 bits</strong> (full <strong>0.3861</strong>) under regime <code>MACRO_BETA_LOCKSTEP</code>. Currently <strong>XRP</strong> drives the largest idiosyncratic dispersion share at <strong>49.42 bps/bar</strong> (<strong>14.37%</strong>), while <strong>BNB</strong> hugs macro beta closest at <strong>38.02 bps/bar</strong>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">30d XS Dispersion</div><div class="val">52.57 bps</div><div class="sub">Full baseline: 47.32 bps/bar</div></div>
+        <div class="kpi"><div class="label">30d Sign Entropy</div><div class="val">0.2954 bits</div><div class="sub">Alpha ratio: 0.3095 (MACRO_BETA_LOCKSTEP)</div></div>
+        <div class="kpi"><div class="label">Top Idiosyncratic</div><div class="val">XRP (14.37%)</div><div class="sub">49.42 bps · Beta anchor: BNB</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.0</div><div class="sub">4,215 prefix vals verified</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Quantitative Research Notice:</strong> Cross-sectional dispersion, Shannon sign entropy, and idiosyncratic share diagnostics are strictly read-only public OHLCV statistics. This guide is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Idiosyncratic Dispersion Share &amp; Beta-Coupling Table (<code>dispersion_entropy_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Full Idio</th><th class="num">30d Idio</th><th class="num">30d Share</th><th class="num">30d/Full</th><th class="num">Corr EW Mkt</th><th class="num">30d Up Hit</th><th>Alpha Role</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>35.26 bps</td><td class='num'><strong>48.58 bps</strong></td><td class='num'><strong>14.13%</strong></td><td class='num'>1.378x</td><td class='num'>+0.9063</td><td class='num'>45.56%</td><td><code>IDIOSYNCRATIC_LEADER</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>31.54 bps</td><td class='num'><strong>42.49 bps</strong></td><td class='num'><strong>12.36%</strong></td><td class='num'>1.347x</td><td class='num'>+0.9296</td><td class='num'>47.78%</td><td><code>BALANCED_ALPHA</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>34.54 bps</td><td class='num'><strong>42.18 bps</strong></td><td class='num'><strong>12.27%</strong></td><td class='num'>1.221x</td><td class='num'>+0.9331</td><td class='num'>45.00%</td><td><code>BALANCED_ALPHA</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>39.83 bps</td><td class='num'><strong>38.02 bps</strong></td><td class='num'><strong>11.06%</strong></td><td class='num'>0.954x</td><td class='num'>+0.8788</td><td class='num'>41.67%</td><td><code>BALANCED_ALPHA</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>38.58 bps</td><td class='num'><strong>49.42 bps</strong></td><td class='num'><strong>14.37%</strong></td><td class='num'>1.281x</td><td class='num'>+0.8804</td><td class='num'>42.22%</td><td><code>IDIOSYNCRATIC_LEADER</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>37.48 bps</td><td class='num'><strong>40.65 bps</strong></td><td class='num'><strong>11.82%</strong></td><td class='num'>1.085x</td><td class='num'>+0.9157</td><td class='num'>46.11%</td><td><code>BALANCED_ALPHA</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>48.81 bps</td><td class='num'><strong>43.05 bps</strong></td><td class='num'><strong>12.52%</strong></td><td class='num'>0.882x</td><td class='num'>+0.8729</td><td class='num'>47.22%</td><td><code>BALANCED_ALPHA</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>35.21 bps</td><td class='num'><strong>39.41 bps</strong></td><td class='num'><strong>11.46%</strong></td><td class='num'>1.119x</td><td class='num'>+0.9323</td><td class='num'>48.33%</td><td><code>BALANCED_ALPHA</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">When 4 of 8 assets rise and 4 fall in the same bar, binary Shannon sign entropy peaks at <code>1.0000 bit</code>; when all 8 move in unison, entropy drops to <code>0.0000 bits</code>. Source feed: <code>quant-radar/feeds/dispersion_entropy_report.json</code> (Tool #37 <code>get_dispersion_entropy</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Dispersion-vs-Beta Pair Alpha Regime Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="deXsDisp">30d Cross-Sectional Dispersion (bps/bar)</label><input id="deXsDisp" type="number" value="52.6" min="0" max="500" step="2"></div>
+          <div><label for="deMktVol">30d Equal-Weight Market Vol (bps/bar)</label><input id="deMktVol" type="number" value="169.8" min="5" max="1000" step="5"></div>
+          <div><label for="dePosCount">Assets Positive in Bar (0 to 8)</label><input id="dePosCount" type="number" value="4" min="0" max="8" step="1"></div>
+          <div><label for="deFeeBps">2-Leg Pair Round-Trip Fee (bps)</label><input id="deFeeBps" type="number" value="16" min="1" max="100" step="1"></div>
+        </div>
+        <div class="calc-out" id="deOut">Computing Shannon sign entropy, alpha opportunity ratio, and regime gate...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Audit Cross-Sectional Dispersion &amp; Pair Regimes Offline</strong>
+        <p>Run 37+ strictly causal quant diagnostics via QuantMCP Pro ($39) or test multi-asset pair rules in AlphaPulse Pro ($29).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29)</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access ($249)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var xsDisp = Math.max(0.0, parseFloat(document.getElementById('deXsDisp').value) || 0.0);
+    var mktVol = Math.max(1.0, parseFloat(document.getElementById('deMktVol').value) || 100.0);
+    var pos = Math.min(8, Math.max(0, Math.round(parseFloat(document.getElementById('dePosCount').value) || 0)));
+    var feeBps = Math.max(1.0, parseFloat(document.getElementById('deFeeBps').value) || 16.0);
+    var pUp = pos / 8.0;
+    var pDn = 1.0 - pUp;
+    var entropy = (pUp > 0.0 && pUp < 1.0) ? -(pUp * Math.log2(pUp) + pDn * Math.log2(pDn)) : 0.0;
+    var alphaRatio = xsDisp / mktVol;
+    var dispToFee = xsDisp / feeBps;
+    var regime = 'BALANCED_MIXED';
+    if (entropy >= 0.70 && alphaRatio >= 0.90) {
+      regime = 'PAIR_ALPHA_DISPERSION';
+    } else if (xsDisp <= 1e-6 || entropy < 0.45 || alphaRatio < 0.60) {
+      regime = 'MACRO_BETA_LOCKSTEP';
+    }
+    document.getElementById('deOut').textContent =
+      'Sign Entropy: ' + entropy.toFixed(4) + ' bits | Alpha Ratio: ' + alphaRatio.toFixed(3) +
+      ' | Disp/Fee: ' + dispToFee.toFixed(2) + 'x | Regime: ' + regime;
+  }
+  ['deXsDisp', 'deMktVol', 'dePosCount', 'deFeeBps'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

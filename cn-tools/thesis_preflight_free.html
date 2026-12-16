@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="国标论文排版自检体检器（免费本地版）— 100% 浏览器离线运行，即时输出 GB/T 7713 与 GB/T 7714 规范评分、标点/标题/图表/参考文献精确缺陷清单">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%235EEAD4'%3E%E6%A3%80%3C/text%3E%3C/svg%3E">
+<title>国标论文排版自检体检器 · 零上传免费本地版 | 源构工坊</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309;
+    --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 26px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+  }
+  header h1 { margin:0; font-size:21px; letter-spacing:.01em; }
+  .sub { font-size:12.5px; opacity:.84; margin-top:4px; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:6px 13px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .wrap { max-width:1120px; margin:0 auto; padding:24px 18px 54px; }
+  .layout { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; align-items:start; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+  .card {
+    background:var(--card); border:1.5px solid var(--border); border-radius:12px;
+    padding:20px 22px; margin-bottom:16px;
+  }
+  .card.featured { border:2px solid var(--navy); box-shadow:5px 5px 0 var(--navy); }
+  .card h2 { margin:0 0 12px; font-size:16px; color:var(--navy); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  button, .btn-link {
+    border:none; border-radius:8px; padding:9px 15px; font-size:13px; font-weight:700;
+    cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-primary { background:var(--navy); color:#fff; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); }
+  textarea {
+    width:100%; min-height:360px; padding:14px; border:1.5px solid var(--border);
+    border-radius:10px; font-size:13.5px; line-height:1.7; font-family:"Consolas","Microsoft YaHei",monospace;
+    resize:vertical; background:#FCFBF8; color:var(--ink);
+  }
+  .drop-hint {
+    margin-top:10px; border:1.5px dashed #94A3B8; border-radius:8px; padding:10px 14px;
+    font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  .score-panel { display:flex; align-items:center; gap:20px; padding:6px 0 14px; border-bottom:1px solid var(--border); }
+  .gauge-wrap { width:108px; height:108px; flex-shrink:0; position:relative; }
+  .gauge-num {
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:30px; font-weight:800; color:var(--navy); line-height:1;
+  }
+  .gauge-num small { font-size:11px; color:var(--muted); margin-top:4px; font-weight:600; }
+  .mini-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:14px; }
+  .mini-box { background:#FAF9F5; border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .mini-box .k { font-size:11.5px; color:var(--muted); }
+  .mini-box .v { font-size:20px; font-weight:800; color:var(--navy); margin-top:2px; }
+  .defect-list { list-style:none; padding:0; margin:12px 0 0; display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto; }
+  .defect-item { border:1px solid var(--border); border-left:4px solid var(--coral); border-radius:8px; padding:10px 12px; background:#FFFBF9; font-size:12.5px; line-height:1.55; }
+  .defect-item.warn { border-left-color:var(--amber); background:#FFFDF7; }
+  .defect-item.pass { border-left-color:var(--teal); background:#F0FDFA; color:#115E59; font-weight:600; }
+  .sev-tag { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; margin-right:6px; background:#FEE2E2; color:#991B1B; }
+  .sev-tag.warn { background:#FEF3C7; color:#92400E; }
+  .cta-box { background:#F0FDFA; border:2px solid var(--teal); border-radius:12px; padding:18px 20px; }
+  .cta-box h3 { margin:0 0 8px; font-size:15.5px; color:var(--navy); }
+  .cta-box p { margin:0 0 12px; font-size:13px; color:#334155; line-height:1.65; }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:600; }
+  .btn-share { background:var(--coral); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+  .btn-share:hover { opacity:.92; }
+  .share-card-box { margin-top:14px; background:#FAF9F5; border:1.5px dashed var(--navy); border-radius:12px; padding:14px 16px; }
+  .share-card-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; color:var(--navy); font-weight:700; }
+  .share-dl-link { color:var(--teal); font-weight:800; text-decoration:none; }
+  .share-card-canvas { width:100%; max-width:340px; height:auto; display:block; margin:10px auto 0; border:2px solid var(--navy); border-radius:10px; box-shadow:4px 4px 0 rgba(16,38,62,.16); }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>国标论文排版自检体检器 · 免费本地版</h1>
+      <div class="sub">GB/T 7713 学位论文 &amp; GB/T 7714 参考文献规范即时诊断 · 源构工坊免费效率工具</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a class="nav-back" href="index.html">← 全部免费工具</a>
+      <span class="privacy-pill">100% 浏览器本地运算 · 零数据上传</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="layout">
+      <section class="card">
+        <h2>
+          <span>01 / 粘贴论文 Markdown / 摘要 / 提纲 / 参考文献</span>
+          <span id="charCount" style="font-size:12px;color:var(--muted);font-weight:500;">0 字</span>
+        </h2>
+        <div class="toolbar">
+          <button id="btnSample" class="btn-teal" type="button">加载实测脏论文样例</button>
+          <button id="btnRun" class="btn-primary" type="button">立即本地体检</button>
+          <button id="btnShareCard" class="btn-share" type="button">生成分享体检卡 (PNG)</button>
+          <button id="btnClear" class="btn-ghost" type="button">清空</button>
+        </div>
+        <textarea id="thesisInput" placeholder="在此粘贴您的论文 Markdown、纯文本章节、图表题注与参考文献列表（所有诊断在本地浏览器内存瞬间完成，不发送任何网络请求）..."></textarea>
+        <div class="drop-hint">
+          <span>也可直接选择本地 <code>.md</code> / <code>.txt</code> 文件（浏览器 FileReader 离线读取）</span>
+          <input id="filePicker" type="file" accept=".md,.txt" aria-label="选择论文文本文件">
+        </div>
+      </section>
+
+      <div>
+        <section class="card featured">
+          <h2><span>02 / 实时国标体检报告</span><span id="elapsedTag" style="font-size:12px;color:var(--teal);">等待检测</span></h2>
+          <div class="score-panel">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 120 120" width="108" height="108">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#E5E1D8" stroke-width="11"/>
+                <circle id="scoreArc" cx="60" cy="60" r="50" fill="none" stroke="#0F766E" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+              </svg>
+              <div class="gauge-num"><span id="scoreVal">--</span><small>/ 100 分</small></div>
+            </div>
+            <div>
+              <div id="gradeLabel" style="font-size:16px;font-weight:800;color:var(--navy);">点击左侧「加载样例」或粘贴文稿开始体检</div>
+              <div id="gradeAdvice" style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55;">
+                覆盖 5 大高频盲审扣分项：摘要关键词、中英文标点混用、多级标题编号跳号、图表题注断层、GB/T 7714 参考文献与正文引用交叉核验。
+              </div>
+            </div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-box"><div class="k">中英文混用标点 / 空格</div><div class="v" id="mPunct">0</div></div>
+            <div class="mini-box"><div class="k">标题编号混用 / 跳号</div><div class="v" id="mHeading">0</div></div>
+            <div class="mini-box"><div class="k">图表题注断层</div><div class="v" id="mCaption">0</div></div>
+            <div class="mini-box"><div class="k">GB/T 7714 文献缺陷</div><div class="v" id="mRef">0</div></div>
+          </div>
+          <ul id="defectList" class="defect-list">
+            <li class="defect-item pass">等待输入文稿，所有体检规则 100% 确定性本地运行。</li>
+          </ul>
+          <div id="shareCardBox" class="share-card-box" hidden>
+            <div class="share-card-head">
+              <span id="shareCardStatus">已离线生成 900×1200 高清 PNG 分享体检卡</span>
+              <a id="shareCardDownload" class="share-dl-link" download="thesis_preflight_score_card.png" href="#">再次下载 PNG ↓</a>
+            </div>
+            <canvas id="shareCardCanvas" class="share-card-canvas" width="900" height="1200" aria-label="论文格式体检分享卡预览"></canvas>
+          </div>
+        </section>
+
+        <section class="cta-box">
+          <h3>想 1 键自动修好以上全部缺陷并导出规范 Word (.docx)？</h3>
+          <p>
+            本免费工具帮您精准定位所有格式扣分项；如需<strong>全自动生成带东亚宋体/黑体字体、标准 OOXML 三线表、动态页码域与目录页的成品 <code>.docx</code></strong>（实测 57ms 把 46 分修到 96 分，附 SHA-256 质检验收书），欢迎体验 <strong>AutoFulfill 24h</strong>（¥9.9 闲鱼急救 / ¥19.9 完整交付）：
+          </p>
+          <a class="btn-link btn-primary" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电 ¥19.9 一键自动排版导出 →</a>
+        </section>
+      </div>
+    </div>
+    <footer>源构工坊 · 免费本地工具套件 · 零后端零追踪 · 可直接另存为单个 HTML 文件离线永久使用</footer>
+  </div>
+
+<script>
+const SAMPLE_THESIS = `# 基于向量化处理的自动化文档排版研究
+
+作者: 示例研究员
+日期: 2026年12月
+
+摘要: 近年来,高校学位论文手工调整格式耗时严重,常出现中英文标点混用,三线表缺失以及引用漏标等问题[1].本文提出一种本地确定性排版方法[2].
+
+一、绪论
+在工程与学术写作中,格式规范直接影响盲审体验(见表 3).
+
+1.2 研究痛点
+标题编号经常出现汉字序号与数字混用,或出现 1.2 跳号缺少 1.1 的情况.
+
+表 3: 常见格式问题统计
+图 5: 系统架构示意
+
+## 3. 实验结论
+实测本地引擎处理耗时低于 100 毫秒,且零云端上传[3].
+
+参考文献
+[1] 全国信息与文献标准化技术委员会. 信息与文献 参考文献著录规则: GB/T 7714-2015[S]. 北京: 中国标准出版社, 2015.
+[2] 张伟. 论文自动排版系统设计与实现. 2024.
+[4] 刘洋. 高并发数字商品自动履约架构实践[C]. 中国软件工程大会, 2025: 45-52.`;
+
+function analyzeThesis(rawText) {
+  const t0 = performance.now();
+  const text = (rawText || '').replace(/\r\n/g, '\n');
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const defects = [];
+
+  // 1. Abstract & Keywords checks
+  const hasAbstract = lines.some(l => /^(摘要|摘\s*要)\s*[:：]?/.test(l));
+  const hasKeywords = lines.some(l => /^(关键词|关键字|Keywords)\s*[:：]/i.test(l));
+  if (!hasAbstract) defects.push({ sev: 'high', cat: 'abstract', msg: '缺少「摘要」段落：国标学位论文与工程报告均要求前置中文摘要。' });
+  if (!hasKeywords) defects.push({ sev: 'high', cat: 'abstract', msg: '缺少「关键词」行：国标要求 3–5 个中文关键词并以全角分号“；”分隔。' });
+
+  // 2. Mixed half-width punctuation & extra spaces in CJK text
+  const punctPatterns = [
+    /[\u4e00-\u9fff]\s*,\s*/g,
+    /[\u4e00-\u9fff]\s*;\s*/g,
+    /[\u4e00-\u9fff]\s*:(?!\/\/)/g,
+    /[\u4e00-\u9fff]\s*\.(?=$|[\u4e00-\u9fff]|\s)/gm,
+    /[\u4e00-\u9fff]\s*\([^()\n]{1,50}\)/g,
+    /[\u4e00-\u9fff] {2,}[\u4e00-\u9fff]/g
+  ];
+  let punctCount = 0;
+  for (const rx of punctPatterns) {
+    const m = text.match(rx);
+    if (m) punctCount += m.length;
+  }
+  if (punctCount > 0) {
+    defects.push({ sev: 'high', cat: 'punct', msg: `检出 ${punctCount} 处中文语境混用半角标点（如 , . ( )）或多余空格，极易被格式审查扣分。` });
+  }
+
+  // 3. Heading numbering & style consistency
+  const headingStyles = new Set();
+  const h1Nums = [];
+  const h2Pairs = [];
+  let headingIssues = 0;
+  for (const line of lines) {
+    if (/^[一二三四五六七八九十]+[、\.]/.test(line)) {
+      headingStyles.add('cn');
+    } else if (/^#{2,4}\s+/.test(line)) {
+      headingStyles.add('md');
+      const m = line.match(/^##\s+(\d+)\b/);
+      if (m) h1Nums.push(Number(m[1]));
+    } else if (/^(\d+)\.(\d+)\s+/.test(line)) {
+      headingStyles.add('num');
+      const m = line.match(/^(\d+)\.(\d+)/);
+      h2Pairs.push([Number(m[1]), Number(m[2])]);
+    }
+  }
+  if (headingStyles.size > 1) {
+    headingIssues += 1;
+    defects.push({ sev: 'high', cat: 'heading', msg: `混用多种标题编号风格（${Array.from(headingStyles).join(' + ')}），Word 无法自动生成规范多级目录。` });
+  }
+  if (h1Nums.length && h1Nums[0] > 1) {
+    headingIssues += 1;
+    defects.push({ sev: 'warn', cat: 'heading', msg: `一级章节编号疑似跳号（检测到“${h1Nums[0]}”而前序编号缺失）。` });
+  }
+  if (h2Pairs.some(p => p[1] > 1) && !h2Pairs.some(p => p[1] === 1)) {
+    headingIssues += 1;
+    defects.push({ sev: 'high', cat: 'heading', msg: `二级标题跳号（出现 x.2 等编号但缺少 x.1 起始节）。` });
+  }
+
+  // 4. Figure & Table caption sequential checks
+  const figs = [];
+  const tabs = [];
+  for (const line of lines) {
+    const fm = line.match(/^(?:图|Fig\.?)\s*(\d+)/i);
+    if (fm) figs.push(Number(fm[1]));
+    const tm = line.match(/^(?:表|Table)\s*(\d+)/i);
+    if (tm) tabs.push(Number(tm[1]));
+  }
+  let captionIssues = 0;
+  if (figs.length && figs[0] !== 1) {
+    captionIssues += 1;
+    defects.push({ sev: 'warn', cat: 'caption', msg: `图题注起始编号断层：首张图编号为“图 ${figs[0]}”，规范应从 1 或章节号 1-1 连续编号。` });
+  }
+  if (tabs.length && tabs[0] !== 1) {
+    captionIssues += 1;
+    defects.push({ sev: 'warn', cat: 'caption', msg: `表题注起始编号断层：首张表编号为“表 ${tabs[0]}”，规范应从 1 或章节号 1-1 连续编号。` });
+  }
+
+  // 5. GB/T 7714 References & citation cross-check
+  const refStart = lines.findIndex(l => /^(?:#*\s*)?(参考文献|References)\s*$/i.test(l));
+  const cited = new Set();
+  const bodyLines = refStart >= 0 ? lines.slice(0, refStart) : lines;
+  for (const bl of bodyLines) {
+    for (const m of bl.matchAll(/\[(\d+)\]/g)) cited.add(Number(m[1]));
+  }
+  let refIssues = 0;
+  const refNums = [];
+  if (refStart >= 0) {
+    const refLines = lines.slice(refStart + 1);
+    refLines.forEach((rl, idx) => {
+      const m = rl.match(/^\[(\d+)\]\s*(.+)$/);
+      const num = m ? Number(m[1]) : idx + 1;
+      const body = m ? m[2] : rl;
+      refNums.push(num);
+      if (num !== idx + 1) {
+        refIssues += 1;
+        defects.push({ sev: 'high', cat: 'ref', msg: `参考文献序号断层：第 ${idx + 1} 条写作 [${num}]，需顺排修正。` });
+      }
+      if (!/\[(?:J|M|C|D|R|S|P|N|EB\/OL|DB\/OL|J\/OL)\]/.test(body)) {
+        refIssues += 1;
+        defects.push({ sev: 'high', cat: 'ref', msg: `参考文献 [${num}] 缺少 GB/T 7714 文献类型标识（如 [J]、[M]、[C]、[S]）。` });
+      }
+      if (!/\b(?:19|20)\d{2}\b/.test(body)) {
+        refIssues += 1;
+        defects.push({ sev: 'warn', cat: 'ref', msg: `参考文献 [${num}] 未检测到四位出版年份。` });
+      }
+    });
+    const refSet = new Set(refNums);
+    for (const c of cited) {
+      if (!refSet.has(c)) {
+        refIssues += 1;
+        defects.push({ sev: 'high', cat: 'ref', msg: `正文出现悬空引用 [${c}]，但参考文献列表中无对应编号。` });
+      }
+    }
+    for (const r of refSet) {
+      if (!cited.has(r)) {
+        refIssues += 1;
+        defects.push({ sev: 'warn', cat: 'ref', msg: `参考文献 [${r}] 在正文中未被引用，盲审易被退修。` });
+      }
+    }
+  } else if (cited.size > 0) {
+    refIssues += 1;
+    defects.push({ sev: 'high', cat: 'ref', msg: '正文存在文献引用标记，但文末缺少「参考文献」章节。' });
+  }
+
+  const penalty = Math.min(
+    62,
+    (hasAbstract ? 0 : 8) +
+    (hasKeywords ? 0 : 8) +
+    Math.min(20, punctCount * 2) +
+    headingIssues * 6 +
+    captionIssues * 5 +
+    refIssues * 5
+  );
+  const score = lines.length ? Math.max(32, 100 - penalty) : 0;
+  const elapsedMs = Math.max(0.1, performance.now() - t0).toFixed(1);
+  return { score, punctCount, headingIssues, captionIssues, refIssues, defects, chars: text.length, elapsedMs };
+}
+
+function renderReport(res) {
+  document.getElementById('charCount').textContent = res.chars.toLocaleString('zh-CN') + ' 字';
+  document.getElementById('scoreVal').textContent = res.chars ? res.score : '--';
+  document.getElementById('elapsedTag').textContent = `本地体检耗时 ${res.elapsedMs} ms`;
+  document.getElementById('mPunct').textContent = res.punctCount;
+  document.getElementById('mHeading').textContent = res.headingIssues;
+  document.getElementById('mCaption').textContent = res.captionIssues;
+  document.getElementById('mRef').textContent = res.refIssues;
+
+  const arc = document.getElementById('scoreArc');
+  const circ = 314.16;
+  arc.style.strokeDashoffset = (circ * (1 - (res.score / 100))).toFixed(2);
+  arc.style.stroke = res.score >= 85 ? '#0F766E' : (res.score >= 65 ? '#B45309' : '#C2410C');
+
+  const gradeLabel = document.getElementById('gradeLabel');
+  const gradeAdvice = document.getElementById('gradeAdvice');
+  if (!res.chars) {
+    gradeLabel.textContent = '请粘贴论文内容或加载样例';
+    gradeAdvice.textContent = '全部解析在您本地浏览器内存运行，零上传。';
+  } else if (res.score >= 88) {
+    gradeLabel.textContent = '格式基础良好 · 建议导出国标三线表终稿';
+    gradeAdvice.textContent = `共检出 ${res.defects.length} 项轻微提示，可直接生成规范 Word 交付版。`;
+  } else if (res.score >= 65) {
+    gradeLabel.textContent = '存在中等排版扣分风险 · 建议修复后再提交';
+    gradeAdvice.textContent = `共检出 ${res.defects.length} 项格式缺陷，手工逐条改约需 40–90 分钟，使用 AutoFulfill 仅需 57 ms。`;
+  } else {
+    gradeLabel.textContent = '高危格式退修风险 · 强烈建议一键规范重排';
+    gradeAdvice.textContent = `共检出 ${res.defects.length} 项典型国标违规（标点/编号/参考文献），建议立即修复。`;
+  }
+
+  const list = document.getElementById('defectList');
+  if (!res.defects.length && res.chars > 0) {
+    list.innerHTML = '<li class="defect-item pass">未检出基础国标文本缺陷！如需自动生成三线表与页码目录 .docx 可直接使用下方引擎。</li>';
+  } else {
+    list.innerHTML = res.defects.map(d =>
+      `<li class="defect-item ${d.sev === 'warn' ? 'warn' : ''}">` +
+      `<span class="sev-tag ${d.sev === 'warn' ? 'warn' : ''}">${d.sev === 'warn' ? '提示' : '必改'}</span>` +
+      `${d.msg.replace(/</g, '&lt;')}</li>`
+    ).join('');
+  }
+}
+
+let lastThesisResult = null;
+const _origRenderReport = renderReport;
+renderReport = function(res) {
+  lastThesisResult = res;
+  return _origRenderReport(res);
+};
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const chars = Array.from(String(text || ''));
+  const out = [];
+  let line = '';
+  for (const ch of chars) {
+    if (ch === '\n') { out.push(line); line = ''; continue; }
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      out.push(line);
+      line = ch;
+      if (out.length >= maxLines) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line && out.length < maxLines) out.push(line);
+  if (out.length === maxLines && chars.length > out.join('').length) {
+    out[maxLines - 1] = out[maxLines - 1].slice(0, Math.max(1, out[maxLines - 1].length - 1)) + '…';
+  }
+  return out;
+}
+
+function renderViralScoreCard(canvas, cfg) {
+  const ctx = canvas.getContext('2d');
+  const W = 900, H = 1200;
+  const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+  const MONO = 'Consolas,"Courier New",monospace';
+
+  ctx.fillStyle = '#F5F3EE';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#10263E';
+  drawRoundRect(ctx, 42, 42, 836, 1132, 18);
+  ctx.fill();
+
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#10263E';
+  ctx.stroke();
+
+  ctx.save();
+  drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+  ctx.clip();
+
+  ctx.fillStyle = '#10263E';
+  ctx.fillRect(32, 32, 836, 162);
+  ctx.fillStyle = '#0F766E';
+  ctx.fillRect(32, 194, 836, 7);
+
+  ctx.fillStyle = '#5EEAD4';
+  ctx.font = '700 18px ' + MONO;
+  ctx.fillText('SOURCEFORGE STUDIO · 100% OFFLINE SCORE CARD', 66, 76);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 36px ' + FONT;
+  ctx.fillText(cfg.title, 66, 130);
+
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '500 18px ' + FONT;
+  ctx.fillText(cfg.subtitle, 66, 168);
+
+  const scoreColor = cfg.score >= 85 ? '#0F766E' : (cfg.score >= 60 ? '#B45309' : '#C2410C');
+  const cx = 186, cy = 336, rad = 86;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = '#E5E1D8';
+  ctx.stroke();
+
+  const ratio = Math.max(0.02, Math.min(1, cfg.score / 100));
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+  ctx.lineWidth = 18;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = scoreColor;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = scoreColor;
+  ctx.font = '800 58px ' + FONT;
+  ctx.fillText(String(cfg.score), cx, cy + 14);
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 18px ' + FONT;
+  ctx.fillText('/ 100 分', cx, cy + 46);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = scoreColor;
+  drawRoundRect(ctx, 314, 246, 224, 38, 19);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 19px ' + FONT;
+  ctx.fillText(cfg.grade, 334, 272);
+
+  ctx.fillStyle = '#10263E';
+  ctx.font = '800 26px ' + FONT;
+  const hLines = wrapLines(ctx, cfg.headline, 515, 2);
+  hLines.forEach((ln, idx) => ctx.fillText(ln, 314, 326 + idx * 36));
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 18px ' + FONT;
+  const mLines = wrapLines(ctx, cfg.metaLine, 515, 2);
+  mLines.forEach((ln, idx) => ctx.fillText(ln, 314, 404 + idx * 28));
+
+  const kpis = cfg.kpis.slice(0, 4);
+  const kw = 182, kgap = 14, kx0 = 66, ky0 = 474;
+  kpis.forEach((k, i) => {
+    const x = kx0 + i * (kw + kgap);
+    ctx.fillStyle = '#F8F7F3';
+    drawRoundRect(ctx, x, ky0, kw, 114, 12);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#DCD6CA';
+    ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 16px ' + FONT;
+    ctx.fillText(k.label, x + 16, ky0 + 36);
+    ctx.fillStyle = k.alert ? '#C2410C' : '#10263E';
+    ctx.font = '800 34px ' + FONT;
+    ctx.fillText(String(k.value), x + 16, ky0 + 86);
+  });
+
+  ctx.fillStyle = '#FAF9F5';
+  drawRoundRect(ctx, 66, 616, 768, 290, 14);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#DCD6CA';
+  ctx.stroke();
+  ctx.fillStyle = scoreColor;
+  ctx.fillRect(66, 616, 8, 290);
+
+  ctx.fillStyle = '#10263E';
+  ctx.font = '800 22px ' + FONT;
+  ctx.fillText('核心体检发现与优先优化项', 94, 658);
+
+  const items = (cfg.bullets && cfg.bullets.length) ? cfg.bullets.slice(0, 3) : ['✓ 未检出高危项，结构与规范表现优秀！'];
+  let by = 702;
+  items.forEach((b, idx) => {
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '600 18px ' + FONT;
+    const bl = wrapLines(ctx, (idx + 1) + '. ' + b, 710, 2);
+    bl.forEach((line) => {
+      ctx.fillText(line, 94, by);
+      by += 28;
+    });
+    by += 10;
+  });
+
+  ctx.fillStyle = cfg.disclaimerAlert ? '#FEF2F2' : '#F0FDFA';
+  drawRoundRect(ctx, 66, 926, 768, 86, 10);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = cfg.disclaimerAlert ? '#FCA5A5' : '#99F6E4';
+  ctx.stroke();
+  ctx.fillStyle = cfg.disclaimerAlert ? '#991B1B' : '#115E59';
+  ctx.font = '700 16px ' + FONT;
+  const nLines = wrapLines(ctx, cfg.noticeText, 732, 3);
+  nLines.forEach((ln, idx) => ctx.fillText(ln, 84, 956 + idx * 24));
+
+  ctx.fillStyle = '#10263E';
+  ctx.fillRect(32, 1034, 836, 130);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 21px ' + FONT;
+  ctx.fillText('源构工坊 · 免费 5 合 1 零上传浏览器体检箱（论文 / CSV / 简历 / 合同 / Offer）', 66, 1076);
+  ctx.fillStyle = '#5EEAD4';
+  ctx.font = '700 18px ' + MONO;
+  ctx.fillText('https://caliperdev.site/cn-tools/index.html', 66, 1114);
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '600 15px ' + FONT;
+  ctx.fillText('支持国内直连访问 · 100% 本地浏览器离线计算 · 零注册零云端留存', 66, 1146);
+  ctx.restore();
+
+  return canvas.toDataURL('image/png');
+}
+
+function exportShareCard() {
+  if (!inputEl.value.trim()) {
+    inputEl.value = SAMPLE_THESIS;
+    renderReport(analyzeThesis(inputEl.value));
+  } else if (!lastThesisResult) {
+    renderReport(analyzeThesis(inputEl.value));
+  }
+  const r = lastThesisResult || analyzeThesis(inputEl.value);
+  const grade = r.score >= 88 ? 'A 格式良好' : (r.score >= 65 ? 'B 中等风险' : 'C 高危退修');
+  const headline = r.score >= 88 ? '基础格式规范，建议导出国标三线表终稿' : (r.score >= 65 ? '检出多项国标扣分项，建议修复后提交' : '高危格式退修风险，强烈建议规范重排');
+  const canvas = document.getElementById('shareCardCanvas');
+  const dataUrl = renderViralScoreCard(canvas, {
+    title: '国标论文格式离线预检报告',
+    subtitle: 'GB/T 7713 学位论文 & GB/T 7714 参考文献规范 · 零上传隐私校验',
+    score: r.score,
+    grade: grade,
+    headline: headline,
+    metaLine: `检出 ${r.defects.length} 项缺陷 · 扫描 ${r.chars} 字 · 本地耗时 ${r.elapsedMs} ms`,
+    kpis: [
+      { label: '标点/空格污染', value: r.punctCount, alert: r.punctCount > 0 },
+      { label: '标题编号异常', value: r.headingIssues, alert: r.headingIssues > 0 },
+      { label: '图表题注断层', value: r.captionIssues, alert: r.captionIssues > 0 },
+      { label: '文献引用缺陷', value: r.refIssues, alert: r.refIssues > 0 }
+    ],
+    bullets: r.defects.map(d => d.msg),
+    noticeText: '隐私承诺：本报告由您本地浏览器 Canvas 离线绘制，论文正文绝不上传云端；如需一键自动生成规范 Word (.docx) 与三线表，可体验 AutoFulfill 24h。',
+    disclaimerAlert: false
+  });
+  window.__lastShareCardDataUrl = dataUrl;
+  const box = document.getElementById('shareCardBox');
+  box.hidden = false;
+  const dl = document.getElementById('shareCardDownload');
+  dl.href = dataUrl;
+  document.getElementById('shareCardStatus').textContent = `已离线生成 900×1200 高清 PNG（${Math.round(dataUrl.length / 1024)} KB）· 可直接发小红书/朋友圈`;
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = 'thesis_preflight_score_card.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  return dataUrl;
+}
+
+const inputEl = document.getElementById('thesisInput');
+document.getElementById('btnSample').onclick = () => { inputEl.value = SAMPLE_THESIS; renderReport(analyzeThesis(inputEl.value)); };
+document.getElementById('btnRun').onclick = () => renderReport(analyzeThesis(inputEl.value));
+document.getElementById('btnShareCard').onclick = () => exportShareCard();
+document.getElementById('btnClear').onclick = () => { inputEl.value = ''; renderReport(analyzeThesis('')); document.getElementById('shareCardBox').hidden = true; };
+document.getElementById('filePicker').onchange = (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => { inputEl.value = String(reader.result || ''); renderReport(analyzeThesis(inputEl.value)); };
+  reader.readAsText(f, 'utf-8');
+};
+window.__analyzeThesis = analyzeThesis;
+window.__exportShareCard = exportShareCard;
+</script>
+</body>
+</html>

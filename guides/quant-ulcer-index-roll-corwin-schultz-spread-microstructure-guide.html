@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ulcer-Index Drawdown Pain, Downside Semivariance &amp; Roll/Corwin-Schultz Implied Spread Guide</title>
+  <meta name="description" content="Live 8-asset strictly causal microstructure audit across 2,200 4h bars combining Martin Ulcer Index, downside semivariance share, and Roll (1984) + Corwin-Schultz (2012) implied spread friction.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-ulcer-index-roll-corwin-schultz-spread-microstructure-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Ulcer-Index Drawdown Pain, Downside Semivariance & Roll/Corwin-Schultz Implied Spread Guide",
+  "description": "Live 8-asset strictly causal microstructure audit across 2,200 4h bars combining Martin Ulcer Index, downside semivariance share, and Roll (1984) + Corwin-Schultz (2012) implied spread friction."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Ulcer Pain &amp; Implied Spread Microstructure / quant-ulcer-index-roll-corwin-schultz-spread-microstructure-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE 43/43 QUANT MCP TOOLS #42 &amp; #43 · ULCER PAIN + IMPLIED SPREAD FRICTION</span>
+      <h1>Ulcer-Index Drawdown Pain &amp; Roll (1984) / Corwin-Schultz (2012) Implied Spread Microstructure</h1>
+      <p>Backtests that only measure symmetric variance and fixed fee assumptions fail in live deployment for two reasons: deep prolonged drawdowns inflict asymmetric capital pain, and effective execution spreads widen sharply during volatile regimes. Across <strong>8 aligned assets</strong> (2,200 4h bars, rolling 30d window), Martin Ulcer Index averages <strong>20.192</strong> (mean MaxDD <strong>-36.74%</strong>, Downside Semivariance Share <strong>0.6529</strong>; highest pain in <strong>AVAX</strong> at <strong>25.500</strong> vs most resilient <strong>XRP</strong> at <strong>15.501</strong>). Simultaneously, OHLCV-implied execution friction averages <strong>84.47 bps</strong> under Roll (1984) and <strong>70.88 bps</strong> under Corwin-Schultz (2012), yielding mean composite spread <strong>92.67 bps</strong> from tightest <strong>BNB</strong> (<strong>55.37 bps</strong>) to widest <strong>LINK</strong> (<strong>129.17 bps</strong>; split 5 Wide / 3 Moderate / 0 Tight), with zero lookahead canary diff (<strong>0.0</strong> / <strong>0.0</strong>).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Mean 30d Ulcer / DVS</div><div class="val">20.192 / 0.6529</div><div class="sub">Pain: AVAX (25.500) vs XRP (15.501)</div></div>
+        <div class="kpi"><div class="label">Mean Roll / CS Spread</div><div class="val">84.47 / 70.88 bp</div><div class="sub">Composite friction: 92.67 bp</div></div>
+        <div class="kpi"><div class="label">Tightest / Widest Asset</div><div class="val">BNB / LINK</div><div class="sub">55.37 bp vs 129.17 bp</div></div>
+        <div class="kpi"><div class="label">Dual Causal Canary</div><div class="val">0.0 / 0.0</div><div class="sub">Bit-exact prefix invariance</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Quantitative Microstructure Notice:</strong> Martin Ulcer Index, downside semivariance share, Roll (1984) autocovariance spreads, and Corwin-Schultz (2012) high-low spreads are strictly read-only historical OHLCV diagnostics. This page is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Implied Spread &amp; Drawdown-Pain Table (<code>effective_spread_microstructure_report.json</code> + <code>ulcer_sortino_pain_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Roll (bp)</th><th class="num">CS (bp)</th><th class="num">Comp (bp)</th><th>Spread Regime</th><th class="num">Ulcer 30d</th><th class="num">MaxDD 30d</th><th class="num">Downside Var</th><th>Pain Regime</th></tr></thead>
+        <tbody><tr><td><strong>BNB</strong></td><td class='num'>22.71</td><td class='num'>55.37</td><td class='num'><strong>55.37</strong></td><td><code>MODERATE_SPREAD</code></td><td class='num'><strong>22.073</strong></td><td class='num'>-38.65%</td><td class='num'>0.7286</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>37.37</td><td class='num'>70.29</td><td class='num'><strong>70.29</strong></td><td><code>MODERATE_SPREAD</code></td><td class='num'><strong>18.630</strong></td><td class='num'>-34.76%</td><td class='num'>0.6142</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr><tr><td><strong>BTC</strong></td><td class='num'>71.69</td><td class='num'>62.98</td><td class='num'><strong>71.69</strong></td><td><code>MODERATE_SPREAD</code></td><td class='num'><strong>23.606</strong></td><td class='num'>-42.61%</td><td class='num'>0.6958</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>83.07</td><td class='num'>80.79</td><td class='num'><strong>83.07</strong></td><td><code>WIDE_EXECUTION_FRICTION</code></td><td class='num'><strong>18.901</strong></td><td class='num'>-36.96%</td><td class='num'>0.6751</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>103.53</td><td class='num'>75.64</td><td class='num'><strong>103.53</strong></td><td><code>WIDE_EXECUTION_FRICTION</code></td><td class='num'><strong>25.500</strong></td><td class='num'>-40.35%</td><td class='num'>0.6544</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>106.22</td><td class='num'>69.85</td><td class='num'><strong>106.22</strong></td><td><code>WIDE_EXECUTION_FRICTION</code></td><td class='num'><strong>20.606</strong></td><td class='num'>-37.22%</td><td class='num'>0.6411</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>122.03</td><td class='num'>71.17</td><td class='num'><strong>122.03</strong></td><td><code>WIDE_EXECUTION_FRICTION</code></td><td class='num'><strong>15.501</strong></td><td class='num'>-32.00%</td><td class='num'>0.5757</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>129.17</td><td class='num'>80.97</td><td class='num'><strong>129.17</strong></td><td><code>WIDE_EXECUTION_FRICTION</code></td><td class='num'><strong>16.720</strong></td><td class='num'>-31.34%</td><td class='num'>0.6384</td><td><code>SEVERE_DRAWDOWN_PAIN</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Source feeds: <code>ulcer_sortino_pain_report.json</code> (Tool #42 <code>get_ulcer_sortino_pain</code>) and <code>effective_spread_microstructure_report.json</code> (Tool #43 <code>get_effective_spread_microstructure</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Implied Spread &amp; Round-Trip Slippage Drag Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="esRollBp">Roll (1984) Implied Spread (bps)</label><input id="esRollBp" type="number" value="60" min="0" max="500" step="5"></div>
+          <div><label for="esCsBp">Corwin-Schultz High-Low Spread (bps)</label><input id="esCsBp" type="number" value="75" min="0" max="500" step="5"></div>
+          <div><label for="esFeeBp">Exchange Fee per Side (bps)</label><input id="esFeeBp" type="number" value="4" min="0" max="50" step="0.5"></div>
+          <div><label for="esTurns">Monthly Round-Trip Rebalances</label><input id="esTurns" type="number" value="20" min="1" max="500" step="1"></div>
+          <div><label for="esNotional">Notional Position Size (USD)</label><input id="esNotional" type="number" value="25000" min="500" max="5000000" step="1000"></div>
+        </div>
+        <div class="calc-out" id="esOut">Computing composite implied spread, all-in round-trip slippage, and monthly execution friction drag...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Query All 43 Strictly Causal Quant MCP Tools Offline</strong>
+        <p>Start with MIT quantmcp-oss, run offline microstructure diagnostics in QuantMCP Pro ($39), or unlock all 14 commercial suites in CaliperDev All-Access v1.3.0 ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">QuantMCP Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access v1.3.0 ($249)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var rollBp = Math.max(0, parseFloat(document.getElementById('esRollBp').value) || 0);
+    var csBp = Math.max(0, parseFloat(document.getElementById('esCsBp').value) || 0);
+    var feeBp = Math.max(0, parseFloat(document.getElementById('esFeeBp').value) || 0);
+    var turns = Math.max(1, parseFloat(document.getElementById('esTurns').value) || 20);
+    var notional = Math.max(100, parseFloat(document.getElementById('esNotional').value) || 25000);
+
+    var compBp = Math.max(rollBp, csBp);
+    var rtBp = compBp + 2.0 * feeBp;
+    var dragPct = (rtBp * turns) / 100.0;
+    var dragUsd = notional * (dragPct / 100.0);
+    var regime = compBp >= 80.0
+      ? 'WIDE_EXECUTION_FRICTION'
+      : (compBp >= 30.0 ? 'MODERATE_SPREAD' : 'TIGHT_INSTITUTIONAL_LIQUIDITY');
+
+    document.getElementById('esOut').textContent =
+      'Composite Spread: ' + compBp.toFixed(2) + ' bps (' + regime + ') | All-In Round-Trip: ' +
+      rtBp.toFixed(2) + ' bps | ' + Math.round(turns) + ' Turns/Mo Drag: ' +
+      dragPct.toFixed(2) + '% ($' + dragUsd.toFixed(2) + '/mo)';
+  }
+  ['esRollBp', 'esCsBp', 'esFeeBp', 'esTurns', 'esNotional'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

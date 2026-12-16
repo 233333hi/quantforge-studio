@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 加班费 1.5x / 2x / 3x 与真实时薪核对纯本地算账器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 法定加班费与真实时薪核对算账器：严格按劳动法第 44 条与 21.75 天/174 小时法定折算口径计算工作日 1.5 倍、周末 2 倍（可选补休抵扣）与法定节假日 3 倍加班费，测算真实时薪稀释度与年度未付加班费差额，支持 SVG 图表、CSV 与长图导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23F59E0B' stroke-width='4'/%3E%3Cpath d='M32 19v13l9 6' fill='none' stroke='%2338BDF8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --navy: #1E1B4B;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --rose: #BE123C;
+    --rose-bg: #FFF1F2;
+    --rose-bd: #FECDD3;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-bd: #99F6E4;
+    --indigo: #4338CA;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--indigo); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: #0F172A; color: #F8FAFC; border-radius: 12px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #FCD34D; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34, 197, 94, 0.16); color: #86EFAC;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1E1B4B 0%, #7C2D12 58%, #B45309 100%);
+    color: #FFFFFF; border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(30, 27, 75, 0.16);
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #FEF3C7;
+    background: rgba(251, 191, 36, 0.22); border: 1px solid rgba(252, 211, 77, 0.4);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; font-weight: 800; }
+  .hero p { margin: 0; color: #FEF3C7; font-size: 14px; max-width: 860px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .preset-btn {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: #FFFFFF; color: #7C2D12; border-color: #FFFFFF; }
+  .grid-main {
+    display: grid; grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"] {
+    width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus { outline: 2px solid #F59E0B; border-color: var(--amber); }
+  .rule-box {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; color: #334155; margin: 10px 0 12px; line-height: 1.65;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--amber); border-color: var(--amber); color: #FFFFFF; }
+  .btn.primary:hover { background: #92400E; }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: #92400E; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.rose { background: var(--rose-bg); border-color: var(--rose-bd); }
+  .kpi.rose .k-val { color: var(--rose); }
+  .kpi.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .kpi.amber .k-val { color: var(--amber); }
+  .kpi.teal { background: var(--teal-bg); border-color: var(--teal-bd); }
+  .kpi.teal .k-val { color: var(--teal); }
+  .alert-box {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 14px; border: 1px solid var(--rose-bd); background: var(--rose-bg); color: var(--rose);
+  }
+  .alert-box.ok { border-color: var(--teal-bd); background: var(--teal-bg); color: var(--teal); }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px; background: #FFFFFF; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #F8FAFC; color: #334155; font-weight: 700; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .tag-law {
+    display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .tag-law.no-comp { background: #FEE2E2; color: #B91C1C; }
+  .tag-law.can-comp { background: #E0F2FE; color: #0369A1; }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #F8FAFC;
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block; background: #FBBF24; color: #0F172A; font-weight: 800;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+  }
+  .cta-btn:hover { background: #FDE68A; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #FFFFFF;
+    border: 1px solid var(--line); font-size: 12px; color: #475569;
+  }
+  .disclaimer strong { color: var(--ink); }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 24 合 1 工具箱</a>
+      <a href="severance_n1_cn.html">离职赔偿 N+1/2N</a>
+      <a href="offer_compare_cn.html">Offer 税后时薪</a>
+      <a href="contract_check_free.html">劳动合同体检</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地劳动法加班费与时薪核对器 · #24 免费隐私工具</div>
+    <h1>加班费 1.5x / 2x / 3x 与真实时薪核对算账器</h1>
+    <p>严格按《劳动法》第 44 条与 21.75 天（174 小时/月）法定计薪折算，精确拆分工作日 1.5 倍（不可补休抵扣）、周末 2 倍（可扣减已安排等效补休）与法定节假日 3 倍（不可补休抵扣）应付总额，直观还原被免费加班稀释后的真实时薪与年度欠薪差额。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="tech_996_20k">互联网 996 研发 · 月薪 2 万</button>
+      <button type="button" class="preset-btn" data-preset="ops_shift_9k">运营倒班含补休 · 月薪 9 千</button>
+      <button type="button" class="preset-btn" data-preset="holiday_duty_14k">法定节假日值班 · 月薪 1.4 万</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="加班时长与薪资参数输入">
+      <h2>考勤与薪资核算基数</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="monthlyBase">月加班核算基数/月薪 <span class="hint">元</span></label>
+          <input id="monthlyBase" type="number" min="1000" max="1000000" step="500" value="20000" />
+        </div>
+        <div class="field">
+          <label for="actualPaid">当月实发加班费 <span class="hint">元</span></label>
+          <input id="actualPaid" type="number" min="0" max="500000" step="100" value="0" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="weekdayHours">工作日延时加班 <span class="hint">1.5x 小时</span></label>
+          <input id="weekdayHours" type="number" min="0" max="300" step="1" value="44" />
+        </div>
+        <div class="field">
+          <label for="holidayHours">法定节假日加班 <span class="hint">3.0x 小时</span></label>
+          <input id="holidayHours" type="number" min="0" max="200" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="weekendHours">周末休息日加班 <span class="hint">2.0x 小时</span></label>
+          <input id="weekendHours" type="number" min="0" max="200" step="1" value="32" />
+        </div>
+        <div class="field">
+          <label for="compOffHours">周末已安排等效补休 <span class="hint">仅抵周末 小时</span></label>
+          <input id="compOffHours" type="number" min="0" max="200" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="rule-box">
+        <strong>劳动法第 44 条硬核口径提醒：</strong><br>
+        1. 月计薪天数固定 <strong>21.75 天</strong>，小时基数 = 月薪 ÷ <strong>174 小时</strong>。<br>
+        2. <strong>工作日 1.5x</strong> 与 <strong>法定节假日 3.0x</strong> 依法必须发钱，<strong>不能</strong>用调休抵扣！<br>
+        3. 仅<strong>周末休息日 2.0x</strong> 可优先安排同等时长补休，未补休部分按 200% 计发。
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出加班核对表 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成 900×1200 算账卡</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 A4 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>法定应付总额与真实时薪诊断</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi amber">
+            <div class="k-label">法定应付月加班费</div>
+            <div class="k-val" id="kpiStatutory">¥14,942.53</div>
+            <div class="k-sub" id="kpiHourlyBase">标准时薪 ¥114.94/h</div>
+          </div>
+          <div class="kpi rose" id="kpiGapCard">
+            <div class="k-label">当月未付欠薪差额</div>
+            <div class="k-val" id="kpiMonthlyGap">¥14,942.53</div>
+            <div class="k-sub" id="kpiAnnualGap">折合年差额 ¥179,310.36</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">实际到手真实时薪</div>
+            <div class="k-val" id="kpiEffHourly">¥80.00/h</div>
+            <div class="k-sub" id="kpiDilution">比标准时薪缩水 30.4%</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">月度净投入工时</div>
+            <div class="k-val" id="kpiWorkHours">250.0 h</div>
+            <div class="k-sub" id="kpiOtHours">含未补休加班 76.0 h</div>
+          </div>
+        </div>
+
+        <div class="alert-box" id="alertBox">
+          欠薪差额提示：按劳动法第 44 条核算，当月少发加班费 ¥14,942.53（按同等排班年化少发 ¥179,310.36），实际时薪已从 ¥114.94/h 稀释至 ¥80.00/h。
+        </div>
+
+        <h3>三档法定加班费构成图（1.5x / 2.0x / 3.0x 纯本地 SVG）</h3>
+        <div class="svg-wrap">
+          <svg id="otSvg" viewBox="0 0 700 176" width="100%" height="176" role="img" aria-label="工作日周末法定假日三档加班费对比图"></svg>
+        </div>
+
+        <h3>三档加班费明细与调休合规核对表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>加班类别</th>
+              <th class="num">倍率</th>
+              <th class="num">计薪工时 (h)</th>
+              <th class="num">折算单价 (元/h)</th>
+              <th class="num">法定应付 (元)</th>
+              <th>能否调休抵扣</th>
+            </tr>
+          </thead>
+          <tbody id="tierTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">需要离线保存考勤打卡截图、钉钉/企微加班审批记录与劳动合同做私有归档？</strong>
+      <p>升级 CaliperDev 爱发电专业版与 LocalVault AI NAS 本地隐私套件，全流程断网加密留证，绝不把个人维权材料传给任何第三方服务器。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与法律免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地按《中华人民共和国劳动法》第四十四条及原劳动部 21.75 天/月（174 小时/月）公开折算口径执行加班费与时薪数学核对，不上传任何考勤与薪资数据，不构成正式法律意见或劳动仲裁裁决结论；各地加班基数约定、综合计算工时制/不定时工作制审批及调休规则请以书面劳动合同、当地人社部门及执业律师意见为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：所有考勤与薪资测算、CSV 导出与 900×1200 报告长图均在当前浏览器内存中完成，零字节上传。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地按《中华人民共和国劳动法》第四十四条及原劳动部 21.75 天/月（174 小时/月）公开折算口径执行加班费与时薪数学核对，不上传任何考勤与薪资数据，不构成正式法律意见或劳动仲裁裁决结论；各地加班基数约定、综合计算工时制/不定时工作制审批及调休规则请以书面劳动合同、当地人社部门及执业律师意见为准。";
+  var STATUTORY_DAYS_PER_MONTH = 21.75;
+  var STATUTORY_HOURS_PER_MONTH = 174;
+
+  var PRESETS = {
+    tech_996_20k: {
+      id: "tech_996_20k",
+      label: "互联网 996 研发 · 月薪 2 万",
+      monthly_base_cny: 20000,
+      weekday_ot_hours: 44,
+      weekend_ot_hours: 32,
+      weekend_comp_off_hours: 0,
+      holiday_ot_hours: 0,
+      actual_ot_paid_cny: 0
+    },
+    ops_shift_9k: {
+      id: "ops_shift_9k",
+      label: "运营倒班含补休 · 月薪 9 千",
+      monthly_base_cny: 9000,
+      weekday_ot_hours: 18,
+      weekend_ot_hours: 16,
+      weekend_comp_off_hours: 8,
+      holiday_ot_hours: 8,
+      actual_ot_paid_cny: 600
+    },
+    holiday_duty_14k: {
+      id: "holiday_duty_14k",
+      label: "法定节假日值班 · 月薪 1.4 万",
+      monthly_base_cny: 14000,
+      weekday_ot_hours: 12,
+      weekend_ot_hours: 16,
+      weekend_comp_off_hours: 0,
+      holiday_ot_hours: 24,
+      actual_ot_paid_cny: 1200
+    }
+  };
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numOr(v, fb) {
+    var x = Number(v);
+    return Number.isFinite(x) && x >= 0 ? x : fb;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function calculate(rawInput) {
+    var p = rawInput || {};
+    var base = Math.max(100, numOr(p.monthly_base_cny, 20000));
+    var wdH = numOr(p.weekday_ot_hours, 0);
+    var weH = numOr(p.weekend_ot_hours, 0);
+    var compRaw = numOr(p.weekend_comp_off_hours, 0);
+    var compApplied = round2(Math.min(weH, compRaw));
+    var billableWeH = round2(Math.max(0, weH - compApplied));
+    var holH = numOr(p.holiday_ot_hours, 0);
+    var actualPaid = numOr(p.actual_ot_paid_cny, 0);
+
+    var rawHourly = base / STATUTORY_HOURS_PER_MONTH;
+    var dailyWage = round2(base / STATUTORY_DAYS_PER_MONTH);
+    var nominalHourly = round2(rawHourly);
+
+    var wdPay = round2(rawHourly * 1.5 * wdH);
+    var wePay = round2(rawHourly * 2.0 * billableWeH);
+    var holPay = round2(rawHourly * 3.0 * holH);
+    var statutoryOt = round2(wdPay + wePay + holPay);
+
+    var monthlyGap = round2(Math.max(0, statutoryOt - actualPaid));
+    var annualGap = round2(monthlyGap * 12);
+    var netOtHours = round2(wdH + billableWeH + holH);
+    var totalWorkHours = round2(STATUTORY_HOURS_PER_MONTH + netOtHours);
+    var actualTotalIncome = round2(base + actualPaid);
+    var legalTotalIncome = round2(base + statutoryOt);
+    var effectiveHourly = round2(actualTotalIncome / totalWorkHours);
+    var dilutionPct = rawHourly > 0 ? round2(Math.max(0, (1 - (actualTotalIncome / totalWorkHours) / rawHourly) * 100)) : 0;
+
+    return {
+      params: {
+        monthly_base_cny: round2(base),
+        weekday_ot_hours: round2(wdH),
+        weekend_ot_hours: round2(weH),
+        weekend_comp_off_hours: compApplied,
+        billable_weekend_hours: billableWeH,
+        holiday_ot_hours: round2(holH),
+        actual_ot_paid_cny: round2(actualPaid)
+      },
+      daily_wage_cny: dailyWage,
+      nominal_hourly_cny: nominalHourly,
+      weekday_rate_cny: round2(rawHourly * 1.5),
+      weekend_rate_cny: round2(rawHourly * 2.0),
+      holiday_rate_cny: round2(rawHourly * 3.0),
+      weekday_pay_cny: wdPay,
+      weekend_pay_cny: wePay,
+      holiday_pay_cny: holPay,
+      statutory_ot_pay_cny: statutoryOt,
+      unpaid_monthly_gap_cny: monthlyGap,
+      unpaid_annual_gap_cny: annualGap,
+      net_ot_hours: netOtHours,
+      total_work_hours: totalWorkHours,
+      actual_total_income_cny: actualTotalIncome,
+      legal_total_income_cny: legalTotalIncome,
+      effective_hourly_cny: effectiveHourly,
+      hourly_dilution_pct: dilutionPct,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  var state = { activePreset: "tech_996_20k", lastResult: null };
+  function el(id) { return document.getElementById(id); }
+
+  function readDom() {
+    return {
+      monthly_base_cny: el("monthlyBase").value,
+      weekday_ot_hours: el("weekdayHours").value,
+      weekend_ot_hours: el("weekendHours").value,
+      weekend_comp_off_hours: el("compOffHours").value,
+      holiday_ot_hours: el("holidayHours").value,
+      actual_ot_paid_cny: el("actualPaid").value
+    };
+  }
+
+  function renderSvg(r) {
+    var svg = el("otSvg");
+    var maxVal = Math.max(1, r.weekday_pay_cny, r.weekend_pay_cny, r.holiday_pay_cny);
+    var rows = [
+      { label: "工作日延时 1.5x", val: r.weekday_pay_cny, hrs: r.params.weekday_ot_hours, color: "#D97706" },
+      { label: "周末未补休 2.0x", val: r.weekend_pay_cny, hrs: r.params.billable_weekend_hours, color: "#0284C7" },
+      { label: "法定节假日 3.0x", val: r.holiday_pay_cny, hrs: r.params.holiday_ot_hours, color: "#BE123C" }
+    ];
+    var parts = [];
+    for (var i = 0; i < rows.length; i++) {
+      var item = rows[i];
+      var y = 18 + i * 52;
+      var bw = item.val > 0 ? Math.max(6, (item.val / maxVal) * 390) : 0;
+      parts.push('<text x="12" y="' + (y + 21) + '" fill="#0F172A" font-size="13" font-weight="700">' + item.label + " (" + item.hrs + "h)</text>");
+      parts.push('<rect x="172" y="' + y + '" width="390" height="30" rx="7" fill="#F1F5F9"/>');
+      if (bw > 0) {
+        parts.push('<rect x="172" y="' + y + '" width="' + bw.toFixed(1) + '" height="30" rx="7" fill="' + item.color + '"/>');
+      }
+      parts.push('<text x="572" y="' + (y + 21) + '" fill="#0F172A" font-size="13" font-weight="800">' + fmtMoney(item.val) + "</text>");
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    var r = calculate(readDom());
+    state.lastResult = r;
+
+    el("kpiStatutory").textContent = fmtMoney(r.statutory_ot_pay_cny);
+    el("kpiHourlyBase").textContent = "标准时薪 " + fmtMoney(r.nominal_hourly_cny) + "/h (日薪 " + fmtMoney(r.daily_wage_cny) + ")";
+    el("kpiMonthlyGap").textContent = fmtMoney(r.unpaid_monthly_gap_cny);
+    el("kpiAnnualGap").textContent = "折合年差额 " + fmtMoney(r.unpaid_annual_gap_cny);
+    el("kpiEffHourly").textContent = fmtMoney(r.effective_hourly_cny) + "/h";
+    el("kpiDilution").textContent = r.hourly_dilution_pct > 0 ? ("比标准时薪缩水 " + r.hourly_dilution_pct.toFixed(1) + "%") : "未发生时薪稀释";
+    el("kpiWorkHours").textContent = r.total_work_hours.toFixed(1) + " h";
+    el("kpiOtHours").textContent = "含未补休加班 " + r.net_ot_hours.toFixed(1) + " h";
+
+    el("kpiGapCard").className = "kpi " + (r.unpaid_monthly_gap_cny > 0 ? "rose" : "teal");
+
+    var ab = el("alertBox");
+    if (r.unpaid_monthly_gap_cny > 0) {
+      ab.className = "alert-box";
+      ab.textContent = "欠薪差额提示：按劳动法第 44 条核算，当月少发加班费 " + fmtMoney(r.unpaid_monthly_gap_cny) + "（按同等排班年化少发 " + fmtMoney(r.unpaid_annual_gap_cny) + "），实际时薪已从 " + fmtMoney(r.nominal_hourly_cny) + "/h 降至 " + fmtMoney(r.effective_hourly_cny) + "/h。";
+    } else {
+      ab.className = "alert-box ok";
+      ab.textContent = "发薪足额达标：当月实发加班费 " + fmtMoney(r.params.actual_ot_paid_cny) + " 已覆盖法定应付 " + fmtMoney(r.statutory_ot_pay_cny) + "，真实时薪为 " + fmtMoney(r.effective_hourly_cny) + "/h。";
+    }
+
+    renderSvg(r);
+
+    var rows = [
+      "<tr><td><strong>工作日延时加班</strong></td><td class='num'>1.5x</td><td class='num'>" + r.params.weekday_ot_hours.toFixed(1) + "</td><td class='num'>" + fmtMoney(r.weekday_rate_cny) + "</td><td class='num'><strong>" + fmtMoney(r.weekday_pay_cny) + "</strong></td><td><span class='tag-law no-comp'>不可调休 · 必须发钱</span></td></tr>",
+      "<tr><td><strong>周末休息日加班</strong> (已补休 " + r.params.weekend_comp_off_hours.toFixed(1) + "h)</td><td class='num'>2.0x</td><td class='num'>" + r.params.billable_weekend_hours.toFixed(1) + "</td><td class='num'>" + fmtMoney(r.weekend_rate_cny) + "</td><td class='num'><strong>" + fmtMoney(r.weekend_pay_cny) + "</strong></td><td><span class='tag-law can-comp'>可优先等效补休</span></td></tr>",
+      "<tr><td><strong>法定节假日加班</strong></td><td class='num'>3.0x</td><td class='num'>" + r.params.holiday_ot_hours.toFixed(1) + "</td><td class='num'>" + fmtMoney(r.holiday_rate_cny) + "</td><td class='num'><strong>" + fmtMoney(r.holiday_pay_cny) + "</strong></td><td><span class='tag-law no-comp'>绝对不可调休</span></td></tr>",
+      '<tr style="background:#F8FAFC;font-weight:800;"><td>法定应付合计</td><td class="num">21.75天/174h</td><td class="num">' + r.net_ot_hours.toFixed(1) + '</td><td class="num">基准 ' + fmtMoney(r.nominal_hourly_cny) + '</td><td class="num" style="color:#B45309;">' + fmtMoney(r.statutory_ot_pay_cny) + '</td><td>实发 ' + fmtMoney(r.params.actual_ot_paid_cny) + " · 差额 " + fmtMoney(r.unpaid_monthly_gap_cny) + "</td></tr>"
+    ];
+    el("tierTbody").innerHTML = rows.join("");
+    return r;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("monthlyBase").value = p.monthly_base_cny;
+    el("weekdayHours").value = p.weekday_ot_hours;
+    el("weekendHours").value = p.weekend_ot_hours;
+    el("compOffHours").value = p.weekend_comp_off_hours;
+    el("holidayHours").value = p.holiday_ot_hours;
+    el("actualPaid").value = p.actual_ot_paid_cny;
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function buildCsv(resInput) {
+    var r = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["项目", "倍率", "计薪工时(h)", "小时单价(元)", "应付金额(元)", "调休与法定说明"].map(sanitizeCsvCell).join(","));
+    lines.push(["工作日延时加班", "1.5x", r.params.weekday_ot_hours.toFixed(1), r.weekday_rate_cny.toFixed(2), r.weekday_pay_cny.toFixed(2), "依法不可调休抵扣"].map(sanitizeCsvCell).join(","));
+    lines.push(["周末休息日加班", "2.0x", r.params.billable_weekend_hours.toFixed(1), r.weekend_rate_cny.toFixed(2), r.weekend_pay_cny.toFixed(2), "已抵扣补休 " + r.params.weekend_comp_off_hours.toFixed(1) + " 小时"].map(sanitizeCsvCell).join(","));
+    lines.push(["法定节假日加班", "3.0x", r.params.holiday_ot_hours.toFixed(1), r.holiday_rate_cny.toFixed(2), r.holiday_pay_cny.toFixed(2), "依法绝对不可调休抵扣"].map(sanitizeCsvCell).join(","));
+    lines.push(["法定应付合计", "21.75天/174h", r.net_ot_hours.toFixed(1), r.nominal_hourly_cny.toFixed(2), r.statutory_ot_pay_cny.toFixed(2), "当月未付差额 " + r.unpaid_monthly_gap_cny.toFixed(2) + " 元 / 真实时薪 " + r.effective_hourly_cny.toFixed(2) + " 元"].map(sanitizeCsvCell).join(","));
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var r = resInput || state.lastResult || render();
+    var c = document.createElement("canvas");
+    c.width = 900; c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+
+    var g = ctx.createLinearGradient(0, 0, 900, 260);
+    g.addColorStop(0, "#1E1B4B"); g.addColorStop(1, "#B45309");
+    ctx.fillStyle = g;
+    ctx.fillRect(36, 36, 828, 220);
+
+    ctx.fillStyle = "#FEF3C7";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 劳动法 1.5x / 2x / 3x 加班费核对单 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("法定应付 " + fmtMoney(r.statutory_ot_pay_cny) + "/月", 68, 158);
+
+    ctx.fillStyle = "#FDE68A";
+    ctx.font = "600 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("月薪基数 " + fmtMoney(r.params.monthly_base_cny) + " · 标准时薪 " + fmtMoney(r.nominal_hourly_cny) + " → 真实时薪 " + fmtMoney(r.effective_hourly_cny), 68, 212);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 282, 828, 420);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("三档法定加班费明细（21.75 天 / 174 小时口径）", 68, 336);
+
+    var rows = [
+      ["工作日 1.5x (" + r.params.weekday_ot_hours + "h · 不可调休)", fmtMoney(r.weekday_pay_cny)],
+      ["周末 2.0x (" + r.params.billable_weekend_hours + "h 计薪 / 补休 " + r.params.weekend_comp_off_hours + "h)", fmtMoney(r.weekend_pay_cny)],
+      ["法定假日 3.0x (" + r.params.holiday_ot_hours + "h · 不可调休)", fmtMoney(r.holiday_pay_cny)],
+      ["当月实发加班费", fmtMoney(r.params.actual_ot_paid_cny)],
+      ["当月未付差额", fmtMoney(r.unpaid_monthly_gap_cny)],
+      ["按年累计少发差额", fmtMoney(r.unpaid_annual_gap_cny)]
+    ];
+    var y = 392;
+    for (var i = 0; i < rows.length; i++) {
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 23px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(rows[i][0], 68, y);
+      ctx.fillStyle = i >= 4 ? "#BE123C" : "#0F172A";
+      ctx.textAlign = "right";
+      ctx.fillText(rows[i][1], 830, y);
+      ctx.textAlign = "left";
+      y += 50;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 728, 828, 250);
+    ctx.fillStyle = "#FCD34D";
+    ctx.font = "800 25px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("真实时薪诊断", 68, 782);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 24px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("月度净投入工时：" + r.total_work_hours.toFixed(1) + " 小时（基准 174h）", 68, 844);
+    ctx.fillText("实际时薪稀释度：-" + r.hourly_dilution_pct.toFixed(1) + "%（" + fmtMoney(r.effective_hourly_cny) + "/h）", 68, 902);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学测算 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1068);
+    ctx.fillText("依据劳动法第 44 条公开口径核算，不构成正式法律意见或仲裁裁决结论。", 68, 1106);
+    return c.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var ids = ["monthlyBase", "weekdayHours", "weekendHours", "compOffHours", "holidayHours", "actualPaid"];
+    for (var i = 0; i < ids.length; i++) {
+      el(ids[i]).addEventListener("input", render);
+    }
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (btn) loadPreset(btn.getAttribute("data-preset"));
+    });
+    el("btnExportCsv").addEventListener("click", function () {
+      downloadBlob(buildCsv(state.lastResult), "overtime_audit_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+    el("btnExportPng").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = renderShareCardDataUrl(state.lastResult);
+      a.download = "overtime_audit_card_2026.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    el("btnPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  window.__overtimeAuditEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    STATUTORY_DAYS_PER_MONTH: STATUTORY_DAYS_PER_MONTH,
+    STATUTORY_HOURS_PER_MONTH: STATUTORY_HOURS_PER_MONTH,
+    PRESETS: PRESETS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; }
+  };
+
+  bindEvents();
+  loadPreset("tech_996_20k");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 买房 vs 租房与首付机会成本精算指南：10 年净资产现金流对比</title>
+  <meta name="description" content="用真实复利现金流对比 2026 年中国家庭买房与租房的 10 年净资产差异：把首付机会成本、契税中介沉没成本、房贷利息与租金上涨放进同一张离线精算表，附交互式 10 年净资产对比速算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-buy-vs-rent-downpayment-opportunity-cost-china-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2026 买房 vs 租房与首付机会成本精算指南：10 年净资产现金流对比",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "用真实复利现金流对比 2026 年中国家庭买房与租房的 10 年净资产差异：把首付机会成本、契税中介沉没成本、房贷利息与租金上涨放进同一张离线精算表，附交互式 10 年净资产对比速算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 2026 买房 vs 租房首付机会成本 / zh-buy-vs-rent-downpayment-opportunity-cost-china-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">2026 买房 vs 租房精算 · 首付机会成本 · 纯浏览器本地 0 字节上传</span>
+      <h1>2026 买房 vs 租房与首付机会成本：别只拿月供和房租直接比大小</h1>
+      <p>讨论买房还是租房时，最常见的误算就是直接拿“每月还贷 1 万元”和“每月付房租 5,500 元”相减，却忽略了 <strong>首付 + 契税中介费（约总价 3.5%）</strong> 的长期复利机会成本，以及卖出房产时约 2% 的交易摩擦。按 300 万总价、20% 首付（60 万）、3.10% 30 年等额本息（月供 <strong>¥10,248</strong>）、同等月租 ¥5,500、稳健理财 3.0% 测算：如果未来 10 年房价横盘（0% 年涨幅），租房并把首付和每月差额持续复利，10 年后净资产为 <strong>¥1,545,955</strong>，比买房扣除剩余本金与卖出税费后的净值（<strong>¥1,108,677</strong>）领先 <strong>¥437,278</strong>。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">示例等额本息月供</div><div class="val">¥10,248</div><div class="sub">300万总价 · 20%首付 · 3.1% 30年</div></div>
+        <div class="kpi"><div class="label">示例年化租售比</div><div class="val">2.20%</div><div class="sub">月租 ¥5,500 · 45.5 年租金回本</div></div>
+        <div class="kpi"><div class="label">10年横盘净值差</div><div class="val">租房 +¥43.7万</div><div class="sub">含 3.5% 买入摩擦 + 3% 理财复利</div></div>
+        <div class="kpi"><div class="label">云端上传字节</div><div class="val">0 B</div><div class="sub">纯本机 JS 运算，家庭资产不外泄</div></div>
+      </div>
+      <div class="notice"><strong>【家庭财务试算边界与国内直连提示 · #160】</strong>本工具仅在浏览器本地执行数学复利与现金流情景模拟，不上传任何家庭财务数据，不构成房产交易或投资建议；实际房价波动、税费政策及理财收益具有不确定性，请审慎决策。 访问国内零上传工具中心与爱发电主页请保持 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 2026 买房 vs 租房必须计入的 5 项隐性成本对照</h2>
+      <table>
+        <thead><tr><th>成本 / 收益维度</th><th>买房（持有 10 年）</th><th>租房 + 稳健理财（10 年）</th></tr></thead>
+        <tbody>
+          <tr><td><strong>初始资金占用</strong></td><td>首付（15%-30%）+ 契税、中介与简装摩擦（约总价 3.5%）</td><td>免交首付和契税，同等现金直接进入稳健理财账户生息</td></tr>
+          <tr><td><strong>每月现金流</strong></td><td>固定月供（等额本息前期大头为利息）+ 物业费与维修基金</td><td>支付房租（假设温和年涨 2%），月供减房租的结余继续定投复利</td></tr>
+          <tr><td><strong>流动性与退出成本</strong></td><td>卖出周期长，计提约 2% 中介/个税等退出摩擦</td><td>流动性高，换工作或换城市零违约挂牌成本</td></tr>
+          <tr><td><strong>核心胜负变量</strong></td><td>长期房价年化涨幅超过贷款利率 + 摩擦摊销，杠杆才产生正超额</td><td>当租售比低于 2.5% 且房价横盘或微跌时，复利机会成本优势明显</td></tr>
+          <tr><td><strong>非财务因素</strong></td><td>学区落户、装修自由度与长期稳定居住体验</td><td>按需切换地段，避免单一房产占满家庭资产</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 交互式 10 年买房 vs 租房净资产对比速算器（纯本机运行）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="rbPriceW">房屋总价（万元）</label><input id="rbPriceW" type="number" value="300" min="30" max="3000" step="10"></div>
+          <div><label for="rbDownPct">首付比例（%）</label><input id="rbDownPct" type="number" value="20" min="15" max="80" step="5"></div>
+          <div><label for="rbLoanRate">房贷年利率（%）</label><input id="rbLoanRate" type="number" value="3.10" min="1.5" max="6.5" step="0.1"></div>
+          <div><label for="rbRentMo">同等房源当前月租金（元）</label><input id="rbRentMo" type="number" value="5500" min="800" max="50000" step="200"></div>
+          <div><label for="rbInvestPct">首付及月结余稳健理财年化（%）</label><input id="rbInvestPct" type="number" value="3.0" min="0.5" max="10.0" step="0.2"></div>
+          <div><label for="rbHouseAppPct">预期房价年化涨跌幅（%，可填负数）</label><input id="rbHouseAppPct" type="number" value="0.0" min="-8.0" max="10.0" step="0.5"></div>
+        </div>
+        <div class="calc-out" id="rbOut">正在本地逐月模拟 10 年（120 期）买房与租房复利净资产...</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">如需自定义持有年限、公积金组合贷、装修折旧与多档房价敏感性曲线，可直接打开全功能免费页面 <a href="https://caliperdev.site/cn-tools/rent_vs_buy_cn.html" target="_blank" rel="noopener noreferrer">2026 买房 vs 租房精算器</a>；已背房贷的家庭可搭配 <a href="https://caliperdev.site/cn-tools/mortgage_prepay_cn.html" target="_blank" rel="noopener noreferrer">房贷提前还款计算器</a> 同步测算。</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>打开完整版买房 vs 租房与提前还贷工具（纯本机运行，不上传家庭财务数据）</strong>
+        <p>所有免费中文财税与房贷精算器均可在浏览器断网独立运行，如需团队离线整包脚本支持欢迎前往爱发电直连主页。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/rent_vs_buy_cn.html" target="_blank" rel="noopener noreferrer">买房 vs 租房完整精算</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/mortgage_prepay_cn.html" target="_blank" rel="noopener noreferrer">提前还贷精算器</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">中文零上传工具中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电主页 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var priceW = Math.max(10, parseFloat(document.getElementById('rbPriceW').value) || 300);
+    var downPct = Math.min(80, Math.max(10, parseFloat(document.getElementById('rbDownPct').value) || 20));
+    var loanRate = Math.max(0.1, parseFloat(document.getElementById('rbLoanRate').value) || 3.10);
+    var rentMo = Math.max(500, parseFloat(document.getElementById('rbRentMo').value) || 5500);
+    var investPct = Math.max(0.0, parseFloat(document.getElementById('rbInvestPct').value) || 3.0);
+    var houseApp = parseFloat(document.getElementById('rbHouseAppPct').value);
+    if (isNaN(houseApp)) houseApp = 0.0;
+
+    var price = priceW * 10000.0;
+    var down = price * (downPct / 100.0);
+    var txCost = price * 0.035;
+    var loan = price - down;
+    var nTotal = 360;
+    var rLoan = (loanRate / 100.0) / 12.0;
+    var factor = Math.pow(1.0 + rLoan, nTotal);
+    var pmt = loan * rLoan * factor / (factor - 1.0);
+    var remLoan = loan * (factor - Math.pow(1.0 + rLoan, 120)) / (factor - 1.0);
+    var homeVal10 = price * Math.pow(1.0 + houseApp / 100.0, 10);
+    var buyNetWorth = homeVal10 * 0.98 - remLoan;
+
+    var portVal = down + txCost;
+    var rInv = (investPct / 100.0) / 12.0;
+    for (var m = 1; m <= 120; m++) {
+      var curRent = rentMo * Math.pow(1.02, Math.floor((m - 1) / 12));
+      portVal = portVal * (1.0 + rInv) + (pmt - curRent);
+    }
+    var diff = buyNetWorth - portVal;
+    var rentYield = (rentMo * 12.0 / price) * 100.0;
+    var prRatio = price / (rentMo * 12.0);
+    var winner = diff >= 0
+      ? ('10 年后买房净资产领先 ¥' + Math.round(diff).toLocaleString())
+      : ('10 年后租房+理财净资产领先 ¥' + Math.round(-diff).toLocaleString());
+
+    document.getElementById('rbOut').textContent =
+      '等额本息月供: ¥' + Math.round(pmt).toLocaleString() + ' | 租售比: ' + rentYield.toFixed(2) +
+      '% (' + prRatio.toFixed(1) + '年回本) | 10年买房净值: ¥' + Math.round(buyNetWorth).toLocaleString() +
+      ' vs 租房理财净值: ¥' + Math.round(portVal).toLocaleString() + ' | ' + winner;
+  }
+  ['rbPriceW', 'rbDownPct', 'rbLoanRate', 'rbRentMo', 'rbInvestPct', 'rbHouseAppPct'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

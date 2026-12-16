@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 商转公省息与公积金组合贷纯本地测算器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 商转公省息与公积金组合贷测算器：精确对比纯商贷与商转公/组合贷（等额本息/等额本金）的月供降幅、总省息、扣除过桥垫资担保费后的净省息与精确回本周期，支持 SVG 对比图、CSV 与 900x1200 报告卡导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M12 32L32 14l20 18v18a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V32z' fill='none' stroke='%235EEAD4' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='7' fill='%2338BDF8'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F6F8FB;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --navy: #0F2942;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-bd: #99F6E4;
+    --blue: #1D4ED8;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --danger-bd: #FECACA;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: var(--navy); color: #F8FAFC; border-radius: 12px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #5EEAD4; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16, 185, 129, 0.2); color: #A7F3D0;
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0F2942 0%, #0F766E 65%, #0D9488 100%);
+    color: #FFFFFF; border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(15, 41, 66, 0.14);
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #CCFBF1;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; font-weight: 800; }
+  .hero p { margin: 0; color: #E2F8F5; font-size: 14px; max-width: 860px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .preset-btn {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: #FFFFFF; color: var(--navy); border-color: #FFFFFF; }
+  .grid-main {
+    display: grid; grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"], .field select {
+    width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus, .field select:focus { outline: 2px solid #5EEAD4; border-color: var(--teal); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+  .btn.primary:hover { background: #0D5C56; }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: #0D5C56; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.teal { background: var(--teal-bg); border-color: var(--teal-bd); }
+  .kpi.teal .k-val { color: var(--teal); }
+  .kpi.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .kpi.amber .k-val { color: var(--amber); }
+  .kpi.danger { background: var(--danger-bg); border-color: var(--danger-bd); }
+  .kpi.danger .k-val { color: var(--danger); }
+  .verdict {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 14px; border: 1px solid var(--teal-bd); background: var(--teal-bg); color: var(--teal);
+  }
+  .verdict.warn { border-color: var(--amber-bd); background: var(--amber-bg); color: var(--amber); }
+  .verdict.danger { border-color: var(--danger-bd); background: var(--danger-bg); color: var(--danger); }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px; background: #FFFFFF; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #F8FAFC; color: #334155; font-weight: 700; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .pill-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: #E0F2FE; color: #0369A1;
+  }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #F8FAFC;
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block; background: #5EEAD4; color: #0F172A; font-weight: 800;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+  }
+  .cta-btn:hover { background: #99F6E4; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #FFFFFF;
+    border: 1px solid var(--line); font-size: 12px; color: #475569;
+  }
+  .disclaimer strong { color: var(--ink); }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 24 合 1 工具箱</a>
+      <a href="mortgage_prepay_cn.html">房贷提前还款</a>
+      <a href="rent_vs_buy_cn.html">买房 vs 租房</a>
+      <a href="loan_irr_truth_cn.html">真实 IRR 照妖镜</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地商转公 &amp; 组合贷算账器 · #23 免费隐私工具</div>
+    <h1>商转公省息与公积金组合贷纯本地测算器</h1>
+    <p>精确对比纯商业房贷与全额商转公、公积金加商贷组合方案的真实利息差额；支持等额本息与等额本金双口径横评，并把过桥垫资、担保及评估费摊算到精确回本周期（月），帮你在跑银行前先算清值不值得办。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="hangzhou_single_60w">杭州单人组合 · 120万转60万</button>
+      <button type="button" class="preset-btn" data-preset="shanghai_couple_120w">上海双人组合 · 200万含120万</button>
+      <button type="button" class="preset-btn" data-preset="tier2_convert_80w">二线全额商转公 · 80万+4.5k垫资</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="商转公与组合贷参数输入">
+      <h2>贷款与商转公费用参数</h2>
+
+      <div class="field">
+        <label for="repayMode">还款方式 <span class="hint">双模式实时切换</span></label>
+        <select id="repayMode">
+          <option value="equal_installment">等额本息（每月还款额固定）</option>
+          <option value="equal_principal">等额本金（每月本金固定、月供递减）</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="totalLoan">总贷款/剩余商贷本金 <span class="hint">元</span></label>
+          <input id="totalLoan" type="number" min="10000" max="50000000" step="10000" value="1200000" />
+        </div>
+        <div class="field">
+          <label for="provQuota">公积金可贷/商转公额度 <span class="hint">元</span></label>
+          <input id="provQuota" type="number" min="0" max="50000000" step="10000" value="600000" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="remYears">剩余贷款年限 <span class="hint">1-30 年</span></label>
+          <input id="remYears" type="number" min="1" max="30" step="1" value="25" />
+        </div>
+        <div class="field">
+          <label for="convCost">过桥垫资/担保等费用 <span class="hint">一次性 元</span></label>
+          <input id="convCost" type="number" min="0" max="500000" step="500" value="3500" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="commRate">原商业贷款年利率 <span class="hint">%</span></label>
+          <input id="commRate" type="number" min="0" max="15" step="0.05" value="3.30" />
+        </div>
+        <div class="field">
+          <label for="provRate">公积金贷款年利率 <span class="hint">2026 参考 2.60%</span></label>
+          <input id="provRate" type="number" min="0" max="15" step="0.05" value="2.60" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出对比表 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成 900×1200 省息卡</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 A4 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>
+          <span>核心省息与回本周期结果</span>
+          <span class="pill-tag" id="planTypeTag">公积金 + 商贷组合贷</span>
+        </h2>
+
+        <div class="kpi-grid">
+          <div class="kpi teal">
+            <div class="k-label">扣除费用后净省息</div>
+            <div class="k-val" id="kpiNetSave">¥64,081.79</div>
+            <div class="k-sub" id="kpiGrossSave">毛省息 ¥67,581.79</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">首月月供直降</div>
+            <div class="k-val" id="kpiMonthlySave">¥225.27</div>
+            <div class="k-sub" id="kpiNewPmt">转后首月 ¥5,654.23</div>
+          </div>
+          <div class="kpi amber" id="kpiPaybackCard">
+            <div class="k-label">月供差额回本周期</div>
+            <div class="k-val" id="kpiPayback">15.54 个月</div>
+            <div class="k-sub" id="kpiPaybackSub">约 1.3 年覆盖 ¥3,500 垫资费</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">公积金替换比例</div>
+            <div class="k-val" id="kpiShare">50.0%</div>
+            <div class="k-sub" id="kpiSplitSub">公 ¥60万 + 商 ¥60万</div>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdictBox">
+          测算结论：办理商转公/组合贷净省息 ¥64,081.79，约 15.54 个月即可收回一次性垫资与担保成本。
+        </div>
+
+        <h3>纯商贷 vs 商转公/组合贷总利息与净省息对比（SVG 纯本地绘制）</h3>
+        <div class="svg-wrap">
+          <svg id="provSvg" viewBox="0 0 700 176" width="100%" height="176" role="img" aria-label="纯商贷与商转公总利息对比柱状图"></svg>
+        </div>
+
+        <h3>方案明细横评表（当前还款方式）</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>贷款方案</th>
+              <th class="num">首月月供 (元)</th>
+              <th class="num">末月月供 (元)</th>
+              <th class="num">总利息 (元)</th>
+              <th class="num">总还款本息 (元)</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>等额本息 vs 等额本金双口径省息横评</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>还款口径</th>
+              <th class="num">纯商贷总利息</th>
+              <th class="num">转公/组合总利息</th>
+              <th class="num">毛省息 (元)</th>
+              <th class="num">扣费后净省息 (元)</th>
+              <th class="num">月供回本 (月)</th>
+            </tr>
+          </thead>
+          <tbody id="modeTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">想在本机私有保存全套购房合同、银行流水、公积金缴存证明并做本地检索？</strong>
+      <p>支持源构工坊 CaliperDev 爱发电专业版与 LocalVault AI NAS 私有化套件，全程断网离线运行，绝不把家庭资产文件传到公有云。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地执行商业房贷与公积金贷款（含商转公与组合贷）的纯数学利息及回本周期测算，不上传任何房产与贷款数据，不构成信贷审批承诺或财务建议；各地公积金最高贷款额度、首套/二套利率及商转公办理条件、过桥垫资费用请以当地住房公积金管理中心及放款银行最新公告为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：所有房贷利息测算、CSV 表格与 900×1200 报告长图均在浏览器本地完成，不发起任何外部网络请求。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行商业房贷与公积金贷款（含商转公与组合贷）的纯数学利息及回本周期测算，不上传任何房产与贷款数据，不构成信贷审批承诺或财务建议；各地公积金最高贷款额度、首套/二套利率及商转公办理条件、过桥垫资费用请以当地住房公积金管理中心及放款银行最新公告为准。";
+
+  var PRESETS = {
+    hangzhou_single_60w: {
+      id: "hangzhou_single_60w",
+      label: "杭州单人组合 · 120万转60万",
+      repay_mode: "equal_installment",
+      total_loan_cny: 1200000,
+      provident_quota_cny: 600000,
+      remaining_years: 25,
+      comm_rate_pct: 3.30,
+      prov_rate_pct: 2.60,
+      conversion_cost_cny: 3500
+    },
+    shanghai_couple_120w: {
+      id: "shanghai_couple_120w",
+      label: "上海双人组合 · 200万含120万",
+      repay_mode: "equal_installment",
+      total_loan_cny: 2000000,
+      provident_quota_cny: 1200000,
+      remaining_years: 30,
+      comm_rate_pct: 3.15,
+      prov_rate_pct: 2.60,
+      conversion_cost_cny: 0
+    },
+    tier2_convert_80w: {
+      id: "tier2_convert_80w",
+      label: "二线全额商转公 · 80万+4.5k垫资",
+      repay_mode: "equal_installment",
+      total_loan_cny: 800000,
+      provident_quota_cny: 800000,
+      remaining_years: 20,
+      comm_rate_pct: 3.45,
+      prov_rate_pct: 2.60,
+      conversion_cost_cny: 4500
+    }
+  };
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numOr(v, fb) {
+    var x = Number(v);
+    return Number.isFinite(x) && x >= 0 ? x : fb;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function calcAmortization(principal, months, annualRatePct, mode) {
+    if (principal <= 0 || months <= 0) {
+      return { first_payment_cny: 0, last_payment_cny: 0, total_interest_cny: 0, total_repayment_cny: 0 };
+    }
+    var r = (annualRatePct / 100) / 12;
+    if (mode === "equal_principal") {
+      var prinM = principal / months;
+      var firstP = prinM + principal * r;
+      var lastP = prinM + prinM * r;
+      var totalInt = principal * r * (months + 1) / 2;
+      var ti = round2(totalInt);
+      return {
+        first_payment_cny: round2(firstP),
+        last_payment_cny: round2(lastP),
+        total_interest_cny: ti,
+        total_repayment_cny: round2(principal + ti)
+      };
+    }
+    // equal_installment
+    if (r === 0) {
+      var p0 = round2(principal / months);
+      return {
+        first_payment_cny: p0,
+        last_payment_cny: p0,
+        total_interest_cny: 0,
+        total_repayment_cny: round2(principal)
+      };
+    }
+    var f = Math.pow(1 + r, months);
+    var pmt = (principal * r * f) / (f - 1);
+    var totalRepay = round2(pmt * months);
+    var totalIntE = round2(totalRepay - principal);
+    return {
+      first_payment_cny: round2(pmt),
+      last_payment_cny: round2(pmt),
+      total_interest_cny: totalIntE,
+      total_repayment_cny: totalRepay
+    };
+  }
+
+  function evalForMode(totalLoan, effProv, remComm, months, commRate, provRate, convCost, mode) {
+    var pure = calcAmortization(totalLoan, months, commRate, mode);
+    var provPart = calcAmortization(effProv, months, provRate, mode);
+    var commPart = calcAmortization(remComm, months, commRate, mode);
+
+    var comboFirst = round2(provPart.first_payment_cny + commPart.first_payment_cny);
+    var comboLast = round2(provPart.last_payment_cny + commPart.last_payment_cny);
+    var comboInt = round2(provPart.total_interest_cny + commPart.total_interest_cny);
+    var comboRepay = round2(totalLoan + comboInt);
+
+    var firstMonthSave = round2(pure.first_payment_cny - comboFirst);
+    var grossSave = round2(pure.total_interest_cny - comboInt);
+    var netSave = round2(grossSave - convCost);
+    var avgMonthlyIntSave = round2(grossSave / months);
+    var paybackMonths = convCost <= 0 ? 0 : (firstMonthSave > 0 ? round2(convCost / firstMonthSave) : null);
+    var interestPaybackMonths = convCost <= 0 ? 0 : (avgMonthlyIntSave > 0 ? round2(convCost / avgMonthlyIntSave) : null);
+
+    return {
+      mode: mode,
+      pure_comm: pure,
+      prov_part: provPart,
+      comm_part: commPart,
+      combo_plan: {
+        first_payment_cny: comboFirst,
+        last_payment_cny: comboLast,
+        total_interest_cny: comboInt,
+        total_repayment_cny: comboRepay
+      },
+      first_month_save_cny: firstMonthSave,
+      gross_interest_saved_cny: grossSave,
+      net_interest_saved_cny: netSave,
+      payback_months: paybackMonths,
+      interest_payback_months: interestPaybackMonths,
+      worth_converting: netSave > 0
+    };
+  }
+
+  function calculate(rawInput) {
+    var p = rawInput || {};
+    var mode = p.repay_mode === "equal_principal" ? "equal_principal" : "equal_installment";
+    var totalLoan = Math.max(1000, numOr(p.total_loan_cny, 1200000));
+    var provQuota = Math.max(0, numOr(p.provident_quota_cny, 600000));
+    var effProv = round2(Math.min(totalLoan, provQuota));
+    var remComm = round2(Math.max(0, totalLoan - effProv));
+    var years = Math.max(1, Math.min(30, Math.round(numOr(p.remaining_years, 25))));
+    var months = years * 12;
+    var commRate = Math.min(20, numOr(p.comm_rate_pct, 3.30));
+    var provRate = Math.min(20, numOr(p.prov_rate_pct, 2.60));
+    var convCost = numOr(p.conversion_cost_cny, 0);
+
+    var ei = evalForMode(totalLoan, effProv, remComm, months, commRate, provRate, convCost, "equal_installment");
+    var ep = evalForMode(totalLoan, effProv, remComm, months, commRate, provRate, convCost, "equal_principal");
+    var active = mode === "equal_principal" ? ep : ei;
+
+    return {
+      params: {
+        repay_mode: mode,
+        total_loan_cny: round2(totalLoan),
+        provident_quota_cny: round2(provQuota),
+        effective_prov_cny: effProv,
+        rem_comm_cny: remComm,
+        remaining_years: years,
+        months: months,
+        comm_rate_pct: round2(commRate),
+        prov_rate_pct: round2(provRate),
+        conversion_cost_cny: round2(convCost)
+      },
+      is_full_conversion: remComm === 0,
+      prov_share_pct: round2((effProv / totalLoan) * 100),
+      pure_comm: active.pure_comm,
+      prov_part: active.prov_part,
+      comm_part: active.comm_part,
+      combo_plan: active.combo_plan,
+      first_month_save_cny: active.first_month_save_cny,
+      gross_interest_saved_cny: active.gross_interest_saved_cny,
+      net_interest_saved_cny: active.net_interest_saved_cny,
+      payback_months: active.payback_months,
+      interest_payback_months: active.interest_payback_months,
+      worth_converting: active.worth_converting,
+      by_mode: {
+        equal_installment: ei,
+        equal_principal: ep
+      },
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  var state = { activePreset: "hangzhou_single_60w", lastResult: null };
+  function el(id) { return document.getElementById(id); }
+
+  function readDom() {
+    return {
+      repay_mode: el("repayMode").value,
+      total_loan_cny: el("totalLoan").value,
+      provident_quota_cny: el("provQuota").value,
+      remaining_years: el("remYears").value,
+      comm_rate_pct: el("commRate").value,
+      prov_rate_pct: el("provRate").value,
+      conversion_cost_cny: el("convCost").value
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = el("provSvg");
+    var pureInt = res.pure_comm.total_interest_cny;
+    var comboInt = res.combo_plan.total_interest_cny;
+    var netSave = Math.max(0, res.net_interest_saved_cny);
+    var maxVal = Math.max(1, pureInt, comboInt, netSave);
+    var rows = [
+      { label: "纯商业贷款总利息", val: pureInt, color: "#DC2626" },
+      { label: (res.is_full_conversion ? "全额商转公" : "公积金组合贷") + "总利息", val: comboInt, color: "#0284C7" },
+      { label: "扣除垫资费后净省息", val: netSave, color: "#0F766E" }
+    ];
+    var parts = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 18 + i * 52;
+      var bw = Math.max(4, (r.val / maxVal) * 390);
+      parts.push('<text x="12" y="' + (y + 21) + '" fill="#0F172A" font-size="13" font-weight="700">' + r.label + "</text>");
+      parts.push('<rect x="172" y="' + y + '" width="390" height="30" rx="7" fill="#F1F5F9"/>');
+      parts.push('<rect x="172" y="' + y + '" width="' + bw.toFixed(1) + '" height="30" rx="7" fill="' + r.color + '"/>');
+      parts.push('<text x="572" y="' + (y + 21) + '" fill="#0F172A" font-size="13" font-weight="800">' + fmtMoney(r.val) + "</text>");
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    var res = calculate(readDom());
+    state.lastResult = res;
+
+    el("planTypeTag").textContent = res.is_full_conversion ? "100% 全额商转公" : "公积金 + 商贷组合贷";
+    el("kpiNetSave").textContent = fmtMoney(res.net_interest_saved_cny);
+    el("kpiGrossSave").textContent = "毛省息 " + fmtMoney(res.gross_interest_saved_cny);
+    el("kpiMonthlySave").textContent = fmtMoney(res.first_month_save_cny);
+    el("kpiNewPmt").textContent = "转后首月 " + fmtMoney(res.combo_plan.first_payment_cny);
+    el("kpiShare").textContent = res.prov_share_pct.toFixed(1) + "%";
+    el("kpiSplitSub").textContent = "公 " + (res.params.effective_prov_cny / 10000).toFixed(1) + "万 + 商 " + (res.params.rem_comm_cny / 10000).toFixed(1) + "万";
+
+    var pbCard = el("kpiPaybackCard");
+    if (res.params.conversion_cost_cny <= 0) {
+      el("kpiPayback").textContent = "0 个月";
+      el("kpiPaybackSub").textContent = "零垫资成本 · 首月起即净省";
+      pbCard.className = "kpi teal";
+    } else if (res.payback_months === null) {
+      el("kpiPayback").textContent = "无法回本";
+      el("kpiPaybackSub").textContent = "公积金利率未低于商贷利率";
+      pbCard.className = "kpi danger";
+    } else {
+      el("kpiPayback").textContent = res.payback_months.toFixed(2) + " 个月";
+      el("kpiPaybackSub").textContent = "约 " + (res.payback_months / 12).toFixed(1) + " 年覆盖 " + fmtMoney(res.params.conversion_cost_cny);
+      pbCard.className = res.payback_months <= 24 ? "kpi teal" : "kpi amber";
+    }
+
+    var vb = el("verdictBox");
+    if (!res.worth_converting) {
+      vb.className = "verdict danger";
+      vb.textContent = "暂不建议办理：扣除 " + fmtMoney(res.params.conversion_cost_cny) + " 办理成本后净省息为 " + fmtMoney(res.net_interest_saved_cny) + "，请核对商贷与公积金利差或谈判压低垫资费。";
+    } else if (res.params.conversion_cost_cny <= 0) {
+      vb.className = "verdict";
+      vb.textContent = "零成本立省方案：" + (res.is_full_conversion ? "全额公积金" : "公积金组合贷") + "全程净省利息 " + fmtMoney(res.net_interest_saved_cny) + "，首月月供直降 " + fmtMoney(res.first_month_save_cny) + "。";
+    } else {
+      vb.className = "verdict";
+      vb.textContent = "划算可办：扣除 " + fmtMoney(res.params.conversion_cost_cny) + " 过桥/担保成本后仍净省息 " + fmtMoney(res.net_interest_saved_cny) + "，仅需 " + res.payback_months.toFixed(2) + " 个月月供差额即可回本。";
+    }
+
+    renderSvg(res);
+
+    var cRows = [
+      "<tr><td><strong>原纯商业贷款 (" + res.params.comm_rate_pct.toFixed(2) + "%)</strong></td>" +
+        '<td class="num">' + fmtMoney(res.pure_comm.first_payment_cny) + "</td>" +
+        '<td class="num">' + fmtMoney(res.pure_comm.last_payment_cny) + "</td>" +
+        '<td class="num">' + fmtMoney(res.pure_comm.total_interest_cny) + "</td>" +
+        '<td class="num">' + fmtMoney(res.pure_comm.total_repayment_cny) + "</td></tr>",
+      "<tr><td><strong>" + (res.is_full_conversion ? "全额商转公 (" : "公积金组合贷 (公 ") + res.params.prov_rate_pct.toFixed(2) + "%)</strong></td>" +
+        '<td class="num"><strong>' + fmtMoney(res.combo_plan.first_payment_cny) + "</strong></td>" +
+        '<td class="num">' + fmtMoney(res.combo_plan.last_payment_cny) + "</td>" +
+        '<td class="num"><strong>' + fmtMoney(res.combo_plan.total_interest_cny) + "</strong></td>" +
+        '<td class="num">' + fmtMoney(res.combo_plan.total_repayment_cny) + "</td></tr>",
+      '<tr style="background:#F0FDFA;font-weight:800;color:#0F766E;"><td>差额省息（已扣费用 ' + fmtMoney(res.params.conversion_cost_cny) + "）</td>" +
+        '<td class="num">省 ' + fmtMoney(res.first_month_save_cny) + "/月</td>" +
+        '<td class="num">省 ' + fmtMoney(round2(res.pure_comm.last_payment_cny - res.combo_plan.last_payment_cny)) + "/月</td>" +
+        '<td class="num">净省 ' + fmtMoney(res.net_interest_saved_cny) + "</td>" +
+        '<td class="num">毛省 ' + fmtMoney(res.gross_interest_saved_cny) + "</td></tr>"
+    ];
+    el("compareTbody").innerHTML = cRows.join("");
+
+    var mDefs = [
+      { key: "equal_installment", name: "等额本息" },
+      { key: "equal_principal", name: "等额本金" }
+    ];
+    var mRows = [];
+    for (var i = 0; i < mDefs.length; i++) {
+      var d = mDefs[i];
+      var rObj = res.by_mode[d.key];
+      var isCur = res.params.repay_mode === d.key;
+      mRows.push(
+        '<tr' + (isCur ? ' style="background:#F8FAFC;font-weight:700;"' : "") + ">" +
+          "<td>" + d.name + (isCur ? " (当前)" : "") + "</td>" +
+          '<td class="num">' + fmtMoney(rObj.pure_comm.total_interest_cny) + "</td>" +
+          '<td class="num">' + fmtMoney(rObj.combo_plan.total_interest_cny) + "</td>" +
+          '<td class="num">' + fmtMoney(rObj.gross_interest_saved_cny) + "</td>" +
+          '<td class="num" style="color:#0F766E;">' + fmtMoney(rObj.net_interest_saved_cny) + "</td>" +
+          '<td class="num">' + (rObj.payback_months === null ? "无回本" : rObj.payback_months.toFixed(2) + " 月") + "</td>" +
+        "</tr>"
+      );
+    }
+    el("modeTbody").innerHTML = mRows.join("");
+    return res;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("repayMode").value = p.repay_mode;
+    el("totalLoan").value = p.total_loan_cny;
+    el("provQuota").value = p.provident_quota_cny;
+    el("remYears").value = p.remaining_years;
+    el("commRate").value = p.comm_rate_pct;
+    el("provRate").value = p.prov_rate_pct;
+    el("convCost").value = p.conversion_cost_cny;
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function buildCsv(resInput) {
+    var r = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["方案", "还款方式", "首月月供(元)", "末月月供(元)", "总利息(元)", "总还款额(元)", "扣除费用后净省息(元)", "回本周期(月)"].map(sanitizeCsvCell).join(","));
+    var modeName = r.params.repay_mode === "equal_principal" ? "等额本金" : "等额本息";
+    lines.push(["纯商业贷款", modeName, r.pure_comm.first_payment_cny.toFixed(2), r.pure_comm.last_payment_cny.toFixed(2), r.pure_comm.total_interest_cny.toFixed(2), r.pure_comm.total_repayment_cny.toFixed(2), "0.00", "0.00"].map(sanitizeCsvCell).join(","));
+    lines.push([r.is_full_conversion ? "全额商转公" : "公积金组合贷", modeName, r.combo_plan.first_payment_cny.toFixed(2), r.combo_plan.last_payment_cny.toFixed(2), r.combo_plan.total_interest_cny.toFixed(2), r.combo_plan.total_repayment_cny.toFixed(2), r.net_interest_saved_cny.toFixed(2), r.payback_months === null ? "NA" : r.payback_months.toFixed(2)].map(sanitizeCsvCell).join(","));
+    lines.push(["等额本金对照", "等额本金", r.by_mode.equal_principal.combo_plan.first_payment_cny.toFixed(2), r.by_mode.equal_principal.combo_plan.last_payment_cny.toFixed(2), r.by_mode.equal_principal.combo_plan.total_interest_cny.toFixed(2), r.by_mode.equal_principal.combo_plan.total_repayment_cny.toFixed(2), r.by_mode.equal_principal.net_interest_saved_cny.toFixed(2), r.by_mode.equal_principal.payback_months === null ? "NA" : r.by_mode.equal_principal.payback_months.toFixed(2)].map(sanitizeCsvCell).join(","));
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var r = resInput || state.lastResult || render();
+    var c = document.createElement("canvas");
+    c.width = 900; c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+
+    var g = ctx.createLinearGradient(0, 0, 900, 260);
+    g.addColorStop(0, "#0F2942"); g.addColorStop(1, "#0F766E");
+    ctx.fillStyle = g;
+    ctx.fillRect(36, 36, 828, 220);
+
+    ctx.fillStyle = "#99F6E4";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 商转公省息与公积金组合贷测算单 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("扣费后净省息 " + fmtMoney(r.net_interest_saved_cny), 68, 158);
+
+    ctx.fillStyle = "#CCFBF1";
+    ctx.font = "600 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("总贷 " + (r.params.total_loan_cny / 10000).toFixed(1) + "万 · 公积金 " + (r.params.effective_prov_cny / 10000).toFixed(1) + "万 (" + r.params.prov_rate_pct.toFixed(2) + "%) vs 商贷 " + r.params.comm_rate_pct.toFixed(2) + "%", 68, 212);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 282, 828, 430);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("关键对比指标（" + (r.params.repay_mode === "equal_principal" ? "等额本金" : "等额本息") + " · " + r.params.remaining_years + " 年）", 68, 336);
+
+    var rows = [
+      ["纯商贷首月月供", fmtMoney(r.pure_comm.first_payment_cny)],
+      ["转公/组合首月月供", fmtMoney(r.combo_plan.first_payment_cny)],
+      ["首月月供直降", fmtMoney(r.first_month_save_cny)],
+      ["纯商贷总利息", fmtMoney(r.pure_comm.total_interest_cny)],
+      ["转公/组合总利息", fmtMoney(r.combo_plan.total_interest_cny)],
+      ["垫资费回本周期", r.payback_months === null ? "无法回本" : r.payback_months.toFixed(2) + " 个月"]
+    ];
+    var y = 392;
+    for (var i = 0; i < rows.length; i++) {
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(rows[i][0], 68, y);
+      ctx.fillStyle = i === 2 || i === 5 ? "#0F766E" : "#0F172A";
+      ctx.textAlign = "right";
+      ctx.fillText(rows[i][1], 830, y);
+      ctx.textAlign = "left";
+      y += 52;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 738, 828, 260);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "800 25px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("等额本息 vs 等额本金净省息对照", 68, 792);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("等额本息净省息：" + fmtMoney(r.by_mode.equal_installment.net_interest_saved_cny), 68, 856);
+    ctx.fillText("等额本金净省息：" + fmtMoney(r.by_mode.equal_principal.net_interest_saved_cny), 68, 914);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "600 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("一次性过桥/担保成本：" + fmtMoney(r.params.conversion_cost_cny), 68, 966);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学测算 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1076);
+    ctx.fillText("具体公积金最高额度、商转公条件及利率请以当地公积金中心与放款银行公告为准。", 68, 1114);
+    return c.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var ids = ["repayMode", "totalLoan", "provQuota", "remYears", "commRate", "provRate", "convCost"];
+    for (var i = 0; i < ids.length; i++) {
+      el(ids[i]).addEventListener("input", render);
+      el(ids[i]).addEventListener("change", render);
+    }
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (btn) loadPreset(btn.getAttribute("data-preset"));
+    });
+    el("btnExportCsv").addEventListener("click", function () {
+      downloadBlob(buildCsv(state.lastResult), "provident_loan_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+    el("btnExportPng").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = renderShareCardDataUrl(state.lastResult);
+      a.download = "provident_loan_card_2026.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    el("btnPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  window.__providentLoanEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    calcAmortization: calcAmortization,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; }
+  };
+
+  bindEvents();
+  loadPreset("hangzhou_single_60w");
+})();
+</script>
+</body>
+</html>

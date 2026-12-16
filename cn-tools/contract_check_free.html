@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="源构工坊免费本地离线合同风险条款体检器 — 38条商业/外包/劳动/租房风险规则，100% 浏览器内存运行零云端上传，仅作阅读辅助不构成法律意见。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Cpath d='M16 6l9 4v6c0 5.5-3.8 9.5-9 11-5.2-1.5-9-5.5-9-11v-6l9-4z' fill='none' stroke='%235EEAD4' stroke-width='2.4'/%3E%3C/svg%3E">
+<title>免费合同常见风险条款离线体检器 · 源构工坊零上传工具箱</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309;
+    --red:#DC2626; --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+    line-height:1.6;
+  }
+  .disclaimer-top {
+    background:#FFFBEB; border-bottom:2px solid #D97706; color:#92400E;
+    padding:10px 20px; font-size:13px; font-weight:700; text-align:center;
+  }
+  header { background:var(--navy); color:#fff; padding:24px 24px; border-bottom:4px solid var(--teal); }
+  .hdr-in { max-width:1160px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+  header h1 { margin:0 0 4px; font-size:24px; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:13px; font-weight:700; border:1px solid rgba(167,243,208,.45); padding:6px 12px; border-radius:999px; }
+  .wrap { max-width:1160px; margin:0 auto; padding:22px 20px 56px; }
+  .layout { display:grid; grid-template-columns:1fr 1.12fr; gap:20px; align-items:start; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+
+  .panel {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:20px; box-shadow:5px 5px 0 var(--navy);
+  }
+  .panel h2 { margin:0 0 12px; font-size:18px; color:var(--navy); }
+  .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; }
+  button {
+    border:none; border-radius:8px; padding:8px 13px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .btn-trap { background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5; }
+  .btn-fair { background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; }
+  .btn-run { background:var(--navy); color:#fff; }
+  .btn-clear { background:var(--soft); color:var(--navy); border:1px solid var(--border); }
+  .file-lbl {
+    display:inline-flex; align-items:center; gap:6px; background:#F8FAFC; color:var(--navy);
+    border:1.5px dashed var(--navy); border-radius:8px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer;
+  }
+  .file-lbl input { display:none; }
+  textarea {
+    width:100%; min-height:380px; border:1.5px solid var(--border); border-radius:10px;
+    padding:12px; font-family:inherit; font-size:13.5px; line-height:1.65; color:var(--ink);
+    background:#FAF9F6; resize:vertical;
+  }
+  .privacy-note { font-size:12px; color:var(--teal); font-weight:700; margin-top:8px; }
+
+  .score-header { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:14px; }
+  .grade-badge {
+    display:inline-block; background:var(--navy); color:#FDE047; padding:4px 12px;
+    border-radius:999px; font-size:13px; font-weight:800; margin-bottom:6px;
+  }
+  .verdict-text { font-size:13.5px; color:var(--ink); font-weight:600; margin:0; }
+  .sev-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .sev-box { border-radius:10px; padding:10px; text-align:center; border:1.5px solid var(--border); }
+  .sev-box.c { background:#FEF2F2; border-color:#FCA5A5; color:#991B1B; }
+  .sev-box.h { background:#FFF7ED; border-color:#FDBA74; color:#9A3412; }
+  .sev-box.m { background:#FFFBEB; border-color:#FCD34D; color:#92400E; }
+  .sev-num { font-size:24px; font-weight:800; line-height:1.1; }
+  .sev-lbl { font-size:11.5px; font-weight:700; margin-top:2px; }
+
+  .findings-wrap { max-height:460px; overflow-y:auto; padding-right:4px; }
+  .f-item {
+    border:1px solid var(--border); border-left:5px solid var(--navy);
+    border-radius:10px; padding:11px 13px; margin-bottom:10px; background:#fff;
+  }
+  .f-item.CRITICAL { border-left-color:#DC2626; }
+  .f-item.HIGH { border-left-color:#C2410C; }
+  .f-item.MEDIUM { border-left-color:#D97706; }
+  .f-top { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px; }
+  .pill-sev { font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; }
+  .pill-sev.CRITICAL { background:#FEE2E2; color:#991B1B; }
+  .pill-sev.HIGH { background:#FFEDD5; color:#9A3412; }
+  .pill-sev.MEDIUM { background:#FEF3C7; color:#92400E; }
+  .pill-cat { font-size:11px; font-weight:700; background:#E0F2FE; color:#075985; padding:2px 8px; border-radius:999px; }
+  .f-title { font-size:14px; font-weight:800; color:var(--navy); }
+  .f-excerpt { font-size:12.5px; background:#FAF9F5; padding:6px 9px; border-radius:6px; margin-bottom:5px; }
+  .f-excerpt mark { background:#FEF08A; color:#713F12; padding:0 2px; border-radius:2px; }
+  .f-rev { font-size:12.5px; color:#0F766E; background:#F0FDFA; padding:6px 9px; border-radius:6px; }
+  .ok-empty { background:#ECFDF5; border:1.5px solid #059669; color:#065F46; padding:16px; border-radius:10px; font-size:14px; font-weight:700; text-align:center; }
+
+  .cta-card {
+    margin-top:20px; background:#fff; border:2px solid var(--teal); border-radius:14px;
+    padding:18px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+  }
+  .cta-btn {
+    background:var(--teal); color:#fff; text-decoration:none; padding:10px 18px;
+    border-radius:8px; font-size:13.5px; font-weight:800; white-space:nowrap;
+  }
+  footer {
+    margin-top:22px; text-align:center; font-size:12.5px; color:#92400E;
+    background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:12px 16px; font-weight:700;
+  }
+  .btn-share { background:var(--coral); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-size:12.5px; font-weight:700; cursor:pointer; }
+  .btn-share:hover { opacity:.92; }
+  .share-card-box { margin-top:14px; background:#FAF9F5; border:1.5px dashed var(--navy); border-radius:12px; padding:14px 16px; }
+  .share-card-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; color:var(--navy); font-weight:700; }
+  .share-dl-link { color:var(--teal); font-weight:800; text-decoration:none; }
+  .share-card-canvas { width:100%; max-width:340px; height:auto; display:block; margin:10px auto 0; border:2px solid var(--navy); border-radius:10px; box-shadow:4px 4px 0 rgba(16,38,62,.16); }
+</style>
+</head>
+<body>
+<div class="disclaimer-top">本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。</div>
+<header>
+  <div class="hdr-in">
+    <div>
+      <h1>04 / 商业 · 外包 · 劳动 · 租房合同常见风险条款离线体检器</h1>
+      <div style="font-size:13px;opacity:.86;">38 条高频风险规则 · 100% 浏览器内存本地解析 · 商业机密与合同正文绝不上传云端</div>
+    </div>
+    <a class="nav-back" href="index.html">← 返回 8 合 1 免费工具中心</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="layout">
+    <div class="panel">
+      <h2>步骤 1 / 粘贴合同正文或本地读取 .txt / .md</h2>
+      <div class="btn-row">
+        <button type="button" class="btn-trap" id="btnTrapSample">载入高危陷阱示例</button>
+        <button type="button" class="btn-fair" id="btnFairSample">载入均衡规范示例</button>
+        <label class="file-lbl">本地读取文件 (.txt/.md)<input type="file" id="fileUpload" accept=".txt,.md,.markdown"></label>
+        <button type="button" class="btn-run" id="btnAnalyze">立即离线体检</button>
+        <button type="button" class="btn-share" id="btnShareCard">生成分享体检卡 (PNG)</button>
+        <button type="button" class="btn-clear" id="btnClear">清空</button>
+      </div>
+      <textarea id="contractInput" placeholder="粘贴软件外包、劳动 Offer、竞业协议、租房或采购合同正文，毫秒级离线扫描 6 大类 38 项常见风险条款…"></textarea>
+      <div class="privacy-note">✓ 零网络请求、零外部 CDN、支持断网运行；完整 Word (.docx) 解析请使用下方 ¥29.9 本地离线版。</div>
+    </div>
+
+    <div class="panel">
+      <h2>步骤 2 / 条款安全评分与风险标注结果</h2>
+      <div class="score-header">
+        <svg width="116" height="116" viewBox="0 0 116 116" aria-label="合同条款安全评分">
+          <circle cx="58" cy="58" r="46" fill="none" stroke="#E2E8F0" stroke-width="11"/>
+          <circle id="scoreArc" cx="58" cy="58" r="46" fill="none" stroke="#0F766E" stroke-width="11"
+                  stroke-dasharray="289.03" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 58 58)"/>
+          <text id="scoreVal" x="58" y="56" text-anchor="middle" font-size="30" font-weight="800" fill="#0F766E">100</text>
+          <text x="58" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">安全分 / 100</text>
+        </svg>
+        <div style="flex:1;min-width:200px;">
+          <span class="grade-badge" id="gradePill">等待检测</span>
+          <p class="verdict-text" id="verdictText">点击上方示例按钮，或粘贴合同文本立即开始离线体检。</p>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="metaStats">扫描 38 条规则 · 耗时 0 ms</div>
+        </div>
+      </div>
+
+      <div class="sev-grid">
+        <div class="sev-box c"><div class="sev-num" id="cntCritical">0</div><div class="sev-lbl">严重高危 CRITICAL</div></div>
+        <div class="sev-box h"><div class="sev-num" id="cntHigh">0</div><div class="sev-lbl">高风险 HIGH</div></div>
+        <div class="sev-box m"><div class="sev-num" id="cntMedium">0</div><div class="sev-lbl">中风险 MEDIUM</div></div>
+      </div>
+
+      <div class="findings-wrap" id="findingsBox">
+        <div class="ok-empty">粘贴合同或点击「载入高危陷阱示例」即可实时查看逐条定位与改写参考。</div>
+      </div>
+      <div id="shareCardBox" class="share-card-box" hidden>
+        <div class="share-card-head">
+          <span id="shareCardStatus">已离线生成 900×1200 高清 PNG 分享体检卡（含非法律意见免责声明）</span>
+          <a id="shareCardDownload" class="share-dl-link" download="contract_audit_score_card.png" href="#">再次下载 PNG ↓</a>
+        </div>
+        <canvas id="shareCardCanvas" class="share-card-canvas" width="900" height="1200" aria-label="合同风险离线体检分享卡预览"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-card">
+    <div>
+      <h3 style="margin:0 0 5px;font-size:17px;color:var(--navy);">需要直接上传 Word (.docx) 生成可打印 PDF 批注报告 + 平衡改写条款清单？</h3>
+      <div style="font-size:13.5px;color:var(--muted);">源构工坊 AutoFulfill 24h 提供 <strong>¥29.9</strong> 单次极速离线 .docx 合同条款体检（含 SHA-256 验真与完整打印级 HTML/JSON 交付），或解锁本地永久离线版。</div>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">¥29.9 解锁 .docx 完整体检 →</a>
+  </section>
+
+  <footer>本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。</footer>
+</main>
+
+<script>
+(function () {
+  const DISCLAIMER = "本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。";
+  const PENALTY = { CRITICAL: 16, HIGH: 10, MEDIUM: 6 };
+  const CAT_LABELS = {
+    payment_acceptance: "付款与验收陷阱",
+    ip_ownership: "知识产权越界",
+    liability_penalty: "违约与无限连带责任",
+    termination_renewal: "单方解约与自动续费",
+    labor_noncompete: "劳动/竞业补偿缺失",
+    confidentiality_jurisdiction: "保密与管辖/税票条款"
+  };
+
+  const RULES = [
+    ["PAY-01","payment_acceptance","CRITICAL","背靠背付款 / 绑定第三方回款前提",/(?:待|在收到|以收到|直至|须待).{0,18}(?:最终客户|业主|终端客户|上游|第三方).{0,14}(?:付款|回款|结算|拨款).{0,10}(?:后|再|方)/,/不得以.*第三方.*未付款/,"建议改为甲方按里程碑独立付款，不得以第三方未回款作为抗辩。"],
+    ["PAY-02","payment_acceptance","CRITICAL","主观无限验收 / 无上限免费返工",/(?:直至|直到).{0,8}甲方.{0,8}(?:完全满意|满意为止|书面认可为止)|无条件免费.{0,8}(?:修改|返工|重做).{0,10}(?:直至|不限次数)|不限次数.{0,8}(?:免费修改|修改)/,null,"建议改为以书面《需求与验收清单》为客观标准，免费修改限 2 轮。"],
+    ["PAY-03","payment_acceptance","HIGH","验收逾期默认不通过",/(?:未出具|未签署|未收到).{0,10}书面验收.{0,12}(?:均视为未通过|不得视为验收合格|视为不合格)|逾期未验收.{0,10}不视为.{0,6}(?:通过|合格)/,null,"建议约定交付后 5 个工作日内未提书面异议视为验收合格。"],
+    ["PAY-04","payment_acceptance","HIGH","超长账期（≥90天）或高比例尾款（≥30%）",/(?:验收|开票|结算).{0,10}(?:90|120|150|180|360)\s*(?:日|天|个工作日).{0,6}(?:内)?付款|(?:预留|扣留|暂扣).{0,8}(?:30%|35%|40%|50%).{0,10}(?:质保金|尾款|保证金)/,null,"建议验收后 10 个工作日内付款，质保金不超过 5%–10%。"],
+    ["PAY-05","payment_acceptance","HIGH","零预付款 / 全部后付",/(?:无预付款|零预付|零首付|不支付预付款)|(?:全部工作完成|交付全部源码|全部上线验收合格)后.{0,10}(?:一次性支付|统一支付全部)/,null,"建议采用 40% 启动预付款 + 30% 中期款 + 30% 尾款分期节点。"],
+    ["PAY-06","payment_acceptance","MEDIUM","单方无限制需求变更且总价不变",/甲方有权.{0,10}(?:随时|单方)(?:调整|增加|变更).{0,12}(?:需求|功能|工作量).{0,14}(?:总价不变|不另行增加费用|乙方不得要求加价|免费完成)/,null,"建议超范围新增需求须双方签署《变更确认单》并同步调价延工期。"],
+    ["PAY-07","payment_acceptance","MEDIUM","先开全额发票后付款且日期未定",/先开具.{0,8}(?:全额|全部).{0,8}发票.{0,20}(?:付款时间另行|视资金情况|待财务审批后再|具体付款日期另议)/,null,"建议按节点等额开票或明确开票后 5 个工作日付款，发票不作收款凭证。"],
+
+    ["IP-01","ip_ownership","CRITICAL","吞并乙方背景知识产权与原有通用组件",/(?:包括但不限于|涵盖|连同).{0,16}(?:乙方原有|既有|历史|通用组件|底层框架|工具库|背景知识产权).{0,18}(?:全部|均|一并)?归甲方所有/,/仍归乙方所有|归乙方单独所有/,"建议明确背景知识产权与通用工具库仍归乙方所有，甲方获永久非独占许可。"],
+    ["IP-02","ip_ownership","CRITICAL","未付清全款即自动转移全部知识产权",/(?:自创作完成|自开发完成|自提交之日|自本合同签订).{0,14}(?:所有|全部)知识产权.{0,10}(?:自动|即刻|无条件)?归甲方/,/足额支付.*后.*转移|付清全款.*转移/,"建议明确定制交付物知识产权自甲方足额付清全款之日起正式转移。"],
+    ["IP-03","ip_ownership","HIGH","完全剥夺署名权与作品集脱敏展示权",/(?:永久放弃|不得主张).{0,8}署名权.{0,16}(?:且不得|禁止).{0,12}(?:作品集|案例|简历|个人主页)/,null,"建议允许乙方在严守商业秘密前提下对项目成果做脱敏展示。"],
+    ["IP-04","ip_ownership","HIGH","第三方开源组件无上限侵权连带担保",/(?:对包含|就).{0,10}(?:第三方|开源代码|开源组件).{0,16}承担.{0,8}(?:全部|无上限|无限).{0,8}(?:侵权)?赔偿责任/,null,"建议列明开源清单按原协议提供，且赔偿受合同总额上限约束。"],
+    ["IP-05","ip_ownership","HIGH","业余时间与离职后个人作品归属扩张",/(?:业余时间|非工作时间|离职后\s*[一二12]\s*年内).{0,16}(?:独立完成|个人开发|创作).{0,14}(?:全部|一切)?(?:成果|代码|作品|知识产权).{0,8}归(?:公司|甲方)所有/,/个人项目归(?:个人|员工)所有/,"建议仅限职务作品归公司，员工非工作时间不冲突独立作品归个人。"],
+    ["IP-06","ip_ownership","MEDIUM","全球永久排他授权且可任意转授",/(?:全球|全世界).{0,6}永久.{0,6}不可撤销.{0,8}(?:排他|独家).{0,10}(?:许可|授权).{0,14}(?:转授权|再许可).{0,14}(?:无需另行支付|不再支付)/,null,"建议明确限定授权主体与用途，二次商业转授另行协商授权费。"],
+
+    ["LIAB-01","liability_penalty","CRITICAL","无赔偿上限且涵盖间接/预期利润损失",/赔偿.{0,8}(?:一切|全部).{0,10}(?:直接及间接损失|间接损失|预期利润|可得利益|商誉损失)|(?:赔偿责任|违约责任).{0,8}(?:不设上限|上不封顶)/,/不超过本合同.*总额|互不承担间接/,"建议累计赔偿责任封顶不超过已收合同总额，且互不承担间接损失。"],
+    ["LIAB-02","liability_penalty","CRITICAL","自然人/创始人/负责人无限连带保证责任",/(?:法定代表人|实际控制人|创始人|负责人|经办人|股东).{0,20}(?:个人)?承担.{0,8}(?:个人)?无限连带(?:保证)?责任|个人无限连带(?:保证)?责任/,null,"建议删除个人无限连带担保，明确仅由签约法人主体独立承担责任。"],
+    ["LIAB-03","liability_penalty","CRITICAL","单边超高违约金（≥30% 或双倍返还）",/违约金.{0,12}(?:30%|40%|50%|80%|100%|200%|300%|合同总额的?\s*[一二三两123]\s*倍)|(?:30%|40%|50%|80%|100%|200%|300%|合同总额的?\s*[一二三两123]\s*倍).{0,8}的?违约金|(?:双倍|三倍|全额)返还.{0,8}(?:全部)?已付款/,null,"建议单方违约金封顶不超过合同总额 15%–20%，且双方对等适用。"],
+    ["LIAB-04","liability_penalty","HIGH","高额按日逾期违约金（≥0.5%/日）",/每逾期一日.{0,14}(?:1%|2%|5%|千分之五|万分之五十|0\.5%).{0,14}(?:支付违约金|计收滞纳金)/,null,"建议改为按日万分之三（0.03%）计收，累计上限不超过阶段金额 10%。"],
+    ["LIAB-05","liability_penalty","HIGH","甲方违约免责或权责不对等",/甲方(?:逾期付款|延迟验收|违约).{0,10}(?:不承担|免除).{0,8}(?:任何)?(?:违约)?责任|无论任何原因.{0,10}甲方(?:最高)?责任(?:不超过\s*0|为零|予以免除)/,null,"建议双方违约对等适用：甲方逾期付款亦须支付逾期违约金并顺延工期。"],
+    ["LIAB-06","liability_penalty","MEDIUM","押金/保证金任意没收或概不退还",/(?:押金|履约保证金).{0,10}(?:概不退还|一概不退)|甲方有权单方(?:认定违约并)?(?:全额)?(?:没收|扣除).{0,10}(?:押金|保证金)/,null,"建议届满 5 个工作日内无息退还押金，扣减仅限有凭据的实际直接损失。"],
+    ["LIAB-07","liability_penalty","MEDIUM","无论胜败均由乙方单方承担律师费",/因(?:争议|纠纷|履行本合同)产生的一切.{0,12}(?:律师费|诉讼费|仲裁费|公证费|差旅费).{0,12}(?:均|全部)?由乙方(?:无条件)?承担/,null,"建议改为合理维权律师费与诉讼费由违约方/败诉方承担。"],
+
+    ["TERM-01","termination_renewal","CRITICAL","甲方随时无故单方解约且零补偿",/甲方(?:有权|可|可以).{0,10}(?:随时|任意|单方随时|无理由|无需说明理由).{0,8}(?:单方)?(?:解除|终止|解约)(?:本合同|协议)?[，,、]?(?:且)?.{0,18}(?:无需支付|无须支付|无需赔偿|无须赔偿|不承担任何|免予赔偿|且不支付已完成)/,null,"建议甲方提前终止须按乙方已完成工作量据实结算且已付预付款不退。"],
+    ["TERM-02","termination_renewal","HIGH","静默自动续费且提前通知期苛刻",/(?:到期前未提前\s*(?:60|90)\s*[日天]|未提前两|三个月).{0,14}(?:自动续期|自动续费|自动顺延)/,null,"建议到期续签需双方书面确认，或提前 15 日通知即可无违约金终止。"],
+    ["TERM-03","termination_renewal","HIGH","单方最终解释权或随时单方改条款",/(?:保留|享有).{0,8}最终解释权|甲方有权单方(?:修改|变更|调整).{0,10}(?:本协议|规则|计费标准).{0,12}(?:自发布|通知)即生效/,null,"建议任何修改补充均须经双方协商一致并签署书面补充协议生效。"],
+    ["TERM-04","termination_renewal","HIGH","禁止乙方在甲方欠款时暂停服务",/(?:即便|即使|无论)甲方.{0,10}(?:逾期付款|欠款|未按期付款).{0,14}乙方(?:亦)?不得.{0,10}(?:中止|暂停|停止|解除)/,null,"建议甲方逾期付款超 10 个工作日且催告未付的，乙方有权暂停交付并顺延工期。"],
+    ["TERM-05","termination_renewal","MEDIUM","提前退租/退订没收全部预付费并另赔",/提前(?:退租|退订|解约).{0,14}(?:已付租金|剩余服务费|押金).{0,10}(?:全部不予退还|概不退还).{0,12}(?:并另赔|另行赔偿)/,null,"建议按实际使用天数结算，违约金不超过 1 个月费用并退还剩余预付款。"],
+    ["TERM-06","termination_renewal","MEDIUM","商业资金紧张扩大解释为不可抗力",/(?:资金紧张|融资失败|市场变化|内部重组|业务调整).{0,14}(?:均构成|视为|属于).{0,8}不可抗力/,null,"建议不可抗力严格限定为法定客观事件，不含一方资金困难或业务调整。"],
+
+    ["LAB-01","labor_noncompete","CRITICAL","无经济补偿的竞业限制 / 工资已含补偿",/(?:工资|薪酬|月薪)已包含竞业(?:限制)?补偿|离职后.{0,10}(?:不得进入|禁止从事).{0,14}(?:同行业|竞争).{0,18}(?:不再另行支付|无须支付|不支付).{0,8}补偿/,/离职后按月支付.*补偿/,"建议启动竞业限制须离职后按月支付不低于原月均工资 30% 的经济补偿金。"],
+    ["LAB-02","labor_noncompete","CRITICAL","试用期不缴社保或薪酬低于 80%",/试用期.{0,10}(?:不缴纳|暂不缴纳|转正后再缴).{0,8}社保|试用期工资按.{0,8}(?:50%|60%|70%|五折|六折|七折)|试用期.{0,8}(?:随时无条件辞退|可任意解聘且无须理由)/,null,"建议入职首月即依法足额缴纳社保，试用期工资不低于转正 80%。"],
+    ["LAB-03","labor_noncompete","HIGH","自愿放弃加班费 / 无偿加班",/(?:自愿放弃|放弃主张|不计发|不支付).{0,8}加班费|所有加班.{0,10}(?:视为自愿|不计加班工资|均包含在底薪)/,null,"建议明确经审批加班依法安排调休或按法定标准足额支付加班工资。"],
+    ["LAB-04","labor_noncompete","HIGH","非专项培训设定高额离职违约金",/(?:入职|工作|服务).{0,8}\d+\s*年内(?:提前)?离职.{0,14}(?:须赔偿|支付).{0,10}(?:培养费|违约金|赔偿金).{0,8}\d+\s*万/,null,"建议删除通用岗位离职违约金，仅法定专项出资培训可按未履行服务期分摊。"],
+    ["LAB-05","labor_noncompete","HIGH","单方任意降薪调岗无条件服从",/公司有权单方(?:任意)?调整.{0,14}(?:岗位|工作地点|薪酬|薪资标准).{0,16}(?:员工须无条件服从|不得异议|薪随岗变且可下调)/,null,"建议变更工作城市、核心岗位或基本薪酬须经双方协商一致书面确认。"],
+    ["LAB-06","labor_noncompete","MEDIUM","放弃社保公积金折现发放",/(?:自愿放弃|不再要求)缴纳.{0,8}(?:社会保险|社保|住房公积金).{0,14}(?:折算|现金|补贴)/,null,"建议删除折现放弃条款，依法按实际工资基数按月足额缴纳社保公积金。"],
+
+    ["JUR-01","confidentiality_jurisdiction","HIGH","永久无限期保密且缺公开信息豁免",/(?:永久|无限期)承担.{0,8}保密义务|对接触的(?:一切|全部)信息.{0,8}永久保密/,/排除已公开信息|不适用于已公开/,"建议保密期限 2–3 年，并明确排除已公开信息及司法强制披露情形。"],
+    ["JUR-02","confidentiality_jurisdiction","HIGH","单边异地霸王管辖（仅甲方所在地）",/(?:仅|独占)?由甲方(?:所在地|注册地|指定地).{0,12}(?:人民法院|法院|仲裁委).{0,8}(?:独占)?管辖/,null,"建议改为原告住所地或合同实际履行地有管辖权的人民法院诉讼解决。"],
+    ["JUR-03","confidentiality_jurisdiction","HIGH","不含税报价却将全部税费单边转嫁乙方",/(?:不含税价|未含税).{0,16}(?:一切税费|全部税款|增值税).{0,10}由乙方(?:自行)?承担|代扣一切税费.{0,10}不提供完税凭证/,null,"建议写明是否含税与对应税率，双方各自依法承担法定纳税义务。"],
+    ["JUR-04","confidentiality_jurisdiction","MEDIUM","保密条款缺司法/税务/律师顾问豁免",/不得向任何第三方(?:以任何方式)?披露本合同.{0,14}(?:含关联方|且无任何例外|包括律师|含税务)/,null,"建议增加向税务、司法机关及负有保密义务律师/会计师披露的豁免条款。"],
+    ["JUR-05","confidentiality_jurisdiction","MEDIUM","单方电子通知视为默认同意变更",/甲方发出.{0,10}(?:邮件|站内信|微信|公告).{0,12}(?:即视为|视为乙方已).{0,10}(?:默认同意|无条件接受|自动生效)/,null,"建议涉及价格、工期或核心权责变更须经双方书面回复确认。"],
+    ["JUR-06","confidentiality_jurisdiction","MEDIUM","跳过协商前置且乙方单方预付异地仲裁费",/(?:不经协商|无需协商)直接提交.{0,12}(?:境外|指定).{0,8}仲裁.{0,16}(?:费用|仲裁费).{0,8}(?:全部)?由乙方预付/,null,"建议先经 15 日友好协商，受理费依法由申请人预交、最终由败诉方承担。"]
+  ];
+
+  const PROTECTIVE = [
+    /(?:预付款|启动款|首付款).{0,20}(?:30%|35%|40%|50%)|分阶段.*里程碑.*付款/,
+    /(?:\d+\s*个工作日内).{0,18}(?:未提出书面异议|未反馈).{0,12}视为验收(?:合格|通过)/,
+    /(?:背景知识产权|原有工具库|既有框架).{0,14}(?:仍归乙方所有|归乙方单独所有)/,
+    /(?:足额支付|付清全部|结清全款).{0,20}(?:转移|归属)甲方|(?:知识产权|著作权).{0,24}(?:足额支付|付清全款).{0,16}(?:转移|归属)/,
+    /(?:赔偿责任|累计赔偿).{0,14}不超过本合同.{0,12}总额|互不承担间接/,
+    /双方违约.{0,10}对等|甲方逾期付款.{0,16}(?:顺延工期|支付逾期违约金)/,
+    /(?:保密期限|保密义务).{0,12}(?:2|3|两|三)\s*年|排除已公开信息|不适用于已公开/,
+    /(?:修改|变更|补充).{0,14}须经双方(?:协商一致|书面确认)/
+  ];
+
+  const TRAP_SAMPLE = [
+    "# 示例软件委托开发合同（高危陷阱样例）",
+    "1.1 本项目无预付款，合同总价为不含税价，项目全部完成后一次性支付，一切税费由乙方自行承担。",
+    "1.2 付款前提：须待最终客户向甲方全额付款后，甲方再于验收后 120 日内向乙方结算，并预留 30% 质保金。",
+    "2.1 乙方交付后应无条件免费修改直至甲方完全满意为止；未出具书面验收单均视为未通过验收。",
+    "2.2 甲方有权随时调整需求且总价不变，乙方不得要求加价。",
+    "3.1 自开发完成之日起，所有知识产权自动归甲方所有，无论费用是否结清。",
+    "3.2 转让范围包括但不限于乙方原有通用组件与背景知识产权全部归甲方所有，乙方永久放弃署名权且不得在个人作品集中提及。",
+    "4.1 每逾期一日按合同总额 1% 支付违约金；构成违约应双倍返还全部已付款并赔偿一切直接及间接损失与预期利润，赔偿责任不设上限。",
+    "4.2 乙方负责人个人承担无限连带保证责任；甲方逾期付款不承担任何违约责任。",
+    "5.1 甲方有权随时无理由单方解除本合同，无需支付任何违约金或已完成工作量补偿；甲方保留对本协议的最终解释权。",
+    "5.2 成员离职后 2 年内不得进入同行业，在职工资已包含竞业补偿不再另行支付。",
+    "6.1 乙方对接触的一切信息永久承担无限期保密义务；争议独占由甲方注册地人民法院管辖。"
+  ].join("\n");
+
+  const FAIR_SAMPLE = [
+    "# 示例软件定制开发合作协议（均衡规范样例）",
+    "1.1 合同总价人民币 60,000 元（含 3% 增值税发票），双方各自依法承担法定纳税义务；任何变更须经双方协商一致书面确认。",
+    "2.1 采用分阶段里程碑付款：签约支付 40% 启动预付款，中期支付 30%，终验合格后 10 个工作日内支付 30% 尾款。",
+    "2.2 甲方按里程碑独立付款，不得以第三方未付款作为迟延付款理由。",
+    "2.3 甲方收到交付物后 5 个工作日内未提出书面异议的，视为验收合格。",
+    "3.1 乙方原有工具库与背景知识产权仍归乙方所有；本项目定制交付物知识产权自甲方足额支付全部款项后转移至甲方。",
+    "4.1 双方违约对等适用：甲方逾期付款超 10 个工作日，乙方有权顺延工期；任一方累计赔偿责任不超过本合同已收款总额，互不承担间接损失。",
+    "5.1 双方保密期限为合同终止后 2 年，排除已公开信息及司法强制披露情形；争议提交合同实际履行地人民法院解决。"
+  ].join("\n");
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function auditContract(raw) {
+    const t0 = performance.now();
+    const clauses = String(raw || "").replace(/\r\n/g, "\n").split("\n").map(function (l) {
+      return l.replace(/^\s*[#>*\-•]+\s*/, "").trim();
+    }).filter(function (l) { return l.length >= 4; });
+    const fullText = clauses.join("\n");
+    const findings = [];
+    const seen = new Set();
+
+    RULES.forEach(function (r) {
+      const id = r[0], cat = r[1], sev = r[2], title = r[3], pat = r[4], guard = r[5], rev = r[6];
+      for (let i = 0; i < clauses.length; i++) {
+        const c = clauses[i];
+        const m = pat.exec(c);
+        if (!m) continue;
+        if (guard && guard.test(c)) continue;
+        if (seen.has(id)) break;
+        seen.add(id);
+        const st = Math.max(0, m.index - 24);
+        const en = Math.min(c.length, m.index + m[0].length + 34);
+        const excerpt = (st > 0 ? "…" : "") + c.slice(st, en) + (en < c.length ? "…" : "");
+        findings.push({
+          rule_id: id, category: cat, category_label: CAT_LABELS[cat],
+          severity: sev, title: title, clause_index: i + 1,
+          matched: m[0], excerpt: excerpt, revision: rev
+        });
+        break;
+      }
+    });
+
+    const rank = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 };
+    findings.sort(function (a, b) { return rank[a.severity] - rank[b.severity] || a.clause_index - b.clause_index; });
+
+    let protHits = 0;
+    PROTECTIVE.forEach(function (rx) { if (rx.test(fullText)) protHits++; });
+
+    const bySev = {
+      CRITICAL: findings.filter(function (f) { return f.severity === "CRITICAL"; }).length,
+      HIGH: findings.filter(function (f) { return f.severity === "HIGH"; }).length,
+      MEDIUM: findings.filter(function (f) { return f.severity === "MEDIUM"; }).length
+    };
+    const pen = findings.reduce(function (acc, f) { return acc + PENALTY[f.severity]; }, 0);
+    let score = Math.max(0, 100 - pen);
+    if (bySev.CRITICAL === 0 && protHits > 0) score = Math.min(100, score + Math.min(8, protHits * 2));
+
+    let grade = "D 高危警示";
+    let verdict = "检出多项严重单边风险条款，强烈建议按改写参考修订后再签署！";
+    if (score >= 85 && bySev.CRITICAL === 0) {
+      grade = "A 较均衡";
+      verdict = "未检出明显高危霸王条款，整体权责相对均衡；签约前仍建议核对金额与交付清单。";
+    } else if (score >= 65) {
+      grade = "B 需修改";
+      verdict = "存在若干中/高风险条款，建议补充书面修订后再签署。";
+    } else if (score >= 46) {
+      grade = "C 风险偏高";
+      verdict = "存在多项不利条款或保障缺位，建议重点修改后再签署。";
+    }
+    return {
+      disclaimer: DISCLAIMER,
+      score: score, grade: grade, verdict: verdict,
+      by_severity: bySev, findings: findings,
+      rules_checked: RULES.length, protective_hits: protHits,
+      elapsed_ms: Math.max(0.1, +(performance.now() - t0).toFixed(2))
+    };
+  }
+
+  window.__auditContract = auditContract;
+
+  let lastAuditResult = null;
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const chars = Array.from(String(text || ""));
+    const out = [];
+    let line = "";
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === "\n") { out.push(line); line = ""; continue; }
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        out.push(line);
+        line = ch;
+        if (out.length >= maxLines) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && out.length < maxLines) out.push(line);
+    if (out.length === maxLines && chars.length > out.join("").length) {
+      out[maxLines - 1] = out[maxLines - 1].slice(0, Math.max(1, out[maxLines - 1].length - 1)) + "…";
+    }
+    return out;
+  }
+
+  function renderContractShareCard(canvas, res) {
+    const ctx = canvas.getContext("2d");
+    const W = 900, H = 1200;
+    const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+    const MONO = 'Consolas,"Courier New",monospace';
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#10263E";
+    drawRoundRect(ctx, 42, 42, 836, 1132, 18);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#10263E";
+    ctx.stroke();
+
+    ctx.save();
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.clip();
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 32, 836, 162);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(32, 194, 836, 7);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("SOURCEFORGE STUDIO · 100% OFFLINE CONTRACT AUDIT CARD", 66, 76);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 36px " + FONT;
+    ctx.fillText("合同条款常见风险离线体检卡", 66, 130);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 18px " + FONT;
+    ctx.fillText("6 大类 38 条高频风险规则 · 商业机密绝不上传云端", 66, 168);
+
+    const scoreColor = res.score >= 85 ? "#0F766E" : (res.score >= 55 ? "#B45309" : "#C2410C");
+    const cx = 186, cy = 336, rad = 86;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.lineWidth = 18;
+    ctx.strokeStyle = "#E5E1D8";
+    ctx.stroke();
+    const ratio = Math.max(0.02, Math.min(1, res.score / 100));
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+    ctx.lineWidth = 18;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = scoreColor;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = scoreColor;
+    ctx.font = "800 58px " + FONT;
+    ctx.fillText(String(res.score), cx, cy + 14);
+    ctx.fillStyle = "#475569";
+    ctx.font = "700 18px " + FONT;
+    ctx.fillText("/ 100 分", cx, cy + 46);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = scoreColor;
+    drawRoundRect(ctx, 314, 246, 224, 38, 19);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 19px " + FONT;
+    ctx.fillText(res.grade, 334, 272);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 25px " + FONT;
+    wrapLines(ctx, res.verdict, 515, 2).forEach(function (ln, idx) {
+      ctx.fillText(ln, 314, 326 + idx * 35);
+    });
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 18px " + FONT;
+    ctx.fillText("已扫描 " + res.rules_checked + " 条规则 · 检出 " + res.findings.length + " 项风险 · 保护条款 " + res.protective_hits + " 项 · " + res.elapsed_ms + " ms", 314, 412);
+
+    const kpis = [
+      { label: "严重高危 CRITICAL", value: res.by_severity.CRITICAL, alert: res.by_severity.CRITICAL > 0 },
+      { label: "高风险 HIGH", value: res.by_severity.HIGH, alert: res.by_severity.HIGH > 0 },
+      { label: "中风险 MEDIUM", value: res.by_severity.MEDIUM, alert: res.by_severity.MEDIUM > 0 },
+      { label: "保护条款命中", value: res.protective_hits, alert: false }
+    ];
+    const kw = 182, kgap = 14, kx0 = 66, ky0 = 470;
+    kpis.forEach(function (k, i) {
+      const x = kx0 + i * (kw + kgap);
+      ctx.fillStyle = "#F8F7F3";
+      drawRoundRect(ctx, x, ky0, kw, 112, 12);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#DCD6CA";
+      ctx.stroke();
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 15px " + FONT;
+      ctx.fillText(k.label, x + 14, ky0 + 36);
+      ctx.fillStyle = k.alert ? "#C2410C" : "#10263E";
+      ctx.font = "800 34px " + FONT;
+      ctx.fillText(String(k.value), x + 14, ky0 + 84);
+    });
+
+    ctx.fillStyle = "#FAF9F5";
+    drawRoundRect(ctx, 66, 608, 768, 286, 14);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#DCD6CA";
+    ctx.stroke();
+    ctx.fillStyle = scoreColor;
+    ctx.fillRect(66, 608, 8, 286);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 22px " + FONT;
+    ctx.fillText("核心风险定位与优先修订项（脱敏展示）", 94, 650);
+
+    const bullets = res.findings.length
+      ? res.findings.slice(0, 3).map(function (f) { return "[" + f.severity + "] " + f.rule_id + " · " + f.title; })
+      : ["✓ 经 38 条高频风险规则离线扫描，未检出明显霸王条款或失衡项。"];
+    let by = 696;
+    bullets.forEach(function (b, idx) {
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "600 18px " + FONT;
+      wrapLines(ctx, (idx + 1) + ". " + b, 710, 2).forEach(function (line) {
+        ctx.fillText(line, 94, by);
+        by += 28;
+      });
+      by += 12;
+    });
+
+    // Mandatory verbatim non-legal-advice disclaimer prominently rendered on PNG card
+    ctx.fillStyle = "#FEF2F2";
+    drawRoundRect(ctx, 66, 914, 768, 98, 10);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#FCA5A5";
+    ctx.stroke();
+    ctx.fillStyle = "#991B1B";
+    ctx.font = "800 16px " + FONT;
+    wrapLines(ctx, "合规提示：" + DISCLAIMER, 732, 3).forEach(function (ln, idx) {
+      ctx.fillText(ln, 84, 946 + idx * 25);
+    });
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 1034, 836, 130);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 21px " + FONT;
+    ctx.fillText("源构工坊 · 免费 5 合 1 零上传浏览器体检箱（论文 / CSV / 简历 / 合同 / Offer）", 66, 1076);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("https://caliperdev.site/cn-tools/index.html", 66, 1114);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "600 15px " + FONT;
+    ctx.fillText("支持国内直连访问 · 100% 本地浏览器离线计算 · 合同正文绝不离开本机", 66, 1146);
+    ctx.restore();
+    return canvas.toDataURL("image/png");
+  }
+
+  function exportShareCard() {
+    const inp = document.getElementById("contractInput");
+    if (!inp.value.trim()) {
+      inp.value = TRAP_SAMPLE;
+      render();
+    }
+    const res = lastAuditResult || auditContract(inp.value);
+    const canvas = document.getElementById("shareCardCanvas");
+    const dataUrl = renderContractShareCard(canvas, res);
+    window.__lastShareCardDataUrl = dataUrl;
+    window.__lastShareCardDisclaimer = DISCLAIMER;
+    const box = document.getElementById("shareCardBox");
+    box.hidden = false;
+    document.getElementById("shareCardDownload").href = dataUrl;
+    document.getElementById("shareCardStatus").textContent = "已离线生成 900×1200 高清 PNG（" + Math.round(dataUrl.length / 1024) + " KB，已保留非法律意见声明）";
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "contract_audit_score_card.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return dataUrl;
+  }
+
+  window.__exportShareCard = exportShareCard;
+
+  function render() {
+    const text = document.getElementById("contractInput").value;
+    if (!text.trim()) {
+      lastAuditResult = null;
+      document.getElementById("scoreVal").textContent = "100";
+      document.getElementById("gradePill").textContent = "等待检测";
+      document.getElementById("verdictText").textContent = "点击上方示例按钮，或粘贴合同文本立即开始离线体检。";
+      document.getElementById("cntCritical").textContent = "0";
+      document.getElementById("cntHigh").textContent = "0";
+      document.getElementById("cntMedium").textContent = "0";
+      document.getElementById("findingsBox").innerHTML = '<div class="ok-empty">粘贴合同或点击「载入高危陷阱示例」即可实时查看逐条定位与改写参考。</div>';
+      return;
+    }
+    const res = auditContract(text);
+    lastAuditResult = res;
+    const col = res.score >= 85 ? "#059669" : (res.score >= 55 ? "#D97706" : "#DC2626");
+    const circ = 289.03;
+    const arc = document.getElementById("scoreArc");
+    arc.style.stroke = col;
+    arc.setAttribute("stroke-dashoffset", String((circ * (1 - res.score / 100)).toFixed(2)));
+    const sv = document.getElementById("scoreVal");
+    sv.textContent = String(res.score);
+    sv.setAttribute("fill", col);
+    document.getElementById("gradePill").textContent = res.grade;
+    document.getElementById("verdictText").textContent = res.verdict;
+    document.getElementById("metaStats").textContent = "已扫描 " + res.rules_checked + " 条规则 · 检出 " + res.findings.length + " 项风险 · 保护条款 " + res.protective_hits + " 项 · 耗时 " + res.elapsed_ms + " ms";
+    document.getElementById("cntCritical").textContent = String(res.by_severity.CRITICAL);
+    document.getElementById("cntHigh").textContent = String(res.by_severity.HIGH);
+    document.getElementById("cntMedium").textContent = String(res.by_severity.MEDIUM);
+
+    const box = document.getElementById("findingsBox");
+    if (!res.findings.length) {
+      box.innerHTML = '<div class="ok-empty">✓ 经 38 条风险规则离线扫描，未检出高危失衡条款（条款安全分 ' + res.score + ' / 100）。</div>';
+      return;
+    }
+    box.innerHTML = res.findings.map(function (f) {
+      const ex = escHtml(f.excerpt).replace(escHtml(f.matched), "<mark>" + escHtml(f.matched) + "</mark>");
+      return '<article class="f-item ' + f.severity + '">' +
+        '<div class="f-top"><span class="pill-sev ' + f.severity + '">' + f.severity + '</span>' +
+        '<span class="pill-cat">' + escHtml(f.category_label) + '</span>' +
+        '<span class="f-title">' + escHtml(f.rule_id + " · " + f.title) + '</span></div>' +
+        '<div class="f-excerpt"><strong>第 ' + f.clause_index + ' 段：</strong>' + ex + '</div>' +
+        '<div class="f-rev"><strong>平衡改写参考：</strong>' + escHtml(f.revision) + '</div>' +
+        '</article>';
+    }).join("");
+  }
+
+  document.getElementById("btnTrapSample").addEventListener("click", function () {
+    document.getElementById("contractInput").value = TRAP_SAMPLE;
+    render();
+  });
+  document.getElementById("btnFairSample").addEventListener("click", function () {
+    document.getElementById("contractInput").value = FAIR_SAMPLE;
+    render();
+  });
+  document.getElementById("btnAnalyze").addEventListener("click", render);
+  document.getElementById("btnShareCard").addEventListener("click", exportShareCard);
+  document.getElementById("btnClear").addEventListener("click", function () {
+    document.getElementById("contractInput").value = "";
+    document.getElementById("shareCardBox").hidden = true;
+    render();
+  });
+  document.getElementById("contractInput").addEventListener("input", render);
+  document.getElementById("fileUpload").addEventListener("change", function (ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      document.getElementById("contractInput").value = String(reader.result || "");
+      render();
+    };
+    reader.readAsText(file, "utf-8");
+  });
+})();
+</script>
+</body>
+</html>

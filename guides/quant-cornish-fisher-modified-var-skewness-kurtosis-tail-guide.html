@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cornish-Fisher Modified VaR99, Higher-Moment Skewness &amp; Excess Kurtosis Fat-Tail Guide</title>
+  <meta name="description" content="Live 8-asset strictly causal Cornish-Fisher VaR99 audit across 2,200 4h bars showing how negative skewness and excess kurtosis inflate tail risk far beyond Gaussian z=-2.3263 assumptions.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-cornish-fisher-modified-var-skewness-kurtosis-tail-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cornish-Fisher Modified VaR99, Higher-Moment Skewness & Excess Kurtosis Fat-Tail Guide",
+  "description": "Live 8-asset strictly causal Cornish-Fisher VaR99 audit across 2,200 4h bars showing how negative skewness and excess kurtosis inflate tail risk far beyond Gaussian z=-2.3263 assumptions."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Cornish-Fisher Modified VaR99 &amp; Fat Tails / quant-cornish-fisher-modified-var-skewness-kurtosis-tail-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE 41/41 QUANT MCP TOOL #41 · STRICTLY CAUSAL CORNISH-FISHER TAIL-VAR</span>
+      <h1>Cornish-Fisher Modified VaR99: Measuring Skewness &amp; Excess Kurtosis Tail-Risk Inflation</h1>
+      <p>Standard Gaussian Value-at-Risk assumes returns are symmetric with zero excess kurtosis (<code>z_99 = -2.3263</code>), systematically understating crash losses when 4h returns exhibit heavy left tails. Applying the 4th-order Cornish-Fisher expansion across <strong>8 aligned assets</strong> (2,200 4h bars, rolling 180-bar 30d window) shows universe mean skewness <strong>-0.8811</strong> and excess kurtosis <strong>4.9541</strong>, expanding mean 99% VaR from Gaussian <strong>4.388%</strong> to Modified Cornish-Fisher <strong>6.884%</strong> (mean 30d multiplier <strong>1.5615x</strong>, full-sample <strong>1.7333x</strong>). Fattest tail prints in <strong>DOGE</strong> at <strong>2.1249x</strong> (CF VaR99 <strong>10.516%</strong>), cleanest tail in <strong>XRP</strong> at <strong>1.1882x</strong>, and deepest left skew in <strong>BNB</strong> (<strong>-1.9861</strong>), with strict prefix canary diff <strong>0.0</strong> across <strong>33,696</strong> checked values.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Mean 30d VaR99 (Gauss -&gt; CF)</div><div class="val">4.388% -&gt; 6.884%</div><div class="sub">Mean CF / Gauss ratio: 1.5615x</div></div>
+        <div class="kpi"><div class="label">Fattest / Cleanest Tail</div><div class="val">DOGE / XRP</div><div class="sub">2.1249x (10.516%) vs 1.1882x</div></div>
+        <div class="kpi"><div class="label">Deepest Left Skew &amp; Split</div><div class="val">BNB (-1.9861)</div><div class="sub">6 Extreme / 0 Left / 2 Near-Gauss</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.0</div><div class="sub">33,696 prefix values verified</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Quantitative Risk Research Notice:</strong> Cornish-Fisher modified VaR99, rolling skewness, and excess kurtosis diagnostics are strictly read-only calculations over historical public OHLCV bars. This page is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset 30d Cornish-Fisher VaR99 &amp; Higher-Moment Table (<code>cornish_fisher_var_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">30d Sigma (bps)</th><th class="num">30d Skew</th><th class="num">30d Ex-Kurt</th><th class="num">z_CF</th><th class="num">Gauss VaR99</th><th class="num">CF VaR99</th><th class="num">Hist VaR99</th><th class="num">CF/Gauss</th><th>Tail Regime</th></tr></thead>
+        <tbody><tr><td><strong>DOGE</strong></td><td class='num'>204.50</td><td class='num'>-1.6839</td><td class='num'>10.9121</td><td class='num'>-5.0485</td><td class='num'>4.949%</td><td class='num'><strong>10.516%</strong></td><td class='num'>5.571%</td><td class='num'><strong>2.1249x</strong></td><td><code>EXTREME_FAT_TAIL</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>166.02</td><td class='num'>-1.9861</td><td class='num'>11.5332</td><td class='num'>-4.9986</td><td class='num'>4.093%</td><td class='num'><strong>8.529%</strong></td><td class='num'>4.859%</td><td class='num'><strong>2.0839x</strong></td><td><code>EXTREME_FAT_TAIL</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>182.99</td><td class='num'>-0.7397</td><td class='num'>4.3213</td><td class='num'>-3.6746</td><td class='num'>4.447%</td><td class='num'><strong>6.915%</strong></td><td class='num'>6.830%</td><td class='num'><strong>1.5547x</strong></td><td><code>EXTREME_FAT_TAIL</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>177.56</td><td class='num'>-0.6598</td><td class='num'>3.1402</td><td class='num'>-3.3818</td><td class='num'>4.318%</td><td class='num'><strong>6.192%</strong></td><td class='num'>6.019%</td><td class='num'><strong>1.4341x</strong></td><td><code>EXTREME_FAT_TAIL</code></td></tr><tr><td><strong>BTC</strong></td><td class='num'>170.21</td><td class='num'>-0.9407</td><td class='num'>2.9757</td><td class='num'>-3.3807</td><td class='num'>4.204%</td><td class='num'><strong>5.999%</strong></td><td class='num'>6.710%</td><td class='num'><strong>1.4269x</strong></td><td><code>EXTREME_FAT_TAIL</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>182.27</td><td class='num'>-0.7090</td><td class='num'>3.0390</td><td class='num'>-3.3690</td><td class='num'>4.462%</td><td class='num'><strong>6.363%</strong></td><td class='num'>5.629%</td><td class='num'><strong>1.4259x</strong></td><td><code>EXTREME_FAT_TAIL</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>187.85</td><td class='num'>-0.3102</td><td class='num'>1.8206</td><td class='num'>-2.9439</td><td class='num'>4.574%</td><td class='num'><strong>5.734%</strong></td><td class='num'>6.091%</td><td class='num'><strong>1.2536x</strong></td><td><code>NEAR_GAUSSIAN_TAIL</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>167.49</td><td class='num'>-0.0196</td><td class='num'>1.8908</td><td class='num'>-2.7827</td><td class='num'>4.061%</td><td class='num'><strong>4.825%</strong></td><td class='num'>5.156%</td><td class='num'><strong>1.1882x</strong></td><td><code>NEAR_GAUSSIAN_TAIL</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Formula: <code>z_cf = z + (z² - 1)·S/6 + (z³ - 3z)·K_ex/24 - (2z³ - 5z)·S²/36</code> (with <code>z = -2.326348</code>). Source feed: <code>cornish_fisher_var_report.json</code> (Tool #41 <code>get_cornish_fisher_var</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Cornish-Fisher Fat-Tail VaR99 Multiplier Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="cfSigma">Per-Bar Volatility Sigma (bps)</label><input id="cfSigma" type="number" value="180" min="10" max="2000" step="10"></div>
+          <div><label for="cfSkew">Return Skewness (S, negative = left tail)</label><input id="cfSkew" type="number" value="-1.20" min="-5.0" max="5.0" step="0.1"></div>
+          <div><label for="cfKurt">Excess Kurtosis (K_ex, 0 = Gaussian)</label><input id="cfKurt" type="number" value="6.00" min="0.0" max="30.0" step="0.5"></div>
+          <div><label for="cfMu">Mean Drift per Bar (bps)</label><input id="cfMu" type="number" value="0" min="-200" max="200" step="5"></div>
+        </div>
+        <div class="calc-out" id="cfOut">Computing Cornish-Fisher modified z-quantile, Gaussian vs CF VaR99, and fat-tail multiplier...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Run Strictly Causal Higher-Moment Tail Diagnostics Locally via QuantMCP</strong>
+        <p>Start with MIT quantmcp-oss, query offline risk engines in QuantMCP Pro ($39), or unlock all commercial suites in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">QuantMCP Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access Pass ($249)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var Z99 = -2.3263478740408408;
+  function upd() {
+    var sigmaBps = Math.max(1, parseFloat(document.getElementById('cfSigma').value) || 180);
+    var skew = parseFloat(document.getElementById('cfSkew').value);
+    if (isNaN(skew)) skew = -1.2;
+    var kurt = Math.max(0, parseFloat(document.getElementById('cfKurt').value));
+    if (isNaN(kurt)) kurt = 6.0;
+    var muBps = parseFloat(document.getElementById('cfMu').value);
+    if (isNaN(muBps)) muBps = 0;
+
+    var z = Z99;
+    var z2 = z * z;
+    var z3 = z2 * z;
+    var zCf = z + ((z2 - 1.0) * skew) / 6.0 + ((z3 - 3.0 * z) * kurt) / 24.0 - ((2.0 * z3 - 5.0 * z) * skew * skew) / 36.0;
+
+    var mu = muBps / 10000.0;
+    var sigma = sigmaBps / 10000.0;
+    var varGaussPct = Math.max(0.0001, -(mu + z * sigma) * 100.0);
+    var varCfPct = Math.max(0.0001, -(mu + zCf * sigma) * 100.0);
+    var ratio = varCfPct / varGaussPct;
+
+    var regime = (ratio >= 1.40 || kurt >= 6.0)
+      ? 'EXTREME_FAT_TAIL'
+      : (skew <= -0.5 ? 'LEFT_SKEW_TAIL_RISK' : 'NEAR_GAUSSIAN_TAIL');
+
+    document.getElementById('cfOut').textContent =
+      'z_CF: ' + zCf.toFixed(4) + ' (Gauss ' + z.toFixed(4) + ') | Gauss VaR99: ' +
+      varGaussPct.toFixed(3) + '% -> CF VaR99: ' + varCfPct.toFixed(3) +
+      '% | Multiplier: ' + ratio.toFixed(3) + 'x | Regime: ' + regime;
+  }
+  ['cfSigma', 'cfSkew', 'cfKurt', 'cfMu'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

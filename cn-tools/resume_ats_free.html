@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="中英文求职 ATS 简历诊断体检器（零上传免费本地版）— 浏览器纯本地对比目标岗位 JD 与简历，即时输出 ATS 评分、缺失高权重技能词与 STAR 量化审计">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='700' fill='%235EEAD4'%3E%E7%AE%80%3C/text%3E%3C/svg%3E">
+<title>中英文求职 ATS 简历诊断体检器 · 零上传免费本地版 | 源构工坊</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309;
+    --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 26px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+  }
+  header h1 { margin:0; font-size:21px; }
+  .sub { font-size:12.5px; opacity:.84; margin-top:4px; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:6px 13px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:600; }
+  .wrap { max-width:1160px; margin:0 auto; padding:24px 18px 54px; }
+  .grid2 { display:grid; grid-template-columns:1.05fr .95fr; gap:18px; align-items:start; }
+  @media (max-width:920px) { .grid2 { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+  .card.featured { border:2px solid var(--navy); box-shadow:5px 5px 0 var(--navy); }
+  .card h2 { margin:0 0 12px; font-size:16px; color:var(--navy); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  button, .btn-link {
+    border:none; border-radius:8px; padding:9px 15px; font-size:13px; font-weight:700;
+    cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-primary { background:var(--navy); color:#fff; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); }
+  label { display:block; font-size:12.5px; font-weight:700; color:var(--navy); margin:10px 0 5px; }
+  textarea {
+    width:100%; padding:12px; border:1.5px solid var(--border); border-radius:10px;
+    font-size:13px; line-height:1.6; font-family:"Consolas","Microsoft YaHei",monospace; background:#FCFBF8;
+  }
+  .score-hero { display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); gap:14px; }
+  .score-big { font-size:48px; font-weight:800; color:var(--navy); line-height:1; }
+  .kpi-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0; }
+  .kbox { background:#FAF9F5; border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .kbox .k { font-size:11.5px; color:var(--muted); }
+  .kbox .v { font-size:20px; font-weight:800; color:var(--navy); margin-top:2px; }
+  .chip { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; margin:3px 5px 3px 0; }
+  .chip.ok { background:#DCFCE7; color:#166534; }
+  .chip.miss { background:#FEE2E2; color:#991B1B; }
+  .advice-list { list-style:none; padding:0; margin:12px 0 0; display:flex; flex-direction:column; gap:8px; }
+  .advice-item { border:1px solid var(--border); border-left:4px solid var(--coral); border-radius:8px; padding:9px 12px; font-size:12.5px; line-height:1.55; background:#FFFBF9; }
+  .advice-item.ok { border-left-color:var(--teal); background:#F0FDFA; color:#115E59; font-weight:600; }
+  .cta-box { background:#EFF6FF; border:2px solid #1D4ED8; border-radius:12px; padding:18px 20px; }
+  .cta-box h3 { margin:0 0 8px; font-size:15.5px; color:var(--navy); }
+  .cta-box p { margin:0 0 12px; font-size:13px; color:#334155; line-height:1.65; }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; }
+  .btn-share { background:var(--coral); color:#fff; }
+  .share-card-box { margin-top:14px; background:#FAF9F5; border:1.5px dashed var(--navy); border-radius:12px; padding:14px 16px; }
+  .share-card-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; color:var(--navy); font-weight:700; }
+  .share-dl-link { color:var(--teal); font-weight:800; text-decoration:none; }
+  .share-card-canvas { width:100%; max-width:340px; height:auto; display:block; margin:10px auto 0; border:2px solid var(--navy); border-radius:10px; box-shadow:4px 4px 0 rgba(16,38,62,.16); }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>中英文求职 ATS 简历诊断体检器 · 免费本地版</h1>
+      <div class="sub">JD 关键词覆盖度 + 缺失高权重技能高亮 + STAR 量化影响力审计 · 校招/社招通用</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a class="nav-back" href="index.html">← 全部免费工具</a>
+      <span class="privacy-pill">100% 浏览器离线 · 简历隐私不出本机</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid2">
+      <section class="card">
+        <h2><span>01 / 粘贴简历内容与目标岗位 JD</span><span id="elapsedTag" style="font-size:12px;color:var(--teal);">等待体检</span></h2>
+        <div class="toolbar">
+          <button id="btnSampleWeak" class="btn-teal" type="button">加载普通简历样例</button>
+          <button id="btnSampleStrong" class="btn-ghost" type="button">加载高分量化样例</button>
+          <button id="btnScan" class="btn-primary" type="button">立即本地诊断</button>
+          <button id="btnShareCard" class="btn-share" type="button">生成分享体检卡 (PNG)</button>
+        </div>
+        <label for="jdInput">目标岗位 JD（可选，用于匹配关键词与找缺失技能）</label>
+        <textarea id="jdInput" rows="4" placeholder="粘贴招聘 JD，如：熟悉 Python、FastAPI、PostgreSQL、Redis、Docker、高并发性能优化与自动化测试..."></textarea>
+        <label for="resumeInput">您的简历 Markdown / 纯文本</label>
+        <textarea id="resumeInput" rows="13" placeholder="粘贴您的简历（支持 Markdown 分节与 - 列表），所有计算在本地浏览器完成..."></textarea>
+      </section>
+
+      <div>
+        <section class="card featured">
+          <h2><span>02 / ATS 简历诊断结果</span><span id="gradeTag" style="font-size:12px;font-weight:700;color:var(--teal);">—</span></h2>
+          <div class="score-hero">
+            <div>
+              <div style="font-size:13px;color:var(--muted);">ATS 综合匹配与影响力评分</div>
+              <div id="headlineStatus" style="font-size:15.5px;font-weight:800;color:var(--navy);margin-top:4px;">点击左侧样例或粘贴简历开始免费体检</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="score-big" id="scoreVal">--</div>
+              <div style="font-size:11.5px;color:var(--muted);">/ 100 分</div>
+            </div>
+          </div>
+
+          <div class="kpi-mini">
+            <div class="kbox"><div class="k">JD 关键词覆盖率</div><div class="v" id="kJdCov">0%</div></div>
+            <div class="kbox"><div class="k">STAR 量化比例</div><div class="v" id="kQuant">0%</div></div>
+            <div class="kbox"><div class="k">空泛套话 / 红旗</div><div class="v" id="kFlags">0</div></div>
+          </div>
+
+          <div style="margin-top:10px;font-size:13px;"><strong>已命中 JD 技能词：</strong><div id="matchedBox" style="margin-top:4px;"><span style="color:var(--muted);font-size:12px;">等待检测</span></div></div>
+          <div style="margin-top:10px;font-size:13px;"><strong>建议优先补齐的缺失关键词：</strong><div id="missingBox" style="margin-top:4px;"><span style="color:var(--muted);font-size:12px;">等待检测</span></div></div>
+
+          <ul id="adviceList" class="advice-list">
+            <li class="advice-item ok">100% 客户端离线分析，不上传您的联系方式或履历。</li>
+          </ul>
+          <div id="shareCardBox" class="share-card-box" hidden>
+            <div class="share-card-head">
+              <span id="shareCardStatus">已离线生成 900×1200 高清 PNG 分享体检卡</span>
+              <a id="shareCardDownload" class="share-dl-link" download="resume_ats_score_card.png" href="#">再次下载 PNG ↓</a>
+            </div>
+            <canvas id="shareCardCanvas" class="share-card-canvas" width="900" height="1200" aria-label="ATS 简历诊断分享卡预览"></canvas>
+          </div>
+        </section>
+
+        <section class="cta-box">
+          <h3>一键导出 3 套打印级 A4 简历（工程工业风 / 学术极简 / 金融投行）？</h3>
+          <p>
+            本免费工具帮您找准 JD 关键词缺口与弱量化条目；如需将 Markdown 简历<strong>一键渲染为 3 套标准 <code>@page A4</code> 打印 PDF 级精品排版 + 逐条 STAR 改写质检书</strong>（实测 &lt;50ms 本地出稿），立即体验 <strong>AutoFulfill 24h · Resume-ATS-Forge</strong>（¥19.9 单次交付）：
+          </p>
+          <a class="btn-link btn-primary" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电 ¥19.9 一键生成 3 套 A4 简历 →</a>
+        </section>
+      </div>
+    </div>
+    <footer>源构工坊 · 零上传免费本地工具集 · 保护求职者隐私，不留存任何简历内容</footer>
+  </div>
+
+<script>
+const SAMPLE_JD = `后端与数据系统工程师：要求熟练掌握 Python、TypeScript、FastAPI、PostgreSQL、Redis、Docker、Linux，具备高并发性能优化、数据清洗与自动化测试落地经验，熟悉 LLM/Agent 应用者优先。`;
+
+const SAMPLE_WEAK = `# 张样例
+sample@example.invalid
+
+## 教育背景
+某大学 软件工程 本科
+
+## 项目经历
+- 负责后端接口日常开发与维护
+- 参与团队数据整理工作，工作认真负责、吃苦耐劳
+- 熟悉 Python 和基础网页开发`;
+
+const SAMPLE_STRONG = `# 张样例
+> 高级后端与数据自动化工程师 | Python / FastAPI / 分布式系统
+北京 | sample@example.invalid | github.com/sample-demo
+
+## 教育背景
+### 示例理工大学 计算机科学与技术 硕士 | 2022.09 - 2025.06
+- 主导校内自动化数据清洗平台研发，覆盖 12 个实验室、日均处理 30 万行实验数据
+
+## 工作与项目经历
+### 源构数据自动化引擎核心开发 | 2025.07 - 2026.12
+- 主导基于 Python + FastAPI + Redis + PostgreSQL 构建 24h 自动履约服务，将 160 并发请求 p99 延迟降低至 11ms，吞吐提升 4.2 倍
+- 设计向量化数据清洗与异常检测管线，实现 10 万行脏表 0.92 秒完成去重与可视化导出，人工耗时节省 92%
+- 搭建 Docker 容器化私有部署方案与 26 项自动化测试套件，线上零 5xx 故障运行 180 天
+
+## 专业技能
+- 语言与框架：Python, TypeScript, FastAPI, Docker, Linux, PostgreSQL, Redis, LLM, Agent, 自动化测试, 高并发, 性能优化, 数据清洗`;
+
+const SKILLS = [
+  'Python','TypeScript','JavaScript','Go','Rust','Java','C++','SQL','React','Vue','Next.js',
+  'Node.js','FastAPI','Django','Docker','Kubernetes','Linux','Git','CI/CD','Redis','PostgreSQL',
+  'MySQL','Kafka','AWS','Nginx','PyTorch','LLM','RAG','Agent','MCP','Pandas','NumPy','SQLite',
+  '数据清洗','数据分析','高并发','微服务','性能优化','自动化测试','量化','风控','机器学习','深度学习'
+];
+const VERB_RE = /(主导|设计|构建|搭建|开发|重构|优化|实现|推动|落地|降低|提升|节省|\b(?:architected|built|designed|developed|led|optimized|reduced|increased|delivered|automated)\b)/i;
+const METRIC_RE = /\d+(?:\.\d+)?\s*(?:%|倍|x|ms|毫秒|秒|s|小时|天|万|亿|k|GB|MB|QPS|TPS|RPS|bps|元|\$|¥|人|个|项|行)/i;
+const CLICHES = ['吃苦耐劳','认真负责','团队精神','积极向上','抗压能力强','学习能力强','性格开朗'];
+
+function extractSkills(txt) {
+  const low = (txt || '').toLowerCase();
+  const out = [];
+  for (const sk of SKILLS) {
+    const sl = sk.toLowerCase();
+    if (/^[a-z0-9.+#/-]+$/.test(sl)) {
+      const esc = sl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`).test(low)) out.push(sk);
+    } else if (low.includes(sl)) {
+      out.push(sk);
+    }
+  }
+  return out;
+}
+
+function diagnoseResume(resumeText, jdText) {
+  const t0 = performance.now();
+  const raw = (resumeText || '').trim();
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const bullets = lines.filter(l => /^[-*•]\s+/.test(l)).map(l => l.replace(/^[-*•]\s+/, ''));
+
+  const rSkills = extractSkills(raw);
+  const rSet = new Set(rSkills.map(s => s.toLowerCase()));
+  const jdSkills = extractSkills(jdText || '');
+  const matched = jdSkills.filter(s => rSet.has(s.toLowerCase()));
+  const missing = jdSkills.filter(s => !rSet.has(s.toLowerCase()));
+  const jdCov = jdSkills.length ? (matched.length / jdSkills.length) : Math.min(1, rSkills.length / 8);
+
+  let qCount = 0, vCount = 0;
+  const weakBullets = [];
+  for (const b of bullets) {
+    const hv = VERB_RE.test(b), hm = METRIC_RE.test(b);
+    if (hv) vCount++;
+    if (hm) qCount++;
+    if (!hv || !hm) weakBullets.push(b);
+  }
+  const quantRate = bullets.length ? (qCount / bullets.length) : 0;
+  const verbRate = bullets.length ? (vCount / bullets.length) : 0;
+
+  const cliches = CLICHES.filter(c => raw.includes(c));
+  const hasEdu = /(教育|学历|education)/i.test(raw);
+  const hasExp = /(工作|项目|实习|经历|experience|project)/i.test(raw);
+  const hasSkillSec = /(技能|技术栈|skills)/i.test(raw) || rSkills.length >= 3;
+
+  const jdPts = 35 * jdCov;
+  const starPts = 30 * (0.65 * quantRate + 0.35 * verbRate);
+  const structPts = Math.max(0, (hasEdu ? 7 : 0) + (hasExp ? 7 : 0) + (hasSkillSec ? 6 : 0) - cliches.length * 3);
+  const scanPts = Math.max(0, 15 - (raw.length < 200 ? 7 : 0) - (bullets.length < 3 ? 5 : 0));
+  const score = raw ? Math.round(Math.min(100, jdPts + starPts + structPts + scanPts)) : 0;
+
+  const advice = [];
+  if (missing.length) advice.push(`目标 JD 缺失 ${missing.length} 个高权重关键词（${missing.slice(0, 6).join('、')}），建议结合真实项目经历自然融入。`);
+  if (weakBullets.length) advice.push(`发现 ${weakBullets.length} 条经历缺少强动词或具体量化指标（如“${weakBullets[0].slice(0, 32)}...”），建议用「动词+技术+量化结果%」改写。`);
+  if (cliches.length) advice.push(`检出空泛套话（${cliches.join('、')}），ATS 与 HR 会直接忽略，建议删除。`);
+  if (raw.length > 0 && raw.length < 220) advice.push('简历总字数偏少（<220字），建议扩充核心项目的架构细节与性能指标。');
+
+  return {
+    score,
+    grade: score >= 85 ? 'S 极佳' : (score >= 72 ? 'A 良好' : (score >= 55 ? 'B 待优化' : 'C 高危筛除')),
+    jdCovPct: Math.round(jdCov * 100),
+    quantPct: Math.round(quantRate * 100),
+    matched, missing, cliches, advice,
+    elapsedMs: Math.max(0.1, performance.now() - t0).toFixed(1)
+  };
+}
+
+function renderRes(r) {
+  document.getElementById('elapsedTag').textContent = `本地诊断耗时 ${r.elapsedMs} ms`;
+  document.getElementById('scoreVal').textContent = r.score || '--';
+  document.getElementById('gradeTag').textContent = r.score ? r.grade : '—';
+  document.getElementById('kJdCov').textContent = r.jdCovPct + '%';
+  document.getElementById('kQuant').textContent = r.quantPct + '%';
+  document.getElementById('kFlags').textContent = r.cliches.length + r.advice.length;
+  document.getElementById('headlineStatus').textContent = r.score >= 82
+    ? 'ATS 竞争力强劲，可直接导出 3 套 A4 打印终稿！'
+    : (r.score >= 58 ? '存在关键词或量化短板，优化后通过率显著提升' : '初筛高危风险，建议补齐 JD 关键词与 STAR 量化指标');
+
+  document.getElementById('matchedBox').innerHTML = r.matched.length
+    ? r.matched.map(k => `<span class="chip ok">${k}</span>`).join('')
+    : '<span style="color:var(--muted);font-size:12px;">暂未命中 JD 关键词</span>';
+  document.getElementById('missingBox').innerHTML = r.missing.length
+    ? r.missing.map(k => `<span class="chip miss">${k}</span>`).join('')
+    : '<span class="chip ok">核心关键词全部覆盖！</span>';
+  document.getElementById('adviceList').innerHTML = r.advice.length
+    ? r.advice.map(a => `<li class="advice-item">${a.replace(/</g, '&lt;')}</li>`).join('')
+    : '<li class="advice-item ok">未发现明显 ATS 硬伤，STAR 量化与关键词匹配表现优秀！</li>';
+}
+
+let lastResumeDiag = null;
+const _origRenderRes = renderRes;
+renderRes = function(r) {
+  lastResumeDiag = r;
+  return _origRenderRes(r);
+};
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const chars = Array.from(String(text || ''));
+  const out = [];
+  let line = '';
+  for (const ch of chars) {
+    if (ch === '\n') { out.push(line); line = ''; continue; }
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      out.push(line);
+      line = ch;
+      if (out.length >= maxLines) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line && out.length < maxLines) out.push(line);
+  if (out.length === maxLines && chars.length > out.join('').length) {
+    out[maxLines - 1] = out[maxLines - 1].slice(0, Math.max(1, out[maxLines - 1].length - 1)) + '…';
+  }
+  return out;
+}
+
+function renderViralScoreCard(canvas, cfg) {
+  const ctx = canvas.getContext('2d');
+  const W = 900, H = 1200;
+  const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+  const MONO = 'Consolas,"Courier New",monospace';
+
+  ctx.fillStyle = '#F5F3EE';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#10263E';
+  drawRoundRect(ctx, 42, 42, 836, 1132, 18);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#10263E';
+  ctx.stroke();
+
+  ctx.save();
+  drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+  ctx.clip();
+
+  ctx.fillStyle = '#10263E';
+  ctx.fillRect(32, 32, 836, 162);
+  ctx.fillStyle = '#0F766E';
+  ctx.fillRect(32, 194, 836, 7);
+  ctx.fillStyle = '#5EEAD4';
+  ctx.font = '700 18px ' + MONO;
+  ctx.fillText('SOURCEFORGE STUDIO · 100% OFFLINE SCORE CARD', 66, 76);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 36px ' + FONT;
+  ctx.fillText(cfg.title, 66, 130);
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '500 18px ' + FONT;
+  ctx.fillText(cfg.subtitle, 66, 168);
+
+  const scoreColor = cfg.score >= 82 ? '#0F766E' : (cfg.score >= 58 ? '#B45309' : '#C2410C');
+  const cx = 186, cy = 336, rad = 86;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = '#E5E1D8';
+  ctx.stroke();
+  const ratio = Math.max(0.02, Math.min(1, cfg.score / 100));
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+  ctx.lineWidth = 18;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = scoreColor;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = scoreColor;
+  ctx.font = '800 58px ' + FONT;
+  ctx.fillText(String(cfg.score), cx, cy + 14);
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 18px ' + FONT;
+  ctx.fillText('/ 100 分', cx, cy + 46);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = scoreColor;
+  drawRoundRect(ctx, 314, 246, 224, 38, 19);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 19px ' + FONT;
+  ctx.fillText(cfg.grade, 334, 272);
+
+  ctx.fillStyle = '#10263E';
+  ctx.font = '800 26px ' + FONT;
+  wrapLines(ctx, cfg.headline, 515, 2).forEach((ln, idx) => ctx.fillText(ln, 314, 326 + idx * 36));
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 18px ' + FONT;
+  wrapLines(ctx, cfg.metaLine, 515, 2).forEach((ln, idx) => ctx.fillText(ln, 314, 404 + idx * 28));
+
+  const kw = 182, kgap = 14, kx0 = 66, ky0 = 474;
+  cfg.kpis.slice(0, 4).forEach((k, i) => {
+    const x = kx0 + i * (kw + kgap);
+    ctx.fillStyle = '#F8F7F3';
+    drawRoundRect(ctx, x, ky0, kw, 114, 12);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#DCD6CA';
+    ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 16px ' + FONT;
+    ctx.fillText(k.label, x + 16, ky0 + 36);
+    ctx.fillStyle = k.alert ? '#C2410C' : '#10263E';
+    ctx.font = '800 32px ' + FONT;
+    ctx.fillText(String(k.value), x + 16, ky0 + 86);
+  });
+
+  ctx.fillStyle = '#FAF9F5';
+  drawRoundRect(ctx, 66, 616, 768, 290, 14);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#DCD6CA';
+  ctx.stroke();
+  ctx.fillStyle = scoreColor;
+  ctx.fillRect(66, 616, 8, 290);
+  ctx.fillStyle = '#10263E';
+  ctx.font = '800 22px ' + FONT;
+  ctx.fillText('核心 ATS 关键词与 STAR 量化建议', 94, 658);
+
+  const items = (cfg.bullets && cfg.bullets.length) ? cfg.bullets.slice(0, 3) : ['✓ 未发现明显 ATS 硬伤，STAR 量化与关键词覆盖表现优秀！'];
+  let by = 702;
+  items.forEach((b, idx) => {
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '600 18px ' + FONT;
+    wrapLines(ctx, (idx + 1) + '. ' + b, 710, 2).forEach((line) => { ctx.fillText(line, 94, by); by += 28; });
+    by += 10;
+  });
+
+  ctx.fillStyle = '#F0FDFA';
+  drawRoundRect(ctx, 66, 926, 768, 86, 10);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#99F6E4';
+  ctx.stroke();
+  ctx.fillStyle = '#115E59';
+  ctx.font = '700 16px ' + FONT;
+  wrapLines(ctx, cfg.noticeText, 732, 3).forEach((ln, idx) => ctx.fillText(ln, 84, 956 + idx * 24));
+
+  ctx.fillStyle = '#10263E';
+  ctx.fillRect(32, 1034, 836, 130);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 21px ' + FONT;
+  ctx.fillText('源构工坊 · 免费 5 合 1 零上传浏览器体检箱（论文 / CSV / 简历 / 合同 / Offer）', 66, 1076);
+  ctx.fillStyle = '#5EEAD4';
+  ctx.font = '700 18px ' + MONO;
+  ctx.fillText('https://caliperdev.site/cn-tools/index.html', 66, 1114);
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '600 15px ' + FONT;
+  ctx.fillText('支持国内直连访问 · 100% 本地浏览器离线计算 · 求职隐私绝不离开本机', 66, 1146);
+  ctx.restore();
+  return canvas.toDataURL('image/png');
+}
+
+function exportShareCard() {
+  if (!rEl.value.trim()) {
+    jEl.value = SAMPLE_JD;
+    rEl.value = SAMPLE_STRONG;
+    renderRes(diagnoseResume(rEl.value, jEl.value));
+  } else if (!lastResumeDiag) {
+    renderRes(diagnoseResume(rEl.value, jEl.value));
+  }
+  const r = lastResumeDiag || diagnoseResume(rEl.value, jEl.value);
+  const headline = r.score >= 82 ? 'ATS 竞争力强劲，可直接导出 A4 打印终稿' : (r.score >= 58 ? '存在关键词短板，优化后通过率显著提升' : '初筛高危风险，建议补齐 JD 关键词与量化');
+  const canvas = document.getElementById('shareCardCanvas');
+  const dataUrl = renderViralScoreCard(canvas, {
+    title: '求职简历 ATS 匹配体检报告',
+    subtitle: 'JD 关键词覆盖度 + 缺失技能高亮 + STAR 量化影响力离线诊断',
+    score: r.score,
+    grade: r.grade,
+    headline: headline,
+    metaLine: `命中 ${r.matched.length} 项技能 · 缺失 ${r.missing.length} 项 · 发现 ${r.cliches.length + r.advice.length} 项红旗 · 耗时 ${r.elapsedMs} ms`,
+    kpis: [
+      { label: 'JD 覆盖率', value: r.jdCovPct + '%', alert: r.jdCovPct < 60 },
+      { label: 'STAR 量化率', value: r.quantPct + '%', alert: r.quantPct < 50 },
+      { label: '已命中技能', value: r.matched.length, alert: false },
+      { label: '待优化红旗', value: r.cliches.length + r.advice.length, alert: (r.cliches.length + r.advice.length) > 0 }
+    ],
+    bullets: r.advice,
+    noticeText: '隐私承诺：简历与岗位 JD 全程仅在您本地浏览器内存计算并绘制 PNG，绝不上传联系方式或履历；支持一键升级 3 套 A4 精品排版（Resume-ATS-Forge）。'
+  });
+  window.__lastShareCardDataUrl = dataUrl;
+  const box = document.getElementById('shareCardBox');
+  box.hidden = false;
+  document.getElementById('shareCardDownload').href = dataUrl;
+  document.getElementById('shareCardStatus').textContent = `已离线生成 900×1200 高清 PNG（${Math.round(dataUrl.length / 1024)} KB）· 简历隐私零上传`;
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = 'resume_ats_score_card.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  return dataUrl;
+}
+
+const rEl = document.getElementById('resumeInput');
+const jEl = document.getElementById('jdInput');
+document.getElementById('btnSampleWeak').onclick = () => { jEl.value = SAMPLE_JD; rEl.value = SAMPLE_WEAK; renderRes(diagnoseResume(rEl.value, jEl.value)); };
+document.getElementById('btnSampleStrong').onclick = () => { jEl.value = SAMPLE_JD; rEl.value = SAMPLE_STRONG; renderRes(diagnoseResume(rEl.value, jEl.value)); };
+document.getElementById('btnScan').onclick = () => renderRes(diagnoseResume(rEl.value, jEl.value));
+document.getElementById('btnShareCard').onclick = () => exportShareCard();
+window.__diagnoseResume = diagnoseResume;
+window.__exportShareCard = exportShareCard;
+</script>
+</body>
+</html>

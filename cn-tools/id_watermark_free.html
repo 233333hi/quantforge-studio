@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="证件与合同照片本地离线防盗水印器：全程浏览器离线 Canvas 渲染，断网照样用，0 字节上传云端，一键套用租房/入职背调/业务办理防盗水印并导出高清 PNG/JPG 与 900x1200 防盗贴士卡">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/id_watermark_free.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='800' fill='%235EEAD4'%3E%E5%8D%B0%3C/text%3E%3C/svg%3E">
+<title>证件 / 合同照片本地离线防盗水印器 · 免费零上传</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309; --blue:#1D4ED8;
+    --rose:#BE123C; --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.55;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 24px;
+    border-bottom:4px solid var(--teal);
+  }
+  .hdr-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:14px;
+  }
+  header h1 { margin:0 0 5px; font-size:23px; font-weight:800; }
+  .sub { font-size:13px; color:#CBD5E1; }
+  .hdr-right { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:700; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 54px; }
+
+  .workspace {
+    display:grid; grid-template-columns:400px 1fr; gap:20px; align-items:start; margin-bottom:22px;
+  }
+  @media (max-width: 980px) { .workspace { grid-template-columns:1fr; } }
+
+  .panel {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:18px 20px; box-shadow:6px 6px 0 var(--navy);
+  }
+  .panel h2 {
+    margin:0 0 12px; font-size:16px; color:var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;
+  }
+
+  .dropzone {
+    border:2px dashed #94A3B8; border-radius:11px; padding:16px 14px; text-align:center;
+    background:#FAF9F5; cursor:pointer; transition:border-color .15s, background .15s;
+    margin-bottom:12px;
+  }
+  .dropzone.over { border-color:var(--teal); background:#F0FDFA; }
+  .dz-title { font-size:14px; font-weight:800; color:var(--navy); margin-bottom:4px; }
+  .dz-hint { font-size:12px; color:var(--muted); }
+
+  .demo-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  button {
+    border:none; border-radius:8px; padding:8px 13px; font-size:12.5px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  button:hover { opacity:.92; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-navy { background:var(--navy); color:#fff; }
+  .btn-coral { background:var(--coral); color:#fff; }
+  .btn-blue { background:var(--blue); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); border:1px solid var(--border); }
+
+  .preset-wrap { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .preset-btn {
+    background:#FAF9F5; color:var(--navy); border:1.5px solid var(--border);
+    padding:5px 10px; border-radius:999px; font-size:11.8px; font-weight:700;
+  }
+  .preset-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+
+  .fld { margin-bottom:11px; }
+  .fld label {
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12.2px; font-weight:700; color:var(--navy); margin-bottom:4px;
+  }
+  .fld input[type="text"], .fld select {
+    width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px;
+    font-size:13px; background:#FCFBF8; color:var(--ink); font-family:inherit;
+  }
+  .fld input[type="text"]:focus, .fld select:focus { outline:none; border-color:var(--teal); background:#fff; }
+  .fld input[type="range"] { width:100%; accent-color:var(--teal); cursor:pointer; }
+
+  .check-line {
+    display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700;
+    color:var(--navy); margin:8px 0 12px; cursor:pointer;
+  }
+  .color-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .color-chip {
+    display:inline-flex; align-items:center; gap:6px; padding:5px 10px;
+    border-radius:999px; border:1.5px solid var(--border); background:#FAF9F5;
+    font-size:12px; font-weight:700; color:var(--navy); cursor:pointer;
+  }
+  .color-chip.active { border-color:var(--navy); background:#E2E8F0; }
+  .swatch { width:13px; height:13px; border-radius:50%; border:1px solid rgba(15,23,42,.25); display:inline-block; }
+
+  .canvas-stage {
+    background:#ECE8DF; border:1.5px solid var(--border); border-radius:12px;
+    padding:14px; display:flex; justify-content:center; align-items:center;
+    min-height:380px; overflow:hidden;
+  }
+  #previewCanvas {
+    max-width:100%; height:auto; display:block; border-radius:8px;
+    box-shadow:0 6px 18px rgba(16,38,62,.16); background:#fff;
+  }
+
+  .action-bar {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:10px; margin-top:14px;
+  }
+  .status-line { font-size:12px; color:var(--teal); font-weight:700; }
+
+  .tips-strip {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+    gap:10px; margin-top:14px;
+  }
+  .tip-box {
+    background:#FAF9F5; border:1px solid var(--border); border-left:4px solid var(--teal);
+    border-radius:8px; padding:9px 11px; font-size:12px; color:var(--muted);
+  }
+  .tip-box strong { display:block; color:var(--navy); margin-bottom:2px; font-size:12.5px; }
+
+  .share-card-box {
+    margin-top:16px; background:#FAF9F5; border:1.5px dashed var(--navy);
+    border-radius:12px; padding:14px 16px;
+  }
+  .share-card-head {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:8px; font-size:12.5px; color:var(--navy); font-weight:700;
+  }
+  .share-dl-link { color:var(--teal); font-weight:800; text-decoration:none; }
+  .share-card-canvas {
+    width:100%; max-width:340px; height:auto; display:block; margin:10px auto 0;
+    border:2px solid var(--navy); border-radius:10px; box-shadow:4px 4px 0 rgba(16,38,62,.16);
+  }
+
+  .funnel-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:14px; margin-bottom:18px;
+  }
+  .funnel-card {
+    background:#fff; border:1.5px solid var(--border); border-left:5px solid var(--teal);
+    border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;
+  }
+  .funnel-card.coral { border-left-color:var(--coral); }
+  .funnel-card.blue { border-left-color:var(--blue); }
+  .funnel-card h3 { margin:0 0 4px; font-size:14.5px; color:var(--navy); }
+  .funnel-card p { margin:0; font-size:12.5px; color:var(--muted); }
+  .funnel-link {
+    display:inline-block; background:var(--navy); color:#fff; text-decoration:none;
+    padding:7px 12px; border-radius:7px; font-size:12.5px; font-weight:700; text-align:center;
+  }
+  .funnel-link.teal { background:var(--teal); }
+
+  footer {
+    text-align:center; color:var(--muted); font-size:12px; line-height:1.7;
+    background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:12px 16px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>07 / 证件 &amp; 合同照片本地离线防盗水印器</h1>
+        <div class="sub">租房签约、入职背调、业务办理发证件前先打满用途水印 · 全程浏览器离线 Canvas 渲染，断网照样用</div>
+      </div>
+      <div class="hdr-right">
+        <a class="nav-back" href="index.html">← 返回 8 合 1 免费工具中心</a>
+        <span class="privacy-pill">全程本地内存渲染 · 0 字节上传</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="workspace">
+      <!-- Left Controls -->
+      <aside class="panel">
+        <h2>
+          <span>1. 选图与水印参数</span>
+          <span style="font-size:11.5px;color:var(--teal);font-weight:700;">支持断网离线</span>
+        </h2>
+
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="拖拽或点击选择本地证件或合同照片">
+          <div class="dz-title" id="dzTitle">拖拽照片到这里，或点此选本地图片</div>
+          <div class="dz-hint">支持 PNG / JPG / WebP · 仅在浏览器内存中读取，绝不上传服务器</div>
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+
+        <div class="demo-row">
+          <button id="btnDemoCard" class="btn-teal" type="button">加载示例占位图</button>
+          <button id="btnDemoContract" class="btn-ghost" type="button">加载示例合同页</button>
+          <button id="btnToggleOriginal" class="btn-ghost" type="button">切换查看原图</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">常用防盗模板（点一下即替换）：</div>
+        <div class="preset-wrap" id="presetWrap">
+          <button type="button" class="preset-btn active" data-text="仅供租房签约使用，他用无效">租房签约</button>
+          <button type="button" class="preset-btn" data-text="仅供入职背调验证，复印无效">入职背调</button>
+          <button type="button" class="preset-btn" data-text="仅供某某业务办理，再次复印无效">业务办理</button>
+          <button type="button" class="preset-btn" data-text="仅供合同核对归档，未经授权禁止转发">合同归档</button>
+        </div>
+
+        <div class="fld">
+          <label for="wmText"><span>水印文字内容</span><span style="font-size:11px;color:var(--muted);">建议写明具体对方与用途</span></label>
+          <input id="wmText" type="text" value="仅供租房签约使用，他用无效" maxlength="80">
+        </div>
+
+        <label class="check-line">
+          <input id="wmAddDate" type="checkbox" checked>
+          <span>自动附带今日日期防复用（例如 2026-12-11）</span>
+        </label>
+
+        <div class="fld">
+          <label for="wmLayout"><span>排布方式</span></label>
+          <select id="wmLayout">
+            <option value="tile" selected>全图交错斜铺（防裁切，推荐）</option>
+            <option value="center">居中双行醒目标注</option>
+          </select>
+        </div>
+
+        <div class="fld">
+          <label for="wmAngle"><span>倾斜角度</span><span id="valAngle">-28°</span></label>
+          <input id="wmAngle" type="range" min="-45" max="45" step="1" value="-28">
+        </div>
+
+        <div class="fld">
+          <label for="wmOpacity"><span>不透明度</span><span id="valOpacity">22%</span></label>
+          <input id="wmOpacity" type="range" min="8" max="45" step="1" value="22">
+        </div>
+
+        <div class="fld">
+          <label for="wmFontSize"><span>字号大小</span><span id="valFontSize">26 px</span></label>
+          <input id="wmFontSize" type="range" min="16" max="48" step="1" value="26">
+        </div>
+
+        <div class="fld">
+          <label for="wmSpacing"><span>平铺间距</span><span id="valSpacing">155 px</span></label>
+          <input id="wmSpacing" type="range" min="90" max="260" step="5" value="155">
+        </div>
+
+        <div class="fld">
+          <label><span>水印颜色</span></label>
+          <div class="color-row" id="colorRow">
+            <button type="button" class="color-chip active" data-color="#475569"><span class="swatch" style="background:#475569;"></span>深灰</button>
+            <button type="button" class="color-chip" data-color="#991B1B"><span class="swatch" style="background:#991B1B;"></span>深红</button>
+            <button type="button" class="color-chip" data-color="#1E3A8A"><span class="swatch" style="background:#1E3A8A;"></span>深蓝</button>
+            <button type="button" class="color-chip" data-color="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>浅白</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Live Preview & Export -->
+      <section class="panel">
+        <h2>
+          <span>2. 实时水印预览与本地导出</span>
+          <span id="renderStatus" class="status-line">本地渲染耗时 1.2 ms · 0 字节外传</span>
+        </h2>
+
+        <div class="canvas-stage">
+          <canvas id="previewCanvas" width="960" height="600" aria-label="证件与合同照片防盗水印实时预览画布"></canvas>
+        </div>
+
+        <div class="action-bar">
+          <div style="display:flex;flex-wrap:wrap;gap:9px;">
+            <button id="btnDownloadWatermarked" class="btn-teal" type="button">下载防盗水印图 (PNG)</button>
+            <button id="btnDownloadJpg" class="btn-navy" type="button">下载高清压缩版 (JPG)</button>
+            <button id="btnShareCard" class="btn-coral" type="button">生成防盗贴士分享卡 (PNG)</button>
+          </div>
+          <span id="imgDimBadge" style="font-size:12px;color:var(--muted);font-weight:700;">当前画布：960 × 600 px</span>
+        </div>
+
+        <div class="tips-strip">
+          <div class="tip-box">
+            <strong>① 写死对象、用途与日期</strong>
+            例如「仅供 XX 公寓租房备案 2026-12-11」，尽量不要只写「复印无效」。
+          </div>
+          <div class="tip-box">
+            <strong>② 压住关键区域但保留可读性</strong>
+            不透明度建议设为 18% 到 28%，跨过文字与头像边缘，避免被裁边或抹除。
+          </div>
+          <div class="tip-box">
+            <strong>③ 敏感原图千万别传陌生网页</strong>
+            本页可按 Ctrl+S 另存为单个 HTML 文件，拔掉网线也能照常打开打水印。
+          </div>
+        </div>
+
+        <div id="shareCardBox" class="share-card-box" hidden>
+          <div class="share-card-head">
+            <span id="shareCardStatus">已离线生成 900×1200 防盗水印贴士卡（仅含示例样式，绝不导出您的真实原图）</span>
+            <a id="shareCardDownload" class="share-dl-link" download="id_watermark_privacy_card.png" href="#">再次下载 PNG ↓</a>
+          </div>
+          <canvas id="shareCardCanvas" class="share-card-canvas" width="900" height="1200" aria-label="证件防盗水印隐私贴士分享卡"></canvas>
+        </div>
+      </section>
+    </section>
+
+    <section class="funnel-grid">
+      <div class="funnel-card">
+        <div>
+          <h3>租房签约或入职前，顺手把合同条款也扫一遍</h3>
+          <p>离线扫描 38 条常见失衡条款（租房押金、违约金、无补偿竞业、单方解约），仅作阅读辅助，不构成法律意见。</p>
+        </div>
+        <a class="funnel-link teal" href="contract_check_free.html">去免费扫雷合同条款 →</a>
+      </div>
+      <div class="funnel-card coral">
+        <div>
+          <h3>跳槽谈薪、拿多份 Offer 不知道哪家真实时薪更高？</h3>
+          <p>横向对比最多 3 份 Offer 的个税、双边公积金与每周工时，1 秒看清税后纯现金与真实时薪。</p>
+        </div>
+        <a class="funnel-link" href="offer_compare_cn.html">去免费精算对比 Offer →</a>
+      </div>
+      <div class="funnel-card blue">
+        <div>
+          <h3>想把 6 合 1 零外联隐私套件私有部署到绿联 NAS？</h3>
+          <p>开源 MIT 仓库支持 Docker 一键跑在局域网，商业全栈包与企业离线版见爱发电（访问爱发电请保持国内直连）。</p>
+        </div>
+        <a class="funnel-link" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电查看离线套件 →</a>
+      </div>
+    </section>
+
+    <footer>
+      <strong>离线隐私保障说明：</strong>全程浏览器离线 Canvas 渲染，断网照样用；您的照片仅保存在当前标签页内存，关闭网页即自动清空，<strong>0 字节上传云端或第三方接口</strong>。分享贴士卡仅渲染安全占位样式，不会把您的真实证件照写入分享图。官方免费工具中心：<strong>https://caliperdev.site/cn-tools/index.html</strong>，访问爱发电/闲鱼请保持国内直连。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  const MAX_CANVAS_EDGE = 2400;
+  const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+  const MONO = 'Consolas,"Courier New",monospace';
+
+  let sourceCanvas = document.createElement("canvas");
+  let sourceKind = "demo_card";
+  let sourceLabel = "示例占位证件卡";
+  let watermarkEnabled = true;
+  let activeColor = "#475569";
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function buildDemoCardCanvas(target) {
+    const W = 960, H = 600;
+    target.width = W;
+    target.height = H;
+    const ctx = target.getContext("2d");
+
+    // Soft textured neutral backdrop
+    ctx.fillStyle = "#E8EEF4";
+    ctx.fillRect(0, 0, W, H);
+
+    // Card frame
+    ctx.fillStyle = "#FFFFFF";
+    drawRoundRect(ctx, 44, 40, W - 88, H - 80, 26);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.stroke();
+
+    // Subtle security guilloche wave lines
+    ctx.strokeStyle = "rgba(15, 118, 110, 0.09)";
+    ctx.lineWidth = 2;
+    for (let y = 110; y < 520; y += 26) {
+      ctx.beginPath();
+      for (let x = 60; x <= 900; x += 20) {
+        const wy = y + Math.sin(x / 48) * 6;
+        if (x === 60) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+
+    // Top banner strip
+    ctx.fillStyle = "#10263E";
+    drawRoundRect(ctx, 44, 40, W - 88, 78, 24);
+    ctx.fill();
+    ctx.fillRect(44, 90, W - 88, 28);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "800 18px " + MONO;
+    ctx.fillText("SYNTHETIC DEMO CARD · ZERO REAL PII", 80, 74);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 22px " + FONT;
+    ctx.fillText("示例占位证件卡（仅用于测试本地防盗水印效果）", 80, 105);
+
+    // Synthetic fields (strictly fictional, zero real ID/phone patterns)
+    const rows = [
+      ["姓    名", "示例用户（非真实个人信息）"],
+      ["使用场景", "租房签约 / 入职背调 / 业务核验演示"],
+      ["签发单位", "本地离线测试样例中心"],
+      ["演示编号", "DEMO-CARD-SAMPLE-2026"],
+      ["隐私提示", "点击左侧可替换为自己的本地图片，0 字节上传"]
+    ];
+    rows.forEach(function (pair, i) {
+      const y = 176 + i * 68;
+      ctx.fillStyle = "#0F766E";
+      ctx.font = "800 18px " + FONT;
+      ctx.fillText(pair[0], 84, y);
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "600 20px " + FONT;
+      ctx.fillText(pair[1], 188, y);
+      ctx.fillStyle = "#E2E8F0";
+      ctx.fillRect(84, y + 18, 530, 1.5);
+    });
+
+    // Portrait placeholder silhouette on right
+    ctx.fillStyle = "#F1F5F9";
+    drawRoundRect(ctx, 660, 152, 210, 270, 14);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.stroke();
+    // Stylized neutral avatar icon
+    ctx.fillStyle = "#94A3B8";
+    ctx.beginPath();
+    ctx.arc(765, 244, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(765, 388, 72, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.fill();
+    ctx.fillStyle = "#475569";
+    ctx.font = "700 15px " + FONT;
+    ctx.textAlign = "center";
+    ctx.fillText("示例头像占位区", 765, 405);
+    ctx.textAlign = "left";
+
+    // Bottom badge
+    ctx.fillStyle = "#F0FDFA";
+    drawRoundRect(ctx, 660, 444, 210, 68, 10);
+    ctx.fill();
+    ctx.strokeStyle = "#99F6E4";
+    ctx.stroke();
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "800 15px " + FONT;
+    ctx.fillText("离线测试安全样本", 684, 472);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 13px " + FONT;
+    ctx.fillText("不含任何真实身份信息", 684, 496);
+  }
+
+  function buildDemoContractCanvas(target) {
+    const W = 820, H = 1040;
+    target.width = W;
+    target.height = H;
+    const ctx = target.getContext("2d");
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(28, 28, W - 56, H - 56);
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 28px " + FONT;
+    ctx.textAlign = "center";
+    ctx.fillText("房屋租赁合同（示例扫描页占位图）", W / 2, 104);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#64748B";
+    ctx.font = "600 15px " + FONT;
+    ctx.fillText("合同编号：DEMO-LEASE-0000（本页为纯离线演示样例，不含真实当事人信息）", 74, 150);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.fillRect(74, 168, W - 148, 2);
+
+    const paragraphs = [
+      "出租方（甲方）：示例房产出租方",
+      "承租方（乙方）：示例承租人",
+      "第一条 房屋位置与用途：位于示例城市示例园区，仅作居住使用。",
+      "第二条 租期与押金：租期 12 个月，押一付三，退租结清水电后 7 日内退还押金。",
+      "第三条 维修责任：房屋主体及原有设施自然损耗由甲方负责维修，人为损坏由乙方负责。",
+      "第四条 隐私安全提示：对外发送合同扫描件或附件照片时，建议加盖满屏用途水印。",
+      "第五条 签字盖章留白区：本区域仅供演示水印覆盖签章位置时的视觉清晰度。"
+    ];
+    paragraphs.forEach(function (line, i) {
+      ctx.fillStyle = "#1E293B";
+      ctx.font = "600 18px " + FONT;
+      ctx.fillText(line, 74, 224 + i * 74);
+      ctx.fillStyle = "#F1F5F9";
+      ctx.fillRect(74, 246 + i * 74, W - 148, 12);
+    });
+
+    // Stamp placeholder circle
+    ctx.strokeStyle = "rgba(190, 18, 60, 0.35)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(620, 840, 68, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(190, 18, 60, 0.45)";
+    ctx.font = "800 18px " + FONT;
+    ctx.textAlign = "center";
+    ctx.fillText("示例印章区", 620, 846);
+    ctx.textAlign = "left";
+  }
+
+  function readConfig(overrideCfg) {
+    const baseText = (document.getElementById("wmText").value || "").trim() || "仅供指定用途使用，他用无效";
+    const addDate = document.getElementById("wmAddDate").checked;
+    const cfg = {
+      text: addDate ? (baseText + " · " + todayStr()) : baseText,
+      rawText: baseText,
+      addDate: addDate,
+      layout: document.getElementById("wmLayout").value,
+      angle: Number(document.getElementById("wmAngle").value) || 0,
+      opacity: Number(document.getElementById("wmOpacity").value) || 22,
+      fontSize: Number(document.getElementById("wmFontSize").value) || 26,
+      spacing: Number(document.getElementById("wmSpacing").value) || 155,
+      color: activeColor,
+      watermarkEnabled: watermarkEnabled
+    };
+    return Object.assign(cfg, overrideCfg || {});
+  }
+
+  function applyWatermarkOnContext(ctx, width, height, cfg) {
+    if (!cfg.watermarkEnabled) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.05, Math.min(0.85, cfg.opacity / 100.0));
+    ctx.fillStyle = cfg.color;
+    const scale = Math.max(0.75, Math.min(2.2, width / 960.0));
+    const px = Math.round(cfg.fontSize * scale);
+    ctx.font = "700 " + px + "px " + FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Subtle white/dark outline for legibility across mixed backgrounds
+    const isWhite = cfg.color.toUpperCase() === "#FFFFFF";
+    ctx.strokeStyle = isWhite ? "rgba(15,23,42,0.35)" : "rgba(255,255,255,0.45)";
+    ctx.lineWidth = Math.max(1, Math.round(px / 14));
+
+    const rad = (cfg.angle * Math.PI) / 180.0;
+    if (cfg.layout === "center") {
+      ctx.translate(width / 2, height / 2);
+      ctx.rotate(rad);
+      const bigPx = Math.round(px * 1.45);
+      ctx.font = "800 " + bigPx + "px " + FONT;
+      ctx.strokeText(cfg.text, 0, -bigPx * 0.8);
+      ctx.fillText(cfg.text, 0, -bigPx * 0.8);
+      ctx.strokeText(cfg.text, 0, bigPx * 0.8);
+      ctx.fillText(cfg.text, 0, bigPx * 0.8);
+    } else {
+      const diag = Math.ceil(Math.hypot(width, height));
+      const textW = Math.max(120, ctx.measureText(cfg.text).width);
+      const stepX = Math.round(textW + cfg.spacing * scale * 0.55);
+      const stepY = Math.round(cfg.spacing * scale * 0.72);
+      ctx.translate(width / 2, height / 2);
+      ctx.rotate(rad);
+      let rowIdx = 0;
+      for (let y = -diag; y <= diag; y += stepY) {
+        const offsetX = (rowIdx % 2 === 0) ? 0 : Math.round(stepX / 2);
+        for (let x = -diag - stepX; x <= diag + stepX; x += stepX) {
+          ctx.strokeText(cfg.text, x + offsetX, y);
+          ctx.fillText(cfg.text, x + offsetX, y);
+        }
+        rowIdx += 1;
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderWatermark(overrideCfg) {
+    const t0 = performance.now();
+    const cfg = readConfig(overrideCfg);
+    const canvas = document.getElementById("previewCanvas");
+    canvas.width = sourceCanvas.width;
+    canvas.height = sourceCanvas.height;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(sourceCanvas, 0, 0);
+    applyWatermarkOnContext(ctx, canvas.width, canvas.height, cfg);
+
+    const elapsedMs = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+    document.getElementById("valAngle").textContent = cfg.angle + "°";
+    document.getElementById("valOpacity").textContent = cfg.opacity + "%";
+    document.getElementById("valFontSize").textContent = cfg.fontSize + " px";
+    document.getElementById("valSpacing").textContent = cfg.spacing + " px";
+    document.getElementById("imgDimBadge").textContent =
+      "当前画布：" + canvas.width + " × " + canvas.height + " px（" + sourceLabel + "）";
+    document.getElementById("renderStatus").textContent =
+      (cfg.watermarkEnabled ? "已打水印" : "原图对比模式") + " · 本地耗时 " + elapsedMs + " ms · 0 字节外传";
+
+    return Object.assign({}, cfg, {
+      width: canvas.width,
+      height: canvas.height,
+      elapsedMs: elapsedMs
+    });
+  }
+
+  function getCanvasPixelDigest() {
+    const canvas = document.getElementById("previewCanvas");
+    const ctx = canvas.getContext("2d");
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let sumR = 0, sumG = 0, sumB = 0, hash = 2166136261;
+    const stride = Math.max(4, Math.floor(data.length / 8000) * 4);
+    let samples = 0;
+    for (let i = 0; i < data.length; i += stride) {
+      sumR += data[i];
+      sumG += data[i + 1];
+      sumB += data[i + 2];
+      hash ^= data[i] + (data[i + 1] << 8) + (data[i + 2] << 16);
+      hash = Math.imul(hash, 16777619) >>> 0;
+      samples += 1;
+    }
+    return {
+      width: canvas.width,
+      height: canvas.height,
+      samples: samples,
+      meanR: Number((sumR / Math.max(1, samples)).toFixed(3)),
+      meanG: Number((sumG / Math.max(1, samples)).toFixed(3)),
+      meanB: Number((sumB / Math.max(1, samples)).toFixed(3)),
+      fnvHash: hash
+    };
+  }
+
+  function renderShareCard(canvas, cfg) {
+    const ctx = canvas.getContext("2d");
+    const W = 900, H = 1200;
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#10263E";
+    drawRoundRect(ctx, 42, 42, 836, 1132, 18);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#10263E";
+    ctx.stroke();
+
+    ctx.save();
+    drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+    ctx.clip();
+
+    // Header
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 32, 836, 164);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(32, 196, 836, 7);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("SOURCEFORGE STUDIO · 100% OFFLINE CANVAS WATERMARK", 66, 76);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 34px " + FONT;
+    ctx.fillText("证件 & 合同防盗水印自检贴士卡", 66, 130);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 18px " + FONT;
+    ctx.fillText("全程浏览器离线 Canvas 渲染 · 断网照样用 · 绝不上传真实原图", 66, 168);
+
+    // Safe miniature watermarked demo preview (NEVER leaks user's private uploaded photo!)
+    const mini = document.createElement("canvas");
+    buildDemoCardCanvas(mini);
+    const mctx = mini.getContext("2d");
+    applyWatermarkOnContext(mctx, mini.width, mini.height, Object.assign({}, cfg, { watermarkEnabled: true }));
+
+    ctx.fillStyle = "#FAF9F5";
+    drawRoundRect(ctx, 66, 224, 768, 344, 14);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#DCD6CA";
+    ctx.stroke();
+    ctx.drawImage(mini, 198, 240, 504, 312);
+
+    // 4 Parameter KPI tiles
+    const tiles = [
+      { k: "云端上传字节", v: "0 Bytes", hi: true },
+      { k: "倾斜角度", v: cfg.angle + "°", hi: false },
+      { k: "水印不透明度", v: cfg.opacity + "%", hi: false },
+      { k: "排布密度", v: cfg.layout === "tile" ? "全图交错" : "居中双行", hi: false }
+    ];
+    const kw = 182, gap = 14, kx0 = 66, ky0 = 590;
+    tiles.forEach(function (t, idx) {
+      const x = kx0 + idx * (kw + gap);
+      ctx.fillStyle = "#F8F7F3";
+      drawRoundRect(ctx, x, ky0, kw, 104, 12);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#DCD6CA";
+      ctx.stroke();
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 15px " + FONT;
+      ctx.fillText(t.k, x + 16, ky0 + 34);
+      ctx.fillStyle = t.hi ? "#0F766E" : "#10263E";
+      ctx.font = "800 28px " + FONT;
+      ctx.fillText(t.v, x + 16, ky0 + 78);
+    });
+
+    // 3 Practical Anti-Theft Tips Box
+    ctx.fillStyle = "#FAF9F5";
+    drawRoundRect(ctx, 66, 716, 768, 282, 14);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#DCD6CA";
+    ctx.stroke();
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(66, 716, 8, 282);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "800 22px " + FONT;
+    ctx.fillText("发证件 / 合同扫描件前记住这 3 条", 96, 758);
+
+    const tips = [
+      ["01 / 写清具体用途与日期", "写明「仅供 XX 租房签约 / 入职背调使用，他用无效 + 当天日期」，防二次复用。"],
+      ["02 / 斜向全图平铺压住边缘", "20% 左右透明度斜铺覆盖文字与头像边缘，既不挡核验又让盗图者没法裁切。"],
+      ["03 / 本地断网处理最稳妥", "不要把身份证或签字合同传给来路不明的在线网站，浏览器本地 Canvas 直接出图。"]
+    ];
+    tips.forEach(function (tp, idx) {
+      const y = 804 + idx * 66;
+      ctx.fillStyle = "#C2410C";
+      ctx.font = "800 18px " + FONT;
+      ctx.fillText(tp[0], 96, y);
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 15.5px " + FONT;
+      ctx.fillText(tp[1], 96, y + 26);
+    });
+
+    // Footer Brand Strip
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(32, 1022, 836, 142);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 19px " + FONT;
+    ctx.fillText("源构工坊 · 免费 7 合 1 零上传工具箱（论文/CSV/简历/合同/Offer/报销/水印）", 66, 1064);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 18px " + MONO;
+    ctx.fillText("https://caliperdev.site/cn-tools/index.html", 66, 1100);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 14.5px " + FONT;
+    ctx.fillText("全程浏览器离线 Canvas 渲染，断网照样用 · 访问爱发电/闲鱼请保持国内直连", 66, 1138);
+
+    ctx.restore();
+  }
+
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      document.getElementById("renderStatus").textContent = "请选择 PNG / JPG / WebP 格式的本地图片";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        const maxEdge = Math.max(w, h);
+        if (maxEdge > MAX_CANVAS_EDGE) {
+          const ratio = MAX_CANVAS_EDGE / maxEdge;
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        sourceCanvas.width = w;
+        sourceCanvas.height = h;
+        const sctx = sourceCanvas.getContext("2d");
+        sctx.clearRect(0, 0, w, h);
+        sctx.drawImage(img, 0, 0, w, h);
+        sourceKind = "user_file";
+        sourceLabel = file.name.slice(0, 28);
+        document.getElementById("dzTitle").textContent = "已载入本地图片：" + sourceLabel;
+        watermarkEnabled = true;
+        renderWatermark();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function triggerCanvasDownload(canvas, mime, quality, filename) {
+    const dataUrl = quality != null ? canvas.toDataURL(mime, quality) : canvas.toDataURL(mime);
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return dataUrl;
+  }
+
+  // Event wiring
+  const dz = document.getElementById("dropzone");
+  const fi = document.getElementById("fileInput");
+  dz.addEventListener("click", function () { fi.click(); });
+  dz.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } });
+  dz.addEventListener("dragover", function (e) { e.preventDefault(); dz.classList.add("over"); });
+  dz.addEventListener("dragleave", function () { dz.classList.remove("over"); });
+  dz.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dz.classList.remove("over");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      loadImageFile(e.dataTransfer.files[0]);
+    }
+  });
+  fi.addEventListener("change", function () {
+    if (fi.files && fi.files[0]) loadImageFile(fi.files[0]);
+  });
+
+  document.getElementById("btnDemoCard").addEventListener("click", function () {
+    buildDemoCardCanvas(sourceCanvas);
+    sourceKind = "demo_card";
+    sourceLabel = "示例占位证件卡";
+    document.getElementById("dzTitle").textContent = "已加载示例占位证件卡（不含真实隐私）";
+    watermarkEnabled = true;
+    renderWatermark();
+  });
+
+  document.getElementById("btnDemoContract").addEventListener("click", function () {
+    buildDemoContractCanvas(sourceCanvas);
+    sourceKind = "demo_contract";
+    sourceLabel = "示例合同扫描页";
+    document.getElementById("dzTitle").textContent = "已加载示例合同扫描页（不含真实隐私）";
+    watermarkEnabled = true;
+    renderWatermark();
+  });
+
+  document.getElementById("btnToggleOriginal").addEventListener("click", function () {
+    watermarkEnabled = !watermarkEnabled;
+    document.getElementById("btnToggleOriginal").textContent = watermarkEnabled ? "切换查看原图" : "恢复显示水印";
+    renderWatermark();
+  });
+
+  document.getElementById("presetWrap").addEventListener("click", function (e) {
+    const btn = e.target.closest("button[data-text]");
+    if (!btn) return;
+    document.querySelectorAll("#presetWrap .preset-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    document.getElementById("wmText").value = btn.getAttribute("data-text");
+    watermarkEnabled = true;
+    renderWatermark();
+  });
+
+  document.getElementById("colorRow").addEventListener("click", function (e) {
+    const chip = e.target.closest("button[data-color]");
+    if (!chip) return;
+    document.querySelectorAll("#colorRow .color-chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
+    activeColor = chip.getAttribute("data-color");
+    renderWatermark();
+  });
+
+  ["wmText", "wmAddDate", "wmLayout", "wmAngle", "wmOpacity", "wmFontSize", "wmSpacing"].forEach(function (id) {
+    const el = document.getElementById(id);
+    el.addEventListener("input", function () { renderWatermark(); });
+    el.addEventListener("change", function () { renderWatermark(); });
+  });
+
+  document.getElementById("btnDownloadWatermarked").addEventListener("click", function () {
+    watermarkEnabled = true;
+    renderWatermark();
+    triggerCanvasDownload(document.getElementById("previewCanvas"), "image/png", null, "watermarked_protected.png");
+    document.getElementById("renderStatus").textContent = "已导出高清防盗水印 PNG（全程离线，0 字节上传）";
+  });
+
+  document.getElementById("btnDownloadJpg").addEventListener("click", function () {
+    watermarkEnabled = true;
+    renderWatermark();
+    triggerCanvasDownload(document.getElementById("previewCanvas"), "image/jpeg", 0.92, "watermarked_protected.jpg");
+    document.getElementById("renderStatus").textContent = "已导出压缩防盗水印 JPG（适合微信/背调直传）";
+  });
+
+  document.getElementById("btnShareCard").addEventListener("click", function () {
+    const cfg = readConfig({ watermarkEnabled: true });
+    const scCanvas = document.getElementById("shareCardCanvas");
+    renderShareCard(scCanvas, cfg);
+    const dataUrl = triggerCanvasDownload(scCanvas, "image/png", null, "id_watermark_privacy_card.png");
+    document.getElementById("shareCardDownload").href = dataUrl;
+    document.getElementById("shareCardBox").hidden = false;
+  });
+
+  // Expose pure deterministic hooks for automated pixel-delta & offline verification
+  window.__renderWatermark = renderWatermark;
+  window.__getCanvasPixelDigest = getCanvasPixelDigest;
+
+  // Initial safe demo render
+  buildDemoCardCanvas(sourceCanvas);
+  renderWatermark();
+})();
+</script>
+</body>
+</html>

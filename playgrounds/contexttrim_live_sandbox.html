@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ContextTrim Pro v1.0.0 interactive browser-local AST-aware repo context packer, exact token-budget knapsack ranker and 7-class pre-LLM secret scrubber. Zero CDNs, zero telemetry.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Cpath d='M7 10h18M7 16h12M7 22h8' fill='none' stroke='%232dd4bf' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>ContextTrim Pro v1.0.0 — Live Offline Repo Context Packer Sandbox</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --accent: #0d9488;
+    --accent-soft: #ccfbf1;
+    --ok: #059669;
+    --ok-soft: #d1fae5;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --err: #b91c1c;
+    --err-soft: #fee2e2;
+    --code-bg: #f1f5f9;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #111827;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --line: #334155;
+    --accent: #2dd4bf;
+    --accent-soft: #134e4a;
+    --ok: #10b981;
+    --ok-soft: #064e3b;
+    --warn: #f59e0b;
+    --warn-soft: #451a03;
+    --err: #f87171;
+    --err-soft: #450a0a;
+    --code-bg: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.48;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 -1px 0 0 var(--line);
+  }
+  .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+  .brand .sub { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn, a.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary, a.btn-primary { background: var(--accent); color: #ffffff; box-shadow: none; }
+  .btn.active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .preset-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .ctrl-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 900px) {
+    .ctrl-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .field label { display: block; font-size: 0.74rem; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.84rem;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 820px) {
+    .kpis { grid-template-columns: minmax(0, 1fr); }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 8px 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .kpi-lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 1.48rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .err { color: var(--err); }
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .two-col { grid-template-columns: minmax(0, 1fr); }
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+  .chip-ok { background: var(--ok-soft); color: var(--ok); }
+  .chip-warn { background: var(--warn-soft); color: var(--warn); }
+  .chip-err { background: var(--err-soft); color: var(--err); }
+  .chip-muted { background: var(--code-bg); color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th, td {
+    padding: 7px 8px;
+    text-align: left;
+    box-shadow: inset 0 -1px 0 0 var(--line);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mono {
+    font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .nowrap { white-space: nowrap; }
+  pre {
+    margin: 0;
+    padding: 12px;
+    background: var(--code-bg);
+    border-radius: 8px;
+    max-height: 310px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .muted { color: var(--muted); font-size: 0.8rem; }
+  footer {
+    margin-top: 10px;
+    padding-top: 12px;
+    box-shadow: inset 0 1px 0 0 var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.79rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>ContextTrim Pro v1.0.0 <span class="muted">// AST-Aware Repo Context Packer &amp; Exact Token-Budget Knapsack</span></h1>
+      <div class="sub">100% browser-local repo ranking, Python skeleton extraction, exact token-cap enforcement &amp; 7-class secret scrubbing &middot; Zero network calls</div>
+    </div>
+    <div class="nav">
+      <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener">DevTools Portal</a>
+      <button class="btn" type="button" onclick="switchPalette()">Light / Dark</button>
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/contexttrim-pro" target="_blank" rel="noopener">Get ContextTrim Pro ($19)</a>
+    </div>
+  </div>
+
+  <div class="preset-bar">
+    <span class="preset-label">Presets:</span>
+    <button class="btn" id="btnPreMono" type="button" onclick="loadPreset('monorepo_bugfix_8k')">1. Monorepo Bug-Fix 8k Budget</button>
+    <button class="btn" id="btnPreSkel" type="button" onclick="loadPreset('python_ast_skeleton')">2. Python AST Skeleton Mode</button>
+    <button class="btn" id="btnPreSec" type="button" onclick="loadPreset('secret_config_strip')">3. Secret-Bearing Config Strip</button>
+    <span class="muted" id="kComputeMs">Local compute: -- ms</span>
+  </div>
+
+  <section class="card">
+    <div class="ctrl-grid">
+      <div class="field">
+        <label for="inpQuery">Task / Bug-Fix Query Keywords</label>
+        <input id="inpQuery" type="text" value="retry timeout session" oninput="runPack()">
+      </div>
+      <div class="field">
+        <label for="selBudget">Token Budget Cap</label>
+        <select id="selBudget" onchange="runPack()">
+          <option value="256">256 tokens (Tight)</option>
+          <option value="2000">2,000 tokens (2k)</option>
+          <option value="4000">4,000 tokens (4k)</option>
+          <option value="8000" selected>8,000 tokens (8k)</option>
+          <option value="32000">32,000 tokens (32k)</option>
+          <option value="128000">128,000 tokens (128k)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="selMode">Compression Mode</label>
+        <select id="selMode" onchange="runPack()">
+          <option value="compact" selected>compact (strip comments/blanks)</option>
+          <option value="skeleton">skeleton (AST signatures/imports)</option>
+          <option value="full">full (verbatim source)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="selFmt">Bundle Format</label>
+        <select id="selFmt" onchange="runPack()">
+          <option value="xml" selected>XML (&lt;file path="..."&gt;)</option>
+          <option value="markdown">Markdown (### `path`)</option>
+        </select>
+      </div>
+      <div>
+        <button class="btn btn-primary" type="button" onclick="runPack()">Re-Pack Repo</button>
+      </div>
+    </div>
+    <div class="muted" id="kPresetDesc">Select a preset or tune budget/mode above to re-run the deterministic knapsack packer live.</div>
+  </section>
+
+  <section class="kpis">
+    <div class="card">
+      <div class="kpi-lbl">Token Reduction</div>
+      <div class="kpi-val ok" id="kReduction">--%</div>
+      <div class="kpi-sub" id="kTokDelta">-- &rarr; -- tokens</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">Budget Cap Check</div>
+      <div class="kpi-val ok" id="kBudget">--</div>
+      <div class="kpi-sub" id="kBudgetSub">used &lt;= budget verified</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">Files Packed / Total</div>
+      <div class="kpi-val" id="kFiles">--</div>
+      <div class="kpi-sub" id="kFilesSub">-- excluded &middot; -- omitted</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">Secrets Scrubbed</div>
+      <div class="kpi-val" id="kSecrets">0</div>
+      <div class="kpi-sub" id="kSecretsSub">7-class pre-LLM guard</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span>Pre-LLM Secret &amp; PII Redaction Guard</span><span class="muted">7 Deterministic Classes</span></h2>
+    <div class="chips" id="secretChips"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card">
+      <h2><span>File Knapsack Selection &amp; Ranking</span><span class="muted">Query + Import Graph</span></h2>
+      <table>
+        <thead><tr><th>File Path</th><th>Status</th><th>Raw</th><th>Packed</th><th>Score</th></tr></thead>
+        <tbody id="fileBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2><span>8-Model API Cost Savings (1k Prompts/Mo)</span><span class="muted">Input Token Rates</span></h2>
+      <table>
+        <thead><tr><th>Model</th><th>$/1M</th><th>Raw/Call</th><th>Packed/Call</th><th>Saved/1k</th></tr></thead>
+        <tbody id="costBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span>Deterministic Packed Context Bundle</span><button class="btn" id="btnCopyBundle" type="button" onclick="copyBundle()">Copy Bundle</button></h2>
+    <pre class="mono" id="bundlePre"></pre>
+  </section>
+
+  <footer>
+    <span>ContextTrim Pro v1.0.0 &middot; Pure-Python CLI + MIT <code>contexttrim-oss</code> Core &middot; Offline <code>CTXT</code> License ($19/$49/$129, 14-day refund)</span>
+    <span>Runs 100% locally in your browser &middot; Zero external CDNs or network requests</span>
+  </footer>
+</div>
+
+<script>
+const MODEL_RATES = [
+  ['Claude Opus 4.6', 15.00],
+  ['GPT-5 / o3', 10.00],
+  ['Claude Sonnet 4.6', 3.00],
+  ['GPT-4.1', 2.00],
+  ['Gemini 2.5 Pro', 1.25],
+  ['Claude Haiku 4.5', 0.80],
+  ['Gemini 2.5 Flash', 0.30],
+  ['GPT-4o-mini', 0.15]
+];
+
+const EXCLUDED_DIRS = new Set(['__pycache__', '.git', '.hg', '.svn', 'node_modules', '.venv', 'venv', 'dist', 'build', '.pytest_cache', '.mypy_cache', '.ruff_cache', '.next', 'target', 'coverage']);
+const EXCLUDED_FILES = new Set(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'poetry.lock', 'cargo.lock', 'uv.lock', 'pipfile.lock', 'composer.lock', 'gemfile.lock', 'bun.lockb', '.ds_store', 'thumbs.db']);
+const EXCLUDED_EXTS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.svgz', '.pdf', '.zip', '.tar', '.gz', '.7z', '.whl', '.pyc', '.pyo', '.so', '.dll', '.dylib', '.exe', '.bin', '.wasm', '.sqlite', '.sqlite3', '.db', '.mp4', '.mp3', '.woff', '.woff2', '.ttf']);
+
+let ACTIVE_FILES = [];
+let LAST_BUNDLE = '';
+
+function switchPalette() {
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme') || 'light';
+  root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function estimateTokens(text) {
+  return text ? Math.floor((text.length + 3) / 4) : 0;
+}
+
+function isExcludedPath(pathStr) {
+  const parts = String(pathStr).replace(/\\/g, '/').split('/').filter(p => p && p !== '.');
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (EXCLUDED_DIRS.has(parts[i].toLowerCase())) return [true, 'excluded_dir:' + parts[i]];
+  }
+  if (!parts.length) return [true, 'empty_path'];
+  const fname = parts[parts.length - 1].toLowerCase();
+  if (EXCLUDED_FILES.has(fname) || fname.endsWith('.lock')) return [true, 'lockfile:' + parts[parts.length - 1]];
+  const dot = fname.lastIndexOf('.');
+  if (dot >= 0 && EXCLUDED_EXTS.has(fname.slice(dot))) return [true, 'binary_or_artifact:' + fname.slice(dot)];
+  return [false, ''];
+}
+
+function scrubSecrets(text) {
+  if (!text) return { text: '', count: 0, cats: {} };
+  let cur = text;
+  let total = 0;
+  const cats = {};
+  const applyRule = (name, rx, repl) => {
+    let n = 0;
+    cur = cur.replace(rx, (...args) => {
+      n += 1;
+      return typeof repl === 'function' ? repl(...args) : repl;
+    });
+    if (n > 0) { cats[name] = n; total += n; }
+  };
+  applyRule('bearer_token', /\bBearer[ \t]+[A-Za-z0-9._~+/=-]{12,}/g, 'Bearer <REDACTED_BEARER>');
+  applyRule('api_key_sk', /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{16,}\b/g, '<REDACTED_API_KEY>');
+  applyRule('github_token', /\bgh[pousr]_[A-Za-z0-9_]{16,}\b/g, '<REDACTED_GH_TOKEN>');
+  applyRule('aws_access_key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, '<REDACTED_AWS_KEY>');
+  applyRule('jwt_token', /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '<REDACTED_JWT>');
+  applyRule(
+    'kv_secret',
+    /\b([A-Za-z0-9_]*(?:password|passwd|pwd|api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|auth[_-]?token|secret[_-]?key|db[_-]?pass)|token)\b([ \t]*[:=][ \t]*)(['"]?)(?!<REDACTED)([^\s'",;}{]{6,})\3/gi,
+    (_m, g1, g2, g3) => g1 + g2 + g3 + '<REDACTED_SECRET>' + g3
+  );
+  applyRule('email_pii', /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,12}\b/g, '<REDACTED_EMAIL>');
+  return { text: cur, count: total, cats };
+}
+
+function extractPythonSkeleton(source) {
+  const DQ3 = '"'.repeat(3);
+  const SQ3 = "'".repeat(3);
+  const lines = source.split(/\r?\n/);
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const raw = lines[i];
+    const stripped = raw.trim();
+    const indent = raw.length - raw.trimStart().length;
+    if (!stripped) { i++; continue; }
+    if (i === 0 && (stripped.startsWith(DQ3) || stripped.startsWith(SQ3))) {
+      out.push(stripped); i++; continue;
+    }
+    if (indent === 0) {
+      if (stripped.startsWith('from ') || stripped.startsWith('import ') || stripped.startsWith('@')) {
+        out.push(raw.trimEnd()); i++; continue;
+      }
+      if (/^[A-Z][A-Z0-9_]*\s*[:=]/.test(stripped)) {
+        out.push(raw.trimEnd()); i++; continue;
+      }
+      if (stripped.startsWith('class ')) {
+        out.push(raw.trimEnd());
+        i++;
+        let added = false;
+        while (i < lines.length) {
+          const cl = lines[i];
+          const cs = cl.trim();
+          const ci = cl.length - cl.trimStart().length;
+          if (!cs) { i++; continue; }
+          if (ci === 0) break;
+          if (ci === 4 && (cs.startsWith(DQ3) || cs.startsWith(SQ3))) {
+            out.push('    ' + cs); i++; continue;
+          }
+          if (ci === 4 && /^[a-z_][a-z0-9_]*\s*:\s*[^=]+$/.test(cs)) {
+            out.push('    ' + cs); added = true; i++; continue;
+          }
+          if (ci === 4 && (cs.startsWith('def ') || cs.startsWith('async def '))) {
+            const nxt = (i + 1 < lines.length) ? lines[i + 1].trim() : '';
+            if (nxt.startsWith(DQ3) || nxt.startsWith(SQ3)) {
+              out.push('    ' + cs);
+              out.push('        ' + nxt);
+              out.push('        ...');
+              i += 2;
+            } else {
+              out.push('    ' + cs + ' ...');
+              i++;
+            }
+            added = true;
+            continue;
+          }
+          i++;
+        }
+        if (!added) out.push('    ...');
+        continue;
+      }
+      if (stripped.startsWith('def ') || stripped.startsWith('async def ')) {
+        const nxt = (i + 1 < lines.length) ? lines[i + 1].trim() : '';
+        if (nxt.startsWith(DQ3) || nxt.startsWith(SQ3)) {
+          out.push(raw.trimEnd());
+          out.push('    ' + nxt);
+          out.push('    ...');
+          i += 2;
+        } else {
+          out.push(raw.trimEnd() + ' ...');
+          i++;
+        }
+        continue;
+      }
+    }
+    i++;
+  }
+  return out.join('\n').trim();
+}
+
+function compressFile(pathStr, content, mode) {
+  if (mode === 'full') return content.trim();
+  const low = pathStr.toLowerCase();
+  if (mode === 'skeleton' && low.endsWith('.py')) return extractPythonSkeleton(content);
+  const lines = content.split(/\r?\n/);
+  if (low.endsWith('.py')) {
+    return lines.filter(l => l.trim() && !l.trimStart().startsWith('#')).map(l => l.trimEnd()).join('\n');
+  }
+  return lines.filter(l => l.trim()).map(l => l.trimEnd()).join('\n');
+}
+
+function moduleStem(pathStr) {
+  const seg = pathStr.replace(/\\/g, '/').split('/').pop() || '';
+  const dot = seg.lastIndexOf('.');
+  return (dot > 0 ? seg.slice(0, dot) : seg).toLowerCase();
+}
+
+function computeImportCentrality(cands) {
+  const stems = {};
+  const inDeg = {};
+  cands.forEach(c => {
+    inDeg[c.path] = 0;
+    const st = moduleStem(c.path);
+    if (st && st !== '__init__') {
+      if (!stems[st]) stems[st] = [];
+      stems[st].push(c.path);
+    }
+  });
+  cands.forEach(c => {
+    if (!c.path.toLowerCase().endsWith('.py')) return;
+    const refs = new Set();
+    const rx = /^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+))/gm;
+    let m;
+    while ((m = rx.exec(c.content)) !== null) {
+      const mod = (m[1] || m[2] || '').replace(/^\.+|\.+$/g, '');
+      if (mod) refs.add(mod.split('.').pop().toLowerCase());
+    }
+    refs.forEach(ref => {
+      (stems[ref] || []).forEach(tp => {
+        if (tp !== c.path) inDeg[tp] = (inDeg[tp] || 0) + 1;
+      });
+    });
+  });
+  return inDeg;
+}
+
+function wrapBlock(pathStr, body, fmt) {
+  if (fmt === 'markdown') return '### `' + pathStr + '`\n```text\n' + body + '\n```\n';
+  return '<file path="' + pathStr + '">\n' + body + '\n</file>\n';
+}
+
+function assembleBundle(blocks, query, fmt) {
+  const qLabel = (query || 'general').trim().slice(0, 96);
+  if (fmt === 'markdown') return '# ContextTrim Bundle\nQuery: ' + qLabel + '\n\n' + blocks.join('\n');
+  return '<context_bundle query="' + qLabel + '">\n' + blocks.join('') + '</context_bundle>\n';
+}
+
+function buildPreset(pid) {
+  const Q3 = '"'.repeat(3);
+  if (pid === 'python_ast_skeleton') {
+    return {
+      title: 'Python AST Skeleton Mode',
+      desc: 'Compresses multi-module Python service into valid AST skeletons preserving imports, signatures, annotations & docstrings.',
+      query: 'billing invoice dispatch',
+      budget: 2000,
+      mode: 'skeleton',
+      files: [
+        {
+          path: 'services/billing.py',
+          content: [
+            Q3 + 'Invoice billing calculator and tax ledger.' + Q3,
+            'from __future__ import annotations',
+            'from decimal import Decimal',
+            'from models.invoice import InvoiceRecord',
+            '',
+            'DEFAULT_TAX_BPS: int = 825',
+            '',
+            'class BillingEngine:',
+            '    ' + Q3 + 'Computes deterministic subtotal, tax, and net due.' + Q3,
+            '',
+            '    def __init__(self, tax_bps: int = DEFAULT_TAX_BPS) -> None:',
+            '        self.tax_bps = tax_bps',
+            '        self._cache: dict[str, Decimal] = {}',
+            '        for idx in range(5):',
+            "            self._cache[f'init_{idx}'] = Decimal('0.00')",
+            '',
+            '    def calculate_total(self, record: InvoiceRecord, discount_pct: float = 0.0) -> Decimal:',
+            '        ' + Q3 + 'Apply tier discount and basis-point tax.' + Q3,
+            '        base = Decimal(str(record.subtotal))',
+            "        disc = base * Decimal(str(discount_pct)) / Decimal('100')",
+            "        net = max(Decimal('0.00'), base - disc)",
+            "        tax = (net * Decimal(self.tax_bps)) / Decimal('10000')",
+            '        total = round(net + tax, 2)',
+            '        self._cache[record.invoice_id] = total',
+            '        return total',
+            ''
+          ].join('\n')
+        },
+        {
+          path: 'models/invoice.py',
+          content: [
+            Q3 + 'Core invoice dataclass records.' + Q3,
+            'import dataclasses',
+            '',
+            '@dataclasses.dataclass(frozen=True)',
+            'class InvoiceRecord:',
+            '    ' + Q3 + 'Immutable invoice payload.' + Q3,
+            '    invoice_id: str',
+            '    customer_id: str',
+            '    subtotal: float',
+            '',
+            '    def is_large(self, threshold: float = 500.0) -> bool:',
+            '        ' + Q3 + 'Check if subtotal meets enterprise threshold.' + Q3,
+            '        val = float(self.subtotal)',
+            '        if val < 0:',
+            "            raise ValueError('negative subtotal')",
+            '        return val >= threshold',
+            ''
+          ].join('\n')
+        },
+        {
+          path: 'services/webhooks.py',
+          content: [
+            Q3 + 'Outbound webhook retry dispatcher.' + Q3,
+            'from services.billing import BillingEngine',
+            '',
+            'async def dispatch_receipt(engine: BillingEngine, event_id: str, retries: int = 3) -> bool:',
+            '    ' + Q3 + 'Deliver receipt payload with exponential backoff.' + Q3,
+            '    attempt = 0',
+            '    while attempt < retries:',
+            '        attempt += 1',
+            "        if event_id.startswith('evt_'):",
+            '            return True',
+            '    return False',
+            ''
+          ].join('\n')
+        }
+      ]
+    };
+  }
+
+  if (pid === 'secret_config_strip') {
+    const sBearer = ['Demo', 'Bearer', 'Session', '9988776655'].join('');
+    const sSk = ['sk', '-', 'demo', 'CtxTrim', '0123456789', 'abcdef'].join('');
+    const sGh = ['ghp', '_', 'CtxTrim', 'Token', '1234567890ABCD'].join('');
+    const sAws = ['AKIA', 'CTXT', '1122', '3344', '5566'].join('');
+    const sJwt = ['eyJhbGciOiJIUzI1NiJ9', '.', 'eyJzdWIiOiJjdHh0In0', '.', 'CtxSig9988776655'].join('');
+    const sPwd = ['Prod', 'DbPass', 'CtxTrim', '2026!'].join('');
+    const sMail = ['devops-oncall', '@', 'acme-ctx.example.invalid'].join('');
+    return {
+      title: 'Secret-Bearing Config Strip (7-Class Guard)',
+      desc: 'Scrubs Bearer, sk-, ghp_, AKIA, JWT, password= & email PII locally prior to LLM prompt packing.',
+      query: 'timeout deploy config',
+      budget: 4000,
+      mode: 'compact',
+      files: [
+        {
+          path: 'deploy/env.example.yaml',
+          content: [
+            '# Deployment configuration',
+            'auth_header: Bearer ' + sBearer,
+            'llm_api_key: ' + sSk,
+            'git_clone_token: ' + sGh,
+            's3_access_key: ' + sAws,
+            'oidc_jwt: ' + sJwt,
+            'postgres_password=' + sPwd,
+            'alert_email: ' + sMail,
+            'region: us-east-1',
+            'timeout_sec: 30',
+            ''
+          ].join('\n')
+        },
+        {
+          path: 'deploy/runtime.py',
+          content: [
+            'import os',
+            '',
+            'def load_timeout(default_sec: int = 30) -> int:',
+            "    return int(os.environ.get('TIMEOUT_SEC', str(default_sec)))",
+            ''
+          ].join('\n')
+        }
+      ]
+    };
+  }
+
+  const lockLines = [];
+  for (let i = 0; i < 420; i++) {
+    const p4 = String(i).padStart(4, '0');
+    const p6 = String(i).padStart(6, '0');
+    lockLines.push('  "pkg-module-' + p4 + '": {"version": "1.' + (i % 9) + '.' + (i % 5) + '", "integrity": "sha512-ctxtrim-lock-entry-' + p6 + '-verified"},');
+  }
+  const archLines = [];
+  for (let i = 0; i < 360; i++) {
+    const p4 = String(i).padStart(4, '0');
+    const d2 = String((i % 27) + 1).padStart(2, '0');
+    archLines.push('- 2025-0' + ((i % 9) + 1) + '-' + d2 + ' migration note #' + p4 + ': adjusted layout spacing and deprecated unused CSS token aliases in legacy dashboard modal view.');
+  }
+  return {
+    title: 'Monorepo Bug-Fix 8k Budget',
+    desc: 'Auto-excludes lockfile, __pycache__ & PNG binary, ranks retry/session/orders via query + import centrality, omits oversized legacy log, and fits strictly inside 8k budget.',
+    query: 'retry timeout session',
+    budget: 8000,
+    mode: 'compact',
+    files: [
+      { path: 'package-lock.json', content: '{\n' + lockLines.join('\n') + '\n}\n' },
+      { path: 'core/__pycache__/retry.cpython-313.pyc', content: 'binary-cache-artifact' },
+      { path: 'assets/banner.png', content: 'binary-image-bytes' },
+      {
+        path: 'core/retry.py',
+        content: [
+          '# Exponential backoff helper used across API & auth workers',
+          'import time',
+          '',
+          'def backoff_delay_ms(attempt: int, base_ms: int = 100, cap_ms: int = 3200) -> int:',
+          '    # Guard negative attempts',
+          '    step = max(0, int(attempt) - 1)',
+          '    return min(cap_ms, base_ms * (1 << step))',
+          ''
+        ].join('\n')
+      },
+      {
+        path: 'auth/session.py',
+        content: [
+          '# Session validation with retry timeout guard',
+          'from core.retry import backoff_delay_ms',
+          '',
+          'def verify_session_timeout(age_sec: int, max_ttl_sec: int = 1800) -> bool:',
+          '    # Reject expired sessions cleanly',
+          '    return 0 <= age_sec <= max_ttl_sec',
+          ''
+        ].join('\n')
+      },
+      {
+        path: 'api/orders.py',
+        content: [
+          '# Order dispatch handler using retry + session guard',
+          'from core.retry import backoff_delay_ms',
+          'from auth.session import verify_session_timeout',
+          '',
+          'def dispatch_order(order_id: str, session_age: int, attempt: int = 1) -> dict:',
+          '    if not verify_session_timeout(session_age):',
+          "        return {'ok': False, 'error': 'session_timeout'}",
+          '    delay = backoff_delay_ms(attempt)',
+          "    return {'ok': True, 'order_id': order_id, 'retry_delay_ms': delay}",
+          ''
+        ].join('\n')
+      },
+      {
+        path: 'tests/test_retry.py',
+        content: [
+          '# Unit checks for retry backoff and session timeout path',
+          'from core.retry import backoff_delay_ms',
+          'from auth.session import verify_session_timeout',
+          '',
+          'def test_backoff_caps_cleanly() -> None:',
+          '    assert backoff_delay_ms(1) == 100',
+          '    assert backoff_delay_ms(8) == 3200',
+          '    assert verify_session_timeout(600) is True',
+          ''
+        ].join('\n')
+      },
+      { path: 'docs/legacy_migration_log.md', content: '# Historical UI Migration Log\n' + archLines.join('\n') + '\n' }
+    ]
+  };
+}
+
+function loadPreset(pid) {
+  const pre = buildPreset(pid);
+  ACTIVE_FILES = pre.files;
+  document.getElementById('inpQuery').value = pre.query;
+  document.getElementById('selBudget').value = String(pre.budget);
+  document.getElementById('selMode').value = pre.mode;
+  document.getElementById('kPresetDesc').textContent = pre.title + ' — ' + pre.desc;
+  document.getElementById('btnPreMono').className = 'btn' + (pid === 'monorepo_bugfix_8k' ? ' active' : '');
+  document.getElementById('btnPreSkel').className = 'btn' + (pid === 'python_ast_skeleton' ? ' active' : '');
+  document.getElementById('btnPreSec').className = 'btn' + (pid === 'secret_config_strip' ? ' active' : '');
+  runPack();
+}
+
+function runPack() {
+  const t0 = performance.now();
+  const query = document.getElementById('inpQuery').value || '';
+  const budget = Math.max(64, parseInt(document.getElementById('selBudget').value, 10) || 8000);
+  const mode = document.getElementById('selMode').value || 'compact';
+  const fmt = document.getElementById('selFmt').value || 'xml';
+
+  const qTerms = Array.from(new Set((query.toLowerCase().match(/[a-z0-9_]{2,}/g) || []))).sort();
+  let rawTokensTotal = 0;
+  let secretsTotal = 0;
+  const secretsCats = {};
+  const excluded = [];
+  const candidates = [];
+
+  ACTIVE_FILES.forEach(item => {
+    const rToks = estimateTokens(item.content);
+    rawTokensTotal += rToks;
+    const [excl, reason] = isExcludedPath(item.path);
+    if (excl) {
+      excluded.push({ path: item.path, status: 'excluded', modeUsed: 'none', rawTokens: rToks, packedTokens: 0, score: 0, reason });
+      return;
+    }
+    const sc = scrubSecrets(item.content);
+    secretsTotal += sc.count;
+    Object.keys(sc.cats).forEach(k => { secretsCats[k] = (secretsCats[k] || 0) + sc.cats[k]; });
+    candidates.push({ path: item.path, content: sc.text, rawTokens: rToks, secrets: sc.count });
+  });
+
+  const centrality = computeImportCentrality(candidates);
+  const scored = candidates.map(c => {
+    const comp = compressFile(c.path, c.content, mode);
+    const pToks = estimateTokens(comp);
+    const inDeg = centrality[c.path] || 0;
+    let qHits = 0;
+    const pLow = c.path.toLowerCase();
+    const cLow = comp.toLowerCase();
+    qTerms.forEach(term => {
+      if (pLow.includes(term)) qHits += 3;
+      let idx = 0, cnt = 0;
+      while ((idx = cLow.indexOf(term, idx)) !== -1) { cnt += 1; idx += term.length; }
+      if (cnt) qHits += Math.min(cnt, 8);
+    });
+    const sizeEff = 1.0 / (1.0 + pToks / 500.0);
+    const score = Math.round((qHits * 2.0 + inDeg * 2.5 + sizeEff) * 10000) / 10000;
+    return { ...c, compressed: comp, modeUsed: mode, inDeg, qHits, score };
+  });
+
+  scored.sort((a, b) => (b.score - a.score) || a.path.localeCompare(b.path));
+
+  const qLabel = (query || 'general').trim().slice(0, 96);
+  const baseChars = fmt === 'markdown'
+    ? ('# ContextTrim Bundle\nQuery: ' + qLabel + '\n\n').length
+    : ('<context_bundle query="' + qLabel + '">\n</context_bundle>\n').length;
+  const sepChars = fmt === 'markdown' ? 1 : 0;
+
+  let curChars = baseChars;
+  const blocks = [];
+  const results = [];
+  let filesPacked = 0, filesOmitted = 0;
+
+  scored.forEach(item => {
+    const candBlock = wrapBlock(item.path, item.compressed, fmt);
+    const addSep = blocks.length ? sepChars : 0;
+    const trialChars = curChars + addSep + candBlock.length;
+    if (Math.floor((trialChars + 3) / 4) <= budget) {
+      blocks.push(candBlock);
+      curChars = trialChars;
+      filesPacked += 1;
+      results.push({ path: item.path, status: 'packed', modeUsed: item.modeUsed, rawTokens: item.rawTokens, packedTokens: estimateTokens(candBlock), score: item.score, reason: '' });
+      return;
+    }
+    if (item.modeUsed !== 'skeleton' && item.path.toLowerCase().endsWith('.py')) {
+      const skelBody = extractPythonSkeleton(item.content);
+      const skelBlock = wrapBlock(item.path, skelBody, fmt);
+      const trialSkel = curChars + addSep + skelBlock.length;
+      if (Math.floor((trialSkel + 3) / 4) <= budget) {
+        blocks.push(skelBlock);
+        curChars = trialSkel;
+        filesPacked += 1;
+        results.push({ path: item.path, status: 'packed', modeUsed: 'skeleton_fallback', rawTokens: item.rawTokens, packedTokens: estimateTokens(skelBlock), score: item.score, reason: 'skeleton_fallback' });
+        return;
+      }
+    }
+    filesOmitted += 1;
+    results.push({ path: item.path, status: 'omitted_budget', modeUsed: item.modeUsed, rawTokens: item.rawTokens, packedTokens: 0, score: item.score, reason: 'exceeds_budget' });
+  });
+
+  const allFiles = results.concat(excluded);
+  LAST_BUNDLE = assembleBundle(blocks, query, fmt);
+  const usedTokens = estimateTokens(LAST_BUNDLE);
+  const savedTokens = Math.max(0, rawTokensTotal - usedTokens);
+  const redPct = rawTokensTotal > 0 ? Math.round((savedTokens / rawTokensTotal) * 10000) / 100 : 0.0;
+  const budgetOk = usedTokens <= budget;
+
+  document.getElementById('kReduction').textContent = redPct.toFixed(2) + '%';
+  document.getElementById('kTokDelta').textContent = rawTokensTotal.toLocaleString() + ' -> ' + usedTokens.toLocaleString() + ' tokens';
+  const kb = document.getElementById('kBudget');
+  kb.textContent = usedTokens.toLocaleString() + ' / ' + budget.toLocaleString();
+  kb.className = 'kpi-val ' + (budgetOk ? 'ok' : 'err');
+  document.getElementById('kBudgetSub').textContent = budgetOk ? 'STRICT CAP OK (used <= budget)' : 'OVER CAP';
+  document.getElementById('kFiles').textContent = filesPacked + ' / ' + ACTIVE_FILES.length;
+  document.getElementById('kFilesSub').textContent = excluded.length + ' excluded · ' + filesOmitted + ' omitted by cap';
+  const ks = document.getElementById('kSecrets');
+  ks.textContent = String(secretsTotal);
+  ks.className = 'kpi-val ' + (secretsTotal > 0 ? 'warn' : 'ok');
+
+  const secKeys = Object.keys(secretsCats).sort();
+  document.getElementById('secretChips').innerHTML = secKeys.length
+    ? secKeys.map(k => '<span class="chip chip-warn">' + esc(k) + ': ' + secretsCats[k] + '</span>').join('')
+    : '<span class="chip chip-ok">0 secrets detected in scanned source files</span>';
+
+  document.getElementById('fileBody').innerHTML = allFiles.map(f => {
+    const chip = f.status === 'packed'
+      ? '<span class="chip chip-ok">PACKED</span>'
+      : (f.status === 'excluded' ? '<span class="chip chip-muted">EXCLUDED</span>' : '<span class="chip chip-warn">OMITTED</span>');
+    return '<tr><td class="mono">' + esc(f.path) + '</td><td class="nowrap">' + chip + '</td><td class="mono nowrap">' + f.rawTokens.toLocaleString() + '</td><td class="mono nowrap">' + f.packedTokens.toLocaleString() + '</td><td class="mono nowrap">' + f.score.toFixed(2) + '</td></tr>';
+  }).join('');
+
+  document.getElementById('costBody').innerHTML = MODEL_RATES.map(([name, rate]) => {
+    const bCall = (rawTokensTotal * rate) / 1e6;
+    const aCall = (usedTokens * rate) / 1e6;
+    const sMo = ((savedTokens * rate) / 1e6) * 1000;
+    return '<tr><td class="nowrap"><strong>' + esc(name) + '</strong></td><td class="mono nowrap">$' + rate.toFixed(2) + '</td><td class="mono nowrap">$' + bCall.toFixed(4) + '</td><td class="mono nowrap">$' + aCall.toFixed(4) + '</td><td class="mono nowrap ok"><strong>$' + sMo.toFixed(2) + '</strong></td></tr>';
+  }).join('');
+
+  document.getElementById('bundlePre').textContent = LAST_BUNDLE;
+  document.getElementById('kComputeMs').textContent = 'Local compute: ' + Math.max(0.05, performance.now() - t0).toFixed(2) + ' ms';
+}
+
+function copyBundle() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(LAST_BUNDLE).catch(() => {});
+  }
+  const b = document.getElementById('btnCopyBundle');
+  b.textContent = 'Copied Bundle!';
+  setTimeout(() => { b.textContent = 'Copy Bundle'; }, 1400);
+}
+
+loadPreset('monorepo_bugfix_8k');
+</script>
+</body>
+</html>

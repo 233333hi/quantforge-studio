@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>24/7 Support Concierge &amp; Self-Healing Doctor — CaliperDev (caliperdev.site)</title>
+  <meta name="description" content="Instant bilingual EN/中文 Support Concierge (&lt;50ms triage), instant license recovery (APRO/ASHLD/TFORGE/AGOPS/QMCP/EVALP/CALIP/CNPRO/YGCN), receipt lookup, and cross-platform doctor.py self-healing CLI diagnostics." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='800' font-size='15' fill='%23F6F4EF'%3ECD%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="canonical" href="https://caliperdev.site/support.html" />
+  <meta property="og:url" content="https://caliperdev.site/support.html" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">CD</span>
+        <span>CaliperDev · QuantForge</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="products.html">Products</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="calculators.html">Calculators</a>
+        <a href="guides/index.html">Guides</a>
+        <a href="support.html" class="active">Support</a>
+        <a href="refund.html">14-Day Refund</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding:44px 0 32px;">
+      <div class="wrap">
+        <div class="sec-index">01 / Direct Support &amp; Fast Diagnostics</div>
+        <h1>Fast Fixes. Plain Refund Policy.</h1>
+        <p class="lead">
+          Lost a license key, hit a Windows encoding glitch, or want a 14-day refund?
+          Paste your question or order ID below (English or 中文). Common lookups resolve in under 50ms, and refund requests go straight to our inbox with zero retention hoops.
+        </p>
+
+        <div class="grid-2" style="align-items:start;">
+          <div data-concierge-widget data-hub-url=""></div>
+
+          <div>
+            <div class="card" style="margin-bottom:18px;" id="doctor">
+              <div class="card-num"><span>02 / SELF-HEALING CLI</span><span class="badge-teal">&lt; 1 SECOND</span></div>
+              <h3>Bundled <code>doctor.py</code> Diagnostics Utility</h3>
+              <p class="muted" style="font-size:14px;">Every Pro archive includes zero-dependency <code>doctor.py</code>. Run one command to inspect Python/Node paths, catch broken Windows Store stubs, fix UTF-8 encoding, clean stale locks, and normalize license keys.</p>
+              <pre class="term"><code>python doctor.py --repair
+# Or Chinese report + JSON telemetry:
+python doctor.py --repair --lang zh --json</code></pre>
+              <button type="button" class="btn btn-outline btn-sm" data-copy-text="python doctor.py --repair">Copy Repair Command</button>
+            </div>
+
+            <div class="card" id="license-verifier">
+              <div class="card-num"><span>03 / INSTANT LICENSE VERIFIER</span><span class="badge-teal">&lt; 1ms · ZERO PII</span></div>
+              <h3>Verify Signed License Integrity</h3>
+              <p class="muted" style="font-size:13.5px;margin-bottom:12px;">Paste any <code>CALIP</code>, <code>APRO</code>, <code>ASHLD</code>, <code>TFORGE</code>, <code>AGOPS</code>, <code>QMCP</code>, <code>EVALP</code>, <code>CNPRO</code>, or <code>YGCN</code> key to verify signature integrity, tier, seats &amp; expiration immediately. Zero keys or PII are logged. For browser-local DevTools key inspection &amp; zero-upload ZIP SHA-256 verification, open <a href="activate.html">Offline Activation &amp; SHA-256 Verifier</a>.</p>
+              <form id="offlineLicenseInspect" data-api-base="">
+                <div class="field">
+                  <label for="licInspectInput"><span>License Key (CALIP / APRO / ASHLD / TFORGE / AGOPS / QMCP / EVALP / CNPRO / YGCN)</span></label>
+                  <input id="licInspectInput" type="text" placeholder="CALIP-v1.eyJ... / EVALP-v1... / APRO-v1... / YGCN-..." autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="licOrderRefInput"><span>Order Reference (Optional — required for YGCN HMAC-12 binding)</span></label>
+                  <input id="licOrderRefInput" type="text" placeholder="creem:ord_... or 2026..." autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-ink btn-sm">Verify License Key</button>
+              </form>
+              <div id="licInspectResult" style="margin-top:12px;" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="sec-index">04 / Service Level Commitments</div>
+        <div class="table-wrap">
+          <table class="editorial">
+            <thead>
+              <tr><th>Request Type</th><th>Resolution Path</th><th>Target SLA</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>License Recovery &amp; Fresh Download Token</td>
+                <td>Automated Concierge lookup by Order ID (<code>creem:ord_...</code> / Afdian trade ID)</td>
+                <td class="mono">&lt; 50 ms</td>
+              </tr>
+              <tr>
+                <td>Local Python / Node / UTF-8 / Permission Issues</td>
+                <td>Bundled <code>python doctor.py --repair</code></td>
+                <td class="mono">&lt; 1 second</td>
+              </tr>
+              <tr>
+                <td>14-Day No-Questions-Asked Refund</td>
+                <td>Concierge priority queue or email <a href="mailto:support@caliperdev.site">support@caliperdev.site</a></td>
+                <td class="mono">&lt; 24 hours</td>
+              </tr>
+              <tr>
+                <td>Team Seats / Custom PO / Enterprise Invoicing</td>
+                <td>Direct engineering &amp; billing escalation</td>
+                <td class="mono">&lt; 1 business day</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+        <span>&copy; 2026 CaliperDev (caliperdev.site) — Home of QuantForge · Support: <a style="display:inline;" href="mailto:support@caliperdev.site">support@caliperdev.site</a></span>
+        <span>
+          <a style="display:inline;margin-right:14px;" href="activate.html">Activate &amp; Verify</a>
+          <a style="display:inline;margin-right:14px;" href="terms.html">Terms</a>
+          <a style="display:inline;margin-right:14px;" href="privacy.html">Privacy</a>
+          <a style="display:inline;" href="refund.html">14-Day Refund Policy</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+  <script src="concierge-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BVC-VPIN Order-Flow Toxicity &amp; Causal Flash-Crash Adverse Selection Guide</title>
+  <meta name="description" content="Live 8-asset strictly causal Bulk-Volume Classification VPIN telemetry across 2,200 4h bars (50-bar rolling toxicity, expanding empirical CDF percentiles, net buy-flow bias, and interactive simulator).">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-bvc-vpin-order-flow-toxicity-flash-crash-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "BVC-VPIN Order-Flow Toxicity & Causal Flash-Crash Adverse Selection Guide",
+  "description": "Live 8-asset strictly causal Bulk-Volume Classification VPIN telemetry across 2,200 4h bars (50-bar rolling toxicity, expanding empirical CDF percentiles, net buy-flow bias, and interactive simulator)."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / BVC-VPIN Order-Flow Toxicity / quant-bvc-vpin-order-flow-toxicity-flash-crash-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL BVC-VPIN TOXICITY TELEMETRY · 8 ASSETS · 2,200 4H BARS</span>
+      <h1>Bulk-Volume Classification VPIN (<code>BVC-VPIN</code>) &amp; Adverse-Selection Toxicity Audits</h1>
+      <p>Passive limit orders bleed fastest when one-sided informed flow sweeps the order book faster than volatility models adjust. Using Easley, Lopez de Prado &amp; O'Hara's Bulk-Volume Classification VPIN over 50-bar O(T) causal prefix sums across <strong>8 aligned assets</strong> and <strong>2,200 4h bars</strong>, mean latest VPIN prints <strong>0.4712</strong> (rolling baseline <strong>0.4520</strong>, mean expanding CDF <strong>61.17%</strong>, mean net buy bias <strong>-0.1140</strong>). Currently <strong>DOGE</strong> leads toxicity at <strong>0.5201</strong> (<strong>96.98%</strong> CDF) while <strong>XRP</strong> sits calmest at <strong>0.4255</strong>, splitting the universe into <strong>2</strong> flash-toxic, <strong>1</strong> elevated, and <strong>5</strong> benign-balanced assets.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Mean Latest VPIN</div><div class="val">0.4712</div><div class="sub">Mean CDF: 61.17% · Bias -0.1140</div></div>
+        <div class="kpi"><div class="label">Highest Toxicity</div><div class="val">DOGE (0.5201)</div><div class="sub">CDF 96.98% · Lowest: XRP (0.4255)</div></div>
+        <div class="kpi"><div class="label">Live Regime Split</div><div class="val">2F · 1E · 5B</div><div class="sub">Flash (&gt;=90%) / Elevated / Benign</div></div>
+        <div class="kpi"><div class="label">Causal Canary Diff</div><div class="val">0.0</div><div class="sub">36,864 prefix vals verified</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Market Microstructure Notice:</strong> BVC-VPIN and expanding empirical CDF percentiles are live public OHLCV diagnostics for quantitative risk research only. This page is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Strictly Causal BVC-VPIN &amp; CDF Table (<code>vpin_toxicity_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Latest VPIN</th><th class="num">Causal CDF</th><th class="num">Mean VPIN</th><th class="num">P90 VPIN</th><th class="num">Max VPIN</th><th class="num">Net Buy Bias</th><th class="num">Flash Bars %</th><th>Regime</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'><strong>0.4334</strong></td><td class='num'>28.03%</td><td class='num'>0.4521</td><td class='num'>0.4950</td><td class='num'>0.5531</td><td class='num'>-0.1036</td><td class='num'>10.51%</td><td><code>BENIGN_BALANCED</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'><strong>0.4705</strong></td><td class='num'>77.68%</td><td class='num'>0.4400</td><td class='num'>0.4932</td><td class='num'>0.5460</td><td class='num'>-0.1238</td><td class='num'>13.71%</td><td><code>ELEVATED_TOXICITY</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'><strong>0.5163</strong></td><td class='num'>95.30%</td><td class='num'>0.4514</td><td class='num'>0.4979</td><td class='num'>0.5603</td><td class='num'>-0.1199</td><td class='num'>11.20%</td><td><code>FLASH_TOXIC_ALERT</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'><strong>0.4526</strong></td><td class='num'>35.05%</td><td class='num'>0.4705</td><td class='num'>0.5264</td><td class='num'>0.6356</td><td class='num'>-0.1229</td><td class='num'>9.72%</td><td><code>BENIGN_BALANCED</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'><strong>0.4255</strong></td><td class='num'>19.06%</td><td class='num'>0.4552</td><td class='num'>0.5050</td><td class='num'>0.6007</td><td class='num'>-0.1146</td><td class='num'>6.79%</td><td><code>BENIGN_BALANCED</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'><strong>0.5201</strong></td><td class='num'>96.98%</td><td class='num'>0.4454</td><td class='num'>0.4994</td><td class='num'>0.5501</td><td class='num'>-0.1322</td><td class='num'>10.41%</td><td><code>FLASH_TOXIC_ALERT</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'><strong>0.4718</strong></td><td class='num'>67.50%</td><td class='num'>0.4494</td><td class='num'>0.5065</td><td class='num'>0.6296</td><td class='num'>-0.0558</td><td class='num'>11.95%</td><td><code>BENIGN_BALANCED</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'><strong>0.4790</strong></td><td class='num'>69.78%</td><td class='num'>0.4523</td><td class='num'>0.5085</td><td class='num'>0.5754</td><td class='num'>-0.1394</td><td class='num'>16.88%</td><td><code>BENIGN_BALANCED</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Bar buy fraction uses <code>buy_frac_t = clamp(0.5 + 0.5 * (C_t - O_t) / (H_t - L_t), 0, 1)</code> and rolling toxicity equals <code>sum(|V_buy - V_sell|) / sum(V_total)</code> strictly causal for <code>&lt;= t</code>. Source feed: <code>quant-radar/feeds/vpin_toxicity_report.json</code> (Tool #36 <code>get_vpin_toxicity</code> and Micro-API #35 <code>GET /api/v1/vpin-toxicity</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Order-Flow Toxicity Threshold &amp; Quote-Buffer Simulator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="vpBuyPct">Buyer-Initiated Volume Share (%)</label><input id="vpBuyPct" type="number" value="78" min="0" max="100" step="2"></div>
+          <div><label for="vpCdfPct">Rolling VPIN Empirical CDF (%)</label><input id="vpCdfPct" type="number" value="94" min="0" max="100" step="1"></div>
+          <div><label for="vpBaseSpread">Baseline Quoted Spread (bps)</label><input id="vpBaseSpread" type="number" value="4.0" min="0.5" max="100" step="0.5"></div>
+          <div><label for="vpAlertCutoff">Flash-Toxic CDF Alert Cutoff (%)</label><input id="vpAlertCutoff" type="number" value="90" min="50" max="99" step="1"></div>
+        </div>
+        <div class="calc-out" id="vpOut">Computing instant BVC imbalance and adverse-selection quote buffer...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Query Strictly Causal VPIN &amp; Liquidity Toxicity Locally</strong>
+        <p>Inspect MIT quantmcp-oss, run offline microstructure diagnostics in QuantMCP Pro ($39), or unlock all tools in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">QuantMCP Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access ($249)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var buyPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('vpBuyPct').value) || 50));
+    var cdfPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('vpCdfPct').value) || 0));
+    var baseSpread = Math.max(0.5, parseFloat(document.getElementById('vpBaseSpread').value) || 4.0);
+    var cutoff = Math.min(99, Math.max(50, parseFloat(document.getElementById('vpAlertCutoff').value) || 90));
+    var imbalance = Math.abs(2.0 * (buyPct / 100.0) - 1.0);
+    var regime = 'BENIGN_BALANCED';
+    var mult = 1.0;
+    var posture = 'NORMAL_LIQUIDITY_PROVISION';
+    if (cdfPct >= cutoff) {
+      regime = 'FLASH_TOXIC_ALERT';
+      mult = 2.5;
+      posture = 'WIDEN_QUOTES_OR_PAUSE_PASSIVE';
+    } else if (cdfPct >= 75.0) {
+      regime = 'ELEVATED_TOXICITY';
+      mult = 1.5;
+      posture = 'REDUCE_QUOTE_SIZE';
+    }
+    var adjSpread = baseSpread * mult;
+    document.getElementById('vpOut').textContent =
+      'Instant BVC Imbalance: ' + imbalance.toFixed(3) + ' | VPIN CDF: ' + cdfPct.toFixed(1) +
+      '% | Regime: ' + regime + ' | Suggested Spread Buffer: ' + adjSpread.toFixed(1) +
+      ' bps (' + mult.toFixed(1) + 'x) | Posture: ' + posture;
+  }
+  ['vpBuyPct', 'vpCdfPct', 'vpBaseSpread', 'vpAlertCutoff'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

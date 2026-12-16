@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Server for Quantitative Finance: 10 Offline Zero-Lookahead Tools for Claude &amp; Cursor</title>
+  <meta name="description" content="Architecture guide to connecting a pure-Python JSON-RPC 2.0 stdio MCP server (QuantMCP Pro, 0.0056ms warm p50) to Claude Desktop, Cursor &amp; Antigravity for causal backtests, Black-Scholes Greeks/IV, and live market microstructure.">
+  <link rel="canonical" href="https://caliperdev.site/guides/mcp-server-for-quantitative-finance-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "MCP Server for Quantitative Finance: 10 Offline Zero-Lookahead Tools for Claude & Cursor",
+  "description": "Architecture guide to connecting a pure-Python JSON-RPC 2.0 stdio MCP server (QuantMCP Pro, 0.0056ms warm p50) to Claude Desktop, Cursor & Antigravity for causal backtests, Black-Scholes Greeks/IV, and live market microstructure."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Quantitative MCP &amp; Portfolio Risk / mcp-server-for-quantitative-finance-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">QUANTITATIVE MCP ARCHITECTURE // 0.0056 MS WARM P50</span>
+      <h1>MCP Server for Quantitative Finance (Claude Desktop, Cursor &amp; Antigravity)</h1>
+      <p class="lead">Stop letting LLMs hallucinate throwaway pandas backtests with silent lookahead bias. Expose <strong>10 deterministic, strictly read-only Python stdlib research tools</strong> locally via JSON-RPC 2.0 stdio MCP with zero external runtime dependencies and zero cloud uploads.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Warm Dispatch p50</div><div class="val">0.0056 ms</div><div class="sub">Max 0.0141ms (350x &lt; 5ms SLA)</div></div>
+        <div class="kpi"><div class="label">BS Put-Call Parity</div><div class="val">&lt; 1e-10</div><div class="sub">Pure stdlib math.erf (0 SciPy)</div></div>
+        <div class="kpi"><div class="label">Exposed MCP Tools</div><div class="val">10 / 10</div><div class="sub">Fresh-ZIP self-test PASS</div></div>
+        <div class="kpi"><div class="label">Live Order Routing</div><div class="val">ZERO</div><div class="sub">Strictly read-only research</div></div>
+      </div>
+      <div class="notice"><strong>Strictly Read-Only Research Notice:</strong> QuantMCP OSS &amp; QuantMCP Pro perform statistical backtesting, derivatives math, and public market analytics only. Zero exchange private keys, zero live order execution, and not financial advice.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Complete 10-Tool QuantMCP Pro Stdio Reference (`protocolVersion: 2024-11-05`)</h2>
+      <table>
+        <thead><tr><th>MCP Tool Name</th><th>Deterministic Scope</th><th class="num">Warm Dispatch</th></tr></thead>
+        <tbody><tr><td><code>run_causal_backtest</code></td><td>18 strictly causal strategies + realistic fees/slippage + live US T-Bill Excess Sharpe</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>compare_15_strategies</code></td><td>Head-to-head 15-strategy leaderboard, correlation matrix &amp; causal ERC Risk Parity</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>verify_zero_lookahead</code></td><td>Adversarial prefix-truncation &amp; future-shock invariance proof (0.00e+00 delta)</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>calc_black_scholes_greeks_iv</code></td><td>Pure-stdlib math.erf analytical Greeks + put-call parity (&lt;1e-10) + Newton/Bisection IV</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>calc_funding_carry_breakeven</code></td><td>Exact 2-leg Spot+Perp round-trip breakeven horizon &amp; US T-Bill excess carry</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>scan_live_funding_arb</code></td><td>Live mtime-cached 1h vs 8h venue-normalized perpetual funding spreads (0 API keys)</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>scan_l2_orderbook_slippage</code></td><td>50-level L2 depth, Kyle&#x27;s lambda, top-5 OBI &amp; $10k/$100k/$500k slippage audit</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>scan_cointegration_pairs</code></td><td>Live 4h causal rolling OLS beta, ADF(1) t-stat, OU half-life, Hurst &amp; z-score</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>scan_defi_institutional_yields</code></td><td>Live DeFiLlama TVL &gt;= $5M pools benchmarked against live US T-Bill yields</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr><tr><td><code>scan_gpu_spot_deals</code></td><td>Multi-cloud GPU spot arbitrage (RTX 4090 / A100 / H100 $/hr &amp; $/GB-VRAM)</td><td class='num'><strong>&lt; 0.02 ms</strong></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Zero-Touch Copy-Paste Configuration (Claude Desktop / Cursor / Antigravity)</h2>
+      <p>Start with our MIT open-source core at <a href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">github.com/233333hi/quantmcp-oss</a> or the full 10-tool QuantMCP Pro ZIP (<code>$39</code> Indie / <code>$99</code> Pro / <code>$249</code> 5-seat Desk, offline <code>QMCP-ed1</code> Ed25519 key):</p>
+      <pre><code>{
+  "mcpServers": {
+    "quantmcp-pro": {
+      "command": "python",
+      "args": ["-m", "quantmcp.cli", "serve"]
+    }
+  }
+}</code></pre>
+      <pre><code># Verify all 10 tools over a real stdio subprocess in &lt;1 second:
+python -m quantmcp.cli self-test
+python -m quantmcp.cli config --client claude</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Quant Research Time-Savings &amp; MCP Payback Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="qmRuns">Weekly Backtest / Greeks Checks</label><input id="qmRuns" type="number" value="25" min="1" max="500"></div>
+          <div><label for="qmMinSaved">Minutes Saved per Check (vs debugging pandas)</label><input id="qmMinSaved" type="number" value="12" min="1" max="120"></div>
+          <div><label for="qmRate">Researcher Hourly Rate ($ USD)</label><input id="qmRate" type="number" value="80" min="10" max="500"></div>
+          <div><label for="qmTier">License Tier</label><select id="qmTier"><option value="39">quantmcp-indie ($39)</option><option value="99" selected>quantmcp-pro ($99)</option><option value="249">quantmcp-desk ($249 · 5 seats)</option></select></div>
+        </div>
+        <div class="calc-out" id="qmOut">Calculating...</div>
+      </div>
+    </section>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var runs = Math.max(1, parseFloat(document.getElementById('qmRuns').value) || 1);
+    var mins = Math.max(1, parseFloat(document.getElementById('qmMinSaved').value) || 1);
+    var rate = Math.max(1, parseFloat(document.getElementById('qmRate').value) || 1);
+    var cost = Math.max(1, parseFloat(document.getElementById('qmTier').value) || 99);
+    var monthlyHrs = (runs * mins * 4.33) / 60.0;
+    var monthlyVal = monthlyHrs * rate;
+    var paybackDays = (cost / Math.max(1, monthlyVal)) * 30.0;
+    document.getElementById('qmOut').textContent =
+      'Monthly Research Time Saved: ' + monthlyHrs.toFixed(1) + ' hrs ($' + monthlyVal.toFixed(0) + '/mo) | ' +
+      'One-Time License: $' + cost + ' | Estimated Payback: ' +
+      (paybackDays < 1 ? '< 1 day' : paybackDays.toFixed(1) + ' days') +
+      ' | Annualized Net Value: +$' + Math.round(monthlyVal * 12 - cost).toLocaleString();
+  }
+  ['qmRuns','qmMinSaved','qmRate','qmTier'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

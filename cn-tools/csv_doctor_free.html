@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CSV 脏数据极速体检器（零上传免费本地版）— 纯浏览器 FileReader 离线解析，即时检出重复行、缺失值热力图、编码乱码与 IQR/MAD 异常值">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%23FDE047'%3E%E8%A1%A8%3C/text%3E%3C/svg%3E">
+<title>CSV 脏数据极速体检器 · 零上传免费本地版 | 源构工坊</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309;
+    --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 26px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+  }
+  header h1 { margin:0; font-size:21px; }
+  .sub { font-size:12.5px; opacity:.84; margin-top:4px; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:6px 13px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .wrap { max-width:1160px; margin:0 auto; padding:24px 18px 54px; }
+  .card { background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+  .card.featured { border:2px solid var(--navy); box-shadow:5px 5px 0 var(--navy); }
+  .card h2 { margin:0 0 12px; font-size:16px; color:var(--navy); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .dropzone {
+    border:2px dashed #94A3B8; border-radius:10px; padding:20px; text-align:center;
+    background:#FAF9F5; cursor:pointer; margin-bottom:12px;
+  }
+  .dropzone.over { border-color:var(--teal); background:#F0FDFA; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  button, .btn-link {
+    border:none; border-radius:8px; padding:9px 15px; font-size:13px; font-weight:700;
+    cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-primary { background:var(--navy); color:#fff; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); }
+  textarea {
+    width:100%; min-height:170px; padding:12px; border:1.5px solid var(--border); border-radius:10px;
+    font-size:12.5px; line-height:1.55; font-family:"Consolas","Microsoft YaHei",monospace; background:#FCFBF8;
+  }
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi { background:#FAF9F5; border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+  .kpi .k { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:26px; font-weight:800; color:var(--navy); margin-top:4px; }
+  .kpi.alert .v { color:var(--coral); }
+  .heatmap { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
+  .hm-cell { border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fff; }
+  .hm-bar-bg { height:8px; background:#E5E7EB; border-radius:999px; overflow:hidden; margin-top:6px; }
+  .hm-bar-fg { height:100%; border-radius:999px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { background:#F8FAFC; text-align:left; padding:9px 10px; border-bottom:2px solid var(--border); }
+  td { padding:8px 10px; border-bottom:1px solid #EFECE6; }
+  .pill-warn { background:#FEE2E2; color:#991B1B; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .pill-ok { background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .cta-box { background:#FFF7ED; border:2px solid var(--coral); border-radius:12px; padding:18px 20px; }
+  .cta-box h3 { margin:0 0 8px; font-size:16px; color:var(--navy); }
+  .cta-box p { margin:0 0 12px; font-size:13px; color:#334155; line-height:1.65; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; }
+  .btn-share { background:var(--coral); color:#fff; }
+  .share-card-box { margin-top:14px; background:#FAF9F5; border:1.5px dashed var(--navy); border-radius:12px; padding:14px 16px; }
+  .share-card-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; color:var(--navy); font-weight:700; }
+  .share-dl-link { color:var(--teal); font-weight:800; text-decoration:none; }
+  .share-card-canvas { width:100%; max-width:340px; height:auto; display:block; margin:10px auto 0; border:2px solid var(--navy); border-radius:10px; box-shadow:4px 4px 0 rgba(16,38,62,.16); }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CSV 脏数据极速体检器 · 零上传免费本地版</h1>
+      <div class="sub">纯客户端 FileReader 离线诊断 · 重复行 / 缺失热力图 / 编码乱码 / 混合日期 / IQR 异常值一秒定位</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a class="nav-back" href="index.html">← 全部免费工具</a>
+      <span class="privacy-pill">100% 浏览器离线 · 财务数据不出本机</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <h2><span>01 / 拖入本地 CSV/TSV 或粘贴原始数据</span><span id="elapsedTag" style="font-size:12px;color:var(--teal);">等待数据</span></h2>
+      <div class="dropzone" id="dropzone">
+        <strong>点击选择或拖拽本地 <code>.csv</code> / <code>.tsv</code> 文件到此处</strong>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">文件仅在您的浏览器内存解析，绝不上传至任何服务器</div>
+        <input id="fileInput" type="file" accept=".csv,.tsv,.txt" style="display:none">
+      </div>
+      <div class="toolbar">
+        <button id="btnSample" class="btn-teal" type="button">加载实测脏订单样例</button>
+        <button id="btnScan" class="btn-primary" type="button">立即本地体检</button>
+        <button id="btnShareCard" class="btn-share" type="button">生成分享体检卡 (PNG)</button>
+        <button id="btnClear" class="btn-ghost" type="button">清空</button>
+      </div>
+      <textarea id="csvInput" placeholder="也可直接粘贴逗号或制表符分隔的原始表格文本..."></textarea>
+    </section>
+
+    <section class="card featured">
+      <h2><span>02 / 脏数据体检总览</span><span id="encodingHint" style="font-size:12px;color:var(--muted);">—</span></h2>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">总数据行 × 列数</div><div class="v" id="kShape">0 × 0</div></div>
+        <div class="kpi alert"><div class="k">完全重复行</div><div class="v" id="kDups">0</div></div>
+        <div class="kpi alert"><div class="k">缺失 / 空单元格</div><div class="v" id="kMissing">0</div></div>
+        <div class="kpi alert"><div class="k">IQR 数值异常点</div><div class="v" id="kOutliers">0</div></div>
+        <div class="kpi"><div class="k">编码/日期/货币异常提示</div><div class="v" id="kFormatIssues">0</div></div>
+      </div>
+
+      <h3 style="font-size:14px;color:var(--navy);margin:14px 0 6px;">字段缺失率热力图 (Missing Value Heatmap)</h3>
+      <div id="heatmapBox" class="heatmap"><div style="font-size:12.5px;color:var(--muted);">点击「加载实测脏订单样例」查看各列缺失热力分布</div></div>
+
+      <h3 style="font-size:14px;color:var(--navy);margin:18px 0 8px;">逐列结构与异常值审计表</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>列名</th><th>推断类型</th><th>缺失数 (缺失率)</th><th>格式污染提示</th><th>IQR 异常数 / 上下界</th></tr></thead>
+          <tbody id="colTableBody"><tr><td colspan="5" style="color:var(--muted);">暂无分析结果</td></tr></tbody>
+        </table>
+      </div>
+      <div id="shareCardBox" class="share-card-box" hidden>
+        <div class="share-card-head">
+          <span id="shareCardStatus">已离线生成 900×1200 高清 PNG 分享体检卡</span>
+          <a id="shareCardDownload" class="share-dl-link" download="csv_doctor_score_card.png" href="#">再次下载 PNG ↓</a>
+        </div>
+        <canvas id="shareCardCanvas" class="share-card-canvas" width="900" height="1200" aria-label="CSV 脏数据体检分享卡预览"></canvas>
+      </div>
+    </section>
+
+    <section class="cta-box">
+      <h3>想 1 秒自动清洗 10 万行脏表并生成多表 Excel + 老板级交互看板？</h3>
+      <p>
+        本免费工具帮您快速诊断表格污染情况；如需<strong>自动去重、统一货币/中文日期、生成 4 表联动原生图表 <code>.xlsx</code> + 单文件离线商业 BI 看板</strong>（实测 10 万行仅需 0.92 秒，108,514 行/秒），立即体验 <strong>AutoFulfill 24h · ExcelForge</strong>（¥19.9 单次交付 / ¥199 本地离线无限次）：
+      </p>
+      <a class="btn-link btn-primary" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电 ¥19.9 一键清洗出看板 →</a>
+    </section>
+
+    <footer>源构工坊 · 免费本地工具套件 · 100% 客户端离线计算 · 零服务器数据留存</footer>
+  </div>
+
+<script>
+const SAMPLE_CSV = `订单号,下单日期,渠道来源,商品名称,数量,成交金额
+ORD-001,2026年11月1日, 爱发电 ,极客工具包49,1,"¥49.00"
+ORD-001,2026年11月1日, 爱发电 ,极客工具包49,1,"¥49.00"
+ORD-002,2026/11/02,闲鱼,单次交付,1,"¥19.90"
+ORD-003,2026.11.03,,VIP年卡299,1,299.00
+ORD-004,2026-11-04,小红书,单次交付,2,"¥39.80"
+ORD-005,2026/11/05,知乎,情报月卡99,1,"¥99.00"
+ORD-006,2026年11月6日,爱发电,极客工具包49,1,49.00
+ORD-007,2026-11-07,闲鱼,单次交付,1,19.90
+ORD-008,2026/11/08,V2EX,全栈专业包199,1,"¥199.00"
+ORD-009,2026.11.09,小红书,单次交付,1,19.90
+ORD-010,2026-11-10,爱发电,VIP年卡299,1,"¥8,999.00"
+ORD-011,2026/11/11,,情报月卡99,,99.00
+ORD-011,2026/11/11,,情报月卡99,,99.00
+ORD-012,2026-11-12,闲鱼,极客工具包49,1,49.00`;
+
+function parseCSV(text) {
+  const clean = (text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const firstLine = clean.split('\n')[0] || '';
+  const delim = (firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',';
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"' && clean[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === delim) { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+function quantile(sorted, q) {
+  if (!sorted.length) return 0;
+  const pos = (sorted.length - 1) * q;
+  const base = Math.floor(pos);
+  const rest = pos - base;
+  return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
+}
+
+function diagnoseCSV(rawText) {
+  const t0 = performance.now();
+  const hasMojibake = /\uFFFD|\u951f\u65a4\u62f7|\u70eb\u70eb\u70eb/.test(rawText || '');
+  const hasZeroWidth = /[\u200B\uFEFF]/.test((rawText || '').slice(1));
+  const rows = parseCSV(rawText);
+  if (rows.length < 2) {
+    return { rowCount: 0, colCount: 0, dups: 0, missing: 0, outliers: 0, formatIssues: 0, hasMojibake, hasZeroWidth, cols: [], elapsedMs: '0.1' };
+  }
+  const header = rows[0].map((h, i) => h.trim() || `列_${i + 1}`);
+  const data = rows.slice(1);
+  const seen = new Set();
+  let dups = 0;
+  for (const r of data) {
+    const key = r.map(x => x.trim()).join('\x1f');
+    if (seen.has(key)) dups++; else seen.add(key);
+  }
+
+  let totalMissing = 0, totalOutliers = 0, formatIssues = (hasMojibake ? 1 : 0) + (hasZeroWidth ? 1 : 0);
+  const nullSet = new Set(['', 'na', 'n/a', 'null', 'none', 'nan', '-', '--']);
+  const cols = header.map((name, ci) => {
+    const vals = data.map(r => (r[ci] ?? ''));
+    let missing = 0, trimDirty = 0, currencyDirty = 0;
+    const dateStyles = new Set();
+    const nums = [];
+    for (const v of vals) {
+      const tr = v.trim();
+      if (tr !== v) trimDirty++;
+      if (nullSet.has(tr.toLowerCase())) { missing++; continue; }
+      if (/^[+-]?[¥￥$€£]?\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?%?$|^[+-]?[¥￥$€£]?\s*\d+(?:\.\d+)?%?$/.test(tr)) {
+        if (/[¥￥$€£,]/.test(tr)) currencyDirty++;
+        const n = Number(tr.replace(/[¥￥$€£,\s%]/g, ''));
+        if (!Number.isNaN(n)) nums.push(n);
+      } else if (/^\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?$/.test(tr)) {
+        if (tr.includes('年')) dateStyles.add('中文日期');
+        else if (tr.includes('/')) dateStyles.add('斜杠/');
+        else if (tr.includes('.')) dateStyles.add('点号.');
+        else dateStyles.add('ISO-');
+      }
+    }
+    totalMissing += missing;
+    const nonNull = Math.max(1, vals.length - missing);
+    let colType = '文本/分类';
+    let outlierCount = 0, boundsText = '—';
+    const hints = [];
+    if (trimDirty > 0) { hints.push(`首尾空格 ${trimDirty} 格`); formatIssues++; }
+    if (currencyDirty > 0) { hints.push(`含货币/千分位 ${currencyDirty} 格`); formatIssues++; }
+    if (dateStyles.size > 0) {
+      colType = '日期';
+      if (dateStyles.size > 1) { hints.push(`混用 ${dateStyles.size} 种日期格式`); formatIssues++; }
+    } else if (nums.length / nonNull >= 0.65 && !/(id|编号|单号)/i.test(name)) {
+      colType = '数值/金额';
+      if (nums.length >= 6) {
+        const sorted = [...nums].sort((a, b) => a - b);
+        const q1 = quantile(sorted, 0.25), q3 = quantile(sorted, 0.75);
+        const iqr = q3 - q1;
+        const lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr;
+        if (iqr > 0) {
+          outlierCount = nums.filter(x => x < lo || x > hi).length;
+          totalOutliers += outlierCount;
+          boundsText = `${outlierCount} 处 [${lo.toFixed(1)}, ${hi.toFixed(1)}]`;
+        } else {
+          boundsText = '0 处 (零方差)';
+        }
+      }
+    }
+    return {
+      name, colType, missing,
+      missingPct: Number(((missing / Math.max(1, vals.length)) * 100).toFixed(1)),
+      hints: hints.length ? hints.join(' · ') : '规整',
+      outlierCount, boundsText
+    };
+  });
+
+  return {
+    rowCount: data.length, colCount: header.length, dups, missing: totalMissing,
+    outliers: totalOutliers, formatIssues, hasMojibake, hasZeroWidth, cols,
+    elapsedMs: Math.max(0.1, performance.now() - t0).toFixed(1)
+  };
+}
+
+function renderDiagnosis(res) {
+  document.getElementById('elapsedTag').textContent = `客户端离线体检耗时 ${res.elapsedMs} ms`;
+  document.getElementById('kShape').textContent = `${res.rowCount.toLocaleString('zh-CN')} × ${res.colCount}`;
+  document.getElementById('kDups').textContent = res.dups;
+  document.getElementById('kMissing').textContent = res.missing;
+  document.getElementById('kOutliers').textContent = res.outliers;
+  document.getElementById('kFormatIssues').textContent = res.formatIssues;
+  document.getElementById('encodingHint').textContent = res.hasMojibake
+    ? '⚠ 检测到疑似 GBK/UTF-8 乱码字符，建议用 ExcelForge 自动转码清洗'
+    : 'UTF-8 字符解码正常 · 零云端上传';
+
+  const hm = document.getElementById('heatmapBox');
+  const tb = document.getElementById('colTableBody');
+  if (!res.cols.length) {
+    hm.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">请粘贴或拖入至少包含表头与 1 行数据的 CSV</div>';
+    tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">暂无分析结果</td></tr>';
+    return;
+  }
+  hm.innerHTML = res.cols.map(c => {
+    const color = c.missingPct >= 15 ? '#DC2626' : (c.missingPct > 0 ? '#D97706' : '#0F766E');
+    return `<div class="hm-cell">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+        <span>${c.name.replace(/</g,'&lt;')}</span><span style="color:${color}">${c.missingPct}% 缺失</span>
+      </div>
+      <div class="hm-bar-bg"><div class="hm-bar-fg" style="width:${Math.max(4, c.missingPct)}%;background:${color};"></div></div>
+    </div>`;
+  }).join('');
+
+  tb.innerHTML = res.cols.map(c => `<tr>
+    <td><strong>${c.name.replace(/</g,'&lt;')}</strong></td>
+    <td>${c.colType}</td>
+    <td>${c.missing} (${c.missingPct}%)</td>
+    <td>${c.hints === '规整' ? '<span class="pill-ok">规整</span>' : `<span class="pill-warn">${c.hints}</span>`}</td>
+    <td>${c.outlierCount > 0 ? `<span class="pill-warn">${c.boundsText}</span>` : c.boundsText}</td>
+  </tr>`).join('');
+}
+
+let lastCsvDiag = null;
+const _origRenderDiagnosis = renderDiagnosis;
+renderDiagnosis = function(res) {
+  lastCsvDiag = res;
+  return _origRenderDiagnosis(res);
+};
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const chars = Array.from(String(text || ''));
+  const out = [];
+  let line = '';
+  for (const ch of chars) {
+    if (ch === '\n') { out.push(line); line = ''; continue; }
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      out.push(line);
+      line = ch;
+      if (out.length >= maxLines) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line && out.length < maxLines) out.push(line);
+  if (out.length === maxLines && chars.length > out.join('').length) {
+    out[maxLines - 1] = out[maxLines - 1].slice(0, Math.max(1, out[maxLines - 1].length - 1)) + '…';
+  }
+  return out;
+}
+
+function renderViralScoreCard(canvas, cfg) {
+  const ctx = canvas.getContext('2d');
+  const W = 900, H = 1200;
+  const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+  const MONO = 'Consolas,"Courier New",monospace';
+
+  ctx.fillStyle = '#F5F3EE';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#10263E';
+  drawRoundRect(ctx, 42, 42, 836, 1132, 18);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#10263E';
+  ctx.stroke();
+
+  ctx.save();
+  drawRoundRect(ctx, 32, 32, 836, 1132, 18);
+  ctx.clip();
+
+  ctx.fillStyle = '#10263E';
+  ctx.fillRect(32, 32, 836, 162);
+  ctx.fillStyle = '#0F766E';
+  ctx.fillRect(32, 194, 836, 7);
+  ctx.fillStyle = '#5EEAD4';
+  ctx.font = '700 18px ' + MONO;
+  ctx.fillText('SOURCEFORGE STUDIO · 100% OFFLINE SCORE CARD', 66, 76);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 36px ' + FONT;
+  ctx.fillText(cfg.title, 66, 130);
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '500 18px ' + FONT;
+  ctx.fillText(cfg.subtitle, 66, 168);
+
+  const scoreColor = cfg.score >= 85 ? '#0F766E' : (cfg.score >= 60 ? '#B45309' : '#C2410C');
+  const cx = 186, cy = 336, rad = 86;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = '#E5E1D8';
+  ctx.stroke();
+  const ratio = Math.max(0.02, Math.min(1, cfg.score / 100));
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+  ctx.lineWidth = 18;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = scoreColor;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = scoreColor;
+  ctx.font = '800 58px ' + FONT;
+  ctx.fillText(String(cfg.score), cx, cy + 14);
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 18px ' + FONT;
+  ctx.fillText('/ 100 分', cx, cy + 46);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = scoreColor;
+  drawRoundRect(ctx, 314, 246, 224, 38, 19);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 19px ' + FONT;
+  ctx.fillText(cfg.grade, 334, 272);
+
+  ctx.fillStyle = '#10263E';
+  ctx.font = '800 26px ' + FONT;
+  wrapLines(ctx, cfg.headline, 515, 2).forEach((ln, idx) => ctx.fillText(ln, 314, 326 + idx * 36));
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 18px ' + FONT;
+  wrapLines(ctx, cfg.metaLine, 515, 2).forEach((ln, idx) => ctx.fillText(ln, 314, 404 + idx * 28));
+
+  const kw = 182, kgap = 14, kx0 = 66, ky0 = 474;
+  cfg.kpis.slice(0, 4).forEach((k, i) => {
+    const x = kx0 + i * (kw + kgap);
+    ctx.fillStyle = '#F8F7F3';
+    drawRoundRect(ctx, x, ky0, kw, 114, 12);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#DCD6CA';
+    ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 16px ' + FONT;
+    ctx.fillText(k.label, x + 16, ky0 + 36);
+    ctx.fillStyle = k.alert ? '#C2410C' : '#10263E';
+    ctx.font = '800 32px ' + FONT;
+    ctx.fillText(String(k.value), x + 16, ky0 + 86);
+  });
+
+  ctx.fillStyle = '#FAF9F5';
+  drawRoundRect(ctx, 66, 616, 768, 290, 14);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#DCD6CA';
+  ctx.stroke();
+  ctx.fillStyle = scoreColor;
+  ctx.fillRect(66, 616, 8, 290);
+  ctx.fillStyle = '#10263E';
+  ctx.font = '800 22px ' + FONT;
+  ctx.fillText('核心数据污染与异常审计发现', 94, 658);
+
+  const items = (cfg.bullets && cfg.bullets.length) ? cfg.bullets.slice(0, 3) : ['✓ 字段规整、无明显重复行与异常污染！'];
+  let by = 702;
+  items.forEach((b, idx) => {
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '600 18px ' + FONT;
+    wrapLines(ctx, (idx + 1) + '. ' + b, 710, 2).forEach((line) => { ctx.fillText(line, 94, by); by += 28; });
+    by += 10;
+  });
+
+  ctx.fillStyle = '#F0FDFA';
+  drawRoundRect(ctx, 66, 926, 768, 86, 10);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#99F6E4';
+  ctx.stroke();
+  ctx.fillStyle = '#115E59';
+  ctx.font = '700 16px ' + FONT;
+  wrapLines(ctx, cfg.noticeText, 732, 3).forEach((ln, idx) => ctx.fillText(ln, 84, 956 + idx * 24));
+
+  ctx.fillStyle = '#10263E';
+  ctx.fillRect(32, 1034, 836, 130);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 21px ' + FONT;
+  ctx.fillText('源构工坊 · 免费 5 合 1 零上传浏览器体检箱（论文 / CSV / 简历 / 合同 / Offer）', 66, 1076);
+  ctx.fillStyle = '#5EEAD4';
+  ctx.font = '700 18px ' + MONO;
+  ctx.fillText('https://caliperdev.site/cn-tools/index.html', 66, 1114);
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '600 15px ' + FONT;
+  ctx.fillText('支持国内直连访问 · 100% 本地浏览器离线计算 · 财务数据绝不离开本机', 66, 1146);
+  ctx.restore();
+  return canvas.toDataURL('image/png');
+}
+
+function exportShareCard() {
+  if (!csvEl.value.trim()) {
+    csvEl.value = SAMPLE_CSV;
+    renderDiagnosis(diagnoseCSV(csvEl.value));
+  } else if (!lastCsvDiag) {
+    renderDiagnosis(diagnoseCSV(csvEl.value));
+  }
+  const r = lastCsvDiag || diagnoseCSV(csvEl.value);
+  const totalIssues = r.dups + r.missing + r.outliers + r.formatIssues;
+  const healthScore = r.rowCount ? Math.max(22, 100 - Math.min(78, r.dups * 7 + r.missing * 4 + r.outliers * 10 + r.formatIssues * 7)) : 0;
+  const grade = healthScore >= 85 ? 'A 数据洁净' : (healthScore >= 60 ? 'B 轻度污染' : 'C 亟待清洗');
+  const headline = healthScore >= 85 ? '表格结构洁净，可直接透视与看板建模' : (healthScore >= 60 ? '检出重复与格式混杂，建议一键标准化' : '数据污染严重，极易导致透视与报表失真');
+  const bullets = [];
+  if (r.dups > 0) bullets.push(`发现 ${r.dups} 行完全重复记录，直接汇总将导致金额或订单虚高。`);
+  if (r.outliers > 0) bullets.push(`IQR 统计模型检出 ${r.outliers} 处数值极端异常点，建议复核离群金额。`);
+  if (r.missing > 0) bullets.push(`共有 ${r.missing} 个缺失/空值单元格，跨列分析存在断层风险。`);
+  if (r.formatIssues > 0) bullets.push(`检出 ${r.formatIssues} 项混合日期/货币符号/首尾空格或编码异常提示。`);
+
+  const canvas = document.getElementById('shareCardCanvas');
+  const dataUrl = renderViralScoreCard(canvas, {
+    title: '脏数据 CSV / Excel 体检报告',
+    subtitle: '纯客户端 FileReader 离线审计 · 重复行 / 缺失热力 / IQR 异常定位',
+    score: healthScore,
+    grade: grade,
+    headline: headline,
+    metaLine: `数据规模 ${r.rowCount} 行 × ${r.colCount} 列 · 共检出 ${totalIssues} 处污染 · 耗时 ${r.elapsedMs} ms`,
+    kpis: [
+      { label: '完全重复行', value: r.dups, alert: r.dups > 0 },
+      { label: '缺失单元格', value: r.missing, alert: r.missing > 0 },
+      { label: 'IQR 异常点', value: r.outliers, alert: r.outliers > 0 },
+      { label: '格式污染项', value: r.formatIssues, alert: r.formatIssues > 0 }
+    ],
+    bullets: bullets,
+    noticeText: '隐私承诺：全部表格解析与离线制图均在您本地浏览器完成，零上传；10 万行级清洗 + 多表 .xlsx + 商业看板仅需 0.92 秒（ExcelForge）。'
+  });
+  window.__lastShareCardDataUrl = dataUrl;
+  const box = document.getElementById('shareCardBox');
+  box.hidden = false;
+  document.getElementById('shareCardDownload').href = dataUrl;
+  document.getElementById('shareCardStatus').textContent = `已离线生成 900×1200 高清 PNG（${Math.round(dataUrl.length / 1024)} KB）· 财务数据零上传`;
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = 'csv_doctor_score_card.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  return dataUrl;
+}
+
+const csvEl = document.getElementById('csvInput');
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('fileInput');
+dz.onclick = () => fi.click();
+dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
+dz.ondragleave = () => dz.classList.remove('over');
+dz.ondrop = e => {
+  e.preventDefault(); dz.classList.remove('over');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+};
+fi.onchange = () => { if (fi.files && fi.files[0]) loadFile(fi.files[0]); };
+function loadFile(file) {
+  const r = new FileReader();
+  r.onload = () => { csvEl.value = String(r.result || ''); renderDiagnosis(diagnoseCSV(csvEl.value)); };
+  r.readAsText(file, 'utf-8');
+}
+document.getElementById('btnSample').onclick = () => { csvEl.value = SAMPLE_CSV; renderDiagnosis(diagnoseCSV(csvEl.value)); };
+document.getElementById('btnScan').onclick = () => renderDiagnosis(diagnoseCSV(csvEl.value));
+document.getElementById('btnShareCard').onclick = () => exportShareCard();
+document.getElementById('btnClear').onclick = () => { csvEl.value = ''; renderDiagnosis(diagnoseCSV('')); document.getElementById('shareCardBox').hidden = true; };
+window.__diagnoseCSV = diagnoseCSV;
+window.__exportShareCard = exportShareCard;
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 数电发票与纸电报销台账纯本地查重、税额核验与防重复报销实操指南</title>
+  <meta name="description" content="财务和行政每月审核上百张差旅与采购数电发票，不用上传敏感公司台账也能 1 秒抓出重复报销票号和 ±¥0.02 税额误差。附 20 位全电票与 12+8 位代码号码混排查重规范及零上传核验速算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-electronic-invoice-dedup-tax-check-reimbursement-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2026 数电发票与纸电报销台账纯本地查重、税额核验与防重复报销实操指南",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "财务和行政每月审核上百张差旅与采购数电发票，不用上传敏感公司台账也能 1 秒抓出重复报销票号和 ±¥0.02 税额误差。附 20 位全电票与 12+8 位代码号码混排查重规范及零上传核验速算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 2026 数电发票本地查重与核税 / zh-electronic-invoice-dedup-tax-check-reimbursement-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">2026 财务报销防重指南 · 20位全电票 + 12+8位混排 · 0 上传</span>
+      <h1>数电发票报销台账怎么快速查重与核税？纯本地防重复报销实操清单</h1>
+      <p>全电（数电）发票普及后，企业财务和工作室最容易踩的坑是<strong>新旧票号混杂导致人工漏查重复报销</strong>：一张 20 位全电发票可能上个月由员工按 PDF 提交过一次，这个月又换了个文件名放进差旅打包表里；此外，手工录入 Excel 台账时还常出现“不含税金额 × 税率 ≠ 税额”或“价税合计少抄一位小数”的低级误差。用纯浏览器本地台账查重工具，在不上传一字节企业敏感财务数据的前提下，3 秒内就能标出全部重复行号、跨税率汇总与算术异常项。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">支持票号格式</div><div class="val">20位 / 12+8</div><div class="sub">数电全电票与传统纸电混排</div></div>
+        <div class="kpi"><div class="label">税额算术容差</div><div class="val">&plusmn;¥0.02</div><div class="sub">覆盖 1%/3%/6%/9%/13%/免税</div></div>
+        <div class="kpi"><div class="label">中文免费隐私箱</div><div class="val">12 合 1</div><div class="sub">对称 6×2 全离线直达</div></div>
+        <div class="kpi"><div class="label">云端上传字节</div><div class="val">0 字节</div><div class="sub">断网/飞行模式照常可用</div></div>
+      </div>
+      <div class="notice"><strong>【合规声明与国内直连 · #160】</strong>本工具仅在浏览器本地执行发票号码查重与算术核验，不上传任何票据数据，不替代国家税务总局全国增值税发票查验平台的真伪查验，具体入账与抵扣请以主管财务及税务机关规定为准。 访问国内 12 合 1 工具中心与爱发电主页请保持 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 报销审核四道必查关口（比人工肉眼核对快 20 倍）</h2>
+      <table>
+        <thead><tr><th>核验环节</th><th>自动规则定义</th><th>高频异常示例</th><th>建议处理动作</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. 票号去重</strong></td><td>统一归一化 20 位全电票号与 <code>12位代码+8位号码</code></td><td>同一张高铁/酒店电子票跨月重复粘贴</td><td>标红重复行号与金额，退回申请人核实</td></tr>
+          <tr><td><strong>2. 税额算术核验</strong></td><td>检查 <code>|金额 × 税率 - 税额| &gt; 0.02</code> 与价税合计</td><td>6% 现代服务误填 3%，或小数点四舍五入错位</td><td>核对原票 PDF 税率栏并更正入账台账</td></tr>
+          <tr><td><strong>3. 销方税号完整性</strong></td><td>校验 18 位统一社会信用代码非空与异常负金额</td><td>手填台账漏填销方名称/税号或红字冲销未标注</td><td>补齐销方信息并核查红字发票对应关系</td></tr>
+          <tr><td><strong>4. 税率分档汇总</strong></td><td>按 <code>1%/3%/6%/9%/13%/免税</code> 统计并转人民币大写</td><td>月末做账需核对进项税额总额与审批单大写</td><td>直接导出 UTF-8 去重干净 CSV 与 A4 打印单</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 交互式报销台账税额与防重复报销节省速算器（纯本机运行）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="invTotal">每月报销台账发票张数</label><input id="invTotal" type="number" value="200" min="10" max="50000" step="10"></div>
+          <div><label for="invDupRate">重复/异常票拦截占比（%）</label><input id="invDupRate" type="number" value="2.5" min="0.5" max="20" step="0.5"></div>
+          <div><label for="invAvgAmt">单张含税均额（元）</label><input id="invAvgAmt" type="number" value="480" min="10" max="100000" step="20"></div>
+          <div><label for="invTaxRate">主要适用税率（%）</label><input id="invTaxRate" type="number" value="6" min="0" max="13" step="1"></div>
+        </div>
+        <div class="calc-out" id="invOut">正在本地测算进项税额与防重拦截金额...</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">直接导入真实 CSV/TSV 或粘贴表格进行 20 位全电票查重与 A4 打印，请打开 <a href="https://caliperdev.site/cn-tools/invoice_dedup_audit_cn.html" target="_blank" rel="noopener noreferrer">2026 电子发票台账纯本地查重与税额核验工具（Tool #12）</a>。</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>打开完整版电子发票查重核验器（对称 6×2 · 12 合 1 国内零上传隐私中心）</strong>
+        <p>支持 20 位全电票 + 12+8 位代码号码混排去重、税率图表、人民币大写及一键导出干净台账 CSV，0 字节上传云端。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/invoice_dedup_audit_cn.html" target="_blank" rel="noopener noreferrer">打开电子发票查重工具</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">12 合 1 隐私中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电支持 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var total = Math.max(1, Math.round(parseFloat(document.getElementById('invTotal').value) || 200));
+    var dupPct = Math.max(0, parseFloat(document.getElementById('invDupRate').value) || 2.5);
+    var avg = Math.max(1, parseFloat(document.getElementById('invAvgAmt').value) || 480);
+    var rate = Math.max(0, parseFloat(document.getElementById('invTaxRate').value) || 6);
+    var gross = total * avg;
+    var netBase = gross / (1.0 + rate / 100.0);
+    var taxSum = gross - netBase;
+    var dupCnt = Math.round(total * (dupPct / 100.0));
+    var dupSave = dupCnt * avg;
+    var annualSave = dupSave * 12;
+    document.getElementById('invOut').textContent =
+      '月度含税总额: ¥' + Math.round(gross).toLocaleString() +
+      '（估算税额 ¥' + Math.round(taxSum).toLocaleString() + '）' +
+      ' | 预计拦截重复票: ' + dupCnt + ' 张（单月止损 ¥' + Math.round(dupSave).toLocaleString() +
+      ' / 年化 ¥' + Math.round(annualSave).toLocaleString() + '）';
+  }
+  ['invTotal', 'invDupRate', 'invAvgAmt', 'invTaxRate'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Privacy AI NAS Docker Guide: 5-in-1 Air-Gapped UGOS Pro Appliance (&lt;150MB RAM)</title>
+  <meta name="description" content="Deploy LocalVault AI NAS Studio v2.0 (MIT OSS, ARM64/x86 Docker, &lt;150MB RAM, cloud_uploads: 0) on UGREEN UGOS Pro for 11.14ms contract risk auditing, 18.53ms ATS resume diagnostics, 57.23ms GB/T 7713 thesis repair &amp; 100k-row BI.">
+  <link rel="canonical" href="https://caliperdev.site/guides/local-privacy-ai-nas-docker-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Local Privacy AI NAS Docker Guide: 5-in-1 Air-Gapped UGOS Pro Appliance (<150MB RAM)",
+  "description": "Deploy LocalVault AI NAS Studio v2.0 (MIT OSS, ARM64/x86 Docker, <150MB RAM, cloud_uploads: 0) on UGREEN UGOS Pro for 11.14ms contract risk auditing, 18.53ms ATS resume diagnostics, 57.23ms GB/T 7713 thesis repair & 100k-row BI."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Local Privacy &amp; Self-Hosted AI / local-privacy-ai-nas-docker-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">SELF-HOSTED AI NAS // &lt;150 MB RAM · 0 CLOUD UPLOADS</span>
+      <h1>Local Privacy AI NAS Docker Guide (UGREEN UGOS Pro / ARM64 / x86)</h1>
+      <p class="lead">Run 6 privacy document and analytics workflows inside a single deterministic CPU-only Docker container (<strong><code>&lt; 150 MB</code> peak RSS</strong>, <code>LOCALVAULT_OFFLINE_ONLY=true</code>, <strong><code>cloud_uploads: 0</code></strong>), with no 16 GB GPU required and zero private files leaving your home or office LAN.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Contract Audit (38 Rules)</div><div class="val">11.14 ms</div><div class="sub">Pure OOXML .docx/.md</div></div>
+        <div class="kpi"><div class="label">ATS Resume + 3x A4</div><div class="val">18.53 ms</div><div class="sub">STAR + JD keyword audit</div></div>
+        <div class="kpi"><div class="label">GB/T 7713 Thesis Repair</div><div class="val">57.23 ms</div><div class="sub">Score 46 -&gt; 96 verified</div></div>
+        <div class="kpi"><div class="label">100k-Row Excel BI</div><div class="val">922 ms</div><div class="sub">108,514 rows/s + SMB watch</div></div>
+      </div>
+      <div class="notice"><strong>合规声明 / Compliance Notice:</strong> 本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。 国内平台（爱发电/闲鱼/知乎/绿联）请走 <code>DIRECT</code> 国内直连。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 3-Step Multi-Arch Docker Compose Deployment (UGREEN DXP2800 / DXP4800 / DH4300)</h2>
+      <pre><code>git clone https://github.com/233333hi/localvault-ai-nas
+cd localvault-ai-nas
+docker compose up -d --build
+# Web UI: http://&lt;YOUR-NAS-LAN-IP&gt;:8410
+# SMB Watch-Folder: drop files into ./nas_data/inbox/ -&gt; collect reports in ./nas_data/outbox/</code></pre>
+      <p>Try all 4 browser zero-upload editions right now before deploying Docker: <a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">https://caliperdev.site/cn-tools/index.html</a> (also submitted to the UGREEN <code>$46,000</code> AI NAS Hackathon).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Cloud SaaS vs. Local NAS Privacy TCO Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="nasSeats">Household / Studio Users</label><input id="nasSeats" type="number" value="5" min="1" max="100"></div>
+          <div><label for="nasSaas">Cloud AI / PDF / BI Subscriptions per User ($/mo)</label><input id="nasSaas" type="number" value="20" min="5" max="200"></div>
+          <div><label for="nasDocs">Sensitive Docs Processed per Month</label><input id="nasDocs" type="number" value="40" min="1" max="5000"></div>
+        </div>
+        <div class="calc-out" id="nasOut">Calculating...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Zero-Cloud-Leak Privacy for Families, Studios &amp; Intranets</strong>
+        <p>MIT OSS Docker repo is free forever; commercial 10-seat team (¥499) &amp; unlimited intranet (¥999) packs live on Afdian.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener noreferrer">Star localvault-ai-nas</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">Try 5 Free Local CN Tools</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var seats = Math.max(1, parseFloat(document.getElementById('nasSeats').value) || 5);
+    var saas = Math.max(1, parseFloat(document.getElementById('nasSaas').value) || 20);
+    var docs = Math.max(1, parseFloat(document.getElementById('nasDocs').value) || 40);
+    var annualCloud = seats * saas * 12;
+    document.getElementById('nasOut').textContent =
+      'Cloud SaaS 12-Month Spend Avoided: $' + Math.round(annualCloud).toLocaleString() + '/yr | ' +
+      'Private Documents Kept 100% Off Public Cloud: ' + Math.round(docs * 12).toLocaleString() + '/yr | ' +
+      'LocalVault Docker Footprint: < 150 MB RAM, 0 Cloud Uploads';
+  }
+  ['nasSeats','nasSaas','nasDocs'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', upd);
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

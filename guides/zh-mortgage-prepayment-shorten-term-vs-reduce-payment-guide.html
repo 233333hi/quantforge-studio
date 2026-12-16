@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 房贷提前还款指南：缩短年限 vs 减少月供与 LPR 重定价省息原理对比</title>
+  <meta name="description" content="手头攒下 20 万提前还房贷，选“缩短还款年限（月供不变）”还是“减少每月月供（年限不变）”省息差距有多大？讲清等额本息与等额本金提前还款窗口、LPR 重定价规律，附纯本机零上传提前还贷省息速算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-mortgage-prepayment-shorten-term-vs-reduce-payment-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2026 房贷提前还款指南：缩短年限 vs 减少月供与 LPR 重定价省息原理对比",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "手头攒下 20 万提前还房贷，选“缩短还款年限（月供不变）”还是“减少每月月供（年限不变）”省息差距有多大？讲清等额本息与等额本金提前还款窗口、LPR 重定价规律，附纯本机零上传提前还贷省息速算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 2026 房贷提前还款与 LPR 重定价 / zh-mortgage-prepayment-shorten-term-vs-reduce-payment-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">2026 房贷提前还款对比 · 缩短年限 vs 减少月供 · 0 上传</span>
+      <h1>房贷提前还款怎么选最省息？算清「缩短年限」与「减少月供」的真实利息差</h1>
+      <p>同样提前部分还掉 20 万元本金，银行 App 会弹出两个选项：<strong>“月供不变、缩短还款年限”</strong>与<strong>“年限不变、减少每月月供”</strong>。两者的本质差异只有一句话：缩短年限把以后每个月原本用来还利息的现金流继续顶着还本金，本金下降速度远快于“减少月供”，因此<strong>在剩余期限较长时，缩短年限通常能多省出数万元到十几万元总利息</strong>；而如果家庭近期现金流偏紧、更在意每月固定支出下降，则可以选“减少月供”换取安全垫。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">100万余25年还20万</div><div class="val">缩短 84 期</div><div class="sub">缩短年限比减月供多省 ¥12.3 万</div></div>
+        <div class="kpi"><div class="label">商贷 vs 公积金</div><div class="val">先还高利率</div><div class="sub">组合贷优先冲抵商贷本金</div></div>
+        <div class="kpi"><div class="label">LPR 重定价周期</div><div class="val">3 / 6 / 12月</div><div class="sub">支持对比重定价前后月供变化</div></div>
+        <div class="kpi"><div class="label">隐私上传字节</div><div class="val">0 字节</div><div class="sub">纯浏览器本地数学测算</div></div>
+      </div>
+      <div class="notice"><strong>【合规声明与国内直连 · #160】</strong>本工具仅在浏览器本地执行纯数学测算，不上传任何财务数据；实际月供、罚息及违约金规则以放款银行借款合同及官方手机银行测算结果为准，不构成财务或信贷建议。 访问国内免费隐私工具箱与爱发电主页请保持 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 常见三类房贷场景对比：缩短年限 vs 减少月供实测规律</h2>
+      <table>
+        <thead><tr><th>家庭贷款场景</th><th>常见还款方式</th><th>推荐动作顺序</th><th>核心测算要点</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. 100 万商贷剩 25 年（3.5%）</strong></td><td>等额本息，提前还 20 万</td><td>现金流充裕优先选<strong>缩短年限</strong></td><td>月供维持不变，直接砍掉尾部 6 年多期数与大额复利利息</td></tr>
+          <tr><td><strong>2. 200 万组合贷（商贷 + 公积金）</strong></td><td>商贷 3.5% + 公积金 2.6%</td><td>定向先还<strong>商贷部分</strong> + 检查 LPR 重定价日</td><td>利差近 0.9%，同等资金还商贷省息效率高出 30% 以上</td></tr>
+          <tr><td><strong>3. 60 万等额本金已还超半程</strong></td><td>等额本金，剩余期数较短</td><td>先算剩余利息占比，再比对稳健理财收益</td><td>后期每期本金占比高、剩余利息少，需核对银行违约金条款</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">提醒：部分银行对放款后 1 - 3 年内提前还款约定 1 - 3 个月利息违约金或单次最低金额（如 1 万 / 5 万元起步），提交预约前先在放款行手机银行核对合同条款。</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. 交互式提前还贷「缩短年限 vs 减少月供」省息速算器（等额本息 · 纯本地零上传）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="mpRemain">当前剩余贷款本金（万元）</label><input id="mpRemain" type="number" value="100" min="5" max="2000" step="5"></div>
+          <div><label for="mpRate">当前执行年利率（%）</label><input id="mpRate" type="number" value="3.50" min="1.0" max="8.0" step="0.05"></div>
+          <div><label for="mpMonths">当前剩余还款月数（期）</label><input id="mpMonths" type="number" value="300" min="12" max="360" step="12"></div>
+          <div><label for="mpPrepay">本次提前还本金额（万元）</label><input id="mpPrepay" type="number" value="20" min="1" max="1500" step="1"></div>
+        </div>
+        <div class="calc-out" id="mpOut">正在本地逐期核算原方案、缩短年限与减少月供利息差额...</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">需要测算组合贷、等额本金对比、LPR 利率重定价并一键导出完整逐月还款 CSV 明细，请打开 <a href="https://caliperdev.site/cn-tools/mortgage_prepay_cn.html" target="_blank" rel="noopener noreferrer">2026 房贷提前还款与 LPR 重定价完整版工具</a>。</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>打开完整版房贷提前还款与 LPR 重定价本地测算器（100% 浏览器零上传）</strong>
+        <p>支持商业贷/公积金/组合贷、等额本息与等额本金逐期对比图及 UTF-8 CSV 明细导出；欢迎通过爱发电支持持续更新。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/mortgage_prepay_cn.html" target="_blank" rel="noopener noreferrer">打开完整房贷测算器</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">中文隐私工具中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电支持 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function eqPmt(p, r, n) {
+    if (r <= 0) return p / n;
+    var f = Math.pow(1 + r, n);
+    return p * r * f / (f - 1);
+  }
+  function upd() {
+    var remW = Math.max(5, parseFloat(document.getElementById('mpRemain').value) || 100);
+    var ratePct = Math.max(0.5, parseFloat(document.getElementById('mpRate').value) || 3.5);
+    var n = Math.max(12, Math.round(parseFloat(document.getElementById('mpMonths').value) || 300));
+    var preW = Math.max(1, parseFloat(document.getElementById('mpPrepay').value) || 20);
+    var P = remW * 10000.0;
+    var pre = Math.min(P - 10000.0, preW * 10000.0);
+    if (pre < 0) pre = 0;
+    var r = (ratePct / 100.0) / 12.0;
+    var pmtOrig = eqPmt(P, r, n);
+    var intOrig = pmtOrig * n - P;
+    var P2 = P - pre;
+
+    // Option A: Shorten term (keep monthly payment unchanged, exact month-by-month payoff)
+    var bal = P2;
+    var intShort = 0.0;
+    var nShort = 0;
+    while (bal > 0.01 && nShort < n + 12) {
+      var mInt = bal * r;
+      var mPrin = Math.min(bal, pmtOrig - mInt);
+      if (mPrin <= 0) break;
+      intShort += mInt;
+      bal -= mPrin;
+      nShort += 1;
+    }
+    var monthsSaved = Math.max(0, n - nShort);
+
+    // Option B: Reduce monthly payment (keep remaining term n)
+    var pmtRed = eqPmt(P2, r, n);
+    var intRed = pmtRed * n - P2;
+    var dropMo = Math.max(0, pmtOrig - pmtRed);
+
+    var saveShort = Math.max(0, intOrig - intShort);
+    var saveRed = Math.max(0, intOrig - intRed);
+    var diffSave = Math.max(0, saveShort - saveRed);
+    document.getElementById('mpOut').textContent =
+      '原方案剩余总息: ¥' + Math.round(intOrig).toLocaleString() +
+      ' | 缩短年限省息: ¥' + Math.round(saveShort).toLocaleString() + '（缩短 ' + monthsSaved + ' 期）' +
+      ' | 减少月供省息: ¥' + Math.round(saveRed).toLocaleString() + '（月供降 ¥' + Math.round(dropMo).toLocaleString() + '/月）' +
+      ' | 缩短年限多省: +¥' + Math.round(diffSave).toLocaleString();
+  }
+  ['mpRemain', 'mpRate', 'mpMonths', 'mpPrepay'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

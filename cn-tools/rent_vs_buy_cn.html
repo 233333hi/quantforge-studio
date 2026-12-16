@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="2026 买房 vs 租房与首付机会成本纯本地测算器：逐月对比首付、契税中介费、房贷月供、物业维护、房价涨幅与租房复利理财净资产曲线，自动求解盈亏平衡年份，支持 5/10/20/30 年切换、双曲线 SVG 图、UTF-8 CSV 与 900x1200 报告卡导出，零上传离线运行。">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/rent_vs_buy_cn.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='800' fill='%235EEAD4'%3E%E6%88%BF%3C/text%3E%3C/svg%3E">
+<title>2026 买房 vs 租房与首付机会成本纯本地测算器 · 源构工坊</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309;
+    --blue:#1D4ED8; --red:#B91C1C; --border:#DDD8CE; --soft:#FAF9F5;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.58;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header { background:var(--navy); color:#fff; padding:22px 20px; border-bottom:4px solid var(--teal); }
+  .hdr-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:12px;
+  }
+  header h1 { margin:0 0 5px; font-size:24px; line-height:1.3; }
+  .sub { font-size:13.5px; color:#CBD5E1; }
+  .hdr-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pill {
+    display:inline-block; background:rgba(15,118,110,.35); border:1px solid #5EEAD4;
+    color:#A7F3D0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .nav-link {
+    color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,.35);
+    border-radius:8px; padding:6px 12px; font-size:12.5px; font-weight:700;
+  }
+  .nav-link:hover { background:rgba(255,255,255,.1); }
+
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 56px; display:flex; flex-direction:column; gap:20px; }
+
+  .disclaimer-top {
+    background:#FFFBEB; border:2px solid #D97706; border-radius:12px; padding:12px 16px;
+    font-size:13px; color:#92400E; font-weight:700;
+  }
+
+  .card {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:20px 22px; box-shadow:5px 5px 0 var(--navy);
+  }
+  .card-head {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:10px; margin-bottom:14px;
+  }
+  .card h2 { margin:0; font-size:18px; color:var(--navy); }
+  .badge {
+    display:inline-block; font-size:12px; font-weight:800; padding:4px 11px;
+    border-radius:999px; background:#F0FDFA; color:var(--teal); border:1px solid #99F6E4;
+  }
+  .badge.buy { background:#DBEAFE; color:#1E40AF; border-color:#93C5FD; }
+  .badge.rent { background:#DCFCE7; color:#166534; border-color:#86EFAC; }
+
+  .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
+  .btn-group { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip-btn {
+    background:var(--soft); color:var(--navy); border:1.5px solid var(--border);
+    border-radius:8px; padding:7px 13px; font-size:12.5px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  .chip-btn:hover { border-color:var(--teal); color:var(--teal); }
+  .chip-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .chip-btn.horizon.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+
+  .layout-2 { display:grid; grid-template-columns:1.05fr 1fr; gap:20px; align-items:start; }
+  @media (max-width: 960px) { .layout-2 { grid-template-columns:1fr; } }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns:1fr; } }
+  .field { display:flex; flex-direction:column; gap:4px; }
+  .field label { font-size:12px; font-weight:700; color:var(--navy); }
+  .field input {
+    width:100%; padding:8px 10px; border:1.5px solid #CBD5E1; border-radius:8px;
+    font-size:13.5px; font-family:inherit; color:var(--ink); background:#fff;
+  }
+  .field input:focus { outline:none; border-color:var(--teal); }
+  .hint { font-size:11px; color:var(--muted); }
+
+  .verdict-box {
+    border-radius:10px; padding:13px 15px; margin-bottom:14px;
+    border:2px solid var(--teal); background:#F0FDFA;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .verdict-box.buy-win { border-color:var(--blue); background:#EFF6FF; }
+  .verdict-title { font-size:16px; font-weight:800; color:var(--navy); }
+  .verdict-sub { font-size:12.5px; color:var(--muted); margin-top:2px; }
+
+  .kpi-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:11px; margin-bottom:14px; }
+  .kpi {
+    background:var(--soft); border:1.5px solid var(--border); border-left:5px solid var(--blue);
+    border-radius:10px; padding:11px 13px;
+  }
+  .kpi.teal { border-left-color:var(--teal); }
+  .kpi.coral { border-left-color:var(--coral); }
+  .kpi.amber { border-left-color:var(--amber); }
+  .kpi .k { font-size:11.5px; font-weight:700; color:var(--muted); }
+  .kpi .v { font-size:22px; font-weight:800; color:var(--navy); margin-top:3px; }
+  .kpi .s { font-size:11.5px; font-weight:700; color:var(--teal); margin-top:2px; }
+
+  .svg-box {
+    background:#FCFBF8; border:1.5px solid var(--border); border-radius:10px;
+    padding:10px; overflow-x:auto;
+  }
+
+  .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:13px; align-items:center; }
+  .btn {
+    background:var(--navy); color:#fff; border:none; border-radius:8px;
+    padding:9px 15px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+    text-decoration:none; display:inline-block;
+  }
+  .btn.teal { background:var(--teal); }
+  .btn.ghost { background:var(--soft); color:var(--navy); border:1.5px solid var(--navy); }
+  .status-msg { font-size:12.5px; font-weight:700; color:var(--teal); }
+
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:7px 9px; border-bottom:1px solid #EAE5DC; text-align:left; }
+  th { background:var(--soft); color:var(--navy); font-weight:800; font-size:12px; position:sticky; top:0; }
+  td.num { text-align:right; font-family:Consolas,"Courier New",monospace; font-weight:700; }
+  .tbl-wrap { max-height:360px; overflow-y:auto; border:1px solid #EAE5DC; border-radius:8px; }
+  tr.row-break { background:#F0FDFA; font-weight:800; }
+
+  .partner-bar {
+    background:#fff; border:2px solid var(--teal); border-radius:14px; padding:18px 22px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+  }
+  .direct-note {
+    background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:10px; padding:10px 14px;
+    font-size:12.5px; color:#92400E;
+  }
+  footer { text-align:center; font-size:12px; color:var(--muted); line-height:1.75; padding-top:6px; }
+
+  @media print {
+    body { background:#fff; }
+    header, .toolbar, .btn-row, .partner-bar, .direct-note { display:none !important; }
+    .card { box-shadow:none; break-inside:avoid; page-break-inside:avoid; margin-bottom:12px; }
+    .tbl-wrap { max-height:none; overflow:visible; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>2026 买房 vs 租房与首付机会成本纯本地测算器</h1>
+        <div class="sub">逐月对称现金流模型 · 对比买房净资产 vs 租房+首付复利理财 · 自动求解盈亏平衡年份与 5/10/20/30 年净值曲线</div>
+      </div>
+      <div class="hdr-actions">
+        <span class="pill">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="nav-link" href="mortgage_prepay_cn.html">联动：房贷提前还款测算</a>
+        <a class="nav-link" href="index.html">返回 14 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top" id="disclaimerBanner">
+      情景测算声明：本工具仅在浏览器本地执行数学复利与现金流情景模拟，不上传任何家庭财务数据，不构成房产交易或投资建议；实际房价波动、税费政策及理财收益具有不确定性，请审慎决策。
+    </div>
+
+    <!-- Section 1: Presets, Inputs, KPIs & Crossover SVG -->
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 买房 vs 租房复利参数与净资产对比</h2>
+        <span class="badge" id="winnerBadge">测算中</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="tier1_450w">一线 450 万刚需</button>
+          <button type="button" class="chip-btn" data-preset="new_tier1_220w">新一线 220 万改善</button>
+          <button type="button" class="chip-btn" data-preset="tier2_120w">二线 120 万上车</button>
+        </div>
+        <div class="btn-group" id="horizonBar">
+          <button type="button" class="chip-btn horizon" data-horizon="5">持有 5 年</button>
+          <button type="button" class="chip-btn horizon" data-horizon="10">持有 10 年</button>
+          <button type="button" class="chip-btn horizon active" data-horizon="20">持有 20 年</button>
+          <button type="button" class="chip-btn horizon" data-horizon="30">持有 30 年</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="housePrice">目标房屋总价 (元 CNY)</label>
+              <input id="housePrice" type="number" min="100000" step="50000" value="4500000">
+            </div>
+            <div class="field">
+              <label for="downPct">首付比例 (%)</label>
+              <input id="downPct" type="number" min="5" max="90" step="5" value="20">
+            </div>
+            <div class="field">
+              <label for="closingPct">契税 + 中介 + 装修一次性成本 (%)</label>
+              <input id="closingPct" type="number" min="0" max="15" step="0.5" value="3.0">
+              <span class="hint">按房屋总价比例计入买房期初投入</span>
+            </div>
+            <div class="field">
+              <label for="mortgageRate">房贷年利率 (%)</label>
+              <input id="mortgageRate" type="number" min="0" max="10" step="0.05" value="3.10">
+            </div>
+            <div class="field">
+              <label for="loanYears">房贷年限 (年)</label>
+              <input id="loanYears" type="number" min="1" max="30" step="1" value="30">
+            </div>
+            <div class="field">
+              <label for="apprecPct">房价年化涨幅假设 (%)</label>
+              <input id="apprecPct" type="number" min="-10" max="15" step="0.5" value="1.5">
+              <span class="hint">支持输入 0% 或负数做压力测试</span>
+            </div>
+            <div class="field">
+              <label for="annualMaint">买房年均物业与维护费 (元/年)</label>
+              <input id="annualMaint" type="number" min="0" step="600" value="6000">
+            </div>
+            <div class="field">
+              <label for="sellCostPct">期末卖房交易与中介成本 (%)</label>
+              <input id="sellCostPct" type="number" min="0" max="8" step="0.5" value="1.5">
+            </div>
+            <div class="field">
+              <label for="monthlyRent">同品质租房首年月租 (元/月)</label>
+              <input id="monthlyRent" type="number" min="500" step="200" value="7200">
+            </div>
+            <div class="field">
+              <label for="rentGrowthPct">租金年化涨幅 (%)</label>
+              <input id="rentGrowthPct" type="number" min="-5" max="10" step="0.5" value="2.0">
+            </div>
+            <div class="field">
+              <label for="investYieldPct">稳健理财 / 国债 / 红利年化收益 (%)</label>
+              <input id="investYieldPct" type="number" min="0" max="12" step="0.2" value="3.5">
+              <span class="hint">首付资金 + 每月现金流差额复利口径</span>
+            </div>
+            <div class="field">
+              <label for="horizonYears">对比持有年限 (1 至 30 年)</label>
+              <input id="horizonYears" type="number" min="1" max="30" step="1" value="20">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即更新测算</button>
+            <button type="button" class="btn" id="btnExportCsv">导出逐年明细 CSV (UTF-8)</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 测算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 PDF</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="verdict-box" id="verdictBox">
+            <div>
+              <div class="verdict-title" id="verdictTitle">测算结论</div>
+              <div class="verdict-sub" id="verdictSub">对称现金流净资产差额对比</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">买房反超平衡年</div>
+              <div style="font-size:21px;font-weight:800;color:var(--navy);" id="breakevenHero">暂无反超</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k" id="lblBuyNw">期末买房净资产 (扣除剩余本金与卖房费)</div>
+              <div class="v" id="kpiBuyNw">¥0</div>
+              <div class="s" id="kpiBuySub">月供 ¥0 · 期初现金 ¥0</div>
+            </div>
+            <div class="kpi teal">
+              <div class="k" id="lblRentNw">期末租房 + 理财净资产</div>
+              <div class="v" id="kpiRentNw">¥0</div>
+              <div class="s" id="kpiRentSub">稳健年化 3.5% 对称投入</div>
+            </div>
+            <div class="kpi coral">
+              <div class="k">累计房贷利息 + 物业维护</div>
+              <div class="v" id="kpiInterest">¥0</div>
+              <div class="s" id="kpiInterestSub">利息 ¥0 · 物业维护 ¥0</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">累计支付房租总额</div>
+              <div class="v" id="kpiRentPaid">¥0</div>
+              <div class="s" id="kpiAdvSub">净资产差额 ¥0</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="netWorthSvg" viewBox="0 0 560 265" width="100%" height="265" role="img" aria-label="买房净资产与租房复利理财净资产逐年对比曲线图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Year-by-year table -->
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / 逐年买房 vs 租房复利净资产明细表（对称现金流口径）</h2>
+        <span class="badge" id="tableSummaryBadge">共 20 年逐年轨迹</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>年份</th>
+              <th style="text-align:right;">期末估值 (元)</th>
+              <th style="text-align:right;">剩余本金 (元)</th>
+              <th style="text-align:right;">买房净资产 (元)</th>
+              <th style="text-align:right;">租房+理财净资产 (元)</th>
+              <th style="text-align:right;">买房相对优势 (元)</th>
+              <th style="text-align:right;">累计付息 (元)</th>
+              <th style="text-align:right;">累计房租 (元)</th>
+            </tr>
+          </thead>
+          <tbody id="yearlyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">需要测算已有房贷提前还款，或部署 10 合 1 零云端泄露绿联 NAS 私有工具？</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">搭配使用房贷提前还款测算器、开源仓库 <code>localvault-ai-nas</code>，或前往爱发电解锁完整商业离线工具包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="mortgage_prepay_cn.html">打开房贷提前还款测算器</a>
+        <a class="btn ghost" href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener">GitHub MIT 开源 NAS</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>)、绿联云 (<code>ugreen.com</code>) 或闲鱼/小红书/知乎时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">14 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="mortgage_prepay_cn.html" style="color:var(--navy);font-weight:700;">房贷提前还款测算</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a> ·
+      <a href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">LocalVault AI NAS v2.5</a><br>
+      免责声明：本工具仅在浏览器本地执行数学复利与现金流情景模拟，不上传任何家庭财务数据，不构成房产交易或投资建议；实际房价波动、税费政策及理财收益具有不确定性，请审慎决策。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行数学复利与现金流情景模拟，不上传任何家庭财务数据，不构成房产交易或投资建议；实际房价波动、税费政策及理财收益具有不确定性，请审慎决策。";
+
+  var PRESETS = {
+    tier1_450w: {
+      id: "tier1_450w",
+      label: "一线 450 万刚需",
+      house_price_cny: 4500000,
+      down_payment_pct: 20,
+      closing_cost_pct: 3.0,
+      mortgage_rate_pct: 3.10,
+      loan_years: 30,
+      annual_appreciation_pct: 1.5,
+      annual_maint_cny: 6000,
+      sell_cost_pct: 1.5,
+      monthly_rent_cny: 7200,
+      rent_growth_pct: 2.0,
+      invest_yield_pct: 3.5,
+      horizon_years: 20
+    },
+    new_tier1_220w: {
+      id: "new_tier1_220w",
+      label: "新一线 220 万改善",
+      house_price_cny: 2200000,
+      down_payment_pct: 20,
+      closing_cost_pct: 2.5,
+      mortgage_rate_pct: 3.10,
+      loan_years: 30,
+      annual_appreciation_pct: 2.5,
+      annual_maint_cny: 4200,
+      sell_cost_pct: 1.5,
+      monthly_rent_cny: 4800,
+      rent_growth_pct: 2.0,
+      invest_yield_pct: 3.2,
+      horizon_years: 20
+    },
+    tier2_120w: {
+      id: "tier2_120w",
+      label: "二线 120 万上车",
+      house_price_cny: 1200000,
+      down_payment_pct: 20,
+      closing_cost_pct: 2.0,
+      mortgage_rate_pct: 3.05,
+      loan_years: 30,
+      annual_appreciation_pct: 2.0,
+      annual_maint_cny: 2400,
+      sell_cost_pct: 1.5,
+      monthly_rent_cny: 3000,
+      rent_growth_pct: 2.0,
+      invest_yield_pct: 3.0,
+      horizon_years: 20
+    }
+  };
+
+  var currentPresetId = "tier1_450w";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numVal(v, fallback) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function fmtWan(n) {
+    var v = round2(n);
+    var sign = v < 0 ? "-" : "";
+    var absV = Math.abs(v);
+    if (absV >= 10000) {
+      return sign + "¥" + (absV / 10000).toFixed(2) + " 万";
+    }
+    return sign + "¥" + absV.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtYuan(n) {
+    var v = round2(n);
+    var sign = v < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(v).toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  function simulate(params) {
+    var p = params || {};
+    var housePrice = Math.max(0, numVal(p.house_price_cny, 4500000));
+    var downPct = Math.max(0, Math.min(100, numVal(p.down_payment_pct, 20)));
+    var closingPct = Math.max(0, Math.min(30, numVal(p.closing_cost_pct, 3.0)));
+    var mortRatePct = Math.max(0, Math.min(20, numVal(p.mortgage_rate_pct, 3.1)));
+    var loanYears = Math.max(1, Math.min(35, Math.round(numVal(p.loan_years, 30))));
+    var apprecPct = Math.max(-20, Math.min(25, numVal(p.annual_appreciation_pct, 1.5)));
+    var annualMaint = Math.max(0, numVal(p.annual_maint_cny, 6000));
+    var sellCostPct = Math.max(0, Math.min(15, numVal(p.sell_cost_pct, 1.5)));
+    var monthlyRent0 = Math.max(0, numVal(p.monthly_rent_cny, 7200));
+    var rentGrowthPct = Math.max(-10, Math.min(20, numVal(p.rent_growth_pct, 2.0)));
+    var investYieldPct = Math.max(0, Math.min(20, numVal(p.invest_yield_pct, 3.5)));
+    var horizonYears = Math.max(1, Math.min(30, Math.round(numVal(p.horizon_years, 20))));
+
+    var downPayment = housePrice * (downPct / 100);
+    var closingCost = housePrice * (closingPct / 100);
+    var initialBuyCash = downPayment + closingCost;
+    var loanPrincipal = Math.max(0, housePrice - downPayment);
+
+    var nLoanMonths = loanYears * 12;
+    var rMortM = (mortRatePct / 100) / 12;
+    var monthlyMortgage = 0;
+    if (loanPrincipal > 0 && nLoanMonths > 0) {
+      if (rMortM === 0) {
+        monthlyMortgage = loanPrincipal / nLoanMonths;
+      } else {
+        var f = Math.pow(1 + rMortM, nLoanMonths);
+        monthlyMortgage = (loanPrincipal * rMortM * f) / (f - 1);
+      }
+    }
+
+    var rInvM = (investYieldPct / 100) / 12;
+    var remPrincipal = loanPrincipal;
+    var investPortfolio = initialBuyCash;
+    var totalInterest = 0;
+    var totalPrincipal = 0;
+    var totalMaint = 0;
+    var totalRent = 0;
+
+    var buyNetWorthY = [];
+    var rentInvestNetWorthY = [];
+    var years = [];
+    var breakevenYear = null;
+
+    for (var y = 1; y <= horizonYears; y++) {
+      var curMonthlyRent = monthlyRent0 * Math.pow(1 + rentGrowthPct / 100, y - 1);
+      var curMonthlyMaint = annualMaint / 12;
+
+      for (var m = 1; m <= 12; m++) {
+        var t = (y - 1) * 12 + m;
+        var payM = 0;
+        if (t <= nLoanMonths && remPrincipal > 1e-6) {
+          var interestM = remPrincipal * rMortM;
+          var principalM = Math.min(remPrincipal, Math.max(0, monthlyMortgage - interestM));
+          if (t === nLoanMonths) {
+            principalM = remPrincipal;
+          }
+          payM = interestM + principalM;
+          remPrincipal = Math.max(0, remPrincipal - principalM);
+          totalInterest += interestM;
+          totalPrincipal += principalM;
+        }
+        var buyOutflowM = payM + curMonthlyMaint;
+        totalMaint += curMonthlyMaint;
+        totalRent += curMonthlyRent;
+
+        // Symmetric monthly cashflow-difference reinvestment into renter's portfolio
+        investPortfolio = investPortfolio * (1 + rInvM) + (buyOutflowM - curMonthlyRent);
+      }
+
+      var homeValueY = housePrice * Math.pow(1 + apprecPct / 100, y);
+      var sellCostY = homeValueY * (sellCostPct / 100);
+      var buyNwY = round2(homeValueY - sellCostY - remPrincipal);
+      var rentNwY = round2(investPortfolio);
+      var advY = round2(buyNwY - rentNwY);
+
+      if (breakevenYear === null && buyNwY >= rentNwY) {
+        breakevenYear = y;
+      }
+
+      buyNetWorthY.push(buyNwY);
+      rentInvestNetWorthY.push(rentNwY);
+      years.push({
+        year: y,
+        home_value_cny: round2(homeValueY),
+        rem_principal_cny: round2(remPrincipal),
+        buy_net_worth_cny: buyNwY,
+        rent_invest_net_worth_cny: rentNwY,
+        net_advantage_cny: advY,
+        cum_interest_cny: round2(totalInterest),
+        cum_rent_cny: round2(totalRent),
+        cum_maint_cny: round2(totalMaint)
+      });
+    }
+
+    var finalRow = years[years.length - 1];
+    var netAdv = round2(finalRow.buy_net_worth_cny - finalRow.rent_invest_net_worth_cny);
+
+    return {
+      params: {
+        house_price_cny: housePrice,
+        down_payment_pct: downPct,
+        closing_cost_pct: closingPct,
+        mortgage_rate_pct: mortRatePct,
+        loan_years: loanYears,
+        annual_appreciation_pct: apprecPct,
+        annual_maint_cny: annualMaint,
+        sell_cost_pct: sellCostPct,
+        monthly_rent_cny: monthlyRent0,
+        rent_growth_pct: rentGrowthPct,
+        invest_yield_pct: investYieldPct,
+        horizon_years: horizonYears
+      },
+      down_payment_cny: round2(downPayment),
+      closing_cost_cny: round2(closingCost),
+      initial_buy_cash_cny: round2(initialBuyCash),
+      loan_principal_cny: round2(loanPrincipal),
+      monthly_mortgage_cny: round2(monthlyMortgage),
+      buy_net_worth_y: buyNetWorthY,
+      rent_invest_net_worth_y: rentInvestNetWorthY,
+      buy_net_worth_final: finalRow.buy_net_worth_cny,
+      rent_invest_net_worth_final: finalRow.rent_invest_net_worth_cny,
+      final_home_value_cny: finalRow.home_value_cny,
+      final_rem_principal_cny: finalRow.rem_principal_cny,
+      breakeven_year: breakevenYear,
+      net_advantage_cny: netAdv,
+      winner: netAdv > 0 ? "BUY" : "RENT_INVEST",
+      total_interest_paid: round2(totalInterest),
+      total_principal_paid: round2(totalPrincipal),
+      total_maint_paid: round2(totalMaint),
+      total_rent_paid: round2(totalRent),
+      years: years,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvgChart(res) {
+    var svg = document.getElementById("netWorthSvg");
+    var W = 560, H = 265;
+    var padL = 62, padR = 26, padT = 38, padB = 34;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+
+    var allVals = [0];
+    for (var i = 0; i < res.years.length; i++) {
+      allVals.push(res.years[i].buy_net_worth_cny, res.years[i].rent_invest_net_worth_cny);
+    }
+    var minV = Math.min.apply(null, allVals);
+    var maxV = Math.max.apply(null, allVals);
+    if (maxV - minV < 10000) maxV = minV + 10000;
+    var span = maxV - minV;
+    minV = minV - span * 0.05;
+    maxV = maxV + span * 0.08;
+
+    function sx(idx) {
+      if (res.years.length <= 1) return padL + plotW / 2;
+      return padL + (idx / (res.years.length - 1)) * plotW;
+    }
+    function sy(v) {
+      return padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+    }
+
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="21" font-size="12.5" font-weight="800" fill="#10263E">买房净资产 vs 租房+理财净资产逐年曲线（万元）</text>';
+
+    // Legend pills at top-right (non-overlapping with curves)
+    out += '<rect x="336" y="8" width="96" height="20" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>';
+    out += '<line x1="344" y1="18" x2="358" y2="18" stroke="#1D4ED8" stroke-width="3"/>';
+    out += '<text x="363" y="22" font-size="11" font-weight="800" fill="#1E40AF">买房净资产</text>';
+    out += '<rect x="438" y="8" width="110" height="20" rx="10" fill="#F0FDFA" stroke="#5EEAD4"/>';
+    out += '<line x1="446" y1="18" x2="460" y2="18" stroke="#0F766E" stroke-width="3"/>';
+    out += '<text x="465" y="22" font-size="11" font-weight="800" fill="#0F766E">租房+理财</text>';
+
+    // Grid lines (4 horizontal ticks)
+    for (var g = 0; g <= 4; g++) {
+      var gv = minV + ((maxV - minV) * g) / 4;
+      var gy = sy(gv);
+      out += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>';
+      out += '<text x="' + (padL - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#64748B">' + (gv / 10000).toFixed(0) + '万</text>';
+    }
+
+    var buyPts = [];
+    var rentPts = [];
+    for (var j = 0; j < res.years.length; j++) {
+      var x = sx(j);
+      buyPts.push(x.toFixed(1) + "," + sy(res.years[j].buy_net_worth_cny).toFixed(1));
+      rentPts.push(x.toFixed(1) + "," + sy(res.years[j].rent_invest_net_worth_cny).toFixed(1));
+    }
+
+    out += '<polyline fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linejoin="round" points="' + buyPts.join(" ") + '"/>';
+    out += '<polyline fill="none" stroke="#0F766E" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 3" points="' + rentPts.join(" ") + '"/>';
+
+    // X-axis year ticks
+    var nY = res.years.length;
+    var step = nY <= 6 ? 1 : (nY <= 12 ? 2 : 5);
+    for (var k = 0; k < nY; k++) {
+      var yr = res.years[k].year;
+      if (yr === 1 || yr === nY || yr % step === 0) {
+        out += '<text x="' + sx(k).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">第' + yr + '年</text>';
+      }
+    }
+
+    // Crossover marker pill if breakeven_year exists
+    if (res.breakeven_year !== null) {
+      var bi = res.breakeven_year - 1;
+      var bx = sx(bi);
+      var by = sy(res.years[bi].buy_net_worth_cny);
+      out += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="5.5" fill="#C2410C" stroke="#fff" stroke-width="2"/>';
+      var pillX = Math.max(padL + 6, Math.min(W - padR - 116, bx - 54));
+      var pillY = Math.max(padT + 4, by - 30);
+      out += '<rect x="' + pillX.toFixed(1) + '" y="' + pillY.toFixed(1) + '" width="112" height="20" rx="6" fill="#FFF7ED" stroke="#C2410C"/>';
+      out += '<text x="' + (pillX + 56).toFixed(1) + '" y="' + (pillY + 14).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A3412">第 ' + res.breakeven_year + ' 年买房反超</text>';
+    }
+
+    // Endpoint circles
+    var lastIdx = nY - 1;
+    out += '<circle cx="' + sx(lastIdx).toFixed(1) + '" cy="' + sy(res.buy_net_worth_final).toFixed(1) + '" r="4.5" fill="#1D4ED8"/>';
+    out += '<circle cx="' + sx(lastIdx).toFixed(1) + '" cy="' + sy(res.rent_invest_net_worth_final).toFixed(1) + '" r="4.5" fill="#0F766E"/>';
+
+    svg.innerHTML = out;
+  }
+
+  function buildCsv(res) {
+    var r = res || lastResult || updateUI();
+    var lines = ["年份,期末房屋估值(元),剩余房贷本金(元),买房净资产(元),租房加理财净资产(元),买房相对优势(元),累计房贷利息(元),累计房租支出(元),累计物业维护(元)"];
+    for (var i = 0; i < r.years.length; i++) {
+      var row = r.years[i];
+      lines.push([
+        row.year,
+        row.home_value_cny.toFixed(2),
+        row.rem_principal_cny.toFixed(2),
+        row.buy_net_worth_cny.toFixed(2),
+        row.rent_invest_net_worth_cny.toFixed(2),
+        row.net_advantage_cny.toFixed(2),
+        row.cum_interest_cny.toFixed(2),
+        row.cum_rent_cny.toFixed(2),
+        row.cum_maint_cny.toFixed(2)
+      ].join(","));
+    }
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(res) {
+    var r = res || lastResult || updateUI();
+    var c = document.createElement("canvas");
+    c.width = 900;
+    c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, 900, 1200);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 212);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 206, 900, 8);
+
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 买房 vs 租房与首付机会成本测算卡 · 0 上传", 48, 68);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 34px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("总价 " + fmtWan(r.params.house_price_cny) + " · 持有 " + r.params.horizon_years + " 年对比", 48, 128);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "600 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("房贷利率 " + r.params.mortgage_rate_pct.toFixed(2) + "% | 房价年涨 " + r.params.annual_appreciation_pct.toFixed(1) + "% | 理财年化 " + r.params.invest_yield_pct.toFixed(1) + "%", 48, 176);
+
+    var winnerTxt = r.winner === "BUY" ? "买房净资产领先" : "租房 + 理财领先";
+    var cards = [
+      { x: 48, y: 248, w: 390, h: 168, title: "期末买房净资产", val: fmtWan(r.buy_net_worth_final), sub: "月供 " + fmtYuan(r.monthly_mortgage_cny) + "/月", color: "#1D4ED8" },
+      { x: 462, y: 248, w: 390, h: 168, title: "期末租房 + 理财净资产", val: fmtWan(r.rent_invest_net_worth_final), sub: "期初投入 " + fmtWan(r.initial_buy_cash_cny), color: "#0F766E" },
+      { x: 48, y: 438, w: 390, h: 152, title: winnerTxt + "差额", val: fmtWan(Math.abs(r.net_advantage_cny)), sub: r.breakeven_year ? ("第 " + r.breakeven_year + " 年买房反超") : "持有期内未反超", color: r.winner === "BUY" ? "#1D4ED8" : "#0F766E" },
+      { x: 462, y: 438, w: 390, h: 152, title: "累计房贷利息 vs 房租", val: fmtWan(r.total_interest_paid), sub: "同期累计房租 " + fmtWan(r.total_rent_paid), color: "#C2410C" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var k = cards[i];
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(k.x, k.y, k.w, k.h);
+      ctx.strokeStyle = "#10263E";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(k.x, k.y, k.w, k.h);
+      ctx.fillStyle = k.color;
+      ctx.fillRect(k.x, k.y, 10, k.h);
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(k.title, k.x + 28, k.y + 44);
+      ctx.fillStyle = k.color;
+      ctx.font = "800 38px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(k.val, k.x + 28, k.y + 104);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 18px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(k.sub, k.x + 28, k.y + 142);
+    }
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(48, 622, 804, 192);
+    ctx.strokeStyle = "#0F766E";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(48, 622, 804, 192);
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "800 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("对称现金流测算口径说明", 72, 666);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "600 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("1. 期初把买房首付 + 契税中介装修费等额投入稳健理财组合", 72, 710);
+    ctx.fillText("2. 每月将「月供+物业费」与「当期房租」差额同步复利计入", 72, 748);
+    ctx.fillText("3. 期末扣除剩余房贷本金与卖房交易成本，公平比较真实净资产", 72, 786);
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.fillRect(48, 842, 804, 188);
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(48, 842, 804, 188);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "800 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("情景模拟免责声明：", 72, 882);
+    ctx.font = "600 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行数学复利与现金流情景模拟，不上传任何家庭", 72, 920);
+    ctx.fillText("财务数据，不构成房产交易或投资建议；实际房价波动、税费政策及理财", 72, 954);
+    ctx.fillText("收益具有不确定性，请审慎决策。", 72, 988);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 1066, 900, 134);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/rent_vs_buy_cn.html", 48, 1116);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "600 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 14 合 1 对称隐私工具箱 · 爱发电 afdian.com/a/caliperdev", 48, 1158);
+    return c.toDataURL("image/png");
+  }
+
+  function readFormParams() {
+    return {
+      house_price_cny: numVal(document.getElementById("housePrice").value, 4500000),
+      down_payment_pct: numVal(document.getElementById("downPct").value, 20),
+      closing_cost_pct: numVal(document.getElementById("closingPct").value, 3.0),
+      mortgage_rate_pct: numVal(document.getElementById("mortgageRate").value, 3.1),
+      loan_years: numVal(document.getElementById("loanYears").value, 30),
+      annual_appreciation_pct: numVal(document.getElementById("apprecPct").value, 1.5),
+      annual_maint_cny: numVal(document.getElementById("annualMaint").value, 6000),
+      sell_cost_pct: numVal(document.getElementById("sellCostPct").value, 1.5),
+      monthly_rent_cny: numVal(document.getElementById("monthlyRent").value, 7200),
+      rent_growth_pct: numVal(document.getElementById("rentGrowthPct").value, 2.0),
+      invest_yield_pct: numVal(document.getElementById("investYieldPct").value, 3.5),
+      horizon_years: numVal(document.getElementById("horizonYears").value, 20)
+    };
+  }
+
+  function updateUI() {
+    var res = simulate(readFormParams());
+    lastResult = res;
+
+    var wBadge = document.getElementById("winnerBadge");
+    var vBox = document.getElementById("verdictBox");
+    var vTitle = document.getElementById("verdictTitle");
+    var vSub = document.getElementById("verdictSub");
+
+    if (res.winner === "BUY") {
+      wBadge.className = "badge buy";
+      wBadge.textContent = "结论：买房净资产领先 " + fmtWan(res.net_advantage_cny);
+      vBox.className = "verdict-box buy-win";
+      vTitle.textContent = "持有 " + res.params.horizon_years + " 年期末：买房净资产更高";
+      vSub.textContent = "按对称现金流复利对比，买房期末净资产领先租房+理财 " + fmtWan(res.net_advantage_cny) + "。";
+    } else {
+      wBadge.className = "badge rent";
+      wBadge.textContent = "结论：租房 + 理财领先 " + fmtWan(Math.abs(res.net_advantage_cny));
+      vBox.className = "verdict-box";
+      vTitle.textContent = "持有 " + res.params.horizon_years + " 年期末：租房 + 稳健理财净资产更高";
+      vSub.textContent = "首付机会成本与月供差额复利后，租房+理财净资产领先买房 " + fmtWan(Math.abs(res.net_advantage_cny)) + "。";
+    }
+
+    document.getElementById("breakevenHero").textContent = res.breakeven_year !== null
+      ? ("第 " + res.breakeven_year + " 年")
+      : ("未反超 (>" + res.params.horizon_years + "年)");
+
+    document.getElementById("kpiBuyNw").textContent = fmtWan(res.buy_net_worth_final);
+    document.getElementById("kpiBuySub").textContent = "等额本息月供 " + fmtYuan(res.monthly_mortgage_cny) + " · 期初现金 " + fmtWan(res.initial_buy_cash_cny);
+    document.getElementById("kpiRentNw").textContent = fmtWan(res.rent_invest_net_worth_final);
+    document.getElementById("kpiRentSub").textContent = "年化 " + res.params.invest_yield_pct.toFixed(1) + "% · 首年月租 " + fmtYuan(res.params.monthly_rent_cny);
+    document.getElementById("kpiInterest").textContent = fmtWan(res.total_interest_paid + res.total_maint_paid);
+    document.getElementById("kpiInterestSub").textContent = "累计利息 " + fmtWan(res.total_interest_paid) + " · 物业维护 " + fmtWan(res.total_maint_paid);
+    document.getElementById("kpiRentPaid").textContent = fmtWan(res.total_rent_paid);
+    document.getElementById("kpiAdvSub").textContent = (res.net_advantage_cny >= 0 ? "买房领先 +" : "租房领先 +") + fmtWan(Math.abs(res.net_advantage_cny));
+    document.getElementById("tableSummaryBadge").textContent = "共 " + res.years.length + " 年逐年净值轨迹";
+
+    var hBtns = document.querySelectorAll("#horizonBar .chip-btn");
+    for (var i = 0; i < hBtns.length; i++) {
+      hBtns[i].classList.toggle("active", Number(hBtns[i].getAttribute("data-horizon")) === res.params.horizon_years);
+    }
+
+    var tb = "";
+    for (var j = 0; j < res.years.length; j++) {
+      var row = res.years[j];
+      var cls = (res.breakeven_year === row.year) ? ' class="row-break"' : "";
+      var advPrefix = row.net_advantage_cny >= 0 ? "+" : "";
+      tb += "<tr" + cls + ">" +
+        "<td>第 " + row.year + " 年" + (res.breakeven_year === row.year ? " ★反超" : "") + "</td>" +
+        "<td class='num'>" + fmtYuan(row.home_value_cny) + "</td>" +
+        "<td class='num'>" + fmtYuan(row.rem_principal_cny) + "</td>" +
+        "<td class='num' style='color:#1D4ED8;'>" + fmtYuan(row.buy_net_worth_cny) + "</td>" +
+        "<td class='num' style='color:#0F766E;'>" + fmtYuan(row.rent_invest_net_worth_cny) + "</td>" +
+        "<td class='num' style='color:" + (row.net_advantage_cny >= 0 ? "#1D4ED8" : "#0F766E") + ";'>" + advPrefix + fmtYuan(row.net_advantage_cny) + "</td>" +
+        "<td class='num'>" + fmtYuan(row.cum_interest_cny) + "</td>" +
+        "<td class='num'>" + fmtYuan(row.cum_rent_cny) + "</td>" +
+      "</tr>";
+    }
+    document.getElementById("yearlyBody").innerHTML = tb;
+
+    renderSvgChart(res);
+    return res;
+  }
+
+  function loadPreset(id) {
+    var p = PRESETS[id];
+    if (!p) return null;
+    currentPresetId = id;
+    document.getElementById("housePrice").value = p.house_price_cny;
+    document.getElementById("downPct").value = p.down_payment_pct;
+    document.getElementById("closingPct").value = p.closing_cost_pct;
+    document.getElementById("mortgageRate").value = p.mortgage_rate_pct;
+    document.getElementById("loanYears").value = p.loan_years;
+    document.getElementById("apprecPct").value = p.annual_appreciation_pct;
+    document.getElementById("annualMaint").value = p.annual_maint_cny;
+    document.getElementById("sellCostPct").value = p.sell_cost_pct;
+    document.getElementById("monthlyRent").value = p.monthly_rent_cny;
+    document.getElementById("rentGrowthPct").value = p.rent_growth_pct;
+    document.getElementById("investYieldPct").value = p.invest_yield_pct;
+    document.getElementById("horizonYears").value = p.horizon_years;
+
+    var btns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    return updateUI();
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var i = 0; i < pBtns.length; i++) {
+    pBtns[i].addEventListener("click", function (ev) {
+      loadPreset(ev.currentTarget.getAttribute("data-preset"));
+    });
+  }
+  var hBtns = document.querySelectorAll("#horizonBar .chip-btn");
+  for (var k = 0; k < hBtns.length; k++) {
+    hBtns[k].addEventListener("click", function (ev) {
+      document.getElementById("horizonYears").value = ev.currentTarget.getAttribute("data-horizon");
+      updateUI();
+    });
+  }
+  var fields = ["housePrice", "downPct", "closingPct", "mortgageRate", "loanYears", "apprecPct", "annualMaint", "sellCostPct", "monthlyRent", "rentGrowthPct", "investYieldPct", "horizonYears"];
+  for (var f = 0; f < fields.length; f++) {
+    document.getElementById(fields[f]).addEventListener("input", updateUI);
+  }
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    updateUI();
+    document.getElementById("actionStatus").textContent = "已更新逐年复利与净资产对比";
+  });
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "rent_vs_buy_2026_yearly.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 BOM 逐年明细 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var dataUrl = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "rent_vs_buy_2026_card.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 高清测算卡 PNG";
+  });
+
+  window.__rentVsBuyEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    simulate: simulate,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    loadPreset: loadPreset,
+    getLastResult: function () { return lastResult; }
+  };
+
+  loadPreset("tier1_450w");
+})();
+</script>
+</body>
+</html>

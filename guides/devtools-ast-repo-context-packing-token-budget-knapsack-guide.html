@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline AST-Aware Repo Context Packing &amp; Strict Token-Budget Knapsack with contexttrim-oss</title>
+  <meta name="description" content="Cut LLM coding prompt bloat by 70% to 96% offline at 1.65M+ LOC/sec, emit valid Python AST skeletons, scrub 7 secret classes locally, and enforce used_tokens &lt;= budget_tokens with MIT contexttrim-oss.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-ast-repo-context-packing-token-budget-knapsack-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Offline AST-Aware Repo Context Packing & Strict Token-Budget Knapsack with contexttrim-oss",
+  "description": "Cut LLM coding prompt bloat by 70% to 96% offline at 1.65M+ LOC/sec, emit valid Python AST skeletons, scrub 7 secret classes locally, and enforce used_tokens <= budget_tokens with MIT contexttrim-oss.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // CONTEXTTRIM OSS</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / AST-Aware Repo Context Packing / devtools-ast-repo-context-packing-token-budget-knapsack-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // CONTEXTTRIM OSS v1.0.0 · 1.65M+ LOC/SEC · 0 EXTERNAL DEPS</span>
+      <h1>Offline AST-Aware Repo Context Packing &amp; Strict Token-Budget Knapsack</h1>
+      <p>Pasting raw repositories into coding models burns 70% to 96% of your prompt cap on lockfiles, compiled caches, dead comment blocks, and unranked archive directories. Running pure-stdlib MIT <code>contexttrim-oss v1.0.0</code> locally ranks source files by query terms and import-graph centrality, extracts valid Python AST skeletons via <code>ast.parse()</code>, scrubs 7 classes of credentials and emails before any prompt leaves your machine, and guarantees <code>used_tokens &lt;= budget_tokens</code> across 8k, 32k, and 128k caps at <strong>1,650,644+ LOC/sec</strong> in compact mode.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Compact Throughput</div><div class="val">1.65M+ LOC/s</div><div class="sub">1,650,644+ lines/sec pure stdlib</div></div>
+        <div class="kpi"><div class="label">Budget Guarantee</div><div class="val">used &lt;= cap</div><div class="sub">Exact 8k / 32k / 128k knapsack</div></div>
+        <div class="kpi"><div class="label">AST Skeleton Mode</div><div class="val">Valid Python</div><div class="sub">Keeps classes, types, signatures, docs</div></div>
+        <div class="kpi"><div class="label">Pre-LLM Secret Guard</div><div class="val">7 Classes</div><div class="sub">Offline scrubbing · 0 bytes uploaded</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Three Compression Modes &amp; Automatic Noise Filtering Rules</h2>
+      <table>
+        <thead><tr><th>Packing Mode / Stage</th><th>Deterministic Transform</th><th>Typical Token Cut</th><th>Best Engineering Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Noise Exclusion Pass</strong></td><td>Drops lockfiles (<code>package-lock.json</code>, <code>poetry.lock</code>, <code>Cargo.lock</code>, <code>uv.lock</code>), binaries, <code>node_modules</code>, <code>.git</code>, <code>__pycache__</code></td><td>45% to 75%</td><td>Every repo dump prior to scoring</td></tr>
+          <tr><td><strong><code>compact</code> Mode</strong></td><td>Strips comment-only lines and blank runs at 1.65M+ LOC/sec while keeping executable code intact</td><td>75% to 88%</td><td>Focused bug-fix tasks under 8k to 32k caps</td></tr>
+          <tr><td><strong><code>skeleton</code> Mode</strong></td><td>Parses Python via stdlib <code>ast.parse()</code>, keeps imports, constants, class headers, type hints, signatures, and folds bodies to <code>...</code></td><td>88% to 96%</td><td>Architecture review across large monorepos</td></tr>
+          <tr><td><strong>7-Class Secret Guard</strong></td><td>Redacts Bearer tokens, <code>sk-...</code> keys, GitHub tokens, cloud access IDs, 3-part JWTs, inline passwords, and emails locally</td><td>0 leaks</td><td>Mandatory CI &amp; developer pre-prompt hygiene</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Clone pure-stdlib MIT contexttrim-oss v1.0.0 and pack a repository under a strict 8k token cap:
+git clone https://github.com/233333hi/contexttrim-oss.git
+python -m contexttrim.cli pack ./my-repo --query "retry timeout session" --budget 8000 --mode compact --bundle-out bundle.xml</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Repo Context Token &amp; API Budget Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="ctRawLoc">Repository Size (Lines of Code)</label><input id="ctRawLoc" type="number" value="50000" min="500" max="2000000" step="1000"></div>
+          <div><label for="ctBudget">Strict Token Cap (<code>budget_tokens</code>)</label><input id="ctBudget" type="number" value="8000" min="1024" max="256000" step="1000"></div>
+          <div><label for="ctMode">Compression Mode</label><select id="ctMode"><option value="compact" selected>compact (strip comments + blanks, ~82% cut)</option><option value="skeleton">skeleton (Python AST signatures, ~92% cut)</option><option value="full">full (noise exclusion only, ~35% cut)</option></select></div>
+          <div><label for="ctCalls">Monthly Prompt Runs</label><input id="ctCalls" type="number" value="2000" min="10" max="500000" step="100"></div>
+          <div><label for="ctRate">Model Input Rate ($ / 1M tokens)</label><input id="ctRate" type="number" value="3.00" min="0.05" max="30.00" step="0.25"></div>
+        </div>
+        <div class="calc-out" id="ctOut">Computing raw vs packed tokens, budget cap compliance, and monthly API cost reduction...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect MIT contexttrim-oss v1.0.0 or Run Offline Scorecards with ContextTrim Pro</strong>
+        <p>Test AST skeleton folding, 7-class secret scrubbing, and 8k/32k/128k knapsack caps in our zero-upload browser workbench, clone MIT contexttrim-oss, or grab ContextTrim Pro ($19/$49/$129) for CI HTML scorecards.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/contexttrim-oss" target="_blank" rel="noopener noreferrer">MIT contexttrim-oss v1.0.0</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/contexttrim_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open ContextTrim Sandbox</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/contexttrim-pro" target="_blank" rel="noopener noreferrer">ContextTrim Pro ($19)</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var rawLoc = Math.max(100, parseFloat(document.getElementById('ctRawLoc').value) || 50000);
+    var cap = Math.max(256, Math.round(parseFloat(document.getElementById('ctBudget').value) || 8000));
+    var mode = (document.getElementById('ctMode').value || 'compact');
+    var calls = Math.max(1, parseFloat(document.getElementById('ctCalls').value) || 2000);
+    var rate = Math.max(0.01, parseFloat(document.getElementById('ctRate').value) || 3.0);
+
+    var redMap = { compact: 0.82, skeleton: 0.92, full: 0.35 };
+    var red = redMap[mode] || 0.82;
+    var rawTokens = Math.round(rawLoc * 9.5);
+    var candidate = Math.max(64, Math.round(rawTokens * (1.0 - red)));
+    var used = Math.min(cap, candidate);
+    var cutPct = rawTokens > 0 ? ((1.0 - used / rawTokens) * 100.0) : 0.0;
+
+    var rawCost = (rawTokens / 1000000.0) * calls * rate;
+    var packedCost = (used / 1000000.0) * calls * rate;
+    var saved = Math.max(0.0, rawCost - packedCost);
+    var okTag = used <= cap ? 'used_tokens <= budget_tokens PASS' : 'CAP_EXCEEDED';
+
+    document.getElementById('ctOut').textContent =
+      'Raw: ' + rawTokens.toLocaleString() + ' tok -> Packed: ' + used.toLocaleString() +
+      ' tok (Cap ' + cap.toLocaleString() + ' | ' + cutPct.toFixed(1) + '% cut) | Monthly Input Spend: $' +
+      rawCost.toFixed(2) + ' -> $' + packedCost.toFixed(2) + ' (Save $' + saved.toFixed(2) + '/mo) | ' + okTag;
+  }
+  ['ctRawLoc', 'ctBudget', 'ctMode', 'ctCalls', 'ctRate'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

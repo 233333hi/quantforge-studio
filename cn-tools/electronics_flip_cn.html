@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="2026 二手数码硬通货差价与验机折价本地测算器：覆盖 Mac mini M4、RTX 显卡、绿联/群晖 NAS、iPad/Switch、索尼微单镜头，纯浏览器精确扣除 0.6% 平台费、运费、验机缓冲与成色折价，自动求安全收购天花板、生成防到手刀闲鱼文案与 900x1200 报告卡，零上传离线运行。">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/electronics_flip_cn.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='800' fill='%235EEAD4'%3E%E7%AE%97%3C/text%3E%3C/svg%3E">
+<title>2026 二手数码硬通货差价与验机折价本地测算器 · 源构工坊</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --emerald:#047857; --coral:#C2410C;
+    --amber:#B45309; --red:#B91C1C; --blue:#1D4ED8; --border:#DDD8CE; --soft:#FAF9F5;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.58;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 20px; border-bottom:4px solid var(--teal);
+  }
+  .hdr-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:12px;
+  }
+  header h1 { margin:0 0 5px; font-size:24px; line-height:1.3; }
+  .sub { font-size:13.5px; color:#CBD5E1; }
+  .hdr-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pill {
+    display:inline-block; background:rgba(15,118,110,.35); border:1px solid #5EEAD4;
+    color:#A7F3D0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .back-link {
+    color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,.35);
+    border-radius:8px; padding:6px 12px; font-size:12.5px; font-weight:700;
+  }
+  .back-link:hover { background:rgba(255,255,255,.1); }
+
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 56px; display:flex; flex-direction:column; gap:20px; }
+
+  .disclaimer-top {
+    background:#FFFBEB; border:2px solid #D97706; border-radius:12px; padding:12px 16px;
+    font-size:13px; color:#92400E; font-weight:700;
+  }
+
+  .card {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:20px 22px; box-shadow:5px 5px 0 var(--navy);
+  }
+  .card-head {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:10px; margin-bottom:14px;
+  }
+  .card h2 { margin:0; font-size:18px; color:var(--navy); }
+  .badge {
+    display:inline-block; font-size:12px; font-weight:800; padding:4px 10px;
+    border-radius:999px; background:#F0FDFA; color:var(--teal); border:1px solid #99F6E4;
+  }
+  .badge.worth { background:#DCFCE7; color:#166534; border-color:#86EFAC; }
+  .badge.watch { background:#FEF3C7; color:#92400E; border-color:#FCD34D; }
+  .badge.pass { background:#FEE2E2; color:#991B1B; border-color:#FCA5A5; }
+
+  .preset-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .preset-btn {
+    background:var(--soft); color:var(--navy); border:1.5px solid var(--border);
+    border-radius:8px; padding:8px 13px; font-size:12.5px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  .preset-btn:hover { border-color:var(--teal); color:var(--teal); }
+  .preset-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+
+  .layout-2 { display:grid; grid-template-columns:1.08fr 1fr; gap:20px; align-items:start; }
+  @media (max-width: 960px) { .layout-2 { grid-template-columns:1fr; } }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns:1fr; } }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field.full { grid-column:1 / -1; }
+  .field label { font-size:12.5px; font-weight:700; color:var(--navy); }
+  .field input, .field select {
+    width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:8px;
+    font-size:14px; font-family:inherit; color:var(--ink); background:#fff;
+  }
+  .field input:focus, .field select:focus { outline:none; border-color:var(--teal); }
+  .hint { font-size:11.5px; color:var(--muted); }
+
+  .kpi-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:14px; }
+  .kpi {
+    background:var(--soft); border:1.5px solid var(--border); border-left:5px solid var(--teal);
+    border-radius:10px; padding:12px 14px;
+  }
+  .kpi.coral { border-left-color:var(--coral); }
+  .kpi.blue { border-left-color:var(--blue); }
+  .kpi.red { border-left-color:var(--red); }
+  .kpi .k { font-size:11.5px; font-weight:700; color:var(--muted); }
+  .kpi .v { font-size:24px; font-weight:800; color:var(--navy); margin-top:3px; }
+  .kpi .s { font-size:11.5px; font-weight:700; color:var(--teal); margin-top:2px; }
+
+  .verdict-banner {
+    border-radius:10px; padding:13px 15px; margin-bottom:14px;
+    border:2px solid var(--teal); background:#F0FDFA;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .verdict-banner.watch { border-color:#D97706; background:#FFFBEB; }
+  .verdict-banner.pass { border-color:#DC2626; background:#FEF2F2; }
+  .verdict-title { font-size:16px; font-weight:800; color:var(--navy); }
+  .verdict-desc { font-size:12.5px; color:var(--muted); margin-top:2px; }
+
+  .svg-box {
+    background:#FCFBF8; border:1.5px solid var(--border); border-radius:10px;
+    padding:10px; overflow-x:auto;
+  }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px 10px; border-bottom:1px solid #EAE5DC; text-align:left; }
+  th { background:var(--soft); color:var(--navy); font-weight:800; font-size:12px; }
+  td.num { text-align:right; font-family:Consolas,"Courier New",monospace; font-weight:700; }
+
+  .check-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  @media (max-width: 720px) { .check-grid { grid-template-columns:1fr; } }
+  .check-item {
+    display:flex; align-items:flex-start; gap:10px; background:var(--soft);
+    border:1.5px solid var(--border); border-radius:10px; padding:10px 12px;
+    cursor:pointer; font-size:13px;
+  }
+  .check-item.checked { background:#F0FDFA; border-color:#5EEAD4; }
+  .check-item input { margin-top:3px; accent-color:var(--teal); transform:scale(1.15); cursor:pointer; }
+  .check-title { font-weight:800; color:var(--navy); display:block; }
+  .check-sub { font-size:11.5px; color:var(--muted); display:block; margin-top:2px; }
+
+  .prog-bar-wrap {
+    height:10px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin:10px 0 14px;
+  }
+  .prog-bar-fill { height:100%; background:var(--teal); width:0%; transition:width .18s ease; }
+
+  textarea.copy-box {
+    width:100%; min-height:210px; border:1.5px solid #CBD5E1; border-radius:10px;
+    padding:12px; font-family:inherit; font-size:13px; line-height:1.62;
+    color:var(--ink); background:#FCFBF8; resize:vertical;
+  }
+
+  .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; align-items:center; }
+  .btn {
+    background:var(--navy); color:#fff; border:none; border-radius:8px;
+    padding:10px 16px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+    text-decoration:none; display:inline-block;
+  }
+  .btn.teal { background:var(--teal); }
+  .btn.ghost { background:var(--soft); color:var(--navy); border:1.5px solid var(--navy); }
+  .status-msg { font-size:12.5px; font-weight:700; color:var(--teal); }
+
+  .cta-bar {
+    background:#fff; border:2px solid var(--teal); border-radius:14px; padding:18px 22px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+  }
+  .direct-note {
+    background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:10px; padding:10px 14px;
+    font-size:12.5px; color:#92400E;
+  }
+  footer { text-align:center; font-size:12px; color:var(--muted); line-height:1.75; padding-top:8px; }
+
+  @media print {
+    body { background:#fff; }
+    header, .preset-bar, .btn-row, .cta-bar, .direct-note { display:none !important; }
+    .card { box-shadow:none; break-inside:avoid; page-break-inside:avoid; margin-bottom:12px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>2026 二手数码硬通货差价与验机折价本地测算器</h1>
+        <div class="sub">覆盖 Mac mini / 显卡 / 绿联群晖 NAS / iPad Switch / 索尼微单 · 精确扣减 0.6% 平台费与成色折价 · 自动生成防「到手刀」闲鱼文案</div>
+      </div>
+      <div class="hdr-actions">
+        <span class="pill">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="back-link" href="index.html">返回 13 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top" id="disclaimerBanner">
+      参考测算声明：本工具仅在浏览器本地执行二手数码价差与费用测算，不上传任何交易数据，不构成投资或商品估价保证；实际成交价以平台实时行情与实机成色为准。
+    </div>
+
+    <!-- Section 1: Presets + Calculator + Visuals -->
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 5 大硬通货品类基准参数与净利天花板精算</h2>
+        <span class="badge" id="verdictBadge">评估中</span>
+      </div>
+
+      <div class="preset-bar" id="presetBar">
+        <button type="button" class="preset-btn active" data-preset="mac_mini_m4">Mac mini M4 16G/256G</button>
+        <button type="button" class="preset-btn" data-preset="rtx_4070_super">RTX 4070 Super / 3090</button>
+        <button type="button" class="preset-btn" data-preset="ugreen_dxp4800">绿联 DXP4800 / 群晖 DS923+</button>
+        <button type="button" class="preset-btn" data-preset="ipad_air_m2">iPad Air M2 / Switch OLED</button>
+        <button type="button" class="preset-btn" data-preset="sony_zve10k">索尼 ZV-E10K / A7C2</button>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="modelName">机型与规格描述</label>
+              <input id="modelName" type="text" value="Mac mini M4 (16G / 256G)">
+            </div>
+            <div class="field">
+              <label for="buyPrice">实付买入价 (元 CNY)</label>
+              <input id="buyPrice" type="number" min="0" step="1" value="2999">
+              <span class="hint">含国补/满减/好价券后的实际到手价</span>
+            </div>
+            <div class="field">
+              <label for="resalePrice">闲鱼近期成交中位价 (元 CNY)</label>
+              <input id="resalePrice" type="number" min="0" step="1" value="3750">
+              <span class="hint">参考近 7 天真实已售出同规格均价</span>
+            </div>
+            <div class="field">
+              <label for="shippingFee">顺丰保价运费预估 (元)</label>
+              <input id="shippingFee" type="number" min="0" step="1" value="35">
+            </div>
+            <div class="field">
+              <label for="riskBuf">验机/退换风险缓冲 (元)</label>
+              <input id="riskBuf" type="number" min="0" step="1" value="80">
+            </div>
+            <div class="field">
+              <label for="conditionGrade">成色折价档位</label>
+              <select id="conditionGrade">
+                <option value="0" selected>99新原盒全套 (0% 折价)</option>
+                <option value="0.05">95新轻微使用痕迹 (5% 折价)</option>
+                <option value="0.10">9成新有划痕或缺盒 (10% 折价)</option>
+                <option value="0.18">85新外观明显磕碰 (18% 折价)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="extraDeduct">额外配件缺失/暗病折价 (元)</label>
+              <input id="extraDeduct" type="number" min="0" step="10" value="0">
+            </div>
+            <div class="field">
+              <label for="targetProfit">目标最低净利门槛 (元)</label>
+              <input id="targetProfit" type="number" min="0" step="10" value="150">
+            </div>
+            <div class="field">
+              <label for="targetDiscount">目标最低折扣率 (%)</label>
+              <input id="targetDiscount" type="number" min="0" max="60" step="1" value="15">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即刷新测算</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 高清测算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 PDF</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="verdict-banner" id="verdictBanner">
+            <div>
+              <div class="verdict-title" id="verdictTitle">值得入手 (WORTH_BUY)</div>
+              <div class="verdict-desc" id="verdictDesc">净利与折扣双达标，当前买入价低于安全收购天花板</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">安全收购天花板</div>
+              <div style="font-size:22px;font-weight:800;color:var(--navy);" id="ceilingHero">¥3,187.50</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi" id="kpiProfitCard">
+              <div class="k">扣费后预估净利 (Net Profit)</div>
+              <div class="v" id="kpiNetProfit">¥613.50</div>
+              <div class="s" id="kpiRoi">单次资金 ROI 20.46%</div>
+            </div>
+            <div class="kpi blue">
+              <div class="k">相对中位价折扣率</div>
+              <div class="v" id="kpiDiscount">20.03%</div>
+              <div class="s" id="kpiCeilingMargin">距天花板安全垫 +¥188.50</div>
+            </div>
+            <div class="kpi coral">
+              <div class="k">闲鱼 0.6% 平台服务费 + 运费</div>
+              <div class="v" id="kpiFeeShip">¥57.50</div>
+              <div class="s" id="kpiFeeDetail">平台费 ¥22.50 · 顺丰保价 ¥35.00</div>
+            </div>
+            <div class="kpi">
+              <div class="k">成色折价 + 验机风险缓冲</div>
+              <div class="v" id="kpiDeductRisk">¥80.00</div>
+              <div class="s" id="kpiDeductDetail">成色折价 ¥0.00 · 缓冲 ¥80.00</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="profitChartSvg" viewBox="0 0 560 225" width="100%" height="225" role="img" aria-label="二手数码净利成本拆解与安全收购天花板对比图"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>费用与收益明细项</th>
+              <th>计算公式 / 规则口径</th>
+              <th style="text-align:right;">金额 (CNY)</th>
+              <th style="text-align:right;">占中位价比例</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: 8-Point Inspection Checklist + Anti-Lowball Copy -->
+    <section class="layout-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>02 / 8 步硬通货验机防坑清单</h2>
+          <span class="badge" id="checkProgressBadge">已验 0 / 8 项</span>
+        </div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill" id="checkProgressFill"></div></div>
+        <div class="check-grid" id="checkGrid"></div>
+        <div class="btn-row">
+          <button type="button" class="btn ghost" id="btnCheckAll">一键全选已验项</button>
+          <button type="button" class="btn ghost" id="btnCheckClear">清空勾选</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>03 / 防「到手刀」闲鱼实拍上架文案（一键复制）</h2>
+          <span class="badge" id="fastFlipBadge">快出价参考 ¥3,580</span>
+        </div>
+        <textarea class="copy-box" id="xianyuCopyBox" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn teal" id="btnCopyXianyu">一键复制闲鱼防到手刀文案</button>
+          <span class="status-msg" id="copyStatus"></span>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6;">
+          实操提醒：勾选左侧已完成的验机项目后，上方文案会自动同步实测验机明细与快出价/目标价锚点；发货前务必录制含顺丰面单、机器序列号与开机画面的一镜到底视频。
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">想把全部 10 合 1 本地隐私工具装进绿联 NAS，或解锁 105 款商业离线源码？</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">查看开源仓库 <code>localvault-ai-nas</code>，或前往源构工坊爱发电官方主页按需解锁（¥19.9 至 ¥299 VIP 年卡）。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener">GitHub MIT 开源 NAS 仓库</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      打开闲鱼 (<code>goofish.com</code>)、什么值得买 (<code>smzdm.com</code>)、爱发电 (<code>afdian.com/a/caliperdev</code>) 或绿联云 (<code>ugreen.com</code>) 时，请务必保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或页面异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">13 合 1 零上传隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a> ·
+      <a href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">LocalVault AI NAS Studio v2.5</a><br>
+      免责声明：本工具仅在浏览器本地执行二手数码价差与费用测算，不上传任何交易数据，不构成投资或商品估价保证；实际成交价以平台实时行情与实机成色为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行二手数码价差与费用测算，不上传任何交易数据，不构成投资或商品估价保证；实际成交价以平台实时行情与实机成色为准。";
+  var PLATFORM_FEE_RATE = 0.006;
+
+  var PRESETS = {
+    mac_mini_m4: {
+      id: "mac_mini_m4",
+      category: "Mac mini / MacBook",
+      model: "Mac mini M4 (16G / 256G)",
+      buy_cny: 2999,
+      resale_median_cny: 3750,
+      resale_fast_cny: 3580,
+      shipping_cny: 35,
+      risk_buf_cny: 80,
+      condition_rate: 0,
+      extra_deduction_cny: 0,
+      target_profit_cny: 150,
+      target_discount_pct: 15
+    },
+    rtx_4070_super: {
+      id: "rtx_4070_super",
+      category: "RTX 4070 Super / 3090 显卡",
+      model: "RTX 4070 Super 12G 三风扇盒装 (可切 RTX 3090)",
+      buy_cny: 3599,
+      resale_median_cny: 4450,
+      resale_fast_cny: 4250,
+      shipping_cny: 45,
+      risk_buf_cny: 150,
+      condition_rate: 0,
+      extra_deduction_cny: 0,
+      target_profit_cny: 150,
+      target_discount_pct: 15
+    },
+    ugreen_dxp4800: {
+      id: "ugreen_dxp4800",
+      category: "绿联 DXP4800 / 群晖 DS923+ NAS",
+      model: "绿联 DXP4800 四盘位 NAS (无盘箱说全)",
+      buy_cny: 1899,
+      resale_median_cny: 2480,
+      resale_fast_cny: 2350,
+      shipping_cny: 40,
+      risk_buf_cny: 80,
+      condition_rate: 0,
+      extra_deduction_cny: 0,
+      target_profit_cny: 150,
+      target_discount_pct: 15
+    },
+    ipad_air_m2: {
+      id: "ipad_air_m2",
+      category: "iPad Air M2 / Switch OLED",
+      model: "iPad Air M2 11寸 128G Wi-Fi (国行在保)",
+      buy_cny: 3199,
+      resale_median_cny: 3950,
+      resale_fast_cny: 3780,
+      shipping_cny: 35,
+      risk_buf_cny: 90,
+      condition_rate: 0,
+      extra_deduction_cny: 0,
+      target_profit_cny: 150,
+      target_discount_pct: 15
+    },
+    sony_zve10k: {
+      id: "sony_zve10k",
+      category: "索尼 ZV-E10K / A7C2 微单",
+      model: "索尼 ZV-E10K (16-50套机 官保内)",
+      buy_cny: 2998,
+      resale_median_cny: 3850,
+      resale_fast_cny: 3680,
+      shipping_cny: 45,
+      risk_buf_cny: 110,
+      condition_rate: 0,
+      extra_deduction_cny: 0,
+      target_profit_cny: 150,
+      target_discount_pct: 15
+    }
+  };
+
+  var CHECKLIST_ITEMS = [
+    { id: "serial", title: "1. 官网序列号与保修日期核验", sub: "核对官网激活日期与官方保修状态，排除官换/演示机" },
+    { id: "stress", title: "2. 满载烤机与温控稳定性实测", sub: "显卡 FurMark 15 分钟 / Mac 压测无花屏、无异常降频" },
+    { id: "ssd", title: "3. 硬盘 / SSD 通电时间与健康度", sub: "查 SMART 读数与通电小时数，确认零坏道且无矿盘痕迹" },
+    { id: "screen", title: "4. 屏幕坏点 / 传感器进灰与快门数", sub: "纯色图查屏幕亮点烧屏，微单核查 CMOS 灰尘与实拍快门" },
+    { id: "box", title: "5. 三码合一与原装配件电子发票", sub: "机身码、包装盒、系统码一致，附原装电源线与购买凭证" },
+    { id: "ports", title: "6. 全接口 / 电池循环与无线模块", sub: "实测雷电/USB/网口/Wi-Fi/蓝牙及电池健康度读数" },
+    { id: "account", title: "7. 退出账号锁与恢复出厂设置", sub: "彻底退出 Apple ID / 查找功能或 NAS 管理员绑定" },
+    { id: "video", title: "8. 签收与发货一镜到底防到手刀录屏", sub: "录清快递面单、封箱细节、序列号与现场开机实测" }
+  ];
+
+  var currentPresetId = "mac_mini_m4";
+  var checkedMap = { serial: true, stress: true, box: true, video: true };
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    var sign = v < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function numVal(v, fallback) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function evaluateFlip(params) {
+    var p = params || {};
+    var buy = Math.max(0, numVal(p.buy_cny != null ? p.buy_cny : p.buy, 0));
+    var resale = Math.max(0, numVal(p.resale_cny != null ? p.resale_cny : (p.resale_median_cny != null ? p.resale_median_cny : p.resale), 0));
+    var shipping = Math.max(0, numVal(p.shipping_cny != null ? p.shipping_cny : p.shipping, 0));
+    var riskBuf = Math.max(0, numVal(p.risk_buf_cny != null ? p.risk_buf_cny : p.risk_buf, 0));
+    var condRate = Math.max(0, Math.min(0.6, numVal(p.condition_rate, 0)));
+    var extraDeduct = Math.max(0, numVal(p.extra_deduction_cny, 0));
+    var targetProfit = Math.max(0, numVal(p.target_profit_cny != null ? p.target_profit_cny : p.target_profit, 150));
+    var targetDiscount = Math.max(0, Math.min(80, numVal(p.target_discount_pct != null ? p.target_discount_pct : p.target_discount, 15)));
+
+    var platformFee = round2(resale * PLATFORM_FEE_RATE);
+    var condDeduct = p.condition_deduction_cny != null
+      ? round2(Math.max(0, numVal(p.condition_deduction_cny, 0)))
+      : round2(resale * condRate + extraDeduct);
+
+    var totalCosts = round2(shipping + platformFee + riskBuf + condDeduct);
+    var netProfit = round2(resale - buy - shipping - platformFee - riskBuf - condDeduct);
+    var roiPct = buy > 0 ? round2((netProfit / buy) * 100) : 0;
+    var discountPct = resale > 0 ? round2(((resale - buy) / resale) * 100) : 0;
+
+    var profitCap = round2(resale - shipping - platformFee - riskBuf - condDeduct - targetProfit);
+    var discountCap = round2(resale * (1 - targetDiscount / 100));
+    var maxBuyCeiling = round2(Math.max(0, Math.min(profitCap, discountCap)));
+    var ceilingMargin = round2(maxBuyCeiling - buy);
+    var bindingConstraint = profitCap <= discountCap ? "profit_floor" : "discount_floor";
+
+    var verdict = "PASS";
+    if (resale > 0 && buy > 0) {
+      if (netProfit >= targetProfit && discountPct >= targetDiscount) {
+        verdict = "WORTH_BUY";
+      } else if (netProfit >= 50) {
+        verdict = "WATCH";
+      }
+    }
+
+    var fastFlipPrice = p.resale_fast_cny != null
+      ? round2(Math.max(0, numVal(p.resale_fast_cny, 0)))
+      : round2(resale * 0.955);
+
+    return {
+      model: String(p.model || "二手数码硬通货"),
+      buy_cny: round2(buy),
+      resale_cny: round2(resale),
+      resale_fast_cny: fastFlipPrice,
+      shipping_cny: round2(shipping),
+      platform_fee_cny: platformFee,
+      risk_buf_cny: round2(riskBuf),
+      condition_rate: condRate,
+      extra_deduction_cny: round2(extraDeduct),
+      condition_deduction_cny: condDeduct,
+      total_costs_cny: totalCosts,
+      net_profit_cny: netProfit,
+      roi_pct: roiPct,
+      discount_vs_median_pct: discountPct,
+      target_profit_cny: targetProfit,
+      target_discount_pct: targetDiscount,
+      profit_cap_cny: profitCap,
+      discount_cap_cny: discountCap,
+      max_buy_ceiling_cny: maxBuyCeiling,
+      ceiling_margin_cny: ceilingMargin,
+      binding_constraint: bindingConstraint,
+      verdict: verdict,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function buildXianyuCopy(res) {
+    var checkedTitles = [];
+    for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+      if (checkedMap[CHECKLIST_ITEMS[i].id]) {
+        checkedTitles.push(CHECKLIST_ITEMS[i].title.replace(/^\d+\.\s*/, ""));
+      }
+    }
+    var gradeSel = document.getElementById("conditionGrade");
+    var gradeText = gradeSel && gradeSel.options[gradeSel.selectedIndex]
+      ? gradeSel.options[gradeSel.selectedIndex].text.split(" (")[0]
+      : "99新原盒全套";
+    var verifiedLine = checkedTitles.length
+      ? checkedTitles.join(" / ")
+      : "已核对序列号、功能实测与发货录屏";
+
+    return [
+      "【个人自用实拍】" + res.model + " · " + gradeText,
+      "",
+      "1. 成色与来源：自用升级出闲置，非翻新非暗病，实拍细节已留档。",
+      "2. 已完成验机项：" + verifiedLine + "。",
+      "3. 参考售价：目标挂牌价 ¥" + Math.round(res.resale_cny) + "（爽快确认收货可按快出价 ¥" + Math.round(res.resale_fast_cny) + " 顺丰保价发出，大刀勿扰）。",
+      "4. 发货与验机保障：默认顺丰保价，发货前提供一镜到底打包、序列号与开机实测视频；请签收时当面录制开箱视频，核对机身码一致再确认，拒绝无理由到手刀。",
+      "5. 交易说明：芝麻信用极好优先，拍前请先私信确认现货与顺丰发货时间，售出非功能性质量问题不支持折腾退换。"
+    ].join("\n");
+  }
+
+  function renderSvgChart(res) {
+    var svg = document.getElementById("profitChartSvg");
+    var resale = Math.max(1, res.resale_cny);
+    var out = '<rect x="0" y="0" width="560" height="225" rx="8" fill="#FCFBF8"/>';
+
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">成交中位价收益与费用拆解</text>';
+    out += '<text x="306" y="22" font-size="12.5" font-weight="800" fill="#10263E">买入价 vs 安全收购天花板</text>';
+    out += '<line x1="292" y1="12" x2="292" y2="212" stroke="#E2E8F0" stroke-width="1.2"/>';
+
+    var items = [
+      { label: "实付买入", val: res.buy_cny, color: "#10263E", y: 50 },
+      { label: "平台费+运费", val: round2(res.platform_fee_cny + res.shipping_cny), color: "#C2410C", y: 90 },
+      { label: "缓冲+折价", val: round2(res.risk_buf_cny + res.condition_deduction_cny), color: "#B45309", y: 130 },
+      { label: "预估净利", val: Math.max(0, res.net_profit_cny), color: res.net_profit_cny >= res.target_profit_cny ? "#0F766E" : "#B91C1C", y: 170 }
+    ];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var bw = Math.max(it.val > 0 ? 6 : 2, Math.min(176, (it.val / resale) * 176));
+      out += '<text x="14" y="' + it.y + '" font-size="11.5" font-weight="700" fill="#334155">' + it.label + '</text>';
+      out += '<rect x="86" y="' + (it.y - 13) + '" width="176" height="17" rx="4" fill="#ECE8DF"/>';
+      out += '<rect x="86" y="' + (it.y - 13) + '" width="' + bw.toFixed(1) + '" height="17" rx="4" fill="' + it.color + '"/>';
+      out += '<text x="270" y="' + it.y + '" text-anchor="end" font-size="11" font-weight="800" fill="#0F172A">' + Math.round(it.val) + '</text>';
+    }
+    out += '<text x="14" y="206" font-size="11" font-weight="700" fill="#475569">中位价基准：' + fmtCny(res.resale_cny) + ' · 净利：' + fmtCny(res.net_profit_cny) + '</text>';
+
+    var maxRight = Math.max(1, res.resale_cny, res.buy_cny, res.max_buy_ceiling_cny);
+    var rx = 306;
+    var rW = 236;
+    var barsR = [
+      { label: "闲鱼成交中位价", val: res.resale_cny, color: "#64748B", y: 54 },
+      { label: "安全收购天花板", val: res.max_buy_ceiling_cny, color: "#0F766E", y: 108 },
+      { label: "当前买入价", val: res.buy_cny, color: res.buy_cny <= res.max_buy_ceiling_cny ? "#1D4ED8" : "#B91C1C", y: 162 }
+    ];
+    for (var j = 0; j < barsR.length; j++) {
+      var br = barsR[j];
+      var w = Math.max(br.val > 0 ? 8 : 2, (br.val / maxRight) * rW);
+      out += '<text x="' + rx + '" y="' + br.y + '" font-size="11.5" font-weight="700" fill="#334155">' + br.label + '：' + fmtCny(br.val) + '</text>';
+      out += '<rect x="' + rx + '" y="' + (br.y + 7) + '" width="' + rW + '" height="18" rx="5" fill="#ECE8DF"/>';
+      out += '<rect x="' + rx + '" y="' + (br.y + 7) + '" width="' + w.toFixed(1) + '" height="18" rx="5" fill="' + br.color + '"/>';
+    }
+    var marginTxt = res.ceiling_margin_cny >= 0
+      ? ("低于天花板安全垫 +" + fmtCny(res.ceiling_margin_cny))
+      : ("超出天花板 " + fmtCny(Math.abs(res.ceiling_margin_cny)));
+    var marginCol = res.ceiling_margin_cny >= 0 ? "#0F766E" : "#B91C1C";
+    out += '<text x="' + rx + '" y="210" font-size="11.5" font-weight="800" fill="' + marginCol + '">' + marginTxt + '</text>';
+
+    svg.innerHTML = out;
+  }
+
+  function renderChecklist() {
+    var grid = document.getElementById("checkGrid");
+    var html = "";
+    var doneCount = 0;
+    for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+      var it = CHECKLIST_ITEMS[i];
+      var isChk = !!checkedMap[it.id];
+      if (isChk) doneCount += 1;
+      html += '<label class="check-item ' + (isChk ? "checked" : "") + '">' +
+        '<input type="checkbox" data-chk="' + it.id + '"' + (isChk ? " checked" : "") + '>' +
+        '<span><span class="check-title">' + it.title + '</span><span class="check-sub">' + it.sub + '</span></span>' +
+      '</label>';
+    }
+    grid.innerHTML = html;
+    document.getElementById("checkProgressBadge").textContent = "已验 " + doneCount + " / " + CHECKLIST_ITEMS.length + " 项";
+    document.getElementById("checkProgressFill").style.width = ((doneCount / CHECKLIST_ITEMS.length) * 100).toFixed(0) + "%";
+
+    var boxes = grid.querySelectorAll('input[type="checkbox"]');
+    for (var j = 0; j < boxes.length; j++) {
+      boxes[j].addEventListener("change", function (ev) {
+        var cid = ev.target.getAttribute("data-chk");
+        checkedMap[cid] = !!ev.target.checked;
+        renderChecklist();
+        if (lastResult) {
+          document.getElementById("xianyuCopyBox").value = buildXianyuCopy(lastResult);
+        }
+      });
+    }
+  }
+
+  function readFormParams() {
+    var preset = PRESETS[currentPresetId] || PRESETS.mac_mini_m4;
+    var resale = numVal(document.getElementById("resalePrice").value, 0);
+    return {
+      model: document.getElementById("modelName").value.trim() || preset.model,
+      buy_cny: numVal(document.getElementById("buyPrice").value, 0),
+      resale_cny: resale,
+      resale_fast_cny: round2(resale * 0.955),
+      shipping_cny: numVal(document.getElementById("shippingFee").value, 0),
+      risk_buf_cny: numVal(document.getElementById("riskBuf").value, 0),
+      condition_rate: numVal(document.getElementById("conditionGrade").value, 0),
+      extra_deduction_cny: numVal(document.getElementById("extraDeduct").value, 0),
+      target_profit_cny: numVal(document.getElementById("targetProfit").value, 150),
+      target_discount_pct: numVal(document.getElementById("targetDiscount").value, 15)
+    };
+  }
+
+  function updateUI() {
+    var res = evaluateFlip(readFormParams());
+    lastResult = res;
+
+    var vBadge = document.getElementById("verdictBadge");
+    var vBanner = document.getElementById("verdictBanner");
+    var vTitle = document.getElementById("verdictTitle");
+    var vDesc = document.getElementById("verdictDesc");
+
+    vBadge.className = "badge " + (res.verdict === "WORTH_BUY" ? "worth" : (res.verdict === "WATCH" ? "watch" : "pass"));
+    vBanner.className = "verdict-banner " + (res.verdict === "WORTH_BUY" ? "" : (res.verdict === "WATCH" ? "watch" : "pass"));
+
+    if (res.verdict === "WORTH_BUY") {
+      vBadge.textContent = "结论：值得入手 (WORTH_BUY)";
+      vTitle.textContent = "值得入手 (WORTH_BUY) · 净利与折扣双达标";
+      vDesc.textContent = "扣完 0.6% 平台费、顺丰保价、成色折价与验机缓冲后，仍保留 " + fmtCny(res.net_profit_cny) + " 净利。";
+    } else if (res.verdict === "WATCH") {
+      vBadge.textContent = "结论：继续砍价观察 (WATCH)";
+      vTitle.textContent = "建议观望或压价 (WATCH)";
+      vDesc.textContent = "虽有微利 " + fmtCny(res.net_profit_cny) + "，但未同时满足目标净利或目标折扣门槛，建议砍至 " + fmtCny(res.max_buy_ceiling_cny) + " 以下。";
+    } else {
+      vBadge.textContent = "结论：放弃不碰 (PASS)";
+      vTitle.textContent = "风险大于收益，建议放弃 (PASS)";
+      vDesc.textContent = "扣除平台费与成色折价后净利不足 ¥50 或亏损，当前买入价过高。";
+    }
+
+    document.getElementById("ceilingHero").textContent = fmtCny(res.max_buy_ceiling_cny);
+    document.getElementById("kpiNetProfit").textContent = fmtCny(res.net_profit_cny);
+    document.getElementById("kpiProfitCard").className = "kpi " + (res.net_profit_cny >= res.target_profit_cny ? "" : "red");
+    document.getElementById("kpiRoi").textContent = "单次资金 ROI " + res.roi_pct.toFixed(2) + "%";
+    document.getElementById("kpiDiscount").textContent = res.discount_vs_median_pct.toFixed(2) + "%";
+    document.getElementById("kpiCeilingMargin").textContent = res.ceiling_margin_cny >= 0
+      ? ("距天花板安全垫 +" + fmtCny(res.ceiling_margin_cny))
+      : ("超出天花板 " + fmtCny(Math.abs(res.ceiling_margin_cny)));
+
+    document.getElementById("kpiFeeShip").textContent = fmtCny(res.platform_fee_cny + res.shipping_cny);
+    document.getElementById("kpiFeeDetail").textContent = "平台费 " + fmtCny(res.platform_fee_cny) + " · 运费 " + fmtCny(res.shipping_cny);
+    document.getElementById("kpiDeductRisk").textContent = fmtCny(res.condition_deduction_cny + res.risk_buf_cny);
+    document.getElementById("kpiDeductDetail").textContent = "成色折价 " + fmtCny(res.condition_deduction_cny) + " · 缓冲 " + fmtCny(res.risk_buf_cny);
+    document.getElementById("fastFlipBadge").textContent = "快出价参考 ¥" + Math.round(res.resale_fast_cny);
+
+    var denom = Math.max(1, res.resale_cny);
+    var rows = [
+      ["闲鱼近期成交中位价 (基准)", "近 7 天已成交同规格实售中位数", fmtCny(res.resale_cny), "100.00%"],
+      ["实付买入成本 (Buy)", "扣国补与优惠券后的实际支付金额", "-" + fmtCny(res.buy_cny), ((res.buy_cny / denom) * 100).toFixed(2) + "%"],
+      ["平台软件服务费 (0.6%)", "resale × 0.006（闲鱼基础软件服务费口径）", "-" + fmtCny(res.platform_fee_cny), "0.60%"],
+      ["顺丰保价运费", "含包装耗材与往返寄送保价预估", "-" + fmtCny(res.shipping_cny), ((res.shipping_cny / denom) * 100).toFixed(2) + "%"],
+      ["验机与售后风险缓冲", "预留退换摩擦与行情波动缓冲垫", "-" + fmtCny(res.risk_buf_cny), ((res.risk_buf_cny / denom) * 100).toFixed(2) + "%"],
+      ["成色与配件折价扣减", "中位价 × 成色折价率 + 额外缺失扣减", "-" + fmtCny(res.condition_deduction_cny), ((res.condition_deduction_cny / denom) * 100).toFixed(2) + "%"],
+      ["扣费后真实预估净利 (Net Profit)", "resale - buy - shipping - fee - risk_buf - condition_deduction", fmtCny(res.net_profit_cny), ((res.net_profit_cny / denom) * 100).toFixed(2) + "%"],
+      ["安全收购天花板 (Max Buy Ceiling)", "同时满足净利 ≥ ¥" + res.target_profit_cny + " 且折扣 ≥ " + res.target_discount_pct + "% 的最高买入价", fmtCny(res.max_buy_ceiling_cny), ((res.max_buy_ceiling_cny / denom) * 100).toFixed(2) + "%"]
+    ];
+    var tb = "";
+    for (var i = 0; i < rows.length; i++) {
+      var bold = i >= 6 ? ' style="background:#F0FDFA;font-weight:800;"' : "";
+      tb += "<tr" + bold + "><td>" + rows[i][0] + "</td><td style='color:var(--muted);'>" + rows[i][1] + "</td><td class='num'>" + rows[i][2] + "</td><td class='num'>" + rows[i][3] + "</td></tr>";
+    }
+    document.getElementById("breakdownBody").innerHTML = tb;
+
+    renderSvgChart(res);
+    document.getElementById("xianyuCopyBox").value = buildXianyuCopy(res);
+    return res;
+  }
+
+  function loadPreset(id) {
+    var p = PRESETS[id];
+    if (!p) return null;
+    currentPresetId = id;
+    document.getElementById("modelName").value = p.model;
+    document.getElementById("buyPrice").value = p.buy_cny;
+    document.getElementById("resalePrice").value = p.resale_median_cny;
+    document.getElementById("shippingFee").value = p.shipping_cny;
+    document.getElementById("riskBuf").value = p.risk_buf_cny;
+    document.getElementById("conditionGrade").value = String(p.condition_rate);
+    document.getElementById("extraDeduct").value = p.extra_deduction_cny;
+    document.getElementById("targetProfit").value = p.target_profit_cny;
+    document.getElementById("targetDiscount").value = p.target_discount_pct;
+
+    var btns = document.querySelectorAll("#presetBar .preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    return updateUI();
+  }
+
+  function renderShareCardDataUrl(res) {
+    var r = res || lastResult || updateUI();
+    var c = document.createElement("canvas");
+    c.width = 900;
+    c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, 900, 1200);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 210);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 204, 900, 8);
+
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 二手数码硬通货差价与验机折价测算卡 · 0 上传", 48, 68);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 34px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(r.model.slice(0, 28), 48, 130);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "600 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("买入价 " + fmtCny(r.buy_cny) + "  |  中位价 " + fmtCny(r.resale_cny) + "  |  结论 " + r.verdict, 48, 178);
+
+    var cards = [
+      { x: 48, y: 248, w: 390, h: 170, title: "扣费后真实预估净利", val: fmtCny(r.net_profit_cny), sub: "资金 ROI " + r.roi_pct.toFixed(2) + "%", color: r.net_profit_cny >= r.target_profit_cny ? "#0F766E" : "#B91C1C" },
+      { x: 462, y: 248, w: 390, h: 170, title: "安全收购天花板", val: fmtCny(r.max_buy_ceiling_cny), sub: "折扣率 " + r.discount_vs_median_pct.toFixed(2) + "%", color: "#10263E" },
+      { x: 48, y: 440, w: 390, h: 150, title: "0.6% 平台费 + 运费", val: fmtCny(r.platform_fee_cny + r.shipping_cny), sub: "平台费 " + fmtCny(r.platform_fee_cny), color: "#C2410C" },
+      { x: 462, y: 440, w: 390, h: 150, title: "成色折价 + 验机缓冲", val: fmtCny(r.condition_deduction_cny + r.risk_buf_cny), sub: "缓冲 " + fmtCny(r.risk_buf_cny), color: "#B45309" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var k = cards[i];
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(k.x, k.y, k.w, k.h);
+      ctx.strokeStyle = "#10263E";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(k.x, k.y, k.w, k.h);
+      ctx.fillStyle = k.color;
+      ctx.fillRect(k.x, k.y, 10, k.h);
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(k.title, k.x + 28, k.y + 44);
+      ctx.fillStyle = k.color;
+      ctx.font = "800 42px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(k.val, k.x + 28, k.y + 106);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 18px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(k.sub, k.x + 28, k.y + 144);
+    }
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(48, 622, 804, 196);
+    ctx.strokeStyle = "#0F766E";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(48, 622, 804, 196);
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "800 24px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("8 步硬通货验机与防到手刀关键提醒", 72, 668);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "600 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("1. 核对官网序列号/激活日，压测满载温控与 SSD 通电时长", 72, 712);
+    ctx.fillText("2. 查屏幕坏点/传感器进灰，确认三码合一并退出所有账号锁", 72, 750);
+    ctx.fillText("3. 顺丰保价发货前录一镜到底视频（面单+序列号+开机实测）", 72, 788);
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.fillRect(48, 846, 804, 184);
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(48, 846, 804, 184);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "800 21px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本地参考测算免责声明：", 72, 888);
+    ctx.font = "600 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行二手数码价差与费用测算，不上传任何交易", 72, 926);
+    ctx.fillText("数据，不构成投资或商品估价保证；实际成交价以平台实时行情与实机", 72, 960);
+    ctx.fillText("成色为准。", 72, 994);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 1066, 900, 134);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/electronics_flip_cn.html", 48, 1116);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "600 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 13 合 1 零上传隐私工具箱 · 爱发电 afdian.com/a/caliperdev", 48, 1158);
+    return c.toDataURL("image/png");
+  }
+
+  // Event wiring
+  var presetButtons = document.querySelectorAll("#presetBar .preset-btn");
+  for (var i = 0; i < presetButtons.length; i++) {
+    presetButtons[i].addEventListener("click", function (ev) {
+      loadPreset(ev.currentTarget.getAttribute("data-preset"));
+    });
+  }
+
+  var inputIds = ["modelName", "buyPrice", "resalePrice", "shippingFee", "riskBuf", "conditionGrade", "extraDeduct", "targetProfit", "targetDiscount"];
+  for (var j = 0; j < inputIds.length; j++) {
+    document.getElementById(inputIds[j]).addEventListener("input", updateUI);
+    document.getElementById(inputIds[j]).addEventListener("change", updateUI);
+  }
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    updateUI();
+    document.getElementById("actionStatus").textContent = "已实时更新测算结果";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var dataUrl = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "electronics_flip_2026_card.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 高清测算卡 PNG";
+  });
+
+  document.getElementById("btnCheckAll").addEventListener("click", function () {
+    for (var k = 0; k < CHECKLIST_ITEMS.length; k++) checkedMap[CHECKLIST_ITEMS[k].id] = true;
+    renderChecklist();
+    document.getElementById("xianyuCopyBox").value = buildXianyuCopy(lastResult);
+  });
+
+  document.getElementById("btnCheckClear").addEventListener("click", function () {
+    checkedMap = {};
+    renderChecklist();
+    document.getElementById("xianyuCopyBox").value = buildXianyuCopy(lastResult);
+  });
+
+  document.getElementById("btnCopyXianyu").addEventListener("click", function () {
+    var box = document.getElementById("xianyuCopyBox");
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).catch(function () {});
+    }
+    document.body.dataset.lastCopiedXianyu = "ok";
+    document.getElementById("copyStatus").textContent = "已复制防到手刀闲鱼上架文案";
+  });
+
+  window.__electronicsFlipEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PLATFORM_FEE_RATE: PLATFORM_FEE_RATE,
+    PRESETS: PRESETS,
+    CHECKLIST_ITEMS: CHECKLIST_ITEMS,
+    evaluateFlip: evaluateFlip,
+    computeFlip: evaluateFlip,
+    buildXianyuCopy: buildXianyuCopy,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    loadPreset: loadPreset,
+    getLastResult: function () { return lastResult; }
+  };
+
+  renderChecklist();
+  loadPreset("mac_mini_m4");
+})();
+</script>
+</body>
+</html>

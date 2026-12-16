@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>租房/求职发证件照防盗用指南：为什么绝不能传在线加水印网站</title>
+  <meta name="description" content="租房签约、入职背调和办业务发身份证或合同扫描件时，千万别把原图传到陌生在线加水印网站。详解浏览器断网 Canvas 离线斜体防盗水印用法、四类规范文案与交互式水印生成器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-id-photo-offline-watermark-privacy-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "租房/求职发证件照防盗用指南：为什么绝不能传在线加水印网站",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "租房签约、入职背调和办业务发身份证或合同扫描件时，千万别把原图传到陌生在线加水印网站。详解浏览器断网 Canvas 离线斜体防盗水印用法、四类规范文案与交互式水印生成器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 证件照片隐私防盗指南 / zh-id-photo-offline-watermark-privacy-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">零上传隐私避坑 · 浏览器断网 Canvas 离线水印</span>
+      <h1>租房、求职、办业务发证件照怎么防盗用：别再往陌生加水印网站传原图</h1>
+      <p>平时租房签约、公司入职办社保、或者发合同扫描件给合作方，经常会被要求发身份证正反面或营业执照照片。很多人随手搜一个“在线图片加水印”，把高清原图直接传到别人的服务器上，相当于还没防住中介，先把最敏感的身份原件交给了未知第三方。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">云端上传字节</div><div class="val">0 B</div></div>
+        <div class="kpi"><div class="lbl">离线校验方式</div><div class="val">断网可跑</div></div>
+        <div class="kpi"><div class="lbl">推荐角度与透明度</div><div class="val">-28° / 24%</div></div>
+        <div class="kpi"><div class="lbl">分享卡隐私保护</div><div class="val">仅示例卡</div></div>
+      </div>
+      <div class="notice"><strong>【网络访问提示 · #160】</strong>访问国内站点（爱发电 <code>afdian.com</code>、闲鱼 <code>goofish.com</code>、小红书、知乎）及直接打开中文工具页时，请走 <strong><code>DIRECT</code> 国内直连</strong>（关闭或绕过海外代理），打开更顺畅也更安全。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 为什么普通在线加水印和单行贴边水印都不靠谱</h2>
+      <ul>
+        <li><strong>陌生在线网站会留存原图：</strong>只要网页把图片通过 HTTP <code>POST</code> 发往后端处理，你根本没法确认对方有没有把未加水印的原始照片和 EXIF 定位信息一起存进对象存储或日志里。</li>
+        <li><strong>微信聊天随手画两笔很容易被裁掉：</strong>如果只在空白角落写一行字，别有用心的人用手机自带裁图或简单修图几秒钟就能擦干抹净。</li>
+        <li><strong>正确做法是斜体交错平铺 + 明确用途和日期：</strong>把用途、接收方、办理日期和“他用无效”按 <code>-25°</code> 到 <code>-35°</code> 倾斜铺满整张画面，浅压在证件关键区域边缘，既不影响工作人员核验姓名证件号，又能把二次挪用成本拉满。</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>2. 四类高频场景防盗水印规范文案参考</h2>
+      <table>
+        <thead><tr><th>使用场景</th><th>推荐直接套用的防盗水印文案</th><th>推荐布局与颜色</th></tr></thead>
+        <tbody>
+          <tr><td><strong>租房签约 / 押金条</strong></td><td><code>仅供某某小区租房签约备案使用，他用无效</code></td><td>斜体交错平铺 · 深灰 / 24% 透明度</td></tr>
+          <tr><td><strong>求职入职 / 背景调查</strong></td><td><code>仅供某某公司入职背调与社保办理，复印无效</code></td><td>斜体交错平铺 · 深蓝 / 22% 透明度</td></tr>
+          <tr><td><strong>银行 / 电信 / 政务网点</strong></td><td><code>仅供某某业务办理核验，再次复印无效</code></td><td>斜体交错平铺 · 深红 / 25% 透明度</td></tr>
+          <tr><td><strong>外包合同 / 扫描件归档</strong></td><td><code>仅供某某项目合同核对归档，未经授权禁止转发</code></td><td>斜体交错平铺 · 深灰 / 20% 透明度</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. 浏览器纯离线 Canvas 加水印怎么自己验真（0 字节上传）</h2>
+      <p>我们的免费工具 <a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器</a>（位于 <a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">7 合 1 零上传中文隐私工具中心</a>）全部使用浏览器原生 <code>FileReader</code> 和 HTML5 <code>&lt;canvas&gt;</code> 在本机内存里渲染：</p>
+      <ol>
+        <li>打开页面后，你可以直接把电脑 Wi-Fi 关掉，或者手机开飞行模式，再拖入本地 JPG / PNG / WebP 照片，照样能实时调角度（<code>-45°</code> 到 <code>45°</code>）、透明度（<code>8%</code> 到 <code>45%</code>）、字号、间距和 4 种墨色（深灰 / 深红 / 深蓝 / 浅白）。</li>
+        <li>如果不放心先拿自己照片试，页面内置了零真实隐私的合成示例证件卡（<code>960×600</code>）和示例合同扫描件（<code>820×1040</code>），点一下就能对比原图与加水印效果。</li>
+        <li>点“导出 900×1200 防盗提醒分享图”发小红书或朋友圈时，程序强制只画内置示例卡和 3 条避坑提醒，绝不会把你上传的真实证件照片拼进分享图里。</li>
+      </ol>
+      <p><strong>诚实边界提醒：</strong>加水印能挡住绝大多数顺手挪用和二次转卖，但极端情况下仍无法 100% 杜绝专业修图恶意去除；涉及大额借款、担保或重要资质授权时，尽量优先当面核验原件或使用官方电子证照。</p>
+    </section>
+
+    <section class="panel">
+      <h2>4. 交互式防盗水印文案与参数生成器（纯本地即时生成）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="wmScene">使用场景</label><select id="wmScene"><option value="rent" selected>租房签约 / 物业备案</option><option value="job">入职背调 / 社保办理</option><option value="biz">银行 / 营业厅业务办理</option><option value="contract">合同扫描件核对归档</option></select></div>
+          <div><label for="wmOrg">接收方名称（如公司名/房东姓氏）</label><input id="wmOrg" type="text" value="某某小区房东"></div>
+          <div><label for="wmDate">办理日期（YYYY-MM-DD）</label><input id="wmDate" type="text" value="2026-12-11"></div>
+        </div>
+        <div class="calc-out" id="wmOut">正在生成防盗水印文案...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>直接打开免费离线防盗水印网页（0 字节上传，断网照样用）</strong>
+        <p>支持 4 套高频预设模板、本地原图对比与 PNG/JPG 一键下载；需要全套本地离线文档与表格处理打包版，可在爱发电或闲鱼按需选购。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">打开离线加水印工具</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">7 合 1 零上传中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电主页 (DIRECT)</a>
+        <a class="btn alt" href="https://www.goofish.com" target="_blank" rel="noopener noreferrer">闲鱼正规服务 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var tpl = {
+    rent: { suffix: '租房签约备案使用，他用无效', angle: '-28°', opacity: '24%', color: '深灰' },
+    job: { suffix: '入职背调与社保办理使用，复印无效', angle: '-30°', opacity: '22%', color: '深蓝' },
+    biz: { suffix: '专项业务核验使用，再次复印无效', angle: '-26°', opacity: '26%', color: '深红' },
+    contract: { suffix: '合同核对归档使用，未经授权禁止转发', angle: '-25°', opacity: '20%', color: '深灰' }
+  };
+  function upd() {
+    var sc = document.getElementById('wmScene').value || 'rent';
+    var org = (document.getElementById('wmOrg').value || '指定接收方').trim();
+    var dt = (document.getElementById('wmDate').value || '2026-12-11').trim();
+    var cfg = tpl[sc] || tpl.rent;
+    var text = '仅供' + org + cfg.suffix + ' (' + dt + ')';
+    document.getElementById('wmOut').textContent =
+      '推荐水印文案: ' + text +
+      ' | 建议设置: 斜体交错平铺 · 角度 ' + cfg.angle + ' · 透明度 ' + cfg.opacity + ' · 颜色 ' + cfg.color;
+  }
+  ['wmScene', 'wmOrg', 'wmDate'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

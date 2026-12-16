@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 职工医保住院/门诊报销起付线与实付自费纯本地测算器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 职工医保报销与自付明细测算器：拆解甲类 100%、乙类先行自付、丙类全自费、医院起付线、基本统筹封顶线与大病医保二次报销，精确核算个人实际掏钱总额与真实综合报销率，支持 SVG 资金流图、CSV 与 900x1200 长图导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Crect x='26' y='14' width='12' height='36' rx='3' fill='%2310B981'/%3E%3Crect x='14' y='26' width='36' height='12' rx='3' fill='%2310B981'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F6FAF8;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --navy: #0B253A;
+    --em: #047857;
+    --em-bg: #ECFDF5;
+    --em-bd: #A7F3D0;
+    --blue: #0369A1;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --rose: #BE123C;
+    --rose-bg: #FFF1F2;
+    --rose-bd: #FECDD3;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--em); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: var(--navy); color: #F8FAFC; border-radius: 12px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #6EE7B7; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16, 185, 129, 0.2); color: #A7F3D0;
+    border: 1px solid rgba(110, 231, 183, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0B253A 0%, #065F46 60%, #059669 100%);
+    color: #FFFFFF; border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(6, 95, 70, 0.14);
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #D1FAE5;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; font-weight: 800; }
+  .hero p { margin: 0; color: #ECFDF5; font-size: 14px; max-width: 860px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .preset-btn {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: #FFFFFF; color: #065F46; border-color: #FFFFFF; }
+  .grid-main {
+    display: grid; grid-template-columns: minmax(320px, 415px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"] {
+    width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus { outline: 2px solid #34D399; border-color: var(--em); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--em); border-color: var(--em); color: #FFFFFF; }
+  .btn.primary:hover { background: #065F46; }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: #065F46; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.em { background: var(--em-bg); border-color: var(--em-bd); }
+  .kpi.em .k-val { color: var(--em); }
+  .kpi.rose { background: var(--rose-bg); border-color: var(--rose-bd); }
+  .kpi.rose .k-val { color: var(--rose); }
+  .kpi.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .kpi.amber .k-val { color: var(--amber); }
+  .summary-banner {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 14px; border: 1px solid var(--em-bd); background: var(--em-bg); color: var(--em);
+  }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px; background: #FFFFFF; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #F8FAFC; color: #334155; font-weight: 700; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: middle; }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #F8FAFC;
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block; background: #34D399; color: #0F172A; font-weight: 800;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+  }
+  .cta-btn:hover { background: #6EE7B7; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #FFFFFF;
+    border: 1px solid var(--line); font-size: 12px; color: #475569;
+  }
+  .disclaimer strong { color: var(--ink); }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 26 合 1 工具箱</a>
+      <a href="social_pension_cn.html">社保与退休养老金</a>
+      <a href="house_transfer_tax_cn.html">二手房过户税费</a>
+      <a href="deposit_ladder_cn.html">定期阶梯存款</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地医保报销与大病二次结算测算器 · #25 免费隐私工具</div>
+    <h1>职工医保住院/门诊报销起付线与实付自费算账器</h1>
+    <p>把住院或门诊总账单按甲类（100% 纳入）、乙类（扣除先行自付）、丙类（全自费）拆开计算，扣除医院起付线并在年度统筹封顶线内套用报销比例，同步叠加大病医保二次报销，一眼看清名义 85% 报销为何真实综合报销率只有 65%。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="tier3_surgery_6w">三级医院手术住院 · ¥60,000</button>
+      <button type="button" class="preset-btn" data-preset="tier2_inpatient_18k">二级医院住院 · ¥18,000</button>
+      <button type="button" class="preset-btn" data-preset="outpatient_chronic_6k">门诊慢特病/普通门诊 · ¥6,000</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="医保账单与政策参数输入">
+      <h2>医疗账单分类与医保参数</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="classA">甲类目录费用 <span class="hint">100% 纳入 元</span></label>
+          <input id="classA" type="number" min="0" max="5000000" step="100" value="32000" />
+        </div>
+        <div class="field">
+          <label for="classB">乙类目录费用 <span class="hint">含先行自付 元</span></label>
+          <input id="classB" type="number" min="0" max="5000000" step="100" value="18000" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="classBSelfPct">乙类先行自付比例 <span class="hint">常见 10%-20%</span></label>
+          <input id="classBSelfPct" type="number" min="0" max="100" step="1" value="15" />
+        </div>
+        <div class="field">
+          <label for="classC">丙类全自费项目 <span class="hint">特需/自费药 元</span></label>
+          <input id="classC" type="number" min="0" max="5000000" step="100" value="10000" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="deductible">医院起付线 <span class="hint">元</span></label>
+          <input id="deductible" type="number" min="0" max="50000" step="100" value="1200" />
+        </div>
+        <div class="field">
+          <label for="reimburseRate">基本统筹报销比例 <span class="hint">%</span></label>
+          <input id="reimburseRate" type="number" min="0" max="100" step="1" value="85" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="annualCap">基本医保年度封顶线 <span class="hint">元</span></label>
+          <input id="annualCap" type="number" min="0" max="5000000" step="1000" value="180000" />
+        </div>
+        <div class="field">
+          <label for="catDeductible">大病医保起付线 <span class="hint">合规自付 元</span></label>
+          <input id="catDeductible" type="number" min="0" max="200000" step="500" value="15000" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="catRate">大病医保二次报销比例 <span class="hint">超出起付线部分 %</span></label>
+        <input id="catRate" type="number" min="0" max="100" step="1" value="60" />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出报销明细 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成 900×1200 算账卡</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 A4 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>报销资金分配与个人实际自付</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi em">
+            <div class="k-label">医保基金合计报销</div>
+            <div class="k-val" id="kpiFundTotal">¥39,185.00</div>
+            <div class="k-sub" id="kpiFundSub">基本 ¥39,185 + 大病 ¥0</div>
+          </div>
+          <div class="kpi rose">
+            <div class="k-label">个人实际掏钱总额</div>
+            <div class="k-val" id="kpiOop">¥20,815.00</div>
+            <div class="k-sub" id="kpiOopSub">含丙类自费 ¥10,000</div>
+          </div>
+          <div class="kpi amber">
+            <div class="k-label">真实综合报销率</div>
+            <div class="k-val" id="kpiEffPct">65.31%</div>
+            <div class="k-sub" id="kpiNomPct">名义统筹比例 85.0%</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">医疗账单总额</div>
+            <div class="k-val" id="kpiBillTotal">¥60,000.00</div>
+            <div class="k-sub" id="kpiEligSub">合规入统筹 ¥47,300</div>
+          </div>
+        </div>
+
+        <div class="summary-banner" id="summaryBanner">
+          总医疗费 ¥60,000.00：基本医保报销 ¥39,185.00，大病二次报销 ¥0.00，个人实付 ¥20,815.00（真实综合报销率 65.31%）。
+        </div>
+
+        <h3>医疗总费用流向堆叠图（SVG 纯本地绘制）</h3>
+        <div class="svg-wrap">
+          <svg id="medSvg" viewBox="0 0 700 132" width="100%" height="132" role="img" aria-label="医疗总账单报销与个人自付构成图"></svg>
+        </div>
+
+        <h3>逐层结算明细核对表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>结算项目</th>
+              <th class="num">金额 (元)</th>
+              <th class="num">占总账单</th>
+              <th>承担方与政策说明</th>
+            </tr>
+          </thead>
+          <tbody id="detailTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">需要把家人历次住院结算单、检查报告 PDF 与商业医疗险理赔材料全留在本机？</strong>
+      <p>升级 CaliperDev 爱发电专业版与 LocalVault AI NAS 本地隐私套件，敏感健康记录 100% 离线加密保存，永不上传第三方云盘。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与医保政策免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地按公开职工基本医疗保险与大病保险报销规则做数学费用模拟，不上传任何就医与账单数据，不构成医保经办机构结算承诺或诊疗建议；各地医保目录甲乙丙分类、起付标准、分段报销比例及年度封顶线请以参保地医疗保障局最新政策及医院医保结算单为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：全部医疗费用测算、CSV 表格与 900×1200 长图均在当前浏览器内存中离线生成，零字节上传。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地按公开职工基本医疗保险与大病保险报销规则做数学费用模拟，不上传任何就医与账单数据，不构成医保经办机构结算承诺或诊疗建议；各地医保目录甲乙丙分类、起付标准、分段报销比例及年度封顶线请以参保地医疗保障局最新政策及医院医保结算单为准。";
+
+  var PRESETS = {
+    tier3_surgery_6w: {
+      id: "tier3_surgery_6w",
+      label: "三级医院手术住院 · ¥60,000",
+      class_a_cny: 32000,
+      class_b_cny: 18000,
+      class_b_self_pct: 15,
+      class_c_cny: 10000,
+      deductible_cny: 1200,
+      reimburse_rate_pct: 85,
+      annual_cap_cny: 180000,
+      catastrophic_deductible_cny: 15000,
+      catastrophic_rate_pct: 60
+    },
+    tier2_inpatient_18k: {
+      id: "tier2_inpatient_18k",
+      label: "二级医院住院 · ¥18,000",
+      class_a_cny: 11500,
+      class_b_cny: 5000,
+      class_b_self_pct: 10,
+      class_c_cny: 1500,
+      deductible_cny: 800,
+      reimburse_rate_pct: 88,
+      annual_cap_cny: 180000,
+      catastrophic_deductible_cny: 15000,
+      catastrophic_rate_pct: 60
+    },
+    outpatient_chronic_6k: {
+      id: "outpatient_chronic_6k",
+      label: "门诊慢特病/普通门诊 · ¥6,000",
+      class_a_cny: 3600,
+      class_b_cny: 1800,
+      class_b_self_pct: 10,
+      class_c_cny: 600,
+      deductible_cny: 600,
+      reimburse_rate_pct: 70,
+      annual_cap_cny: 6000,
+      catastrophic_deductible_cny: 15000,
+      catastrophic_rate_pct: 60
+    }
+  };
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numOr(v, fb) {
+    var x = Number(v);
+    return Number.isFinite(x) && x >= 0 ? x : fb;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function calculate(rawInput) {
+    var p = rawInput || {};
+    var classA = round2(numOr(p.class_a_cny, 0));
+    var classB = round2(numOr(p.class_b_cny, 0));
+    var classBSelfPct = Math.min(100, numOr(p.class_b_self_pct, 15));
+    var classC = round2(numOr(p.class_c_cny, 0));
+    var deductible = round2(numOr(p.deductible_cny, 1200));
+    var ratePct = Math.min(100, numOr(p.reimburse_rate_pct, 85));
+    var annualCap = round2(numOr(p.annual_cap_cny, 180000));
+    var catDed = round2(numOr(p.catastrophic_deductible_cny, 15000));
+    var catRatePct = Math.min(100, numOr(p.catastrophic_rate_pct, 60));
+
+    var totalBill = round2(classA + classB + classC);
+    var classBSelf = round2(classB * classBSelfPct / 100);
+    var classBInScope = round2(classB - classBSelf);
+    var eligibleBase = round2(classA + classBInScope);
+
+    var dedApplied = round2(Math.min(eligibleBase, deductible));
+    var aboveDed = round2(Math.max(0, eligibleBase - dedApplied));
+    var rawBasicFund = round2(aboveDed * ratePct / 100);
+    var basicFundPay = round2(Math.min(annualCap, rawBasicFund));
+    var hitAnnualCap = rawBasicFund > annualCap;
+
+    var compliantCopay = round2(eligibleBase - basicFundPay);
+    var catEligible = round2(Math.max(0, compliantCopay - catDed));
+    var catFundPay = round2(catEligible * catRatePct / 100);
+
+    var totalFundPay = round2(basicFundPay + catFundPay);
+    var outOfPocket = round2(totalBill - totalFundPay);
+    var effPct = totalBill > 0 ? round2((totalFundPay / totalBill) * 100) : 0;
+    var basicCopayOnly = round2(Math.max(0, compliantCopay - dedApplied - catFundPay));
+
+    return {
+      params: {
+        class_a_cny: classA,
+        class_b_cny: classB,
+        class_b_self_pct: round2(classBSelfPct),
+        class_c_cny: classC,
+        deductible_cny: deductible,
+        reimburse_rate_pct: round2(ratePct),
+        annual_cap_cny: annualCap,
+        catastrophic_deductible_cny: catDed,
+        catastrophic_rate_pct: round2(catRatePct)
+      },
+      total_bill_cny: totalBill,
+      class_b_self_cny: classBSelf,
+      eligible_base_cny: eligibleBase,
+      deductible_applied_cny: dedApplied,
+      above_deductible_cny: aboveDed,
+      basic_fund_pay_cny: basicFundPay,
+      hit_annual_cap: hitAnnualCap,
+      compliant_personal_copay_cny: compliantCopay,
+      catastrophic_eligible_cny: catEligible,
+      catastrophic_fund_pay_cny: catFundPay,
+      total_fund_pay_cny: totalFundPay,
+      out_of_pocket_cny: outOfPocket,
+      basic_copay_remaining_cny: basicCopayOnly,
+      effective_reimburse_pct: effPct,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  var state = { activePreset: "tier3_surgery_6w", lastResult: null };
+  function el(id) { return document.getElementById(id); }
+
+  function readDom() {
+    return {
+      class_a_cny: el("classA").value,
+      class_b_cny: el("classB").value,
+      class_b_self_pct: el("classBSelfPct").value,
+      class_c_cny: el("classC").value,
+      deductible_cny: el("deductible").value,
+      reimburse_rate_pct: el("reimburseRate").value,
+      annual_cap_cny: el("annualCap").value,
+      catastrophic_deductible_cny: el("catDeductible").value,
+      catastrophic_rate_pct: el("catRate").value
+    };
+  }
+
+  function renderSvg(r) {
+    var svg = el("medSvg");
+    var denom = Math.max(1, r.total_bill_cny);
+    var segs = [
+      { name: "基本医保报销", val: r.basic_fund_pay_cny, color: "#059669" },
+      { name: "大病二次报销", val: r.catastrophic_fund_pay_cny, color: "#0284C7" },
+      { name: "起付线与统筹共付", val: round2(r.deductible_applied_cny + r.basic_copay_remaining_cny), color: "#D97706" },
+      { name: "乙类先行自付", val: r.class_b_self_cny, color: "#7C3AED" },
+      { name: "丙类全自费", val: r.params.class_c_cny, color: "#BE123C" }
+    ];
+    var barX = 16, barY = 18, barW = 668, barH = 38, x = barX;
+    var parts = ['<rect x="16" y="18" width="668" height="38" rx="8" fill="#E2E8F0"/>'];
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      var w = (s.val / denom) * barW;
+      if (w > 0) {
+        parts.push('<rect x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + s.color + '"/>');
+        if (w >= 48) {
+          parts.push('<text x="' + (x + w / 2).toFixed(1) + '" y="' + (barY + 24) + '" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">' + ((s.val / denom) * 100).toFixed(0) + '%</text>');
+        }
+        x += w;
+      }
+    }
+    for (var k = 0; k < segs.length; k++) {
+      var sg = segs[k];
+      var col = k % 3;
+      var row = Math.floor(k / 3);
+      var lx = 16 + col * 226;
+      var ly = 78 + row * 24;
+      parts.push('<rect x="' + lx + '" y="' + (ly - 10) + '" width="12" height="12" rx="3" fill="' + sg.color + '"/>');
+      parts.push('<text x="' + (lx + 18) + '" y="' + ly + '" fill="#1E293B" font-size="12" font-weight="600">' + sg.name + " " + fmtMoney(sg.val) + "</text>");
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    var r = calculate(readDom());
+    state.lastResult = r;
+
+    el("kpiFundTotal").textContent = fmtMoney(r.total_fund_pay_cny);
+    el("kpiFundSub").textContent = "基本 " + fmtMoney(r.basic_fund_pay_cny) + " + 大病 " + fmtMoney(r.catastrophic_fund_pay_cny);
+    el("kpiOop").textContent = fmtMoney(r.out_of_pocket_cny);
+    el("kpiOopSub").textContent = "含丙类全自费 " + fmtMoney(r.params.class_c_cny);
+    el("kpiEffPct").textContent = r.effective_reimburse_pct.toFixed(2) + "%";
+    el("kpiNomPct").textContent = "名义统筹比例 " + r.params.reimburse_rate_pct.toFixed(1) + "%";
+    el("kpiBillTotal").textContent = fmtMoney(r.total_bill_cny);
+    el("kpiEligSub").textContent = "合规入统筹 " + fmtMoney(r.eligible_base_cny);
+
+    var banner = el("summaryBanner");
+    var capMsg = r.hit_annual_cap ? "（已触及基本医保年度封顶线）" : "";
+    var catMsg = r.catastrophic_fund_pay_cny > 0 ? ("，触发大病医保二次报销 " + fmtMoney(r.catastrophic_fund_pay_cny)) : "";
+    banner.textContent = "总医疗费 " + fmtMoney(r.total_bill_cny) + "：基本统筹报销 " + fmtMoney(r.basic_fund_pay_cny) + capMsg + catMsg + "，个人实际掏钱 " + fmtMoney(r.out_of_pocket_cny) + "（真实综合报销率 " + r.effective_reimburse_pct.toFixed(2) + "%）。";
+
+    renderSvg(r);
+
+    var denom = Math.max(1, r.total_bill_cny);
+    var rowsData = [
+      { color: "#059669", name: "基本医保统筹基金支付", val: r.basic_fund_pay_cny, note: "医保基金承担（起付线以上 × " + r.params.reimburse_rate_pct + "%，封顶 " + fmtMoney(r.params.annual_cap_cny) + "）" },
+      { color: "#0284C7", name: "大病医保二次报销", val: r.catastrophic_fund_pay_cny, note: "大病基金承担（合规自付超出 " + fmtMoney(r.params.catastrophic_deductible_cny) + " 部分 × " + r.params.catastrophic_rate_pct + "%）" },
+      { color: "#D97706", name: "起付线扣减", val: r.deductible_applied_cny, note: "个人承担（医保个账余额或现金支付）" },
+      { color: "#F59E0B", name: "政策内按比例个人共付", val: r.basic_copay_remaining_cny, note: "个人承担（扣除大病二次报销后剩余政策内自付）" },
+      { color: "#7C3AED", name: "乙类先行自付 (" + r.params.class_b_self_pct + "%)", val: r.class_b_self_cny, note: "个人先行承担，不计入基本统筹基数" },
+      { color: "#BE123C", name: "丙类目录全自费", val: r.params.class_c_cny, note: "个人全额自费（进口特需药/高端耗材/床位差价等）" }
+    ];
+    var html = [];
+    for (var i = 0; i < rowsData.length; i++) {
+      var rd = rowsData[i];
+      html.push(
+        "<tr><td><span class='dot' style='background:" + rd.color + "'></span><strong>" + rd.name + "</strong></td>" +
+        "<td class='num'><strong>" + fmtMoney(rd.val) + "</strong></td>" +
+        "<td class='num'>" + ((rd.val / denom) * 100).toFixed(1) + "%</td>" +
+        "<td>" + rd.note + "</td></tr>"
+      );
+    }
+    html.push(
+      '<tr style="background:#F8FAFC;font-weight:800;"><td>医疗总账单核平校验</td><td class="num">' + fmtMoney(r.total_bill_cny) + '</td><td class="num">100.0%</td><td>基金合计 ' + fmtMoney(r.total_fund_pay_cny) + " + 个人实付 " + fmtMoney(r.out_of_pocket_cny) + " = " + fmtMoney(round2(r.total_fund_pay_cny + r.out_of_pocket_cny)) + "</td></tr>"
+    );
+    el("detailTbody").innerHTML = html.join("");
+    return r;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("classA").value = p.class_a_cny;
+    el("classB").value = p.class_b_cny;
+    el("classBSelfPct").value = p.class_b_self_pct;
+    el("classC").value = p.class_c_cny;
+    el("deductible").value = p.deductible_cny;
+    el("reimburseRate").value = p.reimburse_rate_pct;
+    el("annualCap").value = p.annual_cap_cny;
+    el("catDeductible").value = p.catastrophic_deductible_cny;
+    el("catRate").value = p.catastrophic_rate_pct;
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function buildCsv(resInput) {
+    var r = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["结算项目", "金额(元)", "占总账单(%)", "说明"].map(sanitizeCsvCell).join(","));
+    var d = Math.max(1, r.total_bill_cny);
+    lines.push(["基本医保统筹报销", r.basic_fund_pay_cny.toFixed(2), ((r.basic_fund_pay_cny / d) * 100).toFixed(2), "基本统筹比例 " + r.params.reimburse_rate_pct + "%"].map(sanitizeCsvCell).join(","));
+    lines.push(["大病医保二次报销", r.catastrophic_fund_pay_cny.toFixed(2), ((r.catastrophic_fund_pay_cny / d) * 100).toFixed(2), "大病起付线 " + r.params.catastrophic_deductible_cny + " 元"].map(sanitizeCsvCell).join(","));
+    lines.push(["个人实际掏钱总额", r.out_of_pocket_cny.toFixed(2), ((r.out_of_pocket_cny / d) * 100).toFixed(2), "含乙类先行自付 " + r.class_b_self_cny.toFixed(2) + " + 丙类 " + r.params.class_c_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    lines.push(["医疗账单总额", r.total_bill_cny.toFixed(2), "100.00", "真实综合报销率 " + r.effective_reimburse_pct.toFixed(2) + "%"].map(sanitizeCsvCell).join(","));
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var r = resInput || state.lastResult || render();
+    var c = document.createElement("canvas");
+    c.width = 900; c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+    var g = ctx.createLinearGradient(0, 0, 900, 260);
+    g.addColorStop(0, "#0B253A"); g.addColorStop(1, "#059669");
+    ctx.fillStyle = g;
+    ctx.fillRect(36, 36, 828, 220);
+
+    ctx.fillStyle = "#D1FAE5";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 职工医保报销与实付自费核对单 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("医保报销 " + fmtMoney(r.total_fund_pay_cny) + " (" + r.effective_reimburse_pct.toFixed(1) + "%)", 68, 158);
+
+    ctx.fillStyle = "#ECFDF5";
+    ctx.font = "600 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("总医疗费 " + fmtMoney(r.total_bill_cny) + " · 个人实付 " + fmtMoney(r.out_of_pocket_cny), 68, 212);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 282, 828, 430);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("甲乙丙分类与统筹结算明细", 68, 336);
+
+    var rows = [
+      ["甲类 100% 纳入费用", fmtMoney(r.params.class_a_cny)],
+      ["乙类目录费用 (先行自付 " + r.params.class_b_self_pct + "%)", fmtMoney(r.params.class_b_cny)],
+      ["丙类全自费项目", fmtMoney(r.params.class_c_cny)],
+      ["基本医保统筹报销", fmtMoney(r.basic_fund_pay_cny)],
+      ["大病医保二次报销", fmtMoney(r.catastrophic_fund_pay_cny)],
+      ["个人实际自付总额", fmtMoney(r.out_of_pocket_cny)]
+    ];
+    var y = 392;
+    for (var i = 0; i < rows.length; i++) {
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 23px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(rows[i][0], 68, y);
+      ctx.fillStyle = i === 3 || i === 4 ? "#059669" : (i === 5 ? "#BE123C" : "#0F172A");
+      ctx.textAlign = "right";
+      ctx.fillText(rows[i][1], 830, y);
+      ctx.textAlign = "left";
+      y += 52;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 738, 828, 240);
+    ctx.fillStyle = "#6EE7B7";
+    ctx.font = "800 25px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("核心口径摘要", 68, 792);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("起付线 " + fmtMoney(r.deductible_applied_cny) + " · 统筹比例 " + r.params.reimburse_rate_pct + "% · 封顶 " + fmtMoney(r.params.annual_cap_cny), 68, 854);
+    ctx.fillText("合规入统筹基数：" + fmtMoney(r.eligible_base_cny) + " · 真实综合报销率 " + r.effective_reimburse_pct.toFixed(2) + "%", 68, 910);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学模拟 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1068);
+    ctx.fillText("具体目录分类与报销比例请以参保地医疗保障局政策及医院结算单为准。", 68, 1106);
+    return c.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var ids = ["classA", "classB", "classBSelfPct", "classC", "deductible", "reimburseRate", "annualCap", "catDeductible", "catRate"];
+    for (var i = 0; i < ids.length; i++) {
+      el(ids[i]).addEventListener("input", render);
+    }
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (btn) loadPreset(btn.getAttribute("data-preset"));
+    });
+    el("btnExportCsv").addEventListener("click", function () {
+      downloadBlob(buildCsv(state.lastResult), "medical_reimburse_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+    el("btnExportPng").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = renderShareCardDataUrl(state.lastResult);
+      a.download = "medical_reimburse_card_2026.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    el("btnPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  window.__medicalReimburseEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; }
+  };
+
+  bindEvents();
+  loadPreset("tier3_surgery_6w");
+})();
+</script>
+</body>
+</html>

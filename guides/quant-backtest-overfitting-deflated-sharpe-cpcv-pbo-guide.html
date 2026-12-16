@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quant Backtest Overfitting Audit: Deflated Sharpe Ratio (DSR), MinTRL &amp; Purged CPCV / PBO</title>
+  <meta name="description" content="Live multiple-testing audit on 2,200 real 4h crypto bars: 0/9 strategies clear 95% DSR on 1 year of data, and 20/20 purged 18-bar embargo CPCV splits yield PBO = 20.0%.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-backtest-overfitting-deflated-sharpe-cpcv-pbo-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Quant Backtest Overfitting Audit: Deflated Sharpe Ratio (DSR), MinTRL & Purged CPCV / PBO",
+  "description": "Live multiple-testing audit on 2,200 real 4h crypto bars: 0/9 strategies clear 95% DSR on 1 year of data, and 20/20 purged 18-bar embargo CPCV splits yield PBO = 20.0%."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Quant Backtest Overfitting Audit / quant-backtest-overfitting-deflated-sharpe-cpcv-pbo-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">BACKTEST OVERFITTING AUDIT // BAILEY &amp; LOPEZ DE PRADO (2014, 2015)</span>
+      <h1>Why 0/9 Strategies Cleared 95% Deflated Sharpe on One Year of 4h Crypto Data</h1>
+      <p class="lead">Testing 9 strategies on the same 2,200 aligned 4h BTC/ETH/SOL bars and picking the winner almost always inflates apparent Sharpe. Running Bailey &amp; Lopez de Prado's <strong>PSR / DSR / MinTRL</strong> audit alongside <strong>20/20 purged CPCV splits</strong> (18-bar = 72h embargo) shows the plain truth: even our best strategy (<code>PSR = 93.3%</code>) still needs a longer track record, <strong>0/9</strong> clear 95% DSR, and walk-forward <strong>PBO = 20.0%</strong> (4/20 overfit splits).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Clear 95% DSR</div><div class="val">0 / 9</div><div class="sub">Honest multiple-testing haircut</div></div>
+        <div class="kpi"><div class="label">Purged CPCV PBO</div><div class="val">20.0%</div><div class="sub">4/20 splits below OOS median</div></div>
+        <div class="kpi"><div class="label">Purge + Embargo</div><div class="val">18 bars</div><div class="sub">72h gap, 0 timestamp overlap</div></div>
+        <div class="kpi"><div class="label">IS vs OOS Sharpe</div><div class="val">+1.83 &rarr; -0.81</div><div class="sub">45% OOS positive hit rate</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Research Disclaimer:</strong> Statistical overfitting research software only. Zero live trading, zero exchange API keys, and not financial advice.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Multiple-Testing PSR / DSR / MinTRL Table (`deflated_sharpe_report.json`)</h2>
+      <table>
+        <thead><tr><th>Strategy</th><th class="num">Ann SR</th><th class="num">ExKurt</th><th class="num">PSR(0)</th><th class="num">DSR</th><th class="num">MinTRL</th><th>Verdict</th></tr></thead>
+        <tbody><tr><td><strong>Volatility-Targeted Dual Momentum</strong></td><td class='num'>+1.45</td><td class='num'>24.9</td><td class='num'>93.3%</td><td class='num'>0.0%</td><td class='num'>443d</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>Adaptive Donchian / ATR Trend</strong></td><td class='num'>+0.64</td><td class='num'>15.8</td><td class='num'>74.0%</td><td class='num'>0.0%</td><td class='num'>2398d</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>Breakout Squeeze + Volume Imbalance</strong></td><td class='num'>-0.25</td><td class='num'>51.1</td><td class='num'>40.0%</td><td class='num'>0.0%</td><td class='num'>N/A</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>Kalman / Z-Score Mean-Reversion</strong></td><td class='num'>-1.20</td><td class='num'>53.0</td><td class='num'>10.8%</td><td class='num'>0.0%</td><td class='num'>N/A</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>Regime-Switching Ensemble</strong></td><td class='num'>-1.40</td><td class='num'>20.5</td><td class='num'>8.4%</td><td class='num'>0.0%</td><td class='num'>N/A</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>Causal Regime Meta-Allocator</strong></td><td class='num'>-1.68</td><td class='num'>16.7</td><td class='num'>4.9%</td><td class='num'>0.0%</td><td class='num'>N/A</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>RSI / VWAP Micro-Reversion</strong></td><td class='num'>-1.73</td><td class='num'>24.8</td><td class='num'>3.7%</td><td class='num'>0.0%</td><td class='num'>N/A</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>Cross-Exchange Funding Carry</strong></td><td class='num'>-11.81</td><td class='num'>80.2</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>N/A</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr><tr><td><strong>Spot-Perp Basis Arbitrage</strong></td><td class='num'>-13.36</td><td class='num'>41.6</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>N/A</td><td><code>INSUFFICIENT_TRACK_RECORD_OR_HAIR_CUT</code></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Purged &amp; Embargoed CPCV Strategy Consistency (`walkforward_pbo_report.json`)</h2>
+      <table>
+        <thead><tr><th>Strategy</th><th class="num">IS Best Picks</th><th class="num">Mean IS SR</th><th class="num">Mean OOS SR</th><th class="num">OOS Pos Rate</th><th class="num">Mean OOS Rank</th></tr></thead>
+        <tbody><tr><td><strong>Volatility-Targeted Dual Momentum</strong></td><td class='num'>13 / 20</td><td class='num'>+1.53</td><td class='num'>+1.37</td><td class='num'>80.0%</td><td class='num'>7.30 / 8</td></tr><tr><td><strong>Adaptive Donchian / ATR Trend</strong></td><td class='num'>2 / 20</td><td class='num'>+0.78</td><td class='num'>+0.54</td><td class='num'>65.0%</td><td class='num'>6.55 / 8</td></tr><tr><td><strong>Breakout Squeeze + Volume Imbalance</strong></td><td class='num'>1 / 20</td><td class='num'>-0.17</td><td class='num'>-0.26</td><td class='num'>50.0%</td><td class='num'>5.30 / 8</td></tr><tr><td><strong>Kalman / Z-Score Mean-Reversion</strong></td><td class='num'>0 / 20</td><td class='num'>-1.46</td><td class='num'>-1.23</td><td class='num'>0.0%</td><td class='num'>4.60 / 8</td></tr><tr><td><strong>Regime-Switching Ensemble</strong></td><td class='num'>0 / 20</td><td class='num'>-1.31</td><td class='num'>-1.46</td><td class='num'>25.0%</td><td class='num'>4.05 / 8</td></tr><tr><td><strong>RSI / VWAP Micro-Reversion</strong></td><td class='num'>3 / 20</td><td class='num'>-1.85</td><td class='num'>-1.65</td><td class='num'>10.0%</td><td class='num'>4.30 / 8</td></tr><tr><td><strong>Cross-Exchange Funding Carry</strong></td><td class='num'>1 / 20</td><td class='num'>-9.87</td><td class='num'>-9.83</td><td class='num'>0.0%</td><td class='num'>2.75 / 8</td></tr><tr><td><strong>Spot-Perp Basis Arbitrage</strong></td><td class='num'>0 / 20</td><td class='num'>-13.49</td><td class='num'>-13.43</td><td class='num'>0.0%</td><td class='num'>1.15 / 8</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive MinTRL &amp; Mertens PSR / Multiple-Testing Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="dsrSr">Annualized Sharpe Ratio</label><input id="dsrSr" type="number" value="1.45" step="0.05" min="0.05" max="10"></div>
+          <div><label for="dsrSkew">Return Skewness</label><input id="dsrSkew" type="number" value="0.0" step="0.1" min="-5" max="5"></div>
+          <div><label for="dsrKurt">Excess Kurtosis (Gaussian = 0)</label><input id="dsrKurt" type="number" value="12.0" step="1" min="0" max="100"></div>
+          <div><label for="dsrBars">Observed 4h Bars (2,190 = 1 yr)</label><input id="dsrBars" type="number" value="2199" step="100" min="50" max="50000"></div>
+          <div><label for="dsrTrials">Strategies / Parameter Trials (N)</label><input id="dsrTrials" type="number" value="9" min="1" max="500"></div>
+        </div>
+        <div class="calc-out" id="dsrOut">Calculating...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Run Zero-Lookahead Backtests &amp; QuantMCP Locally (Pure Python Stdlib)</strong>
+        <p>Audit strategies with +400%/-80% lookahead canaries and offline MCP math before trusting a single equity curve (14-day refund).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro ($29+)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39+)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function normCdf(x) {
+    var sign = x < 0 ? -1 : 1;
+    var ax = Math.abs(x) / Math.SQRT2;
+    var t = 1.0 / (1.0 + 0.3275911 * ax);
+    var y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return 0.5 * (1.0 + sign * y);
+  }
+  function upd() {
+    var srAnn = Math.max(0.05, parseFloat(document.getElementById('dsrSr').value) || 1.45);
+    var skew = parseFloat(document.getElementById('dsrSkew').value) || 0.0;
+    var exKurt = Math.max(0.0, parseFloat(document.getElementById('dsrKurt').value) || 12.0);
+    var bars = Math.max(50, parseFloat(document.getElementById('dsrBars').value) || 2199);
+    var trials = Math.max(1, parseInt(document.getElementById('dsrTrials').value, 10) || 9);
+    var srBar = srAnn / Math.sqrt(2190.0);
+    var rawK = exKurt + 3.0;
+    var varNum = Math.max(1e-6, 1.0 - skew * srBar + ((rawK - 1.0) / 4.0) * srBar * srBar);
+    var sigmaBar = Math.sqrt(varNum / Math.max(1.0, bars - 1.0));
+    var psr = normCdf(srBar / sigmaBar) * 100.0;
+    var minTrlBars = 1.0 + varNum * Math.pow(1.6448536 / srBar, 2);
+    var minTrlDays = minTrlBars / 6.0;
+    var hairMult = trials > 1 ? Math.sqrt(2.0 * Math.log(trials)) : 0.0;
+    document.getElementById('dsrOut').textContent =
+      'PSR(0): ' + psr.toFixed(1) + '% | MinTRL (95%): ' + Math.round(minTrlBars).toLocaleString() +
+      ' bars (' + minTrlDays.toFixed(0) + ' days) | Multiple-Testing Z-Haircut (N=' + trials + '): ' +
+      hairMult.toFixed(2) + ' sigma';
+  }
+  ['dsrSr','dsrSkew','dsrKurt','dsrBars','dsrTrials'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', upd);
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

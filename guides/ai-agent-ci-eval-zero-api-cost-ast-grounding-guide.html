@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-API-Cost AI Agent CI Gates: AST Checks, Citation Grounding &amp; Schema Rules</title>
+  <meta name="description" content="Replace slow cloud LLM judges in CI with deterministic pure-Python checks: AST syntax checks, citation grounding overlap, PII leak guards, and MCP tool-call schema validation at 385k/s.">
+  <link rel="canonical" href="https://caliperdev.site/guides/ai-agent-ci-eval-zero-api-cost-ast-grounding-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Zero-API-Cost AI Agent CI Gates: AST Checks, Citation Grounding & Schema Rules",
+  "description": "Replace slow cloud LLM judges in CI with deterministic pure-Python checks: AST syntax checks, citation grounding overlap, PII leak guards, and MCP tool-call schema validation at 385k/s.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // LOCAL DEVELOPER SECURITY &amp; CI GUIDES</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="./index.html">All Guides</a><a href="https://caliperdev.site/terms.html">Terms</a><a href="https://caliperdev.site/refund.html">14-Day Refund</a><a href="https://caliperdev.site/support.html">Support</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Deterministic CI Evaluators / ai-agent-ci-eval-zero-api-cost-ast-grounding-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV CI ENGINEERING · ZERO API COST · PURE PYTHON 3.10+ STDLIB</span>
+      <h1>Deterministic LLM CI Gates at $0 API Cost: AST Syntax, Citation Grounding &amp; MCP Schema Checks</h1>
+      <p>Teams wiring AI assistants and Model Context Protocol (MCP) tools into CI quickly hit a painful bottleneck with cloud LLM-as-a-Judge checks: pull requests wait minutes for remote scoring, monthly judge invoices spike with every prompt tweak, and identical commits pass at 10:00 AM then fail at 10:05 AM. Moving mechanical assertions into local pure-Python evaluators drops CI judge spend to <code>$0.00</code> and finishes full pull-request suites in milliseconds.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Deterministic Speed</div><div class="val">385,870 /s</div></div>
+        <div class="kpi"><div class="lbl">CI Evaluators</div><div class="val">16 Built-In</div></div>
+        <div class="kpi"><div class="lbl">Cloud Judge Spend</div><div class="val">$0.00 / PR</div></div>
+        <div class="kpi"><div class="lbl">Security Pre-Gate</div><div class="val">0.127 ms</div></div>
+      </div>
+      <div class="notice"><strong>Standalone Local Developer Software:</strong> Every CaliperDev utility on <a href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">caliperdev.site/devtools.html</a> runs 100% locally with zero third-party runtime packages and zero cloud telemetry, delivered via instant ZIP plus offline Ed25519 key with a 14-day refund policy.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Four High-Signal Deterministic Evaluators That Replace Cloud Judges in CI</h2>
+      <table>
+        <thead><tr><th>Evaluator Rule</th><th>What It Verifies Locally</th><th>Why Cloud Judges Are Overkill Here</th></tr></thead>
+        <tbody>
+          <tr><td><code>code_syntax_ast_valid</code></td><td>Extracts fenced code blocks and checks Python via <code>ast.parse</code>, JSON via <code>json.loads</code>, and structural brace balance for JS/TS/Rust/Go.</td><td>A parser gives an exact line-level pass/fail in microseconds with zero variance.</td></tr>
+          <tr><td><code>citation_grounding_overlap</code></td><td>Scores n-gram and numeric-entity overlap against supplied context passages to catch fabricated citations or invented metrics.</td><td>Deterministic lexical and number checks run offline with exact reproducible thresholds.</td></tr>
+          <tr><td><code>pii_secret_leak_guard</code></td><td>Blocks raw emails, phone numbers, <code>sk-</code> / <code>ghp_</code> / <code>AKIA</code> / <code>AIza</code> tokens, and private key headers before merge.</td><td>Never send sensitive completion traces to an external judge API just to check for leaks.</td></tr>
+          <tr><td><code>tool_call_schema_conformance</code></td><td>Validates structured MCP and function-call payloads: tool name, required fields, enum values, strict types, and no undeclared extra arguments.</td><td>Schema checks belong in fast local code emitting JUnit XML for GitHub Actions and GitLab CI.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Honest Scope &amp; Companion Perimeter Utilities</h2>
+      <p>Deterministic evaluators cannot grade creative prose voice or nuanced persuasive tone. Keep human review or periodic sampled scoring for open-ended writing, and run local deterministic gates on every commit to stop broken JSON, syntax errors, hallucinated numbers, schema drift, prompt injection, and runaway inference retries before merge:</p>
+      <ul>
+        <li><strong>EvalBench Pro ($29 / $79 / $199):</strong> 16 deterministic evaluators outputting JUnit XML, GitHub PR Markdown diffs, and offline HTML A/B tearsheets.</li>
+        <li><strong>AgentShield Pro ($19 / $49 / $149):</strong> 0.127 ms OWASP LLM01-LLM10 scanner, MCP schema auditor, SARIF 2.1.0 CI gate, and 6-signal session attribution.</li>
+        <li><strong>TokenForge Pro ($29 / $79 / $199) &amp; AgentOps Guard ($129 / $299):</strong> 1.1M events/sec JSONL cost telemetry and local <code>127.0.0.1</code> SQLite WAL HTTP <code>403</code> + HTTP <code>429</code> hard spend ceiling proxy.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive CI Judge Cost vs. Local Deterministic Latency Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="evPrs">Pull Requests per Month</label><input id="evPrs" type="number" value="250" min="10" max="5000" step="10"></div>
+          <div><label for="evCases">Eval Assertions per PR</label><input id="evCases" type="number" value="150" min="10" max="3000" step="10"></div>
+          <div><label for="evCents">Cloud Judge Price per Case (Cents)</label><input id="evCents" type="number" value="0.9" min="0.1" max="20" step="0.1"></div>
+        </div>
+        <div class="calc-out" id="evOut">Calculating CI bill and latency gap...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect the CaliperDev Pure DevTools Storefront (14-Day Refund Policy)</strong>
+        <p>Browse all four offline Python security, CI testing, and token telemetry packages or grab instant ZIP builds directly on itch.io.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">Open CaliperDev DevTools</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener noreferrer">EvalBench Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">AgentOps Guard ($129)</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security &amp; CI Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var prs = Math.max(1, parseFloat(document.getElementById('evPrs').value) || 250);
+    var cases = Math.max(1, parseFloat(document.getElementById('evCases').value) || 150);
+    var cents = Math.max(0.05, parseFloat(document.getElementById('evCents').value) || 0.9);
+    var runs = prs * cases;
+    var moUsd = runs * (cents / 100.0);
+    var cloudPrSec = cases * 1.1;
+    var localPrMs = Math.max(0.4, (cases / 385870.0) * 1000.0);
+    var paybackDays = moUsd > 0 ? Math.max(1, Math.ceil((29.0 / moUsd) * 30.0)) : 30;
+    document.getElementById('evOut').textContent =
+      'Cloud Judge Bill: $' + moUsd.toFixed(2) + '/mo ($' + (moUsd * 12).toFixed(0) +
+      '/yr for ' + runs.toLocaleString() + ' checks) | Per-PR Wait: ~' + Math.round(cloudPrSec) +
+      's cloud vs ~' + localPrMs.toFixed(2) + 'ms local deterministic | EvalBench Pro ($29) Payback: ~' +
+      paybackDays + ' days';
+  }
+  ['evPrs', 'evCases', 'evCents'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

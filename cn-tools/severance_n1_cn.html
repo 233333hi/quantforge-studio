@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 离职赔偿 N / N+1 / 2N 与个税免征额纯本地测算器 · 源构工坊 18 合 1</title>
+<meta name="description" content="100% 浏览器纯本地离线运行的 2026 离职赔偿 N / N+1 / 2N 与个税免征额测算器：按劳动合同法第47/87条与财税164号精确计算工龄系数、3倍社平双封顶、代通知金、未休年假200%额外折算及免税后真实到手净额，0字节上传。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310263E'/%3E%3Cpath d='M16 44V20h6l10 15V20h6v24h-6L22 29v15z' fill='%235EEAD4'/%3E%3Cpath d='M42 32h10M47 27v10' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --navy: #10263E;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --coral: #BE123C;
+    --coral-soft: #FFF1F2;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #D9D5C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    background-image: radial-gradient(#d8d3c5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 20.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .topbar .sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pill.privacy { background: rgba(15,118,110,0.28); color: #5EEAD4; border: 1px solid #0F766E; }
+  .pill.link { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+  .pill.link:hover { background: rgba(255,255,255,0.2); }
+
+  .wrap { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+  .disclaimer-top {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #92400E;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 5px 5px 0 var(--navy);
+    margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #99F6E4;
+  }
+  .badge.warn { background: var(--coral-soft); color: var(--coral); border-color: #FECDD3; }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--navy); color: #fff; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: #FCFBF8;
+  }
+  .field input:focus { outline: none; border-color: var(--teal); background: #fff; }
+  .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
+
+  .hero-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 2px solid var(--teal);
+    background: var(--teal-soft);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-title { font-size: 17.5px; font-weight: 800; color: var(--navy); }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi .s { font-size: 12px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+  .kpi.blue { background: var(--blue-soft); border-color: #93C5FD; }
+  .kpi.amber { background: var(--amber-soft); border-color: #FCD34D; }
+  .kpi.coral { background: var(--coral-soft); border-color: #FECDD3; }
+
+  .svg-box {
+    background: #FCFBF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.teal { background: var(--teal); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .status-msg { font-size: 12.5px; color: var(--teal); font-weight: 700; }
+
+  .tbl-wrap { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #F1EFE8;
+    color: var(--navy);
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1.5px solid var(--border);
+    font-weight: 800;
+  }
+  td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #ECEAE2;
+    font-variant-numeric: tabular-nums;
+  }
+  tr.hl-row td { background: #F0FDFA; font-weight: 800; }
+
+  .partner-bar {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .direct-note {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 12.5px;
+    color: #78350F;
+    margin-bottom: 16px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 960px) {
+    .layout-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .btn-row, .partner-bar, .toolbar { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>2026 离职赔偿 N / N+1 / 2N 与个税免征额纯本地测算器</h1>
+        <div class="sub">劳动合同法第 47/87 条工龄系数 · 3 倍社平双封顶判定 · 财税 164 号免征额超额计税 · 未休年假折算</div>
+      </div>
+      <div class="nav-pills">
+        <span class="pill privacy">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="pill link" href="contract_check_free.html">联动：劳动合同体检</a>
+        <a class="pill link" href="index.html">返回 18 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top">
+      法定口径与免责声明：本工具仅在浏览器本地按《中华人民共和国劳动合同法》及财税〔2018〕164号公开口径进行数学测算，不上传任何薪资与劳动关系数据，不构成正式法律意见或仲裁结论；实际赔偿基数、当地社平口径及纳税申报请以当地人社仲裁机构、税务机关及执业律师意见为准。
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 工龄、薪资与 3 倍社平双封顶参数测算</h2>
+        <span class="badge" id="capBadge">双封顶状态判定</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="hangzhou_3y_18k">杭州 3年 · ¥18,000（常规）</button>
+          <button type="button" class="chip-btn" data-preset="shanghai_6y_45k_capped">上海 6.5年 · ¥45,000（高薪 3 倍封顶）</button>
+          <button type="button" class="chip-btn" data-preset="beijing_1.5y_15k">北京 1.5年 · ¥15,000（未休年假）</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="workYears">本单位已工作整年数 (年)</label>
+              <input id="workYears" type="number" min="0" max="40" step="1" value="3">
+            </div>
+            <div class="field">
+              <label for="workMonths">不足整年零头月数 (0 至 11 月)</label>
+              <input id="workMonths" type="number" min="0" max="11" step="1" value="0">
+              <span class="hint">＜6 个月按 0.5；≥6 个月按 1.0</span>
+            </div>
+            <div class="field">
+              <label for="avg12mWage">离职前 12 个月税前月均工资 (元)</label>
+              <input id="avg12mWage" type="number" min="1000" step="500" value="18000">
+              <span class="hint">含应发工资、奖金、津贴等</span>
+            </div>
+            <div class="field">
+              <label for="lastMonthWage">离职前上月实际税前工资 (元)</label>
+              <input id="lastMonthWage" type="number" min="1000" step="500" value="18000">
+              <span class="hint">+1 代通知金口径（不受 3 倍封顶）</span>
+            </div>
+            <div class="field">
+              <label for="localAvgMonthly">当地上年度社平月工资 (元/月)</label>
+              <input id="localAvgMonthly" type="number" min="3000" step="100" value="11000">
+              <span class="hint">3 倍用于高薪双封顶与个税免征额</span>
+            </div>
+            <div class="field">
+              <label for="unusedLeaveDays">未休法定带薪年假天数 (天)</label>
+              <input id="unusedLeaveDays" type="number" min="0" max="30" step="1" value="5">
+              <span class="hint">按日薪 (月薪/21.75) × 200% 额外补偿</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即更新测算</button>
+            <button type="button" class="btn" id="btnExportCsv">导出 N / N+1 / 2N 明细 CSV</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 测算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 PDF</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-box">
+            <div>
+              <div class="hero-title" id="heroTitle">N+1 税后预计到手：¥0</div>
+              <div class="hero-sub" id="heroSub">工龄系数 N=0 · 个税免征额 ¥0 · 未休年假折算 ¥0</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">法定工龄系数 N</div>
+              <div style="font-size:22px;font-weight:800;color:var(--teal);" id="heroN">3.0</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k">N 协商/法定经济补偿（税后）</div>
+              <div class="v" id="kpiNNet">¥0</div>
+              <div class="s" id="kpiNSub">税前 ¥0 · 个税 ¥0</div>
+            </div>
+            <div class="kpi blue">
+              <div class="k">N+1 含代通知金（税后）</div>
+              <div class="v" id="kpiN1Net">¥0</div>
+              <div class="s" id="kpiN1Sub">含 +1 代通知金 ¥0 · 个税 ¥0</div>
+            </div>
+            <div class="kpi coral">
+              <div class="k">2N 违法解除赔偿金（税后）</div>
+              <div class="v" id="kpi2NNet">¥0</div>
+              <div class="s" id="kpi2NSub">税前 ¥0 · 超免税额个税 ¥0</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">未休年假额外折算 (200% 口径)</div>
+              <div class="v" id="kpiLeave">¥0</div>
+              <div class="s" id="kpiLeaveSub">日薪 ¥0 × 200% × 0 天</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="severanceSvg" viewBox="0 0 560 235" width="100%" height="235" role="img" aria-label="离职赔偿 N、N+1、2N 税后净到手与个税对比柱状图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / N · N+1 · 2N 三方案赔偿基数、免税额与净到手逐项明细表</h2>
+        <span class="badge" id="exemptBadge">当地 3 倍社平年薪免税上限 ¥0</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>赔偿方案</th>
+              <th style="text-align:right;">计算基数 × 系数</th>
+              <th style="text-align:right;">赔偿税前总额 (元)</th>
+              <th style="text-align:right;">超免税额部分 (元)</th>
+              <th style="text-align:right;">单独计税个税 (元)</th>
+              <th style="text-align:right;">赔偿税后净额 (元)</th>
+              <th style="text-align:right;">含未休年假合计 (元)</th>
+            </tr>
+          </thead>
+          <tbody id="modeBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">签离职协议或拿新 Offer 前？同步排查合同暗坑与真实税后总包</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">搭配使用合同风险体检 (#04)、Offer 税后总包精算 (#05)，或前往爱发电解锁 24 小时自动交付文档工具包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="contract_check_free.html">合同风险体检 (#04)</a>
+        <a class="btn ghost" href="offer_compare_cn.html">Offer 税后对比 (#05)</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>)、各地人社局或闲鱼/小红书/知乎时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">18 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="contract_check_free.html" style="color:var(--navy);font-weight:700;">合同风险体检</a> ·
+      <a href="social_pension_cn.html" style="color:var(--navy);font-weight:700;">社保养老金测算</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a><br>
+      免责声明：本工具仅在浏览器本地按《中华人民共和国劳动合同法》及财税〔2018〕164号公开口径进行数学测算，不上传任何薪资与劳动关系数据，不构成正式法律意见或仲裁结论；实际赔偿基数、当地社平口径及纳税申报请以当地人社仲裁机构、税务机关及执业律师意见为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地按《中华人民共和国劳动合同法》及财税〔2018〕164号公开口径进行数学测算，不上传任何薪资与劳动关系数据，不构成正式法律意见或仲裁结论；实际赔偿基数、当地社平口径及纳税申报请以当地人社仲裁机构、税务机关及执业律师意见为准。";
+
+  var PRESETS = {
+    hangzhou_3y_18k: {
+      id: "hangzhou_3y_18k",
+      label: "杭州 3年 · ¥18,000",
+      work_years: 3,
+      work_months: 0,
+      avg_12m_wage_cny: 18000,
+      last_month_wage_cny: 18000,
+      local_avg_monthly_cny: 11000,
+      unused_leave_days: 5
+    },
+    shanghai_6y_45k_capped: {
+      id: "shanghai_6y_45k_capped",
+      label: "上海 6.5年 · ¥45,000（高薪 3 倍封顶）",
+      work_years: 6,
+      work_months: 4,
+      avg_12m_wage_cny: 45000,
+      last_month_wage_cny: 45000,
+      local_avg_monthly_cny: 12307,
+      unused_leave_days: 7
+    },
+    "beijing_1.5y_15k": {
+      id: "beijing_1.5y_15k",
+      label: "北京 1.5年 · ¥15,000",
+      work_years: 1,
+      work_months: 6,
+      avg_12m_wage_cny: 15000,
+      last_month_wage_cny: 15000,
+      local_avg_monthly_cny: 11937,
+      unused_leave_days: 4
+    }
+  };
+
+  var currentPresetId = "hangzhou_3y_18k";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numVal(v, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    return "¥" + v.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function computeRawN(years, remMonths) {
+    var y = Math.max(0, Math.floor(years));
+    var m = Math.max(0, Math.min(11, Math.floor(remMonths)));
+    if (y === 0 && m === 0) return 0;
+    if (m === 0) return y;
+    if (m < 6) return y + 0.5;
+    return y + 1.0;
+  }
+
+  function computeAnnual7TierTax(taxable) {
+    if (taxable <= 0) return 0;
+    var rate = 0.03, qd = 0;
+    if (taxable > 960000) { rate = 0.45; qd = 181920; }
+    else if (taxable > 660000) { rate = 0.35; qd = 85920; }
+    else if (taxable > 420000) { rate = 0.30; qd = 52920; }
+    else if (taxable > 300000) { rate = 0.25; qd = 31920; }
+    else if (taxable > 144000) { rate = 0.20; qd = 16920; }
+    else if (taxable > 36000) { rate = 0.10; qd = 2520; }
+    return round2(Math.max(0, taxable * rate - qd));
+  }
+
+  function calculate(params) {
+    var p = params || {};
+    var workYears = Math.max(0, Math.min(45, Math.floor(numVal(p.work_years, 3))));
+    var workMonths = Math.max(0, Math.min(11, Math.floor(numVal(p.work_months, 0))));
+    var avg12m = Math.max(0, numVal(p.avg_12m_wage_cny, 18000));
+    var lastMonth = Math.max(0, numVal(p.last_month_wage_cny, avg12m));
+    var localMonthly = Math.max(1000, numVal(p.local_avg_monthly_cny, 11000));
+    var leaveDays = Math.max(0, Math.min(60, numVal(p.unused_leave_days, 0)));
+
+    var rawN = computeRawN(workYears, workMonths);
+    var cap3xMonthly = round2(localMonthly * 3);
+    var isCapped = avg12m > cap3xMonthly;
+    var effectiveBase = isCapped ? cap3xMonthly : round2(avg12m);
+    var effectiveN = isCapped ? Math.min(rawN, 12.0) : rawN;
+
+    var taxExemptThreshold = round2(localMonthly * 12 * 3);
+    var dailyWage = round2(avg12m / 21.75);
+    var unusedLeaveExtra = round2((avg12m / 21.75) * 2.0 * leaveDays);
+
+    var nGross = round2(effectiveBase * effectiveN);
+    var notice1Gross = round2(lastMonth);
+    var n1Gross = round2(nGross + notice1Gross);
+    var twoNGross = round2(nGross * 2.0);
+
+    function evalMode(code, label, gross, formulaDesc) {
+      var excess = round2(Math.max(0, gross - taxExemptThreshold));
+      var tax = computeAnnual7TierTax(excess);
+      var net = round2(gross - tax);
+      return {
+        code: code,
+        label: label,
+        formula: formulaDesc,
+        gross_cny: gross,
+        taxable_excess_cny: excess,
+        tax_cny: tax,
+        net_cny: net,
+        net_with_leave_cny: round2(net + unusedLeaveExtra)
+      };
+    }
+
+    var modeN = evalMode("N", "N 经济补偿金", nGross, fmtCny(effectiveBase) + " × " + effectiveN);
+    var modeN1 = evalMode("N+1", "N+1（含代通知金）", n1Gross, fmtCny(effectiveBase) + " × " + effectiveN + " + " + fmtCny(notice1Gross));
+    var mode2N = evalMode("2N", "2N 违法解除赔偿金", twoNGross, fmtCny(effectiveBase) + " × " + effectiveN + " × 2");
+
+    return {
+      params: {
+        work_years: workYears,
+        work_months: workMonths,
+        avg_12m_wage_cny: avg12m,
+        last_month_wage_cny: lastMonth,
+        local_avg_monthly_cny: localMonthly,
+        unused_leave_days: leaveDays
+      },
+      raw_n: rawN,
+      effective_n: effectiveN,
+      cap_3x_monthly_cny: cap3xMonthly,
+      is_high_earner_capped: isCapped,
+      effective_base_cny: effectiveBase,
+      notice_1_gross_cny: notice1Gross,
+      tax_exempt_threshold_cny: taxExemptThreshold,
+      daily_wage_cny: dailyWage,
+      unused_leave_extra_cny: unusedLeaveExtra,
+      mode_n: modeN,
+      mode_n1: modeN1,
+      mode_2n: mode2N,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = document.getElementById("severanceSvg");
+    var W = 560, H = 235;
+    var rows = [
+      { label: "N 经济补偿", net: res.mode_n.net_cny, tax: res.mode_n.tax_cny, color: "#10263E" },
+      { label: "N+1 含代通知金", net: res.mode_n1.net_cny, tax: res.mode_n1.tax_cny, color: "#1D4ED8" },
+      { label: "2N 违法解除", net: res.mode_2n.net_cny, tax: res.mode_2n.tax_cny, color: "#0F766E" }
+    ];
+    var maxV = Math.max(10000, res.mode_2n.gross_cny);
+    var left = 112, right = 114, barW = W - left - right;
+
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">N / N+1 / 2N 赔偿税后净到手 vs 超免税额个税（元）</text>';
+    out += '<rect x="380" y="9" width="76" height="18" rx="9" fill="#F0FDFA" stroke="#5EEAD4"/>';
+    out += '<text x="418" y="22" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E">税后到手</text>';
+    out += '<rect x="462" y="9" width="84" height="18" rx="9" fill="#FFF1F2" stroke="#FECDD3"/>';
+    out += '<text x="504" y="22" text-anchor="middle" font-size="10.5" font-weight="800" fill="#BE123C">超额个税</text>';
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 52 + i * 56;
+      var nw = Math.max(2, (r.net / maxV) * barW);
+      var tw = Math.max(0, (r.tax / maxV) * barW);
+      if (nw + tw > barW) tw = Math.max(0, barW - nw);
+      out += '<text x="' + (left - 10) + '" y="' + (y + 18) + '" text-anchor="end" font-size="12" font-weight="800" fill="#10263E">' + r.label + '</text>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + barW + '" height="26" rx="6" fill="#EDEBE3"/>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + nw.toFixed(1) + '" height="26" rx="6" fill="' + r.color + '"/>';
+      if (tw > 1) {
+        out += '<rect x="' + (left + nw).toFixed(1) + '" y="' + y + '" width="' + tw.toFixed(1) + '" height="26" rx="4" fill="#E11D48"/>';
+      }
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 13) + '" font-size="11.5" font-weight="800" fill="' + r.color + '">净 ¥' + Math.round(r.net).toLocaleString("zh-CN") + '</text>';
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 27) + '" font-size="10.5" font-weight="700" fill="' + (r.tax > 0 ? "#BE123C" : "#0F766E") + '">' + (r.tax > 0 ? ("税 ¥" + Math.round(r.tax).toLocaleString("zh-CN")) : "免税 ¥0") + '</text>';
+    }
+    svg.innerHTML = out;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    var capEl = document.getElementById("capBadge");
+    if (res.is_high_earner_capped) {
+      capEl.textContent = "已触发高薪 3 倍双封顶（月基数封顶 " + fmtCny(res.cap_3x_monthly_cny) + " · N 上限 12）";
+      capEl.className = "badge warn";
+    } else {
+      capEl.textContent = "未触发 3 倍封顶（按实际 12 个月均薪 " + fmtCny(res.effective_base_cny) + " 计算）";
+      capEl.className = "badge";
+    }
+    document.getElementById("exemptBadge").textContent = "当地 3 倍社平年薪免税上限 " + fmtCny(res.tax_exempt_threshold_cny);
+    document.getElementById("heroTitle").textContent = "N+1 税后预计到手：" + fmtCny(res.mode_n1.net_cny);
+    document.getElementById("heroSub").textContent = "2N 税后 " + fmtCny(res.mode_2n.net_cny) + " · 含未休年假 N+1 合计 " + fmtCny(res.mode_n1.net_with_leave_cny);
+    document.getElementById("heroN").textContent = String(res.effective_n);
+
+    document.getElementById("kpiNNet").textContent = fmtCny(res.mode_n.net_cny);
+    document.getElementById("kpiNSub").textContent = "税前 " + fmtCny(res.mode_n.gross_cny) + " · 个税 " + fmtCny(res.mode_n.tax_cny);
+    document.getElementById("kpiN1Net").textContent = fmtCny(res.mode_n1.net_cny);
+    document.getElementById("kpiN1Sub").textContent = "含 +1 " + fmtCny(res.notice_1_gross_cny) + " · 个税 " + fmtCny(res.mode_n1.tax_cny);
+    document.getElementById("kpi2NNet").textContent = fmtCny(res.mode_2n.net_cny);
+    document.getElementById("kpi2NSub").textContent = "税前 " + fmtCny(res.mode_2n.gross_cny) + " · 个税 " + fmtCny(res.mode_2n.tax_cny);
+    document.getElementById("kpiLeave").textContent = fmtCny(res.unused_leave_extra_cny);
+    document.getElementById("kpiLeaveSub").textContent = "日薪 " + fmtCny(res.daily_wage_cny) + " × 200% × " + res.params.unused_leave_days + " 天";
+
+    renderSvg(res);
+
+    var modes = [res.mode_n, res.mode_n1, res.mode_2n];
+    var html = "";
+    for (var i = 0; i < modes.length; i++) {
+      var m = modes[i];
+      html += '<tr' + (m.code === "N+1" ? ' class="hl-row"' : '') + '>';
+      html += "<td><strong>" + m.label + "</strong></td>";
+      html += '<td style="text-align:right;">' + m.formula + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(m.gross_cny) + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(m.taxable_excess_cny) + "</td>";
+      html += '<td style="text-align:right;color:' + (m.tax_cny > 0 ? "#BE123C" : "#0F766E") + ';">' + fmtCny(m.tax_cny) + "</td>";
+      html += '<td style="text-align:right;color:#1D4ED8;font-weight:800;">' + fmtCny(m.net_cny) + "</td>";
+      html += '<td style="text-align:right;color:#0F766E;font-weight:800;">' + fmtCny(m.net_with_leave_cny) + "</td>";
+      html += "</tr>";
+    }
+    document.getElementById("modeBody").innerHTML = html;
+  }
+
+  function readForm() {
+    return {
+      work_years: Number(document.getElementById("workYears").value),
+      work_months: Number(document.getElementById("workMonths").value),
+      avg_12m_wage_cny: Number(document.getElementById("avg12mWage").value),
+      last_month_wage_cny: Number(document.getElementById("lastMonthWage").value),
+      local_avg_monthly_cny: Number(document.getElementById("localAvgMonthly").value),
+      unused_leave_days: Number(document.getElementById("unusedLeaveDays").value)
+    };
+  }
+
+  function loadPreset(id) {
+    var pr = PRESETS[id];
+    if (!pr) return null;
+    currentPresetId = id;
+    document.getElementById("workYears").value = pr.work_years;
+    document.getElementById("workMonths").value = pr.work_months;
+    document.getElementById("avg12mWage").value = pr.avg_12m_wage_cny;
+    document.getElementById("lastMonthWage").value = pr.last_month_wage_cny;
+    document.getElementById("localAvgMonthly").value = pr.local_avg_monthly_cny;
+    document.getElementById("unusedLeaveDays").value = pr.unused_leave_days;
+    var btns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    var res = calculate(pr);
+    renderUI(res);
+    return res;
+  }
+
+  function buildCsv(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var lines = ["方案,赔偿税前(元),免税上限(元),超免税额(元),单独计税个税(元),赔偿税后净额(元),未休年假折算(元),税后合计(元)"];
+    var modes = [r.mode_n, r.mode_n1, r.mode_2n];
+    for (var i = 0; i < modes.length; i++) {
+      var m = modes[i];
+      lines.push([m.code, m.gross_cny.toFixed(2), r.tax_exempt_threshold_cny.toFixed(2), m.taxable_excess_cny.toFixed(2), m.tax_cny.toFixed(2), m.net_cny.toFixed(2), r.unused_leave_extra_cny.toFixed(2), m.net_with_leave_cny.toFixed(2)].join(","));
+    }
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var cv = document.createElement("canvas");
+    cv.width = 900;
+    cv.height = 1200;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#F6F4EE";
+    ctx.fillRect(0, 0, 900, 1200);
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 174, 900, 8);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 32px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 离职赔偿 N / N+1 / 2N 测算卡", 44, 78);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 18 合 1 纯本地隐私工具箱 · 0 字节上传", 44, 126);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(44, 212, 812, 185);
+    ctx.strokeRect(44, 212, 812, 185);
+
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("法定工龄系数 N = " + r.effective_n + (r.is_high_earner_capped ? "（已触发 3 倍社平封顶）" : "（未触发 3 倍封顶）"), 70, 260);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 42px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("N+1 税后 " + fmtCny(r.mode_n1.net_cny), 70, 326);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免税上限 " + fmtCny(r.tax_exempt_threshold_cny) + "  |  未休年假折算 " + fmtCny(r.unused_leave_extra_cny), 70, 370);
+
+    var cards = [
+      { k: "N 经济补偿（税后）", v: fmtCny(r.mode_n.net_cny), s: "税前 " + fmtCny(r.mode_n.gross_cny) + " / 税 " + fmtCny(r.mode_n.tax_cny), c: "#10263E" },
+      { k: "N+1 含代通知金（税后）", v: fmtCny(r.mode_n1.net_cny), s: "含年假合计 " + fmtCny(r.mode_n1.net_with_leave_cny), c: "#1D4ED8" },
+      { k: "2N 违法解除（税后）", v: fmtCny(r.mode_2n.net_cny), s: "税前 " + fmtCny(r.mode_2n.gross_cny) + " / 税 " + fmtCny(r.mode_2n.tax_cny), c: "#0F766E" },
+      { k: "未休年假额外补偿", v: fmtCny(r.unused_leave_extra_cny), s: "日薪 " + fmtCny(r.daily_wage_cny) + " × 200%", c: "#B45309" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 44 + col * 418, y = 426 + row * 176;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, 394, 154);
+      ctx.strokeRect(x, y, 394, 154);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].k, x + 24, y + 42);
+      ctx.fillStyle = cards[i].c;
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].v, x + 24, y + 96);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].s, x + 24, y + 132);
+    }
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 804, 812, 168);
+    ctx.strokeRect(44, 804, 812, 168);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("法定口径与免责声明：", 68, 844);
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地按《中华人民共和国劳动合同法》及财税〔2018〕164号公开口径进行数学", 68, 882);
+    ctx.fillText("测算，不上传任何薪资与劳动关系数据，不构成正式法律意见或仲裁结论；实际赔偿基数、当地社", 68, 914);
+    ctx.fillText("平口径及纳税申报请以当地人社仲裁机构、税务机关及执业律师意见为准。", 68, 946);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(44, 1006, 812, 134);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/severance_n1_cn.html", 68, 1060);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "bold 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("爱发电官方店：afdian.com/a/caliperdev（国内直连 DIRECT）", 68, 1106);
+
+    return cv.toDataURL("image/png");
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    renderUI(calculate(readForm()));
+    document.getElementById("actionStatus").textContent = "已按当前参数更新";
+  });
+
+  var inputs = document.querySelectorAll("input");
+  for (var idx = 0; idx < inputs.length; idx++) {
+    inputs[idx].addEventListener("change", function () {
+      renderUI(calculate(readForm()));
+    });
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].addEventListener("click", function () {
+      loadPreset(this.getAttribute("data-preset"));
+      document.getElementById("actionStatus").textContent = "已载入城市预设";
+    });
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "severance_n1_2026_cn.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var url = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "severance_n1_card_900x1200.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 PNG 测算卡";
+  });
+
+  window.__severanceEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    computeRawN: computeRawN,
+    computeAnnual7TierTax: computeAnnual7TierTax,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return lastResult; }
+  };
+
+  loadPreset("hangzhou_3y_18k");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 子女教育金定投复利、通胀折现与个税专项附加扣除测算器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 子女教育金复利与抵税测算器：按月复利精确测算定期定投加初始启动金的名义终值、按通胀率折现至今日的真实购买力，并叠加 2026 个税 ¥2,000/月/子女专项附加扣除累计省税额，支持 SVG 曲线图、CSV 与 900x1200 长图导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M10 26L32 15l22 11-22 11L10 26z' fill='%2338BDF8'/%3E%3Cpath d='M20 33v11c0 4 5 7 12 7s12-3 12-7V33' fill='none' stroke='%23FBBF24' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F6F8FC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --navy: #1E1B4B;
+    --indigo: #4338CA;
+    --indigo-bg: #EEF2FF;
+    --indigo-bd: #C7D2FE;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-bd: #99F6E4;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--indigo); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: #0F172A; color: #F8FAFC; border-radius: 12px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #A5B4FC; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34, 197, 94, 0.16); color: #86EFAC;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 60%, #4338CA 100%);
+    color: #FFFFFF; border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(55, 48, 163, 0.16);
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #E0E7FF;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; font-weight: 800; }
+  .hero p { margin: 0; color: #E0E7FF; font-size: 14px; max-width: 860px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .preset-btn {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: #FFFFFF; color: #3730A3; border-color: #FFFFFF; }
+  .grid-main {
+    display: grid; grid-template-columns: minmax(320px, 415px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"], .field select {
+    width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus, .field select:focus { outline: 2px solid #818CF8; border-color: var(--indigo); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--indigo); border-color: var(--indigo); color: #FFFFFF; }
+  .btn.primary:hover { background: #3730A3; }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: #3730A3; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.indigo { background: var(--indigo-bg); border-color: var(--indigo-bd); }
+  .kpi.indigo .k-val { color: var(--indigo); }
+  .kpi.teal { background: var(--teal-bg); border-color: var(--teal-bd); }
+  .kpi.teal .k-val { color: var(--teal); }
+  .kpi.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .kpi.amber .k-val { color: var(--amber); }
+  .note-banner {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 14px; border: 1px solid var(--indigo-bd); background: var(--indigo-bg); color: var(--indigo);
+  }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px; background: #FFFFFF; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #F8FAFC; color: #334155; font-weight: 700; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #F8FAFC;
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block; background: #818CF8; color: #0F172A; font-weight: 800;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+  }
+  .cta-btn:hover { background: #A5B4FC; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #FFFFFF;
+    border: 1px solid var(--line); font-size: 12px; color: #475569;
+  }
+  .disclaimer strong { color: var(--ink); }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 28 合 1 工具箱</a>
+      <a href="maternity_allowance_cn.html">生育津贴补差</a>
+      <a href="deposit_ladder_cn.html">定期阶梯存款</a>
+      <a href="year_end_bonus_tax_cn.html">年终奖计税</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地子女教育金复利与抵税测算器 · #28 免费隐私工具</div>
+    <h1>子女教育金定投复利、通胀折现与个税专项扣除测算器</h1>
+    <p>把初始启动金与每月定投按月复利滚存至目标升学年龄，同步按年均通胀率折现还原今日真实购买力，并叠加 2026 个人所得税 ¥2,000/月/子女专项附加扣除累计省税额，帮助家庭理性做长期教育金规划。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="newborn_18y_steady">新生儿 18 年稳健定投</button>
+      <button type="button" class="preset-btn" data-preset="primary_10y_sprint">小学生 10 年冲刺大学金</button>
+      <button type="button" class="preset-btn" data-preset="two_kids_tax_compound">二胎家庭专项抵税 + 复利</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="教育金定投与个税专项扣除参数">
+      <h2>教育金周期、收益与抵税参数</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="curAge">孩子当前年龄 <span class="hint">岁</span></label>
+          <input id="curAge" type="number" min="0" max="20" step="1" value="0" />
+        </div>
+        <div class="field">
+          <label for="tgtAge">目标用款年龄 <span class="hint">如 18/22 岁</span></label>
+          <input id="tgtAge" type="number" min="1" max="30" step="1" value="18" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="initLump">初始启动资金 <span class="hint">压岁钱/存款 元</span></label>
+          <input id="initLump" type="number" min="0" max="10000000" step="5000" value="20000" />
+        </div>
+        <div class="field">
+          <label for="monthlySip">每月定期定投 <span class="hint">元/月</span></label>
+          <input id="monthlySip" type="number" min="0" max="200000" step="100" value="1500" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="annRet">模拟年化收益率 <span class="hint">非承诺 %</span></label>
+          <input id="annRet" type="number" min="0" max="20" step="0.1" value="4.5" />
+        </div>
+        <div class="field">
+          <label for="annInf">预期年均通胀率 <span class="hint">折现购买力 %</span></label>
+          <input id="annInf" type="number" min="0" max="15" step="0.1" value="2.0" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="kidsCount">享受抵税子女数 <span class="hint">¥2,000/月/孩</span></label>
+          <input id="kidsCount" type="number" min="1" max="5" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="taxBracket">家长个税边际税率</label>
+          <select id="taxBracket">
+            <option value="3">3%（低税档）</option>
+            <option value="10">10%（中等税档）</option>
+            <option value="20" selected>20%（常见中产档）</option>
+            <option value="25">25%（高薪档）</option>
+            <option value="30">30%（高收入档）</option>
+            <option value="35">35%</option>
+            <option value="45">45%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出逐年复利表 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成 900×1200 规划卡</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 A4 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>到期教育金名义终值、真实购买力与累计省税</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi indigo">
+            <div class="k-label">到期名义账户终值</div>
+            <div class="k-val" id="kpiNomFv">¥543,037.04</div>
+            <div class="k-sub" id="kpiNomGain">名义复利收益 +¥199,037</div>
+          </div>
+          <div class="kpi teal">
+            <div class="k-label">通胀折现今日购买力</div>
+            <div class="k-val" id="kpiRealFv">¥380,211.77</div>
+            <div class="k-sub" id="kpiRealGain">实际跑赢通胀 +¥36,212</div>
+          </div>
+          <div class="kpi amber">
+            <div class="k-label">个税专项附加累计省税</div>
+            <div class="k-val" id="kpiTaxSaved">¥86,400.00</div>
+            <div class="k-sub" id="kpiAnnualTax">每年稳省 ¥4,800/年</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">累计投入本金</div>
+            <div class="k-val" id="kpiPrincipal">¥344,000.00</div>
+            <div class="k-sub" id="kpiYearsSub">定投 18 年（216 期）</div>
+          </div>
+        </div>
+
+        <div class="note-banner" id="noteBanner">
+          18 年规划摘要：累计投入本金 ¥344,000.00，模拟名义终值 ¥543,037.04（折合今日购买力 ¥380,211.77），叠加专项附加扣除累计省税 ¥86,400.00！
+        </div>
+
+        <h3>投入本金 vs 名义终值、通胀折现购买力与抵税红利图（SVG 纯本地绘制）</h3>
+        <div class="svg-wrap">
+          <svg id="eduSvg" viewBox="0 0 700 176" width="100%" height="176" role="img" aria-label="教育金投入本金、名义终值、真实购买力与省税对比柱状图"></svg>
+        </div>
+
+        <h3>关键节点里程碑成长表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>第 N 年 (孩子年龄)</th>
+              <th class="num">累计本金 (元)</th>
+              <th class="num">名义终值 (元)</th>
+              <th class="num">折现购买力 (元)</th>
+              <th class="num">累计个税省税 (元)</th>
+            </tr>
+          </thead>
+          <tbody id="eduTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">想把家庭年度预算表、定投账单与孩子成长影像全部留在本机做长期私有归档？</strong>
+      <p>升级 CaliperDev 爱发电专业版与 LocalVault AI NAS 本地隐私套件，家庭财务数据 100% 离线保存，永不上传任何公有云。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与非投资建议免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地执行定期定额复利模拟、通胀购买力折现与 2026 个人所得税子女教育/3岁以下婴幼儿照护专项附加扣除数学测算，不上传任何家庭财务数据，不构成理财产品推荐、收益承诺或投资建议；实际投资收益具有市场波动性，专项附加扣除申报请以个人所得税 App 及税务机关规定为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：所有复利折现测算、CSV 表格与 900×1200 长图均在当前浏览器内存中完成，零字节上传。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行定期定额复利模拟、通胀购买力折现与 2026 个人所得税子女教育/3岁以下婴幼儿照护专项附加扣除数学测算，不上传任何家庭财务数据，不构成理财产品推荐、收益承诺或投资建议；实际投资收益具有市场波动性，专项附加扣除申报请以个人所得税 App 及税务机关规定为准。";
+  var DEDUCTION_PER_CHILD_MONTH_CNY = 2000;
+
+  var PRESETS = {
+    newborn_18y_steady: {
+      id: "newborn_18y_steady",
+      label: "新生儿 18 年稳健定投",
+      current_age: 0,
+      target_age: 18,
+      initial_lump_cny: 20000,
+      monthly_sip_cny: 1500,
+      annual_return_pct: 4.5,
+      annual_inflation_pct: 2.0,
+      children_count: 1,
+      marginal_tax_rate_pct: 20
+    },
+    primary_10y_sprint: {
+      id: "primary_10y_sprint",
+      label: "小学生 10 年冲刺大学金",
+      current_age: 8,
+      target_age: 18,
+      initial_lump_cny: 50000,
+      monthly_sip_cny: 3000,
+      annual_return_pct: 5.5,
+      annual_inflation_pct: 2.5,
+      children_count: 1,
+      marginal_tax_rate_pct: 20
+    },
+    two_kids_tax_compound: {
+      id: "two_kids_tax_compound",
+      label: "二胎家庭专项抵税 + 复利",
+      current_age: 3,
+      target_age: 18,
+      initial_lump_cny: 60000,
+      monthly_sip_cny: 2500,
+      annual_return_pct: 5.0,
+      annual_inflation_pct: 2.0,
+      children_count: 2,
+      marginal_tax_rate_pct: 25
+    }
+  };
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numOr(v, fb) {
+    var x = Number(v);
+    return Number.isFinite(x) && x >= 0 ? x : fb;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function evalHorizon(initLump, monthlySip, annualRetPct, annualInfPct, years, children, taxRatePct) {
+    var months = years * 12;
+    var rM = (annualRetPct / 100) / 12;
+    var principal = round2(initLump + monthlySip * months);
+    var lumpFv = initLump * Math.pow(1 + rM, months);
+    var sipFv = rM === 0 ? (monthlySip * months) : (monthlySip * (Math.pow(1 + rM, months) - 1) / rM);
+    var nomFv = round2(lumpFv + sipFv);
+    var nomGain = round2(nomFv - principal);
+    var deflator = Math.pow(1 + annualInfPct / 100, years);
+    var realFv = round2(nomFv / deflator);
+    var realGain = round2(realFv - principal);
+    var annTaxSaved = round2(DEDUCTION_PER_CHILD_MONTH_CNY * 12 * children * (taxRatePct / 100));
+    var cumTaxSaved = round2(annTaxSaved * years);
+    return {
+      years: years,
+      months: months,
+      total_principal_cny: principal,
+      nominal_fv_cny: nomFv,
+      nominal_gain_cny: nomGain,
+      real_fv_cny: realFv,
+      real_gain_cny: realGain,
+      annual_tax_saved_cny: annTaxSaved,
+      cumulative_tax_saved_cny: cumTaxSaved,
+      combined_wealth_plus_tax_cny: round2(nomFv + cumTaxSaved)
+    };
+  }
+
+  function calculate(rawInput) {
+    var p = rawInput || {};
+    var curAge = Math.min(25, Math.round(numOr(p.current_age, 0)));
+    var tgtAge = Math.max(curAge + 1, Math.min(35, Math.round(numOr(p.target_age, 18))));
+    var years = tgtAge - curAge;
+    var initLump = round2(numOr(p.initial_lump_cny, 20000));
+    var monthlySip = round2(numOr(p.monthly_sip_cny, 1500));
+    var annRet = Math.min(25, numOr(p.annual_return_pct, 4.5));
+    var annInf = Math.min(20, numOr(p.annual_inflation_pct, 2.0));
+    var kids = Math.max(1, Math.min(5, Math.round(numOr(p.children_count, 1))));
+    var taxRate = Math.min(45, numOr(p.marginal_tax_rate_pct, 20));
+
+    var fin = evalHorizon(initLump, monthlySip, annRet, annInf, years, kids, taxRate);
+    var milestones = [];
+    for (var y = 1; y <= years; y++) {
+      var m = evalHorizon(initLump, monthlySip, annRet, annInf, y, kids, taxRate);
+      m.child_age = curAge + y;
+      milestones.push(m);
+    }
+
+    return {
+      params: {
+        current_age: curAge,
+        target_age: tgtAge,
+        years: years,
+        months: years * 12,
+        initial_lump_cny: initLump,
+        monthly_sip_cny: monthlySip,
+        annual_return_pct: round2(annRet),
+        annual_inflation_pct: round2(annInf),
+        children_count: kids,
+        marginal_tax_rate_pct: round2(taxRate)
+      },
+      total_principal_cny: fin.total_principal_cny,
+      nominal_fv_cny: fin.nominal_fv_cny,
+      nominal_gain_cny: fin.nominal_gain_cny,
+      real_fv_cny: fin.real_fv_cny,
+      real_gain_cny: fin.real_gain_cny,
+      annual_tax_saved_cny: fin.annual_tax_saved_cny,
+      cumulative_tax_saved_cny: fin.cumulative_tax_saved_cny,
+      combined_wealth_plus_tax_cny: fin.combined_wealth_plus_tax_cny,
+      milestones: milestones,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  var state = { activePreset: "newborn_18y_steady", lastResult: null };
+  function el(id) { return document.getElementById(id); }
+
+  function readDom() {
+    return {
+      current_age: el("curAge").value,
+      target_age: el("tgtAge").value,
+      initial_lump_cny: el("initLump").value,
+      monthly_sip_cny: el("monthlySip").value,
+      annual_return_pct: el("annRet").value,
+      annual_inflation_pct: el("annInf").value,
+      children_count: el("kidsCount").value,
+      marginal_tax_rate_pct: el("taxBracket").value
+    };
+  }
+
+  function renderSvg(r) {
+    var svg = el("eduSvg");
+    var rows = [
+      { label: "累计投入本金", val: r.total_principal_cny, color: "#64748B" },
+      { label: "到期名义终值", val: r.nominal_fv_cny, color: "#4338CA" },
+      { label: "通胀折现购买力", val: r.real_fv_cny, color: "#0F766E" },
+      { label: "个税专项累计省税", val: r.cumulative_tax_saved_cny, color: "#D97706" }
+    ];
+    var maxVal = Math.max(1, rows[0].val, rows[1].val, rows[2].val, rows[3].val);
+    var parts = [];
+    for (var i = 0; i < rows.length; i++) {
+      var item = rows[i];
+      var y = 12 + i * 40;
+      var bw = item.val > 0 ? Math.max(6, (item.val / maxVal) * 390) : 0;
+      parts.push('<text x="12" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="700">' + item.label + "</text>");
+      parts.push('<rect x="172" y="' + y + '" width="390" height="26" rx="6" fill="#F1F5F9"/>');
+      if (bw > 0) {
+        parts.push('<rect x="172" y="' + y + '" width="' + bw.toFixed(1) + '" height="26" rx="6" fill="' + item.color + '"/>');
+      }
+      parts.push('<text x="572" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="800">' + fmtMoney(item.val) + "</text>");
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    var r = calculate(readDom());
+    state.lastResult = r;
+
+    el("kpiNomFv").textContent = fmtMoney(r.nominal_fv_cny);
+    el("kpiNomGain").textContent = "名义复利收益 +" + fmtMoney(r.nominal_gain_cny);
+    el("kpiRealFv").textContent = fmtMoney(r.real_fv_cny);
+    el("kpiRealGain").textContent = (r.real_gain_cny >= 0 ? "跑赢通胀 +" : "跑输通胀 ") + fmtMoney(r.real_gain_cny);
+    el("kpiTaxSaved").textContent = fmtMoney(r.cumulative_tax_saved_cny);
+    el("kpiAnnualTax").textContent = "每年稳省 " + fmtMoney(r.annual_tax_saved_cny) + "/年";
+    el("kpiPrincipal").textContent = fmtMoney(r.total_principal_cny);
+    el("kpiYearsSub").textContent = "定投 " + r.params.years + " 年（" + r.params.months + " 期）";
+
+    el("noteBanner").textContent = r.params.years + " 年规划摘要：累计投入本金 " + fmtMoney(r.total_principal_cny) + "，按 " + r.params.annual_return_pct.toFixed(1) + "% 模拟名义终值 " + fmtMoney(r.nominal_fv_cny) + "（折合今日购买力 " + fmtMoney(r.real_fv_cny) + "），叠加 " + r.params.children_count + " 名子女专项扣除累计省税 " + fmtMoney(r.cumulative_tax_saved_cny) + "！";
+
+    renderSvg(r);
+
+    var shown = [];
+    for (var i = 0; i < r.milestones.length; i++) {
+      var m = r.milestones[i];
+      if (m.years === 1 || m.years % 3 === 0 || m.years === r.params.years) {
+        shown.push(m);
+      }
+    }
+    var rows = [];
+    for (var j = 0; j < shown.length; j++) {
+      var ms = shown[j];
+      var isLast = ms.years === r.params.years;
+      rows.push(
+        '<tr' + (isLast ? ' style="background:#EEF2FF;font-weight:800;color:#3730A3;"' : "") + ">" +
+          "<td>第 " + ms.years + " 年（" + ms.child_age + " 岁）</td>" +
+          '<td class="num">' + fmtMoney(ms.total_principal_cny) + "</td>" +
+          '<td class="num">' + fmtMoney(ms.nominal_fv_cny) + "</td>" +
+          '<td class="num">' + fmtMoney(ms.real_fv_cny) + "</td>" +
+          '<td class="num">' + fmtMoney(ms.cumulative_tax_saved_cny) + "</td>" +
+        "</tr>"
+      );
+    }
+    el("eduTbody").innerHTML = rows.join("");
+    return r;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("curAge").value = p.current_age;
+    el("tgtAge").value = p.target_age;
+    el("initLump").value = p.initial_lump_cny;
+    el("monthlySip").value = p.monthly_sip_cny;
+    el("annRet").value = p.annual_return_pct;
+    el("annInf").value = p.annual_inflation_pct;
+    el("kidsCount").value = p.children_count;
+    el("taxBracket").value = String(p.marginal_tax_rate_pct);
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function buildCsv(resInput) {
+    var r = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["第N年", "孩子年龄", "累计本金(元)", "名义终值(元)", "通胀折现购买力(元)", "累计专项抵税(元)"].map(sanitizeCsvCell).join(","));
+    for (var i = 0; i < r.milestones.length; i++) {
+      var m = r.milestones[i];
+      lines.push([String(m.years), String(m.child_age), m.total_principal_cny.toFixed(2), m.nominal_fv_cny.toFixed(2), m.real_fv_cny.toFixed(2), m.cumulative_tax_saved_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    }
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var r = resInput || state.lastResult || render();
+    var c = document.createElement("canvas");
+    c.width = 900; c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+    var g = ctx.createLinearGradient(0, 0, 900, 260);
+    g.addColorStop(0, "#1E1B4B"); g.addColorStop(1, "#4338CA");
+    ctx.fillStyle = g;
+    ctx.fillRect(36, 36, 828, 220);
+
+    ctx.fillStyle = "#E0E7FF";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 子女教育金定投复利与专项抵税规划卡 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(r.params.years + " 年名义终值 " + fmtMoney(r.nominal_fv_cny), 68, 158);
+
+    ctx.fillStyle = "#C7D2FE";
+    ctx.font = "600 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("通胀折现今日购买力 " + fmtMoney(r.real_fv_cny) + " · 专项扣除省税 " + fmtMoney(r.cumulative_tax_saved_cny), 68, 212);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 282, 828, 430);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("教育金复利与抵税核心指标", 68, 336);
+
+    var rows = [
+      ["累计投入本金 (" + r.params.months + "期)", fmtMoney(r.total_principal_cny)],
+      ["到期名义账户终值 (" + r.params.annual_return_pct + "%)", fmtMoney(r.nominal_fv_cny)],
+      ["名义复利增值收益", fmtMoney(r.nominal_gain_cny)],
+      ["通胀折现购买力 (" + r.params.annual_inflation_pct + "%)", fmtMoney(r.real_fv_cny)],
+      ["专项附加扣除累计省税", fmtMoney(r.cumulative_tax_saved_cny)],
+      ["名义终值 + 累计省税合计", fmtMoney(r.combined_wealth_plus_tax_cny)]
+    ];
+    var y = 392;
+    for (var i = 0; i < rows.length; i++) {
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 23px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(rows[i][0], 68, y);
+      ctx.fillStyle = i === 1 || i === 5 ? "#4338CA" : (i === 4 ? "#B45309" : "#0F172A");
+      ctx.textAlign = "right";
+      ctx.fillText(rows[i][1], 830, y);
+      ctx.textAlign = "left";
+      y += 52;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 738, 828, 230);
+    ctx.fillStyle = "#A5B4FC";
+    ctx.font = "800 25px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 子女教育专项附加扣除口径", 68, 792);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(r.params.children_count + " 名子女 × ¥2,000/月 × 12 月 × " + r.params.marginal_tax_rate_pct + "% 边际税率 = 每年省 " + fmtMoney(r.annual_tax_saved_cny), 68, 854);
+    ctx.fillText("初始资金 " + fmtMoney(r.params.initial_lump_cny) + " + 每月定投 " + fmtMoney(r.params.monthly_sip_cny), 68, 910);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学模拟 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1068);
+    ctx.fillText("复利测算仅作数学情景展示，不构成任何理财推荐或收益承诺。", 68, 1106);
+    return c.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var ids = ["curAge", "tgtAge", "initLump", "monthlySip", "annRet", "annInf", "kidsCount", "taxBracket"];
+    for (var i = 0; i < ids.length; i++) {
+      el(ids[i]).addEventListener("input", render);
+      el(ids[i]).addEventListener("change", render);
+    }
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (btn) loadPreset(btn.getAttribute("data-preset"));
+    });
+    el("btnExportCsv").addEventListener("click", function () {
+      downloadBlob(buildCsv(state.lastResult), "child_education_fund_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+    el("btnExportPng").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = renderShareCardDataUrl(state.lastResult);
+      a.download = "child_education_fund_card_2026.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    el("btnPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  window.__childEduFundEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    DEDUCTION_PER_CHILD_MONTH_CNY: DEDUCTION_PER_CHILD_MONTH_CNY,
+    PRESETS: PRESETS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; }
+  };
+
+  bindEvents();
+  loadPreset("newborn_18y_steady");
+})();
+</script>
+</body>
+</html>

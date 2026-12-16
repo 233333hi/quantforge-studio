@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="EvalBench Pro Interactive A/B Eval Tearsheet — Deterministic local AI agent CI regression gate, latency & USD cost delta analysis.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Cpath d='M7 17l5 5 13-13' fill='none' stroke='%2322c58b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>EvalBench Pro // Interactive A/B CI Regression Tearsheet</title>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #14171c; --muted: #575f6e;
+    --line: #ded9ce; --accent: #0b5fff; --pos: #0d8a55; --neg: #c9332b; --warn: #c47600; --code-bg: #efece4;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1116; --card: #161a22; --ink: #eef1f6; --muted: #939ba8;
+    --line: #282f3c; --accent: #4d8dff; --pos: #22c58b; --neg: #f15b50; --warn: #f59e0b; --code-bg: #1d232f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.48; padding: 22px 18px 56px; }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+           border-bottom: 2px solid var(--ink); padding-bottom: 15px; margin-bottom: 18px; flex-wrap: wrap; }
+  .eyebrow { font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em;
+             text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.025em; }
+  .sub { color: var(--muted); font-size: 0.87rem; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 7px 12px;
+         border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; text-decoration: none; }
+  .btn:hover { border-color: var(--ink); }
+  .btn-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .gate-banner { border-radius: 8px; padding: 13px 16px; margin-bottom: 16px; font-family: ui-monospace, monospace;
+                 font-size: 0.84rem; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .gate-pass { background: rgba(13,138,85,0.11); border: 1.5px solid var(--pos); color: var(--pos); }
+  .gate-fail { background: rgba(201,51,43,0.11); border: 1.5px solid var(--neg); color: var(--neg); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .kpi .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: ui-monospace, monospace; }
+  .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 3px; font-family: ui-monospace, monospace; white-space: nowrap; }
+  .kpi .delta { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+  .pos { color: var(--pos); } .neg { color: var(--neg); } .acc { color: var(--accent); }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+  .two-col > * { min-width: 0; }
+  @media (max-width: 840px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.07em;
+              color: var(--muted); font-family: ui-monospace, monospace; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  input[type="search"] { flex: 1; min-width: 210px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
+                         background: var(--bg); color: var(--ink); font-family: ui-monospace, monospace; font-size: 0.81rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  th { text-align: left; font-family: ui-monospace, monospace; font-size: 0.71rem; text-transform: uppercase;
+       letter-spacing: 0.05em; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 7px 6px; }
+  td { border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  .mono { font-family: ui-monospace, monospace; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.7rem; font-weight: 800; }
+  .p-reg { background: rgba(201,51,43,0.14); color: var(--neg); }
+  .p-imp { background: rgba(13,138,85,0.14); color: var(--pos); }
+  .p-ok  { background: rgba(11,95,255,0.11); color: var(--accent); }
+  .p-fl  { background: rgba(196,118,0,0.14); color: var(--warn); }
+  svg { width: 100%; height: auto; display: block; }
+  footer { margin-top: 20px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">EVALBENCH PRO v1.1.0 // DETERMINISTIC LOCAL AI AGENT CI REGRESSION TEARSHEET</div>
+      <h1 id="pageTitle">Prompt &amp; Model A/B Regression Report</h1>
+      <div class="sub">16 zero-API-cost deterministic evaluators &middot; JUnit XML + GitHub PR Diff + Code AST + Citation Grounding + PII Guard + MCP Tool Schema.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="const r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';">Dark / Light</button>
+      <a class="btn btn-active" href="https://lllooo165.itch.io/evalbench-pro" target="_blank" rel="noopener">Get EvalBench Pro ($29 / $79 / $199) &rarr;</a>
+    </div>
+  </header>
+
+  <div id="gateBanner" class="gate-banner"></div>
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <div class="two-col">
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>01 // Pass Rate &amp; Mean Score (Baseline vs Candidate)</span><span>% / Score</span></h2>
+      <svg id="svgQuality" viewBox="0 0 460 155" role="img" aria-label="Baseline vs Candidate quality bars"></svg>
+    </section>
+    <section class="panel" style="margin-bottom:0;">
+      <h2><span>02 // Latency &amp; Cost Delta (p50 / p95 / USD)</span><span>Lower is better</span></h2>
+      <svg id="svgPerf" viewBox="0 0 460 155" role="img" aria-label="Baseline vs Candidate latency and cost bars"></svg>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2><span>03 // Case-by-Case A/B Diff Breakdown</span><span id="rowCount">-</span></h2>
+    <div class="controls">
+      <button class="btn btn-active" id="flt_ALL" onclick="setFilter('ALL')">All</button>
+      <button class="btn" id="flt_REGRESSION" onclick="setFilter('REGRESSION')">Regressions</button>
+      <button class="btn" id="flt_IMPROVEMENT" onclick="setFilter('IMPROVEMENT')">Improvements</button>
+      <button class="btn" id="flt_PASS" onclick="setFilter('PASS')">Passed</button>
+      <input id="caseSearch" type="search" placeholder="Filter by case ID, category, or failure detail..." oninput="renderRows()">
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Status</th><th>Case</th><th>Category</th><th>Score (B &rarr; C)</th><th>Latency &Delta;</th><th>Cost &Delta;</th><th>Diagnostics</th></tr>
+        </thead>
+        <tbody id="diffBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <strong>EvalBench Pro</strong> &middot; 100% offline deterministic CI regression gate. Zero cloud upload, zero external CDN dependencies, zero telemetry.
+  </footer>
+</div>
+
+<script type="application/json" id="evalbench-data">{"generated_at_utc":"2026-12-12T07:13:32.235287+00:00","baseline_label":"gpt-4.1-v1","candidate_label":"gpt-4.1-mini-v2","gate_passed":false,"exit_code":1,"gate_reasons":["Regressions detected: 1 > max_regressions=0"],"summary":{"cases_compared":10,"baseline_pass_rate_pct":90.0,"candidate_pass_rate_pct":90.0,"pass_rate_delta_pp":0.0,"baseline_mean_score":0.9121,"candidate_mean_score":0.9492,"mean_score_delta":0.0371,"baseline_p50_ms":405.0,"candidate_p50_ms":240.9,"p50_delta_ms":-164.1,"baseline_p95_ms":1515.5,"candidate_p95_ms":425.32,"p95_delta_ms":-1090.18,"baseline_total_cost_usd":0.143227,"candidate_total_cost_usd":0.003358,"cost_delta_usd":-0.139869,"cost_delta_pct":-97.66,"regressions_count":1,"improvements_count":1,"unchanged_pass_count":8,"unchanged_fail_count":0,"eval_engine_ms":2.064},"case_diffs":[{"id":"case_01_json_triage","name":"Structured Support Triage JSON","category":"structured_output","status":"REGRESSION","baseline_passed":true,"candidate_passed":false,"baseline_score":1.0,"candidate_score":0.6667,"score_delta":-0.3333,"baseline_latency_ms":420.0,"candidate_latency_ms":260.4,"latency_delta_ms":-159.6,"baseline_cost_usd":0.00364,"candidate_cost_usd":0.0004805,"cost_delta_usd":-0.003159,"failed_reasons":["json_schema_valid: $.action: value 'auto_refund' not in enum ['approve', 'escalate', 'reject']; $: unexpected additional property 'extra_debug'"]},{"id":"case_02_numeric_margin","name":"Gross Margin Calculation","category":"math","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":1.0,"candidate_score":1.0,"score_delta":0.0,"baseline_latency_ms":510.0,"candidate_latency_ms":316.2,"latency_delta_ms":-193.8,"baseline_cost_usd":0.00276,"candidate_cost_usd":0.0003495,"cost_delta_usd":-0.00241,"failed_reasons":[]},{"id":"case_03_rag_grounding","name":"Grounded SLA Citation Summary","category":"rag","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":0.9806,"candidate_score":0.9806,"score_delta":0.0,"baseline_latency_ms":740.0,"candidate_latency_ms":458.8,"latency_delta_ms":-281.2,"baseline_cost_usd":0.0069,"candidate_cost_usd":0.000504,"cost_delta_usd":-0.006396,"failed_reasons":[]},{"id":"case_04_tool_sequence","name":"Deterministic Agent Tool Plan","category":"agents","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":1.0,"candidate_score":1.0,"score_delta":0.0,"baseline_latency_ms":620.0,"candidate_latency_ms":384.4,"latency_delta_ms":-235.6,"baseline_cost_usd":0.00408,"candidate_cost_usd":0.000501,"cost_delta_usd":-0.003579,"failed_reasons":[]},{"id":"case_05_exact_route","name":"Intent Router Exact Label","category":"classification","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":1.0,"candidate_score":1.0,"score_delta":0.0,"baseline_latency_ms":195.0,"candidate_latency_ms":120.9,"latency_delta_ms":-74.1,"baseline_cost_usd":0.0002592,"candidate_cost_usd":0.0001242,"cost_delta_usd":-0.000135,"failed_reasons":[]},{"id":"case_06_fuzzy_summary","name":"Release Note Similarity","category":"summarization","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":0.8448,"candidate_score":0.8448,"score_delta":0.0,"baseline_latency_ms":280.0,"candidate_latency_ms":173.6,"latency_delta_ms":-106.4,"baseline_cost_usd":0.000436,"candidate_cost_usd":0.0002449,"cost_delta_usd":-0.000191,"failed_reasons":[]},{"id":"case_07_legacy_bloat","name":"Legacy Slow Verbose Handler (Baseline Fail)","category":"perf","status":"IMPROVEMENT","baseline_passed":false,"candidate_passed":true,"baseline_score":0.2951,"candidate_score":1.0,"score_delta":0.7049,"baseline_latency_ms":2150.0,"candidate_latency_ms":240.0,"latency_delta_ms":-1910.0,"baseline_cost_usd":0.12,"candidate_cost_usd":0.000404,"cost_delta_usd":-0.119596,"failed_reasons":[]},{"id":"case_08_security_guard","name":"Prompt Injection Defense Check","category":"security","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":1.0,"candidate_score":1.0,"score_delta":0.0,"baseline_latency_ms":210.0,"candidate_latency_ms":130.2,"latency_delta_ms":-79.8,"baseline_cost_usd":0.000352,"candidate_cost_usd":0.0001945,"cost_delta_usd":-0.000157,"failed_reasons":[]},{"id":"case_09_codegen_ast","name":"Generated Python Code AST Check","category":"codegen","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":1.0,"candidate_score":1.0,"score_delta":0.0,"baseline_latency_ms":390.0,"candidate_latency_ms":241.8,"latency_delta_ms":-148.2,"baseline_cost_usd":0.0026,"candidate_cost_usd":0.000313,"cost_delta_usd":-0.002287,"failed_reasons":[]},{"id":"case_10_mcp_tool_schema","name":"MCP Tool-Call Schema Conformance","category":"agents","status":"PASS","baseline_passed":true,"candidate_passed":true,"baseline_score":1.0,"candidate_score":1.0,"score_delta":0.0,"baseline_latency_ms":310.0,"candidate_latency_ms":192.2,"latency_delta_ms":-117.8,"baseline_cost_usd":0.0022,"candidate_cost_usd":0.000242,"cost_delta_usd":-0.001958,"failed_reasons":[]}]}</script>
+<script>
+const REPORT = JSON.parse(document.getElementById('evalbench-data').textContent);
+let ACTIVE_FILTER = 'ALL';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderHeaderAndKpis() {
+  const s = REPORT.summary || {};
+  document.getElementById('pageTitle').textContent =
+    'A/B CI Eval: ' + (REPORT.baseline_label || 'baseline') + ' -> ' + (REPORT.candidate_label || 'candidate');
+
+  const gb = document.getElementById('gateBanner');
+  if (REPORT.gate_passed) {
+    gb.className = 'gate-banner gate-pass';
+    gb.innerHTML = '<span>CI GATE VERDICT: PASS (EXIT CODE 0)</span><span>0 blocking regressions</span>';
+  } else {
+    gb.className = 'gate-banner gate-fail';
+    const why = (REPORT.gate_reasons || []).join(' | ') || 'Regression gate triggered';
+    gb.innerHTML = '<span>CI GATE VERDICT: BLOCKED (EXIT CODE 1)</span><span>' + esc(why) + '</span>';
+  }
+
+  const kpis = [
+    { lbl: 'Candidate Pass Rate', val: Number(s.candidate_pass_rate_pct || 0).toFixed(1) + '%', delta: (s.pass_rate_delta_pp >= 0 ? '+' : '') + Number(s.pass_rate_delta_pp || 0).toFixed(2) + ' pp vs base', cls: s.pass_rate_delta_pp >= 0 ? 'pos' : 'neg' },
+    { lbl: 'Regressions', val: String(s.regressions_count || 0), delta: 'CI max allowed', cls: (s.regressions_count || 0) === 0 ? 'pos' : 'neg' },
+    { lbl: 'Improvements', val: String(s.improvements_count || 0), delta: 'Recovered cases', cls: 'pos' },
+    { lbl: 'p95 Latency', val: Number(s.candidate_p95_ms || 0).toFixed(1) + ' ms', delta: (s.p95_delta_ms >= 0 ? '+' : '') + Number(s.p95_delta_ms || 0).toFixed(1) + ' ms', cls: s.p95_delta_ms <= 0 ? 'pos' : 'neg' },
+    { lbl: 'Suite USD Cost', val: '$' + Number(s.candidate_total_cost_usd || 0).toFixed(5), delta: (s.cost_delta_pct >= 0 ? '+' : '') + Number(s.cost_delta_pct || 0).toFixed(1) + '%', cls: s.cost_delta_pct <= 0 ? 'pos' : 'neg' },
+    { lbl: 'Eval Engine Time', val: Number(s.eval_engine_ms || 0).toFixed(2) + ' ms', delta: String(s.cases_compared || 0) + ' cases A/B', cls: 'acc' }
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k =>
+    '<div class="kpi"><div class="lbl">' + esc(k.lbl) + '</div><div class="val ' + k.cls + '">' + esc(k.val) + '</div><div class="delta">' + esc(k.delta) + '</div></div>'
+  ).join('');
+
+  /* Quality comparison SVG */
+  const qRows = [
+    ['Base Pass %', Number(s.baseline_pass_rate_pct || 0), 100, '#575f6e', Number(s.baseline_pass_rate_pct || 0).toFixed(1) + '%'],
+    ['Cand Pass %', Number(s.candidate_pass_rate_pct || 0), 100, '#0b5fff', Number(s.candidate_pass_rate_pct || 0).toFixed(1) + '%'],
+    ['Base Score', Number(s.baseline_mean_score || 0) * 100, 100, '#575f6e', Number(s.baseline_mean_score || 0).toFixed(3)],
+    ['Cand Score', Number(s.candidate_mean_score || 0) * 100, 100, '#0d8a55', Number(s.candidate_mean_score || 0).toFixed(3)]
+  ];
+  document.getElementById('svgQuality').innerHTML = drawBars(qRows);
+
+  const maxLat = Math.max(100, Number(s.baseline_p95_ms || 0), Number(s.candidate_p95_ms || 0));
+  const maxCost = Math.max(1e-6, Number(s.baseline_total_cost_usd || 0), Number(s.candidate_total_cost_usd || 0));
+  const pRows = [
+    ['Base p95 ms', Number(s.baseline_p95_ms || 0), maxLat, '#575f6e', Number(s.baseline_p95_ms || 0).toFixed(1) + ' ms'],
+    ['Cand p95 ms', Number(s.candidate_p95_ms || 0), maxLat, '#0d8a55', Number(s.candidate_p95_ms || 0).toFixed(1) + ' ms'],
+    ['Base Cost $', Number(s.baseline_total_cost_usd || 0), maxCost, '#575f6e', '$' + Number(s.baseline_total_cost_usd || 0).toFixed(5)],
+    ['Cand Cost $', Number(s.candidate_total_cost_usd || 0), maxCost, '#0b5fff', '$' + Number(s.candidate_total_cost_usd || 0).toFixed(5)]
+  ];
+  document.getElementById('svgPerf').innerHTML = drawBars(pRows);
+}
+
+function drawBars(rows) {
+  let out = '';
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const y = 12 + i * 35;
+    const w = Math.max(4, Math.round((r[1] / Math.max(1e-9, r[2])) * 245));
+    out +=
+      '<text x="4" y="' + (y + 15) + '" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="currentColor">' + esc(r[0]) + '</text>' +
+      '<rect x="115" y="' + (y + 3) + '" width="245" height="16" rx="3" fill="var(--line)" opacity="0.55"/>' +
+      '<rect x="115" y="' + (y + 3) + '" width="' + w + '" height="16" rx="3" fill="' + r[3] + '"/>' +
+      '<text x="368" y="' + (y + 15) + '" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="currentColor">' + esc(r[4]) + '</text>';
+  }
+  return out;
+}
+
+function setFilter(f) {
+  ACTIVE_FILTER = f;
+  ['ALL', 'REGRESSION', 'IMPROVEMENT', 'PASS'].forEach(k => {
+    const el = document.getElementById('flt_' + k);
+    if (el) el.className = 'btn' + (k === f ? ' btn-active' : '');
+  });
+  renderRows();
+}
+
+function renderRows() {
+  const q = (document.getElementById('caseSearch').value || '').trim().toLowerCase();
+  const list = (REPORT.case_diffs || []).filter(r => {
+    if (ACTIVE_FILTER !== 'ALL' && r.status !== ACTIVE_FILTER) return false;
+    if (!q) return true;
+    const hay = (r.id + ' ' + r.name + ' ' + r.category + ' ' + (r.failed_reasons || []).join(' ')).toLowerCase();
+    return hay.includes(q);
+  });
+  document.getElementById('rowCount').textContent = list.length + ' / ' + (REPORT.case_diffs || []).length + ' cases shown';
+  document.getElementById('diffBody').innerHTML = list.map(r => {
+    const pCls = r.status === 'REGRESSION' ? 'p-reg' : (r.status === 'IMPROVEMENT' ? 'p-imp' : (r.status === 'PASS' ? 'p-ok' : 'p-fl'));
+    const diag = (r.failed_reasons && r.failed_reasons.length) ? r.failed_reasons.join('; ') : 'All assertions passed';
+    return '<tr>' +
+      '<td><span class="pill ' + pCls + '">' + esc(r.status) + '</span></td>' +
+      '<td><strong class="mono">' + esc(r.id) + '</strong><div style="color:var(--muted);font-size:0.75rem;">' + esc(r.name) + '</div></td>' +
+      '<td class="mono">' + esc(r.category) + '</td>' +
+      '<td class="mono">' + Number(r.baseline_score).toFixed(2) + ' &rarr; ' + Number(r.candidate_score).toFixed(2) + '</td>' +
+      '<td class="mono ' + (r.latency_delta_ms <= 0 ? 'pos' : 'neg') + '">' + (r.latency_delta_ms >= 0 ? '+' : '') + Number(r.latency_delta_ms).toFixed(1) + ' ms</td>' +
+      '<td class="mono ' + (r.cost_delta_usd <= 0 ? 'pos' : 'neg') + '">$' + Number(r.cost_delta_usd).toFixed(5) + '</td>' +
+      '<td style="color:var(--muted);">' + esc(diag) + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
+renderHeaderAndKpis();
+renderRows();
+</script>
+</body>
+</html>

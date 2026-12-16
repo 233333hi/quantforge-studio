@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local LLM Budget Circuit-Breaker Proxy Architecture (127.0.0.1 + SQLite WAL + HTTP 429)</title>
+  <meta name="description" content="Reference architecture for a loopback-only pure-Python LLM budget circuit-breaker proxy backed by SQLite WAL enforcing atomic session, daily UTC, and per-minute velocity USD caps before upstream calls.">
+  <link rel="canonical" href="https://caliperdev.site/guides/local-llm-budget-circuit-breaker-proxy-architecture.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Local LLM Budget Circuit-Breaker Proxy Architecture (127.0.0.1 + SQLite WAL + HTTP 429)",
+  "description": "Reference architecture for a loopback-only pure-Python LLM budget circuit-breaker proxy backed by SQLite WAL enforcing atomic session, daily UTC, and per-minute velocity USD caps before upstream calls.",
+  "author": {
+    "@type": "Organization",
+    "name": "QuantForge Studio"
+  },
+  "datePublished": "2026-12-11"
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / AI Agent FinOps &amp; Cost Control / local-llm-budget-circuit-breaker-proxy-architecture.html</div>
+    
+    <section class="hero">
+      <span class="badge ink">SYSTEM ARCHITECTURE // ZERO EXTERNAL DEPS</span>
+      <h1>Local LLM Budget Circuit-Breaker Proxy Architecture (SQLite WAL + HTTP 429)</h1>
+      <p class="lead">Why autonomous coding and MCP agents need a deterministic, loopback-only pre-flight budget firewall, and how <code>tokenforge/budget_proxy.py</code> implements atomic multi-window spend enforcement in pure Python 3.10+ stdlib.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Bind Surface</div><div class="val">127.0.0.1</div><div class="sub">Refuses 0.0.0.0 by default</div></div>
+        <div class="kpi"><div class="label">Ledger Engine</div><div class="val">SQLite WAL</div><div class="sub">Atomic spend + blocked audit</div></div>
+        <div class="kpi"><div class="label">Cap Windows</div><div class="val">3-Tier</div><div class="sub">Session · Daily UTC · Per-Min</div></div>
+        <div class="kpi"><div class="label">Block Response</div><div class="val">HTTP 429</div><div class="sub">BUDGET_CAP_EXCEEDED JSON</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Pre-Flight Request Lifecycle</h2>
+      <pre><code>Agent / MCP Worker (OPENAI_BASE_URL=http://127.0.0.1:8415)
+   │
+   ▼  POST /v1/chat/completions  (X-TokenForge-Session: task-42)
+┌─────────────────────────────────────────────────────────────┐
+│ TokenForge Loopback Proxy (127.0.0.1:8415, max 4 MB body)   │
+│  1. Resolve model rate from 28-model registry (O(1) cache)  │
+│  2. Estimate pre-flight USD (prompt + output buffer)        │
+│  3. Atomic SQLite WAL check under lock:                     │
+│     • session_spent + est &gt; session_cap_usd  ?&gt; HTTP 429   │
+│     • daily_utc_spent + est &gt; daily_cap_usd  ?&gt; HTTP 429   │
+│     • rolling_60s_spent + est &gt; minute_cap   ?&gt; HTTP 429   │
+│  4. If ALLOWED -&gt; forward upstream &amp; record exact usage     │
+│  5. If BLOCKED -&gt; log to blocked_events, 0 upstream calls   │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Hardened Defense-in-Depth Stack (FinOps + OWASP Security)</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>Tool</th><th>Threat Neutralized</th><th>Measured Cost</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Layer 1: Prompt &amp; MCP Firewall</strong></td><td>AgentShield Pro (`agentshield`)</td><td>OWASP LLM01–LLM10, Unicode Tags, BiDi Trojan Source, MCP tool poisoning, payout hijacks</td><td><code>0.10–0.13 ms</code> p50 (0 cloud calls)</td></tr>
+          <tr><td><strong>Layer 2: Pre-Flight Budget Gate</strong></td><td>TokenForge Proxy (`tokenforge proxy`)</td><td>Infinite retry loops, overnight runaway coding agents, accidental Opus/o3 spend spikes</td><td>Loopback SQLite WAL (`&lt;1 ms`)</td></tr>
+          <tr><td><strong>Layer 3: Post-Run FinOps Audit</strong></td><td>TokenForge Analyzer (`tokenforge analyze`)</td><td>Silent prompt-cache misses &amp; oversized tool-output context bloat across JSONL fleets</td><td><code>45.24 ms</code> / 50k events (`1.1M ev/s`)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive Proxy Hardening Readiness Checklist</h2>
+      <ul class="checklist"><li><input type="checkbox" class="cb-chk" id="cb1"><label for="cb1">Bind strictly to loopback (`127.0.0.1` / `localhost` / `::1`) and explicitly raise ValueError on `0.0.0.0`.</label></li>
+<li><input type="checkbox" class="cb-chk" id="cb2"><label for="cb2">Validate all USD caps with `math.isfinite(cap) and cap &gt;= 0.0` to prevent `NaN` / `inf` bypass.</label></li>
+<li><input type="checkbox" class="cb-chk" id="cb3"><label for="cb3">Persist `spend_events` and `blocked_events` in SQLite `PRAGMA journal_mode=WAL` under a thread lock.</label></li>
+<li><input type="checkbox" class="cb-chk" id="cb4"><label for="cb4">Evaluate session, daily UTC, and per-minute velocity caps atomically BEFORE opening any upstream HTTP socket.</label></li>
+<li><input type="checkbox" class="cb-chk" id="cb5"><label for="cb5">Return structured HTTP `429 Too Many Requests` JSON (`code: BUDGET_CAP_EXCEEDED`) so agent SDKs halt cleanly.</label></li>
+<li><input type="checkbox" class="cb-chk" id="cb6"><label for="cb6">Enforce `max_body_bytes` payload ceilings and clean zero-orphan socket/SQLite teardown on `stop()`.</label></li></ul>
+      <div class="calc-out" id="cbScore">Architecture Readiness: 0% (0 / 6 controls verified)</div>
+    </section>
+
+    <div class="cta-strip">
+      <div><strong>Deploy Both Local Guards in Under 60 Seconds</strong><p>TokenForge Pro ($29/$79/$199) + AgentShield Pro ($19/$49/$149). Pure Python stdlib, offline Ed25519 licenses, 14-day refund.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/tokenforge-pro">Get TokenForge Pro</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentshield-pro">Get AgentShield Pro</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive AI Agent FinOps Sandbox: TokenForge Pro + AgentShield Pro</h2><p><a href="https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live TokenForge &lt;5ms Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/tokenforge_live_sandbox.html</code>) or inspect our offline tearsheet at <code>global-products/tokenforge-pro/examples/finops_demo_tearsheet.html</code> (1.1M events/sec verified analyzer + <code>127.0.0.1</code> SQLite WAL HTTP <code>429 BUDGET_CAP_EXCEEDED</code> circuit-breaker): <a href="https://github.com/233333hi/tokenforge-finops" target="_blank" rel="noopener noreferrer">GitHub OSS</a> · <a href="https://lllooo165.itch.io/tokenforge-pro" target="_blank" rel="noopener noreferrer">TokenForge Pro ($29 / $79 / $199)</a> · <a href="https://caliperdev.site/pricing.html#agentops-bundle-team" target="_blank" rel="noopener noreferrer">AgentOps Guard Dual Firewall ($129 / $299)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.cb-chk'));
+  var out = document.getElementById('cbScore');
+  function update() {
+    var done = boxes.filter(function(b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    if (out) out.textContent = 'Architecture Readiness: ' + pct + '% (' + done + ' / ' + boxes.length + ' controls verified)';
+  }
+  boxes.forEach(function(b) { b.addEventListener('change', update); });
+  update();
+})();
+
+</script>
+</body>
+</html>

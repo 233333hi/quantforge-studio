@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="2026 房贷提前还款与 LPR 重定价本地测算器：100% 浏览器离线零上传，支持商业贷款、公积金与组合贷，对比等额本息与等额本金、一次性与分次提前还款的缩短年限与减少月供省息差异，支持 SVG 曲线图与 UTF-8 BOM CSV 导出">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/mortgage_prepay_cn.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='800' fill='%235EEAD4'%3E%E8%B4%B7%3C/text%3E%3C/svg%3E">
+<title>2026 房贷提前还款与 LPR 重定价本地测算器 · 零上传离线版</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --crimson:#B91C1C;
+    --amber:#B45309; --sky:#0369A1; --emerald:#047857; --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.58;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 24px;
+    border-bottom:4px solid var(--teal);
+  }
+  .hdr-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:14px;
+  }
+  header h1 { margin:0 0 5px; font-size:22px; font-weight:800; }
+  .sub { font-size:13px; color:#CBD5E1; }
+  .hdr-right { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:700; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 54px; }
+
+  .toolbar-card {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:14px 18px; box-shadow:5px 5px 0 var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+    margin-bottom:20px;
+  }
+  .btn-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button {
+    border:none; border-radius:8px; padding:8px 13px; font-size:12.5px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  button:hover { opacity:.92; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-navy { background:var(--navy); color:#fff; }
+  .btn-coral { background:var(--coral); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); border:1px solid var(--border); }
+  .btn-chip { background:#FAF9F5; color:var(--navy); border:1.5px solid var(--border); padding:6px 10px; font-size:12px; }
+  .btn-chip.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .btn-mini { padding:4px 9px; font-size:11.5px; border-radius:6px; background:#FEE2E2; color:#991B1B; }
+  .status-msg { font-size:12px; font-weight:700; color:var(--teal); }
+
+  .layout-main {
+    display:grid; grid-template-columns:minmax(350px, 1.04fr) minmax(380px, 1.36fr);
+    gap:20px; margin-bottom:20px; align-items:start;
+  }
+  @media (max-width: 980px) { .layout-main { grid-template-columns:1fr; } }
+
+  .panel {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:18px 20px; box-shadow:5px 5px 0 var(--navy); margin-bottom:20px;
+  }
+  .panel h2 {
+    margin:0 0 12px; font-size:16.5px; color:var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;
+  }
+  .kicker {
+    font-size:11.5px; font-weight:700; color:var(--teal); background:#F0FDFA;
+    border:1px solid #99F6E4; padding:3px 9px; border-radius:999px;
+  }
+  .section-sub {
+    font-size:12.5px; font-weight:800; color:var(--navy); margin:14px 0 8px;
+    padding-left:8px; border-left:4px solid var(--teal);
+  }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  .form-grid.three { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 560px) { .form-grid, .form-grid.three { grid-template-columns:1fr; } }
+  .fld.full { grid-column:1 / -1; }
+  .fld label { display:block; font-size:12px; color:var(--navy); font-weight:700; margin-bottom:4px; }
+  .fld .hint { font-size:11px; color:var(--muted); margin-top:3px; }
+  .fld input, .fld select {
+    width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px;
+    font-size:13.5px; background:#FCFBF8; color:var(--ink); font-weight:600; font-family:inherit;
+  }
+  .fld input:focus, .fld select:focus { outline:none; border-color:var(--teal); background:#fff; }
+  .hidden { display:none !important; }
+
+  .prepay-table { width:100%; border-collapse:collapse; margin-top:6px; font-size:12.5px; }
+  .prepay-table th, .prepay-table td { padding:7px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .prepay-table th { background:#FAF9F5; color:var(--navy); font-weight:800; text-align:left; font-size:11.5px; }
+  .prepay-table input, .prepay-table select {
+    width:100%; padding:6px 7px; border:1px solid var(--border); border-radius:6px;
+    font-size:12.5px; background:#FCFBF8; font-family:inherit; font-weight:600;
+  }
+  .row-actions { display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:10px; flex-wrap:wrap; }
+
+  .kpi-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:11px; margin-bottom:14px; }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns:1fr; } }
+  .kpi-card {
+    background:#FCFBF8; border:2px solid var(--border); border-radius:12px; padding:13px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .kpi-card.accent-teal { background:#F0FDFA; border-color:var(--teal); }
+  .kpi-card.accent-amber { background:#FFFBEB; border-color:var(--amber); }
+  .kpi-card.accent-coral { background:#FFF7ED; border-color:var(--coral); }
+  .kpi-lbl { font-size:11.5px; font-weight:700; color:var(--muted); }
+  .kpi-val { font-size:21px; font-weight:800; color:var(--navy); margin:4px 0; font-variant-numeric:tabular-nums; }
+  .kpi-card.accent-teal .kpi-val { color:var(--teal); }
+  .kpi-card.accent-amber .kpi-val { color:var(--amber); }
+  .kpi-card.accent-coral .kpi-val { color:var(--coral); }
+  .kpi-sub { font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+  .verdict-banner {
+    border-radius:11px; padding:12px 15px; margin-bottom:14px;
+    border:2px solid var(--teal); background:#F0FDFA; color:#115E59; font-size:13px; line-height:1.65;
+  }
+  .verdict-banner strong { color:var(--navy); }
+
+  .svg-box { background:#FCFBF8; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px; overflow-x:auto; }
+  .chart-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .leg-dot { display:inline-block; width:12px; height:4px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+
+  .cmp-table { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:12px; }
+  .cmp-table th, .cmp-table td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; }
+  .cmp-table th { background:#FAF9F5; color:var(--navy); font-weight:800; }
+  .cmp-table td.num, .cmp-table th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .cmp-table tr.winner { background:#F0FDFA; font-weight:700; color:#115E59; }
+  .badge-win {
+    display:inline-block; background:var(--teal); color:#fff; font-size:10.5px;
+    font-weight:800; padding:2px 7px; border-radius:999px; margin-left:5px;
+  }
+
+  .sched-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+  .table-scroll { max-height:420px; overflow:auto; border:1px solid var(--border); border-radius:10px; }
+  .sched-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .sched-table th, .sched-table td { padding:7px 9px; border-bottom:1px solid #E2E8F0; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .sched-table th { position:sticky; top:0; background:#F1F5F9; color:var(--navy); font-weight:800; z-index:2; }
+  .sched-table td:first-child, .sched-table th:first-child { text-align:left; }
+  .sched-table tr.prepay-row { background:#FEF3C7; font-weight:700; }
+  .sched-table tr.reprice-row { background:#E0F2FE; }
+
+  .disclaimer-box {
+    background:#FFFBEB; border:2px solid #D97706; border-radius:12px;
+    padding:13px 16px; color:#92400E; font-size:12.5px; font-weight:700; line-height:1.65;
+    margin-bottom:20px;
+  }
+  .cta-banner {
+    background:#fff; border:2px solid var(--teal); border-radius:14px; padding:18px 22px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+  }
+  .cta-links { display:flex; flex-wrap:wrap; gap:10px; }
+  .cta-btn {
+    background:var(--teal); color:#fff; text-decoration:none; padding:10px 16px;
+    border-radius:8px; font-size:13px; font-weight:700; white-space:nowrap;
+  }
+  .cta-btn.alt { background:var(--navy); }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; line-height:1.75; }
+
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    body { background:#fff; }
+    header, .toolbar-card, .cta-banner, .no-print { display:none !important; }
+    .layout-main { grid-template-columns:1fr; }
+    .panel { box-shadow:none; border:1px solid #94A3B8; page-break-inside:avoid; }
+    .table-scroll { max-height:none; overflow:visible; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>2026 房贷提前还款与 LPR 重定价本地测算器</h1>
+        <div class="sub">商业贷款 / 公积金 / 组合贷 · 等额本息 vs 等额本金 · 一次性与分次提前还款 · 缩短年限 vs 减少月供逐月精算</div>
+      </div>
+      <div class="hdr-right">
+        <a class="nav-back" href="index.html">← 返回 11 合 1 免费隐私工具箱</a>
+        <span class="privacy-pill">0 字节上传 · 纯浏览器本地数学测算</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="toolbar-card">
+      <div class="btn-group">
+        <span style="font-size:12.5px;font-weight:800;color:var(--navy);">常见场景预设：</span>
+        <button type="button" class="btn-chip active" id="btnPresetComm" onclick="applyPreset('preset_comm_100w')">100万商贷30年还20万</button>
+        <button type="button" class="btn-chip" id="btnPresetCombo" onclick="applyPreset('preset_combo_200w')">200万组合贷LPR下调</button>
+        <button type="button" class="btn-chip" id="btnPresetFund" onclick="applyPreset('preset_fund_60w')">60万公积金等额本金</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-teal" id="btnExportCsv" onclick="downloadCsv()">导出 UTF-8 CSV 还款表</button>
+        <button type="button" class="btn-coral" id="btnExportPng" onclick="downloadShareCard()">导出 900×1200 省息对比卡</button>
+        <button type="button" class="btn-navy" onclick="window.print()">打印 / 存为 A4 PDF</button>
+        <span class="status-msg" id="actionStatus"></span>
+      </div>
+    </section>
+
+    <div class="layout-main">
+      <section class="panel">
+        <h2>
+          <span>一、贷款参数、LPR 重定价与提前还款计划</span>
+          <span class="kicker">本机内存实时计算</span>
+        </h2>
+
+        <div class="form-grid">
+          <div class="fld">
+            <label for="loanType">贷款类型</label>
+            <select id="loanType" onchange="onLoanTypeChange()">
+              <option value="commercial">商业贷款</option>
+              <option value="fund">公积金贷款</option>
+              <option value="combo">组合贷款（商贷 + 公积金）</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label for="repayMethod">还款方式</label>
+            <select id="repayMethod" onchange="recalculate()">
+              <option value="equal_installment">等额本息（每月月供固定）</option>
+              <option value="equal_principal">等额本金（每月本金固定）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-sub" id="commBlockTitle">商业贷款参数</div>
+        <div class="form-grid three" id="commBlock">
+          <div class="fld">
+            <label for="commPrincipalWan">商贷总额（万元）</label>
+            <input id="commPrincipalWan" type="number" min="0" max="5000" step="1" value="100" oninput="recalculate()">
+          </div>
+          <div class="fld">
+            <label for="commYears">商贷年限（年）</label>
+            <input id="commYears" type="number" min="1" max="30" step="1" value="30" oninput="recalculate()">
+          </div>
+          <div class="fld">
+            <label for="commRate">商贷初始年利率（%）</label>
+            <input id="commRate" type="number" min="0" max="15" step="0.01" value="3.85" oninput="recalculate()">
+          </div>
+        </div>
+
+        <div class="section-sub hidden" id="fundBlockTitle">公积金贷款参数</div>
+        <div class="form-grid three hidden" id="fundBlock">
+          <div class="fld">
+            <label for="fundPrincipalWan">公积金总额（万元）</label>
+            <input id="fundPrincipalWan" type="number" min="0" max="3000" step="1" value="80" oninput="recalculate()">
+          </div>
+          <div class="fld">
+            <label for="fundYears">公积金年限（年）</label>
+            <input id="fundYears" type="number" min="1" max="30" step="1" value="30" oninput="recalculate()">
+          </div>
+          <div class="fld">
+            <label for="fundRate">公积金初始年利率（%）</label>
+            <input id="fundRate" type="number" min="0" max="10" step="0.01" value="2.85" oninput="recalculate()">
+          </div>
+        </div>
+
+        <div class="section-sub">LPR 利率重定价（可选）</div>
+        <div class="form-grid three">
+          <div class="fld">
+            <label for="repriceMonth">重定价期（第N期，0=不调）</label>
+            <input id="repriceMonth" type="number" min="0" max="360" step="1" value="13" oninput="recalculate()">
+            <div class="hint">生效当期起按新利率重算</div>
+          </div>
+          <div class="fld" id="repriceCommWrap">
+            <label for="commNewRate">商贷调整后利率（%）</label>
+            <input id="commNewRate" type="number" min="0" max="15" step="0.01" value="3.30" oninput="recalculate()">
+          </div>
+          <div class="fld hidden" id="repriceFundWrap">
+            <label for="fundNewRate">公积金调整后利率（%）</label>
+            <input id="fundNewRate" type="number" min="0" max="10" step="0.01" value="2.60" oninput="recalculate()">
+          </div>
+        </div>
+
+        <div class="section-sub">提前部分还款计划（支持一次性或分多次）</div>
+        <table class="prepay-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">还款期数(第N期)</th>
+              <th style="width:30%;">提前还本(万元)</th>
+              <th style="width:32%;">优先扣减对象</th>
+              <th style="width:14%;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="prepayBody"></tbody>
+        </table>
+        <div class="row-actions">
+          <button type="button" class="btn-ghost" id="btnAddPrepay" onclick="addPrepayRow()">+ 新增一笔分次提前还款</button>
+          <span class="hint" style="font-size:11.5px;color:var(--muted);">提前还本在当期正常还款后冲减剩余本金</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          <span>二、核心对比结论（缩短年限 vs 减少月供）</span>
+          <span class="kicker" id="payoffZeroBadge">结清剩余本金校验：¥0.00</span>
+        </h2>
+
+        <div class="kpi-grid">
+          <div class="kpi-card accent-teal">
+            <div class="kpi-lbl">缩短年限（月供不变）总省息</div>
+            <div class="kpi-val" id="kpiSavedShorten">¥0.00</div>
+            <div class="kpi-sub" id="kpiShortenSub">缩短 0 期 · 剩余总息 ¥0.00</div>
+          </div>
+          <div class="kpi-card accent-amber">
+            <div class="kpi-lbl">减少月供（年限不变）总省息</div>
+            <div class="kpi-val" id="kpiSavedReduce">¥0.00</div>
+            <div class="kpi-sub" id="kpiReduceSub">月供直降 ¥0.00 · 剩余总息 ¥0.00</div>
+          </div>
+          <div class="kpi-card accent-coral">
+            <div class="kpi-lbl">缩短年限比减少月供多省</div>
+            <div class="kpi-val" id="kpiExtraDelta">¥0.00</div>
+            <div class="kpi-sub" id="kpiLprSub">LPR 重定价单独省息：¥0.00</div>
+          </div>
+        </div>
+
+        <div class="verdict-banner" id="verdictBanner">正在计算...</div>
+
+        <div class="svg-box">
+          <div class="chart-legend">
+            <span><i class="leg-dot" style="background:#C2410C;"></i>原计划累计利息</span>
+            <span><i class="leg-dot" style="background:#B45309;"></i>减少月供（年限不变）</span>
+            <span><i class="leg-dot" style="background:#0F766E;"></i>缩短年限（月供不变）</span>
+          </div>
+          <svg id="interestChartSvg" viewBox="0 0 680 230" width="100%" height="230" role="img" aria-label="累计利息曲线对比图"></svg>
+        </div>
+
+        <table class="cmp-table" id="comparisonTable">
+          <thead>
+            <tr>
+              <th>还款方案</th>
+              <th class="num">累计总利息</th>
+              <th class="num">较原计划省息</th>
+              <th class="num">总还款期数</th>
+              <th class="num">调整后月供</th>
+              <th class="num">期末剩余本金</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>
+        <span>三、逐月 / 按年还款明细对照表</span>
+        <span class="kicker" id="schedSummaryBadge">共 0 期</span>
+      </h2>
+      <div class="sched-controls no-print">
+        <div class="btn-group">
+          <button type="button" class="btn-chip active" id="tabShorten" onclick="switchScheduleTab('shorten_term')">缩短年限明细</button>
+          <button type="button" class="btn-chip" id="tabReduce" onclick="switchScheduleTab('reduce_payment')">减少月供明细</button>
+          <button type="button" class="btn-chip" id="tabOriginal" onclick="switchScheduleTab('original')">原计划明细</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-chip active" id="viewKeyMonths" onclick="switchViewMode('key')">前36期 + 关键节点</button>
+          <button type="button" class="btn-chip" id="viewYearly" onclick="switchViewMode('yearly')">按年度汇总</button>
+          <button type="button" class="btn-chip" id="viewAll" onclick="switchViewMode('all')">展开全部期数</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="sched-table" id="scheduleTable">
+          <thead id="scheduleHead"></thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="disclaimer-box" id="mortgageDisclaimer">
+      合规与试算边界声明：本工具仅在浏览器本地执行纯数学测算，不上传任何财务数据；实际月供、罚息及违约金规则以放款银行借款合同及官方手机银行测算结果为准，不构成财务或信贷建议。
+    </div>
+
+    <section class="cta-banner">
+      <div>
+        <h3 style="margin:0 0 5px;font-size:16px;color:var(--navy);">需要本地批量财务报销核对、年终奖最优拆分或私有 NAS 办公套件？</h3>
+        <div style="font-size:13px;color:var(--muted);">访问源构工坊官方爱发电主页（国内直连 DIRECT 访问，支持微信/支付宝直付）或查看 LocalVault AI NAS Studio v2.4 MIT 开源仓库。</div>
+      </div>
+      <div class="cta-links">
+        <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电主页 →</a>
+        <a class="cta-btn alt" href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener">LocalVault AI NAS 开源库</a>
+      </div>
+    </section>
+
+    <footer>
+      源构工坊 · 11 合 1 免费零上传隐私工具箱（<strong>https://caliperdev.site/cn-tools/index.html</strong>）· 本页支持另存为单 HTML 断网永久运行 · 访问爱发电请保持国内直连（DIRECT）<br>
+      本工具仅在浏览器本地执行纯数学测算，不上传任何财务数据；实际月供、罚息及违约金规则以放款银行借款合同及官方手机银行测算结果为准，不构成财务或信贷建议。
+    </footer>
+  </div>
+
+<script>
+(function() {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行纯数学测算，不上传任何财务数据；实际月供、罚息及违约金规则以放款银行借款合同及官方手机银行测算结果为准，不构成财务或信贷建议。";
+
+  function round2(v) {
+    if (!Number.isFinite(v)) return 0;
+    var r = Math.round((v + Number.EPSILON) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function fmtCny(v) {
+    var n = round2(v);
+    return "¥" + n.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtWan(v) {
+    return (round2(v) / 10000).toFixed(2) + " 万";
+  }
+
+  function calcEqualInstallmentPmtRaw(principal, monthlyRate, months) {
+    if (principal <= 0 || months <= 0) return 0;
+    if (monthlyRate <= 0) return principal / months;
+    var pow = Math.pow(1 + monthlyRate, months);
+    return principal * monthlyRate * pow / (pow - 1);
+  }
+
+  function calcRemainingMonthsForFixedPmt(balance, monthlyRate, fixedPmt) {
+    if (balance <= 0.005) return 0;
+    if (monthlyRate <= 0) return Math.max(1, Math.ceil(balance / Math.max(fixedPmt, 0.01)));
+    var minInterest = balance * monthlyRate;
+    if (fixedPmt <= minInterest + 0.01) return 3600;
+    var ratio = 1 - (balance * monthlyRate) / fixedPmt;
+    if (ratio <= 0) return 3600;
+    return Math.max(1, Math.ceil(-Math.log(ratio) / Math.log(1 + monthlyRate)));
+  }
+
+  /**
+   * Simulate a single loan tranche or dual-tranche combo loan deterministically.
+   * mode: "original" | "reduce_payment" | "shorten_term" | "baseline_no_reprice"
+   */
+  function simulateSingleMode(cfg, mode) {
+    var applyReprice = (mode !== "baseline_no_reprice") && cfg.repriceMonth > 0;
+    var applyPrepay = (mode === "reduce_payment" || mode === "shorten_term");
+
+    var tranches = [];
+    if ((cfg.loanType === "commercial" || cfg.loanType === "combo") && cfg.commPrincipal > 0) {
+      var cMonths = Math.max(1, Math.round(cfg.commYears * 12));
+      var cRate0 = Math.max(0, cfg.commRatePct) / 100 / 12;
+      var cRate1 = applyReprice ? Math.max(0, cfg.commNewRatePct) / 100 / 12 : cRate0;
+      tranches.push({
+        key: "commercial",
+        balance: round2(cfg.commPrincipal),
+        totalMonths: cMonths,
+        remTargetMonths: cMonths,
+        rate0: cRate0,
+        rate1: cRate1,
+        rate: cRate0,
+        pmt: cfg.method === "equal_installment" ? calcEqualInstallmentPmtRaw(cfg.commPrincipal, cRate0, cMonths) : 0,
+        fixedPrincipal: cfg.method === "equal_principal" ? (cfg.commPrincipal / cMonths) : 0,
+        hasPrepaid: false,
+        payoffMonth: 0,
+        done: false
+      });
+    }
+    if ((cfg.loanType === "fund" || cfg.loanType === "combo") && cfg.fundPrincipal > 0) {
+      var fMonths = Math.max(1, Math.round(cfg.fundYears * 12));
+      var fRate0 = Math.max(0, cfg.fundRatePct) / 100 / 12;
+      var fRate1 = applyReprice ? Math.max(0, cfg.fundNewRatePct) / 100 / 12 : fRate0;
+      tranches.push({
+        key: "fund",
+        balance: round2(cfg.fundPrincipal),
+        totalMonths: fMonths,
+        remTargetMonths: fMonths,
+        rate0: fRate0,
+        rate1: fRate1,
+        rate: fRate0,
+        pmt: cfg.method === "equal_installment" ? calcEqualInstallmentPmtRaw(cfg.fundPrincipal, fRate0, fMonths) : 0,
+        fixedPrincipal: cfg.method === "equal_principal" ? (cfg.fundPrincipal / fMonths) : 0,
+        hasPrepaid: false,
+        payoffMonth: 0,
+        done: false
+      });
+    }
+
+    var prepayByMonth = {};
+    if (applyPrepay && Array.isArray(cfg.prepayments)) {
+      for (var pi = 0; pi < cfg.prepayments.length; pi++) {
+        var ev = cfg.prepayments[pi];
+        var pm = Math.max(1, Math.round(Number(ev.month) || 0));
+        var amt = round2(Number(ev.amount) || 0);
+        if (pm >= 1 && amt > 0) {
+          if (!prepayByMonth[pm]) prepayByMonth[pm] = [];
+          prepayByMonth[pm].push({ amount: amt, target: ev.target || "auto_high_rate" });
+        }
+      }
+    }
+
+    var maxSafetyMonths = 0;
+    for (var ti = 0; ti < tranches.length; ti++) {
+      if (tranches[ti].totalMonths > maxSafetyMonths) maxSafetyMonths = tranches[ti].totalMonths;
+    }
+    maxSafetyMonths = Math.max(maxSafetyMonths + 24, 600);
+
+    var rows = [];
+    var cumInterest = 0;
+    var cumPrincipal = 0;
+    var totalPrepaidActual = 0;
+    var firstPrepayMonth = 0;
+    var postPrepayNextPayment = null;
+
+    for (var month = 1; month <= maxSafetyMonths; month++) {
+      var anyActive = false;
+      for (var i = 0; i < tranches.length; i++) {
+        if (tranches[i].balance > 0.005) { anyActive = true; break; }
+      }
+      if (!anyActive) break;
+
+      var repricedNow = false;
+      if (applyReprice && month === cfg.repriceMonth) {
+        repricedNow = true;
+        for (var rIdx = 0; rIdx < tranches.length; rIdx++) {
+          var rt = tranches[rIdx];
+          if (rt.balance <= 0.005) continue;
+          rt.rate = rt.rate1;
+          var remM = Math.max(1, rt.remTargetMonths);
+          if (cfg.method === "equal_installment") {
+            rt.pmt = calcEqualInstallmentPmtRaw(rt.balance, rt.rate, remM);
+          } else {
+            rt.fixedPrincipal = rt.balance / remM;
+          }
+        }
+      }
+
+      var mInterest = 0;
+      var mPrincipal = 0;
+      var mPayment = 0;
+      var mPrepay = 0;
+
+      for (var j = 0; j < tranches.length; j++) {
+        var tr = tranches[j];
+        if (tr.balance <= 0.005) continue;
+
+        var intrExact = tr.balance * tr.rate;
+        var interest = round2(intrExact);
+        var principal = 0;
+        var payment = 0;
+
+        if (cfg.method === "equal_installment") {
+          var isFinalPlanned = ((!tr.hasPrepaid || mode !== "shorten_term") && tr.remTargetMonths <= 1);
+          if (isFinalPlanned) {
+            principal = tr.balance;
+            payment = round2(principal + interest);
+          } else {
+            var targetPmt = tr.pmt;
+            if (targetPmt <= intrExact + 0.01) {
+              targetPmt = calcEqualInstallmentPmtRaw(tr.balance, tr.rate, Math.max(1, tr.remTargetMonths));
+              tr.pmt = targetPmt;
+            }
+            principal = round2(targetPmt - intrExact);
+            if (principal >= tr.balance - 0.005) {
+              principal = tr.balance;
+              payment = round2(principal + interest);
+            } else {
+              payment = round2(principal + interest);
+            }
+          }
+        } else {
+          var isFinalEP = ((!tr.hasPrepaid || mode !== "shorten_term") && tr.remTargetMonths <= 1);
+          var plannedPrin = (!tr.hasPrepaid || mode !== "shorten_term")
+            ? round2(tr.balance / Math.max(1, tr.remTargetMonths))
+            : round2(tr.fixedPrincipal);
+          if (isFinalEP || plannedPrin >= tr.balance - 0.005) {
+            principal = tr.balance;
+          } else {
+            principal = plannedPrin;
+          }
+          payment = round2(principal + interest);
+        }
+
+        tr.balance = round2(tr.balance - principal);
+        if (tr.balance < 0.005) tr.balance = 0;
+        tr.remTargetMonths = Math.max(0, tr.remTargetMonths - 1);
+        if (tr.balance === 0) {
+          tr.done = true;
+          tr.payoffMonth = month;
+          tr.remTargetMonths = 0;
+        }
+
+        mInterest = round2(mInterest + interest);
+        mPrincipal = round2(mPrincipal + principal);
+        mPayment = round2(mPayment + payment);
+      }
+
+      if (firstPrepayMonth > 0 && month === firstPrepayMonth + 1 && postPrepayNextPayment === null) {
+        postPrepayNextPayment = mPayment;
+      }
+
+      // Execute partial prepayments scheduled for end of this month
+      if (applyPrepay && prepayByMonth[month]) {
+        var events = prepayByMonth[month];
+        for (var eIdx = 0; eIdx < events.length; eIdx++) {
+          var remainingPrepay = events[eIdx].amount;
+          var targetPref = events[eIdx].target;
+
+          // Build priority order of active tranches
+          var ordered = [];
+          if (targetPref === "commercial" || targetPref === "fund") {
+            for (var k1 = 0; k1 < tranches.length; k1++) {
+              if (tranches[k1].key === targetPref && tranches[k1].balance > 0) ordered.push(tranches[k1]);
+            }
+            for (var k2 = 0; k2 < tranches.length; k2++) {
+              if (tranches[k2].key !== targetPref && tranches[k2].balance > 0) ordered.push(tranches[k2]);
+            }
+          } else {
+            for (var k3 = 0; k3 < tranches.length; k3++) {
+              if (tranches[k3].balance > 0) ordered.push(tranches[k3]);
+            }
+            ordered.sort(function(a, b) { return b.rate - a.rate; });
+          }
+
+          for (var oi = 0; oi < ordered.length && remainingPrepay > 0.005; oi++) {
+            var otr = ordered[oi];
+            var applied = round2(Math.min(remainingPrepay, otr.balance));
+            if (applied <= 0) continue;
+            otr.balance = round2(otr.balance - applied);
+            if (otr.balance < 0.005) otr.balance = 0;
+            otr.hasPrepaid = true;
+            remainingPrepay = round2(remainingPrepay - applied);
+            mPrepay = round2(mPrepay + applied);
+            totalPrepaidActual = round2(totalPrepaidActual + applied);
+            if (firstPrepayMonth === 0) firstPrepayMonth = month;
+
+            if (otr.balance === 0) {
+              otr.done = true;
+              otr.payoffMonth = month;
+              otr.remTargetMonths = 0;
+            } else if (mode === "reduce_payment") {
+              var remTerm = Math.max(1, otr.remTargetMonths);
+              if (cfg.method === "equal_installment") {
+                otr.pmt = calcEqualInstallmentPmtRaw(otr.balance, otr.rate, remTerm);
+              } else {
+                otr.fixedPrincipal = otr.balance / remTerm;
+              }
+            } else if (mode === "shorten_term") {
+              // Keep monthly payment (or monthly fixed principal) unchanged, tighten remaining target months
+              if (cfg.method === "equal_installment") {
+                otr.remTargetMonths = calcRemainingMonthsForFixedPmt(otr.balance, otr.rate, otr.pmt);
+              } else {
+                otr.remTargetMonths = Math.max(1, Math.ceil(otr.balance / Math.max(otr.fixedPrincipal, 0.01)));
+              }
+            }
+          }
+        }
+      }
+
+      var totalRemBal = 0;
+      for (var bIdx = 0; bIdx < tranches.length; bIdx++) {
+        totalRemBal = round2(totalRemBal + tranches[bIdx].balance);
+      }
+
+      cumInterest = round2(cumInterest + mInterest);
+      cumPrincipal = round2(cumPrincipal + mPrincipal + mPrepay);
+
+      rows.push({
+        month: month,
+        payment: mPayment,
+        principal: mPrincipal,
+        interest: mInterest,
+        prepay: mPrepay,
+        remaining_principal: totalRemBal,
+        cum_interest: cumInterest,
+        repriced: repricedNow
+      });
+
+      if (totalRemBal <= 0.005) break;
+    }
+
+    var finalBal = rows.length ? rows[rows.length - 1].remaining_principal : 0;
+    if (finalBal < 0.005) finalBal = 0;
+
+    return {
+      mode: mode,
+      months: rows.length,
+      total_interest: round2(cumInterest),
+      total_principal_paid: round2(cumPrincipal),
+      total_prepaid_actual: round2(totalPrepaidActual),
+      total_paid: round2(cumPrincipal + cumInterest),
+      first_month_payment: rows.length ? rows[0].payment : 0,
+      post_prepay_payment: postPrepayNextPayment !== null ? postPrepayNextPayment : (rows.length ? rows[rows.length - 1].payment : 0),
+      final_remaining_principal: round2(finalBal),
+      rows: rows
+    };
+  }
+
+  function normalizeConfig(params) {
+    var p = params || {};
+    var loanType = (p.loanType === "fund" || p.loanType === "combo") ? p.loanType : "commercial";
+    var method = (p.method === "equal_principal") ? "equal_principal" : "equal_installment";
+    var commPrincipal = Math.max(0, Number(p.commPrincipal) || 0);
+    var commYears = Math.max(1, Math.min(30, Number(p.commYears) || 30));
+    var commRatePct = Math.max(0, Math.min(20, Number(p.commRatePct) || 0));
+    var fundPrincipal = Math.max(0, Number(p.fundPrincipal) || 0);
+    var fundYears = Math.max(1, Math.min(30, Number(p.fundYears) || 30));
+    var fundRatePct = Math.max(0, Math.min(20, Number(p.fundRatePct) || 0));
+    var repriceMonth = Math.max(0, Math.round(Number(p.repriceMonth) || 0));
+    var commNewRatePct = p.commNewRatePct !== undefined ? Math.max(0, Math.min(20, Number(p.commNewRatePct) || 0)) : commRatePct;
+    var fundNewRatePct = p.fundNewRatePct !== undefined ? Math.max(0, Math.min(20, Number(p.fundNewRatePct) || 0)) : fundRatePct;
+    var prepayments = Array.isArray(p.prepayments) ? p.prepayments.map(function(ev) {
+      return {
+        month: Math.max(1, Math.round(Number(ev.month) || 1)),
+        amount: Math.max(0, Number(ev.amount) || 0),
+        target: ev.target || "auto_high_rate"
+      };
+    }).filter(function(ev) { return ev.amount > 0; }) : [];
+
+    if (loanType === "commercial") fundPrincipal = 0;
+    if (loanType === "fund") commPrincipal = 0;
+
+    return {
+      loanType: loanType,
+      method: method,
+      commPrincipal: commPrincipal,
+      commYears: commYears,
+      commRatePct: commRatePct,
+      fundPrincipal: fundPrincipal,
+      fundYears: fundYears,
+      fundRatePct: fundRatePct,
+      repriceMonth: repriceMonth,
+      commNewRatePct: commNewRatePct,
+      fundNewRatePct: fundNewRatePct,
+      prepayments: prepayments
+    };
+  }
+
+  function simulate(params) {
+    var cfg = normalizeConfig(params);
+    var baseNoReprice = simulateSingleMode(cfg, "baseline_no_reprice");
+    var orig = simulateSingleMode(cfg, "original");
+    var reduce = simulateSingleMode(cfg, "reduce_payment");
+    var shorten = simulateSingleMode(cfg, "shorten_term");
+
+    var savedShorten = round2(orig.total_interest - shorten.total_interest);
+    var savedReduce = round2(orig.total_interest - reduce.total_interest);
+    var extraDelta = round2(savedShorten - savedReduce);
+    var lprSaved = round2(baseNoReprice.total_interest - orig.total_interest);
+    var monthsSaved = Math.max(0, orig.months - shorten.months);
+    var finalRemMax = Math.max(orig.final_remaining_principal, reduce.final_remaining_principal, shorten.final_remaining_principal);
+
+    return {
+      config: cfg,
+      disclaimer_zh: DISCLAIMER_ZH,
+      total_principal_initial: round2(cfg.commPrincipal + cfg.fundPrincipal),
+      total_prepaid_actual: shorten.total_prepaid_actual,
+      total_interest_no_reprice: baseNoReprice.total_interest,
+      lpr_reprice_interest_saved: lprSaved,
+      total_interest_original: orig.total_interest,
+      total_interest_shorten_term: shorten.total_interest,
+      total_interest_reduce_payment: reduce.total_interest,
+      interest_saved_shorten: savedShorten,
+      interest_saved_reduce: savedReduce,
+      extra_saved_shorten_vs_reduce: extraDelta,
+      months_original: orig.months,
+      months_shorten_term: shorten.months,
+      months_reduce_payment: reduce.months,
+      months_saved: monthsSaved,
+      first_month_payment_original: orig.first_month_payment,
+      post_prepay_payment_shorten: shorten.post_prepay_payment,
+      post_prepay_payment_reduce: reduce.post_prepay_payment,
+      monthly_cashflow_relief: round2(shorten.post_prepay_payment - reduce.post_prepay_payment),
+      final_remaining_principal: round2(finalRemMax),
+      schedules: {
+        original: orig,
+        shorten_term: shorten,
+        reduce_payment: reduce
+      }
+    };
+  }
+
+  function buildCsv(result) {
+    var r = result || lastResult;
+    if (!r) return "";
+    var oRows = r.schedules.original.rows;
+    var sRows = r.schedules.shorten_term.rows;
+    var dRows = r.schedules.reduce_payment.rows;
+    var maxN = Math.max(oRows.length, sRows.length, dRows.length);
+    var lines = [
+      "\uFEFF期数,原计划月供(元),原计划当期利息(元),原计划剩余本金(元),减少月供_月供(元),减少月供_提前还本(元),减少月供_剩余本金(元),缩短年限_月供(元),缩短年限_提前还本(元),缩短年限_剩余本金(元)"
+    ];
+    for (var i = 0; i < maxN; i++) {
+      var o = oRows[i];
+      var d = dRows[i];
+      var s = sRows[i];
+      lines.push([
+        i + 1,
+        o ? o.payment.toFixed(2) : "0.00",
+        o ? o.interest.toFixed(2) : "0.00",
+        o ? o.remaining_principal.toFixed(2) : "0.00",
+        d ? d.payment.toFixed(2) : "0.00",
+        d ? d.prepay.toFixed(2) : "0.00",
+        d ? d.remaining_principal.toFixed(2) : "0.00",
+        s ? s.payment.toFixed(2) : "0.00",
+        s ? s.prepay.toFixed(2) : "0.00",
+        s ? s.remaining_principal.toFixed(2) : "0.00"
+      ].join(","));
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  var PRESETS = {
+    preset_comm_100w: {
+      label: "100万商贷30年还20万",
+      loanType: "commercial",
+      method: "equal_installment",
+      commPrincipal: 1000000,
+      commYears: 30,
+      commRatePct: 3.85,
+      fundPrincipal: 0,
+      fundYears: 30,
+      fundRatePct: 2.85,
+      repriceMonth: 13,
+      commNewRatePct: 3.30,
+      fundNewRatePct: 2.60,
+      prepayments: [{ month: 24, amount: 200000, target: "commercial" }]
+    },
+    preset_combo_200w: {
+      label: "200万组合贷LPR下调",
+      loanType: "combo",
+      method: "equal_installment",
+      commPrincipal: 1200000,
+      commYears: 30,
+      commRatePct: 3.90,
+      fundPrincipal: 800000,
+      fundYears: 20,
+      fundRatePct: 3.10,
+      repriceMonth: 13,
+      commNewRatePct: 3.25,
+      fundNewRatePct: 2.85,
+      prepayments: [
+        { month: 18, amount: 150000, target: "auto_high_rate" },
+        { month: 36, amount: 150000, target: "auto_high_rate" }
+      ]
+    },
+    preset_fund_60w: {
+      label: "60万公积金等额本金",
+      loanType: "fund",
+      method: "equal_principal",
+      commPrincipal: 0,
+      commYears: 20,
+      commRatePct: 3.30,
+      fundPrincipal: 600000,
+      fundYears: 20,
+      fundRatePct: 2.85,
+      repriceMonth: 0,
+      commNewRatePct: 3.30,
+      fundNewRatePct: 2.85,
+      prepayments: [{ month: 24, amount: 120000, target: "fund" }]
+    }
+  };
+
+  var prepayItems = [{ month: 24, amountWan: 20, target: "commercial" }];
+  var activeTab = "shorten_term";
+  var activeView = "key";
+  var lastResult = null;
+
+  function renderPrepayRows() {
+    var tb = document.getElementById("prepayBody");
+    var loanType = document.getElementById("loanType").value;
+    var html = "";
+    for (var i = 0; i < prepayItems.length; i++) {
+      var item = prepayItems[i];
+      var selHtml = "";
+      if (loanType === "combo") {
+        selHtml = '<select onchange="updatePrepay(' + i + ',\'target\',this.value)">' +
+          '<option value="auto_high_rate"' + (item.target === "auto_high_rate" ? " selected" : "") + '>自动优先高息(商贷)</option>' +
+          '<option value="commercial"' + (item.target === "commercial" ? " selected" : "") + '>指定冲减商贷</option>' +
+          '<option value="fund"' + (item.target === "fund" ? " selected" : "") + '>指定冲减公积金</option>' +
+          '</select>';
+      } else if (loanType === "fund") {
+        selHtml = '<select disabled><option value="fund" selected>公积金本金</option></select>';
+      } else {
+        selHtml = '<select disabled><option value="commercial" selected>商贷本金</option></select>';
+      }
+      html += '<tr>' +
+        '<td><input type="number" min="1" max="360" step="1" value="' + item.month + '" oninput="updatePrepay(' + i + ',\'month\',this.value)"></td>' +
+        '<td><input type="number" min="0" max="5000" step="1" value="' + item.amountWan + '" oninput="updatePrepay(' + i + ',\'amountWan\',this.value)"></td>' +
+        '<td>' + selHtml + '</td>' +
+        '<td><button type="button" class="btn-mini" onclick="removePrepayRow(' + i + ')">删除</button></td>' +
+        '</tr>';
+    }
+    if (!prepayItems.length) {
+      html = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:10px;">暂无提前还款记录（点击下方按钮新增）</td></tr>';
+    }
+    tb.innerHTML = html;
+  }
+
+  function readFormParams() {
+    var loanType = document.getElementById("loanType").value;
+    var method = document.getElementById("repayMethod").value;
+    var commP = Math.max(0, Number(document.getElementById("commPrincipalWan").value) || 0) * 10000;
+    var commY = Math.max(1, Math.min(30, Number(document.getElementById("commYears").value) || 30));
+    var commR = Math.max(0, Number(document.getElementById("commRate").value) || 0);
+    var fundP = Math.max(0, Number(document.getElementById("fundPrincipalWan").value) || 0) * 10000;
+    var fundY = Math.max(1, Math.min(30, Number(document.getElementById("fundYears").value) || 30));
+    var fundR = Math.max(0, Number(document.getElementById("fundRate").value) || 0);
+    var repriceM = Math.max(0, Math.round(Number(document.getElementById("repriceMonth").value) || 0));
+    var commNewR = Math.max(0, Number(document.getElementById("commNewRate").value) || 0);
+    var fundNewR = Math.max(0, Number(document.getElementById("fundNewRate").value) || 0);
+    var preps = prepayItems.map(function(it) {
+      return {
+        month: Math.max(1, Math.round(Number(it.month) || 1)),
+        amount: Math.max(0, Number(it.amountWan) || 0) * 10000,
+        target: loanType === "combo" ? (it.target || "auto_high_rate") : loanType
+      };
+    }).filter(function(it) { return it.amount > 0; });
+
+    return {
+      loanType: loanType,
+      method: method,
+      commPrincipal: commP,
+      commYears: commY,
+      commRatePct: commR,
+      fundPrincipal: fundP,
+      fundYears: fundY,
+      fundRatePct: fundR,
+      repriceMonth: repriceM,
+      commNewRatePct: commNewR,
+      fundNewRatePct: fundNewR,
+      prepayments: preps
+    };
+  }
+
+  function renderChartSvg(res) {
+    var svg = document.getElementById("interestChartSvg");
+    var oRows = res.schedules.original.rows;
+    var dRows = res.schedules.reduce_payment.rows;
+    var sRows = res.schedules.shorten_term.rows;
+    var maxM = Math.max(1, oRows.length);
+    var maxI = Math.max(1000, res.total_interest_original);
+    var padL = 62, padR = 24, padT = 18, padB = 30;
+    var W = 680, H = 230;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+
+    function xPos(m) { return padL + (m / maxM) * plotW; }
+    function yPos(val) { return padT + plotH - (val / maxI) * plotH; }
+
+    function makePolyline(rows) {
+      if (!rows.length) return "";
+      var pts = [xPos(0).toFixed(1) + "," + yPos(0).toFixed(1)];
+      var step = Math.max(1, Math.floor(rows.length / 72));
+      for (var i = 0; i < rows.length; i += step) {
+        pts.push(xPos(rows[i].month).toFixed(1) + "," + yPos(rows[i].cum_interest).toFixed(1));
+      }
+      var last = rows[rows.length - 1];
+      pts.push(xPos(last.month).toFixed(1) + "," + yPos(last.cum_interest).toFixed(1));
+      if (last.month < maxM) {
+        pts.push(xPos(maxM).toFixed(1) + "," + yPos(last.cum_interest).toFixed(1));
+      }
+      return pts.join(" ");
+    }
+
+    var grid = "";
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + (plotH * g) / 4;
+      var valWan = ((maxI * (4 - g)) / 4 / 10000).toFixed(1);
+      grid += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#E2E8F0" stroke-width="1"/>';
+      grid += '<text x="' + (padL - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#64748B">' + valWan + '万</text>';
+    }
+    var xTicks = [0, Math.round(maxM * 0.25), Math.round(maxM * 0.5), Math.round(maxM * 0.75), maxM];
+    for (var xi = 0; xi < xTicks.length; xi++) {
+      var xm = xTicks[xi];
+      var xx = xPos(xm);
+      grid += '<text x="' + xx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#64748B">第' + xm + '期</text>';
+    }
+
+    var markers = "";
+    for (var pi = 0; pi < res.config.prepayments.length; pi++) {
+      var pm = res.config.prepayments[pi].month;
+      if (pm <= maxM) {
+        var px = xPos(pm);
+        markers += '<line x1="' + px.toFixed(1) + '" y1="' + padT + '" x2="' + px.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#0369A1" stroke-dasharray="4,3" stroke-width="1.3"/>';
+        markers += '<text x="' + (px + 4).toFixed(1) + '" y="' + (padT + 12) + '" font-size="10.5" font-weight="700" fill="#0369A1">还本第' + pm + '期</text>';
+      }
+    }
+
+    var sEndY = yPos(res.total_interest_shorten_term);
+    var boxW = 166, boxH = 24;
+    var boxX = W - padR - boxW - 4;
+    var boxY = Math.min(padT + plotH - boxH - 6, sEndY + 12);
+    if (boxY < padT + 4) boxY = padT + 4;
+
+    svg.innerHTML = grid + markers +
+      '<polyline fill="none" stroke="#C2410C" stroke-width="2.5" stroke-dasharray="6,4" points="' + makePolyline(oRows) + '"/>' +
+      '<polyline fill="none" stroke="#B45309" stroke-width="2.5" points="' + makePolyline(dRows) + '"/>' +
+      '<polyline fill="none" stroke="#0F766E" stroke-width="3" points="' + makePolyline(sRows) + '"/>' +
+      '<rect x="' + boxX.toFixed(1) + '" y="' + boxY.toFixed(1) + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.3"/>' +
+      '<text x="' + (boxX + boxW / 2).toFixed(1) + '" y="' + (boxY + 16).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F766E">缩短年限省息 ' + fmtWan(res.interest_saved_shorten) + '</text>';
+  }
+
+  function renderScheduleTable() {
+    if (!lastResult) return;
+    var sc = lastResult.schedules[activeTab] || lastResult.schedules.shorten_term;
+    var rows = sc.rows;
+    var head = document.getElementById("scheduleHead");
+    var body = document.getElementById("scheduleBody");
+    var badge = document.getElementById("schedSummaryBadge");
+
+    if (activeView === "yearly") {
+      badge.textContent = "共 " + rows.length + " 期（按 " + Math.ceil(rows.length / 12) + " 年汇总）";
+      head.innerHTML = "<tr><th>年度</th><th>年度还款总额</th><th>年度还本</th><th>年度提前还本</th><th>年度支付利息</th><th>年末剩余本金</th></tr>";
+      var years = {};
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var yr = Math.ceil(r.month / 12);
+        if (!years[yr]) years[yr] = { yr: yr, pay: 0, prin: 0, prepay: 0, intr: 0, rem: 0 };
+        years[yr].pay = round2(years[yr].pay + r.payment);
+        years[yr].prin = round2(years[yr].prin + r.principal);
+        years[yr].prepay = round2(years[yr].prepay + r.prepay);
+        years[yr].intr = round2(years[yr].intr + r.interest);
+        years[yr].rem = r.remaining_principal;
+      }
+      var yHtml = "";
+      var keys = Object.keys(years).map(Number).sort(function(a, b) { return a - b; });
+      for (var ki = 0; ki < keys.length; ki++) {
+        var y = years[keys[ki]];
+        yHtml += '<tr' + (y.prepay > 0 ? ' class="prepay-row"' : '') + '>' +
+          '<td>第 ' + y.yr + ' 年</td>' +
+          '<td>' + fmtCny(y.pay) + '</td>' +
+          '<td>' + fmtCny(y.prin) + '</td>' +
+          '<td>' + (y.prepay > 0 ? fmtCny(y.prepay) : "-") + '</td>' +
+          '<td>' + fmtCny(y.intr) + '</td>' +
+          '<td>' + fmtCny(y.rem) + '</td></tr>';
+      }
+      body.innerHTML = yHtml;
+      return;
+    }
+
+    head.innerHTML = "<tr><th>期数</th><th>当期月供</th><th>当期本金</th><th>当期利息</th><th>提前还本</th><th>期末剩余本金</th><th>累计利息</th></tr>";
+    var displayRows = [];
+    if (activeView === "all") {
+      displayRows = rows;
+      badge.textContent = "已展开全部 " + rows.length + " 期";
+    } else {
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j];
+        var isKey = (row.month <= 36) || (row.prepay > 0) || row.repriced || (row.month % 12 === 0) || (j >= rows.length - 6);
+        if (isKey) displayRows.push(row);
+      }
+      badge.textContent = "总计 " + rows.length + " 期（当前展示前36期与关键节点 " + displayRows.length + " 行）";
+    }
+
+    var mHtml = "";
+    for (var di = 0; di < displayRows.length; di++) {
+      var dr = displayRows[di];
+      var cls = dr.prepay > 0 ? ' class="prepay-row"' : (dr.repriced ? ' class="reprice-row"' : '');
+      var tag = dr.prepay > 0 ? " [提前还本]" : (dr.repriced ? " [LPR重定价]" : "");
+      mHtml += '<tr' + cls + '>' +
+        '<td>第 ' + dr.month + ' 期' + tag + '</td>' +
+        '<td>' + fmtCny(dr.payment) + '</td>' +
+        '<td>' + fmtCny(dr.principal) + '</td>' +
+        '<td>' + fmtCny(dr.interest) + '</td>' +
+        '<td>' + (dr.prepay > 0 ? fmtCny(dr.prepay) : "-") + '</td>' +
+        '<td>' + fmtCny(dr.remaining_principal) + '</td>' +
+        '<td>' + fmtCny(dr.cum_interest) + '</td></tr>';
+    }
+    body.innerHTML = mHtml;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    document.getElementById("kpiSavedShorten").textContent = fmtCny(res.interest_saved_shorten);
+    document.getElementById("kpiShortenSub").textContent =
+      "缩短 " + res.months_saved + " 期（约 " + (res.months_saved / 12).toFixed(1) + " 年）· 总息 " + fmtCny(res.total_interest_shorten_term);
+
+    document.getElementById("kpiSavedReduce").textContent = fmtCny(res.interest_saved_reduce);
+    document.getElementById("kpiReduceSub").textContent =
+      "次月月供降 " + fmtCny(Math.max(0, res.monthly_cashflow_relief)) + " · 总息 " + fmtCny(res.total_interest_reduce_payment);
+
+    document.getElementById("kpiExtraDelta").textContent = fmtCny(res.extra_saved_shorten_vs_reduce);
+    document.getElementById("kpiLprSub").textContent =
+      "LPR 重定价单独省息：" + fmtCny(res.lpr_reprice_interest_saved);
+
+    document.getElementById("payoffZeroBadge").textContent =
+      "结清剩余本金校验：" + fmtCny(res.final_remaining_principal);
+
+    var banner = document.getElementById("verdictBanner");
+    if (res.total_prepaid_actual > 0) {
+      banner.innerHTML =
+        "<strong>测算结论：</strong>累计提前还本 <strong>" + fmtCny(res.total_prepaid_actual) + "</strong>。" +
+        "若选择<strong>「缩短还款年限（月供不变）」</strong>，可比原计划少付利息 <strong>" + fmtCny(res.interest_saved_shorten) + "</strong> 且提前 <strong>" + res.months_saved + " 期</strong>结清，" +
+        "比「减少月供（年限不变）」额外多省 <strong>" + fmtCny(res.extra_saved_shorten_vs_reduce) + "</strong>；" +
+        "若当前更看重每月现金流宽裕，选择「减少月供」可让提前还后月供降至 <strong>" + fmtCny(res.post_prepay_payment_reduce) + "</strong>（每月少还 " + fmtCny(Math.max(0, res.monthly_cashflow_relief)) + "）。";
+    } else {
+      banner.innerHTML =
+        "<strong>提示：</strong>当前未填写提前还款金额，展示原计划与 LPR 重定价基准（LPR 调整单独省息 <strong>" + fmtCny(res.lpr_reprice_interest_saved) + "</strong>）。添加一笔提前还款即可对比两种方案省息差额。";
+    }
+
+    var cmpBody = document.getElementById("comparisonBody");
+    var o = res.schedules.original;
+    var d = res.schedules.reduce_payment;
+    var s = res.schedules.shorten_term;
+    cmpBody.innerHTML =
+      '<tr>' +
+        '<td>原计划（按当前 LPR 基准）</td>' +
+        '<td class="num">' + fmtCny(o.total_interest) + '</td>' +
+        '<td class="num">¥0.00</td>' +
+        '<td class="num">' + o.months + ' 期</td>' +
+        '<td class="num">' + fmtCny(o.first_month_payment) + '</td>' +
+        '<td class="num">' + fmtCny(o.final_remaining_principal) + '</td>' +
+      '</tr>' +
+      '<tr>' +
+        '<td>减少每月月供（年限不变）</td>' +
+        '<td class="num">' + fmtCny(d.total_interest) + '</td>' +
+        '<td class="num">' + fmtCny(res.interest_saved_reduce) + '</td>' +
+        '<td class="num">' + d.months + ' 期</td>' +
+        '<td class="num">' + fmtCny(d.post_prepay_payment) + '</td>' +
+        '<td class="num">' + fmtCny(d.final_remaining_principal) + '</td>' +
+      '</tr>' +
+      '<tr class="winner">' +
+        '<td>缩短还款年限（月供不变）<span class="badge-win">最省利息</span></td>' +
+        '<td class="num">' + fmtCny(s.total_interest) + '</td>' +
+        '<td class="num">' + fmtCny(res.interest_saved_shorten) + '</td>' +
+        '<td class="num">' + s.months + ' 期（省 ' + res.months_saved + ' 期）</td>' +
+        '<td class="num">' + fmtCny(s.post_prepay_payment) + '</td>' +
+        '<td class="num">' + fmtCny(s.final_remaining_principal) + '</td>' +
+      '</tr>';
+
+    renderChartSvg(res);
+    renderScheduleTable();
+  }
+
+  function syncLoanTypeVisibility() {
+    var lt = document.getElementById("loanType").value;
+    var showComm = (lt === "commercial" || lt === "combo");
+    var showFund = (lt === "fund" || lt === "combo");
+    document.getElementById("commBlockTitle").classList.toggle("hidden", !showComm);
+    document.getElementById("commBlock").classList.toggle("hidden", !showComm);
+    document.getElementById("repriceCommWrap").classList.toggle("hidden", !showComm);
+    document.getElementById("fundBlockTitle").classList.toggle("hidden", !showFund);
+    document.getElementById("fundBlock").classList.toggle("hidden", !showFund);
+    document.getElementById("repriceFundWrap").classList.toggle("hidden", !showFund);
+  }
+
+  window.onLoanTypeChange = function() {
+    syncLoanTypeVisibility();
+    renderPrepayRows();
+    window.recalculate();
+  };
+
+  window.addPrepayRow = function() {
+    var lastM = prepayItems.length ? prepayItems[prepayItems.length - 1].month : 12;
+    prepayItems.push({ month: Math.min(350, lastM + 12), amountWan: 10, target: "auto_high_rate" });
+    renderPrepayRows();
+    window.recalculate();
+  };
+
+  window.removePrepayRow = function(idx) {
+    prepayItems.splice(idx, 1);
+    renderPrepayRows();
+    window.recalculate();
+  };
+
+  window.updatePrepay = function(idx, key, val) {
+    if (!prepayItems[idx]) return;
+    if (key === "month" || key === "amountWan") {
+      prepayItems[idx][key] = Number(val) || 0;
+    } else {
+      prepayItems[idx][key] = val;
+    }
+    window.recalculate();
+  };
+
+  window.switchScheduleTab = function(tab) {
+    activeTab = tab;
+    document.getElementById("tabShorten").classList.toggle("active", tab === "shorten_term");
+    document.getElementById("tabReduce").classList.toggle("active", tab === "reduce_payment");
+    document.getElementById("tabOriginal").classList.toggle("active", tab === "original");
+    renderScheduleTable();
+  };
+
+  window.switchViewMode = function(mode) {
+    activeView = mode;
+    document.getElementById("viewKeyMonths").classList.toggle("active", mode === "key");
+    document.getElementById("viewYearly").classList.toggle("active", mode === "yearly");
+    document.getElementById("viewAll").classList.toggle("active", mode === "all");
+    renderScheduleTable();
+  };
+
+  window.applyPreset = function(presetId) {
+    var p = PRESETS[presetId] || PRESETS.preset_comm_100w;
+    document.getElementById("loanType").value = p.loanType;
+    document.getElementById("repayMethod").value = p.method;
+    document.getElementById("commPrincipalWan").value = p.commPrincipal / 10000;
+    document.getElementById("commYears").value = p.commYears;
+    document.getElementById("commRate").value = p.commRatePct;
+    document.getElementById("fundPrincipalWan").value = p.fundPrincipal / 10000;
+    document.getElementById("fundYears").value = p.fundYears;
+    document.getElementById("fundRate").value = p.fundRatePct;
+    document.getElementById("repriceMonth").value = p.repriceMonth;
+    document.getElementById("commNewRate").value = p.commNewRatePct;
+    document.getElementById("fundNewRate").value = p.fundNewRatePct;
+    prepayItems = p.prepayments.map(function(ev) {
+      return { month: ev.month, amountWan: ev.amount / 10000, target: ev.target };
+    });
+
+    document.getElementById("btnPresetComm").classList.toggle("active", presetId === "preset_comm_100w");
+    document.getElementById("btnPresetCombo").classList.toggle("active", presetId === "preset_combo_200w");
+    document.getElementById("btnPresetFund").classList.toggle("active", presetId === "preset_fund_60w");
+
+    syncLoanTypeVisibility();
+    renderPrepayRows();
+    window.recalculate();
+  };
+
+  window.recalculate = function() {
+    var params = readFormParams();
+    var res = simulate(params);
+    renderUI(res);
+    return res;
+  };
+
+  window.downloadCsv = function() {
+    var csvText = buildCsv(lastResult);
+    var blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "mortgage_prepay_schedule_2026.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 BOM CSV 还款表";
+  };
+
+  function renderShareCardDataUrl(res) {
+    var r = res || lastResult;
+    var c = document.createElement("canvas");
+    c.width = 900;
+    c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, 900, 1200);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 188);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 182, 900, 6);
+
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 · 100% 浏览器纯本地零上传测算", 48, 60);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 38px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 房贷提前还款省息对比卡", 48, 122);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "600 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("贷款总额 " + fmtWan(r.total_principal_initial) + " · 累计提前还本 " + fmtWan(r.total_prepaid_actual), 48, 160);
+
+    function drawBox(x, y, w, h, fill, border, title, bigVal, sub, valColor) {
+      ctx.fillStyle = "#10263E";
+      ctx.fillRect(x + 7, y + 7, w, h);
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 21px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(title, x + 26, y + 46);
+      ctx.fillStyle = valColor;
+      ctx.font = "800 44px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(bigVal, x + 26, y + 108);
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 19px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(sub, x + 26, y + 148);
+    }
+
+    drawBox(
+      48, 226, 804, 178, "#F0FDFA", "#0F766E",
+      "方案 A：缩短还款年限（月供不变 · 最省利息）",
+      "省息 " + fmtCny(r.interest_saved_shorten),
+      "提前 " + r.months_saved + " 期结清 · 剩余总息 " + fmtCny(r.total_interest_shorten_term) + " · 期末本金 ¥0.00",
+      "#0F766E"
+    );
+    drawBox(
+      48, 434, 804, 178, "#FFFBEB", "#B45309",
+      "方案 B：减少每月月供（年限不变 · 减压现金流）",
+      "省息 " + fmtCny(r.interest_saved_reduce),
+      "提前还后月供降至 " + fmtCny(r.post_prepay_payment_reduce) + " · 剩余总息 " + fmtCny(r.total_interest_reduce_payment),
+      "#B45309"
+    );
+    drawBox(
+      48, 642, 804, 178, "#FFF7ED", "#C2410C",
+      "缩短年限比减少月供额外多省利息",
+      fmtCny(r.extra_saved_shorten_vs_reduce),
+      "原计划总利息 " + fmtCny(r.total_interest_original) + " · LPR重定价单独省息 " + fmtCny(r.lpr_reprice_interest_saved),
+      "#C2410C"
+    );
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(48, 856, 804, 170);
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(48, 856, 804, 170);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "700 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("合规与试算边界声明：", 72, 898);
+    ctx.font = "600 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行纯数学测算，不上传任何财务数据；", 72, 938);
+    ctx.fillText("实际月供、罚息及违约金规则以放款银行借款合同及官方手机", 72, 972);
+    ctx.fillText("银行测算结果为准，不构成财务或信贷建议。", 72, 1006);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 1068, 900, 132);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费零上传在线版：caliperdev.site/cn-tools/mortgage_prepay_cn.html", 48, 1118);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "600 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 11 合 1 免费隐私工具箱 · 爱发电 afdian.com/a/caliperdev", 48, 1160);
+
+    return c.toDataURL("image/png");
+  }
+
+  window.downloadShareCard = function() {
+    var dataUrl = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "mortgage_prepay_2026_card.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已生成 900×1200 高清省息对比卡";
+  };
+
+  window.__mortgagePrepayEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    simulate: simulate,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    loadPreset: function(id) {
+      window.applyPreset(id);
+      return lastResult;
+    },
+    getLastResult: function() { return lastResult; }
+  };
+
+  window.applyPreset("preset_comm_100w");
+})();
+</script>
+</body>
+</html>

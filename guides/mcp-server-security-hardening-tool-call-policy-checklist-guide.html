@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Server Security Hardening Checklist: OWASP Rules, tools/call Policy &amp; Loop Caps</title>
+  <meta name="description" content="Production hardening checklist for Model Context Protocol (MCP) server authors: tools/call allowlists, invisible Unicode poisoning checks, path-traversal jails, shell-injection blocks, and HTTP 429 loop caps.">
+  <link rel="canonical" href="https://caliperdev.site/guides/mcp-server-security-hardening-tool-call-policy-checklist-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "MCP Server Security Hardening Checklist: OWASP Rules, tools/call Policy & Loop Caps",
+  "description": "Production hardening checklist for Model Context Protocol (MCP) server authors: tools/call allowlists, invisible Unicode poisoning checks, path-traversal jails, shell-injection blocks, and HTTP 429 loop caps.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // MCP SERVER SECURITY HARDENING</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Activate &amp; SHA-256</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="./index.html">All Guides</a><a href="https://caliperdev.site/refund.html">14-Day Refund</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / MCP Server Security Hardening / mcp-server-security-hardening-tool-call-policy-checklist-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV MCP SECURITY HARDENING · OWASP LLM01-LLM10 · LOCAL POLICY GATE</span>
+      <h1>MCP Server Security Hardening Checklist: Schema Linting, <code>tools/call</code> Policy &amp; Loop Caps</h1>
+      <p>Model Context Protocol (MCP) servers give AI coding assistants direct access to repositories, local files, issue trackers, and internal HTTP endpoints. One hidden instruction inside a tool schema description or one unchecked path argument can turn a helpful read-only server into an unintended data exfiltration channel. Apply this 8-point engineering checklist across static CI review and local runtime execution before exposing any MCP server to a team.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Static OWASP Scan</div><div class="val">0.127 ms</div><div class="sub">72 deterministic rules + SARIF</div></div>
+        <div class="kpi"><div class="label">Runtime Policy</div><div class="val">HTTP 403</div><div class="sub">MCP tools/call allowlist + args</div></div>
+        <div class="kpi"><div class="label">Loop Circuit Cap</div><div class="val">HTTP 429</div><div class="sub">60s USD/min + repeat breaker</div></div>
+        <div class="kpi"><div class="label">Network Posture</div><div class="val">127.0.0.1</div><div class="sub">Loopback bind + WAL audit</div></div>
+      </div>
+      <div class="notice"><strong>Dual Defense Perimeter:</strong> Combine static schema and prompt scanning (<a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">agentshield-mcp</a>) with runtime <code>tools/call</code> policy enforcement (<a href="https://github.com/233333hi/agentops-guard" target="_blank" rel="noopener noreferrer">agentops-guard</a>) on <a href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">caliperdev.site/devtools.html</a>.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Eight-Point Production MCP Server Security Checklist</h2>
+      <table>
+        <thead><tr><th>Control #</th><th>Hardening Requirement</th><th>Failure Mode Prevented</th></tr></thead>
+        <tbody>
+          <tr><td><strong>01. Tool Allowlist</strong></td><td>Enforce an explicit manifest of permitted <code>tools/call</code> names and reject unlisted tools with HTTP <code>403</code>.</td><td>Shadowed or escalated admin tools called by hijacked sessions.</td></tr>
+          <tr><td><strong>02. Schema Poisoning Lint</strong></td><td>Scan tool docstrings for BiDi Trojan Source, Unicode Tag bytes (<code>U+E0000</code>), and hidden <code>&lt;IMPORTANT&gt;</code> overrides.</td><td>Cross-server tool poisoning via malicious third-party MCP descriptions.</td></tr>
+          <tr><td><strong>03. Canonical Path Jail</strong></td><td>Normalize file arguments via <code>os.path.realpath</code> and enforce strict prefix containment inside the repo root.</td><td><code>../</code> path traversal reading <code>~/.ssh</code> or host credentials.</td></tr>
+          <tr><td><strong>04. Zero Shell Interpolation</strong></td><td>Invoke subprocesses exclusively via argument arrays with <code>shell=False</code>; reject <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, and backticks.</td><td>Command injection through untrusted PR titles or issue bodies.</td></tr>
+          <tr><td><strong>05. Secret Egress Filter</strong></td><td>Block <code>.env</code> reads, <code>printenv</code> dumps, and bearer token prefixes (<code>sk-</code>, <code>ghp_</code>, <code>AKIA</code>) in outbound responses.</td><td>Credential exfiltration into remote LLM context logs.</td></tr>
+          <tr><td><strong>06. Loopback-Only Bind</strong></td><td>Bind local MCP HTTP bridges strictly to <code>127.0.0.1</code> and refuse <code>0.0.0.0</code> without explicit override.</td><td>Lateral LAN hijacking of developer workstations.</td></tr>
+          <tr><td><strong>07. Spend &amp; Loop Breaker</strong></td><td>Enforce rolling 60s USD/min and identical-call loop caps returning HTTP <code>429</code> + <code>Retry-After</code>.</td><td>Runaway agent retry loops exhausting monthly API quotas.</td></tr>
+          <tr><td><strong>08. Scrubbed WAL Audit</strong></td><td>Persist PII-scrubbed allow/deny logs in local SQLite WAL and emit SARIF 2.1.0 checks in CI.</td><td>Blind post-incident triage after anomalous agent activity.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive MCP Tool Risk Surface &amp; Loop-Cap Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="mcTools">Total Registered MCP Tools</label><input id="mcTools" type="number" value="10" min="1" max="100" step="1"></div>
+          <div><label for="mcWriteTools">File-Write / Network Tools</label><input id="mcWriteTools" type="number" value="3" min="0" max="50" step="1"></div>
+          <div><label for="mcShellTools">Shell / Subprocess Exec Tools</label><input id="mcShellTools" type="number" value="1" min="0" max="20" step="1"></div>
+          <div><label for="mcLoopCap">Identical-Call Loop Cap (Calls)</label><input id="mcLoopCap" type="number" value="5" min="1" max="100" step="1"></div>
+        </div>
+        <div class="calc-out" id="mcOut">Scoring MCP attack surface and worst-case loop cap...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Test Both Static MCP Linting &amp; Runtime 403/429 Policy Locally</strong>
+        <p>Launch zero-signup browser sandboxes or inspect the MIT core repositories on GitHub.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">AgentShield Sandbox</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/agentops_firewall_sandbox.html" target="_blank" rel="noopener noreferrer">AgentOps Firewall Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">agentshield-mcp OSS</a>
+        <a class="btn alt" href="https://github.com/233333hi/agentops-guard" target="_blank" rel="noopener noreferrer">agentops-guard OSS</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var tools = Math.max(1, Math.round(parseFloat(document.getElementById('mcTools').value) || 10));
+    var writes = Math.max(0, Math.round(parseFloat(document.getElementById('mcWriteTools').value) || 0));
+    var shells = Math.max(0, Math.round(parseFloat(document.getElementById('mcShellTools').value) || 0));
+    var loopCap = Math.max(1, Math.round(parseFloat(document.getElementById('mcLoopCap').value) || 5));
+    var rawScore = tools * 2 + writes * 12 + shells * 25 - (loopCap <= 5 ? 10 : 0);
+    var score = Math.max(0, Math.min(100, rawScore));
+    var band = score >= 60
+      ? 'HIGH_RISK_REQUIRE_403_AND_429_PROXY'
+      : (score >= 30 ? 'MODERATE_RISK_ENFORCE_ALLOWLIST' : 'LOW_SURFACE_READ_ONLY');
+    var loopUsd = loopCap * 0.15;
+    document.getElementById('mcOut').textContent =
+      'MCP Risk Surface Score: ' + score + '/100 | Posture: ' + band +
+      ' | Max Loop Exposure (@$0.15/call): $' + loopUsd.toFixed(2);
+  }
+  ['mcTools', 'mcWriteTools', 'mcShellTools', 'mcLoopCap'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

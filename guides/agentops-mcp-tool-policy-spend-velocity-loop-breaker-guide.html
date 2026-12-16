@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP tools/call HTTP 403 Policy Gate &amp; Spend-Velocity Loop Breaker Architecture</title>
+  <meta name="description" content="Enforce deterministic local HTTP 403 allowlists on MCP tools/call JSON-RPC payloads to stop path traversal, shell chaining, and secret leaks, paired with rolling 60s USD/min and identical-loop HTTP 429 Retry-After caps.">
+  <link rel="canonical" href="https://caliperdev.site/guides/agentops-mcp-tool-policy-spend-velocity-loop-breaker-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "MCP tools/call HTTP 403 Policy Gate & Spend-Velocity Loop Breaker Architecture",
+  "description": "Enforce deterministic local HTTP 403 allowlists on MCP tools/call JSON-RPC payloads to stop path traversal, shell chaining, and secret leaks, paired with rolling 60s USD/min and identical-loop HTTP 429 Retry-After caps.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // LOCAL AGENT RUNTIME SECURITY GUIDES</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Activate &amp; Verify</a><a href="./index.html">All Guides</a><a href="https://caliperdev.site/terms.html">Terms</a><a href="https://caliperdev.site/refund.html">14-Day Refund</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / MCP Runtime Policy &amp; Velocity Guard / agentops-mcp-tool-policy-spend-velocity-loop-breaker-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV AGENT RUNTIME SECURITY · PURE PYTHON 3.10+ STDLIB · v1.1.0</span>
+      <h1>MCP <code>tools/call</code> HTTP 403 Policy Gate &amp; Rolling 60s Spend-Velocity HTTP 429 Breaker</h1>
+      <p>Connecting autonomous coding agents to Model Context Protocol (MCP) servers introduces two immediate runtime hazards that static prompt filters miss: a single poisoned repository file can steer an agent into calling an undeclared shell or filesystem tool with path-traversal arguments, and a stuck tool retry loop can burn through a daily LLM API budget in minutes. Placing a local <code>127.0.0.1</code> dual-layer proxy in front of every outbound model and MCP call blocks malicious payloads with structured HTTP <code>403</code> rejections and cuts runaway loops with HTTP <code>429</code> + <code>Retry-After</code> headers before bills spike.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Policy Layer</div><div class="val">HTTP 403</div><div class="sub">MCP tools/call allowlist + args</div></div>
+        <div class="kpi"><div class="label">Velocity Layer</div><div class="val">HTTP 429</div><div class="sub">Rolling 60s USD/min + loop cap</div></div>
+        <div class="kpi"><div class="label">Default Network</div><div class="val">127.0.0.1</div><div class="sub">Refuses 0.0.0.0 bind by default</div></div>
+        <div class="kpi"><div class="label">Audit Storage</div><div class="val">SQLite WAL</div><div class="sub">PII-scrubbed local event log</div></div>
+      </div>
+      <div class="notice"><strong>Standalone Local Developer Software:</strong> Browse all offline CaliperDev engineering utilities on <a href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">caliperdev.site/devtools.html</a> and verify release ZIP SHA-256 checksums or license keys locally on <a href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">caliperdev.site/activate.html</a>. Zero cloud telemetry; 14-day refund policy.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Four Deterministic Checks Inside the Local MCP <code>tools/call</code> Policy Gate</h2>
+      <table>
+        <thead><tr><th>Check Layer</th><th>What Gets Blocked Before Execution</th><th>HTTP Decision &amp; Audit Output</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Tool Allowlist Enforcement</strong></td><td>Any JSON-RPC 2.0 <code>tools/call</code> naming an unlisted or admin-only tool outside the project manifest.</td><td><code>HTTP 403 TOOL_NOT_ALLOWLISTED</code> + SQLite WAL entry</td></tr>
+          <tr><td><strong>2. Path Traversal &amp; Shell Chain Guard</strong></td><td>Arguments containing <code>../</code>, <code>~/.ssh</code>, command chaining (<code>;</code>, <code>|</code>, <code>&amp;&amp;</code>), or subshell expansion.</td><td><code>HTTP 403 DANGEROUS_TOOL_ARGS</code> + scrubbed payload hash</td></tr>
+          <tr><td><strong>3. Secret Dump &amp; Exfil Host Filter</strong></td><td>Env-variable dump triggers (<code>printenv</code>, <code>.env</code> reads) or outbound webhook hosts not on the approved domain list.</td><td><code>HTTP 403 EXFIL_POLICY_VIOLATION</code> + zero upstream forwarding</td></tr>
+          <tr><td><strong>4. 60s Spend Velocity &amp; Identical-Loop Breaker</strong></td><td>Sliding 60-second USD/min spend spikes or repeated identical <code>tools/call</code> fingerprints from a stuck retry worker.</td><td><code>HTTP 429 VELOCITY_OR_LOOP_CAP</code> + <code>Retry-After</code> header</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Run built-in local MCP policy &amp; velocity breaker self-test (MIT OSS v1.1.0):
+python -m agentops_guard.cli self-test
+python -m agentops_guard.cli audit-mcp --allow read_file,search_code --payload call.json</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Why Loopback Binding &amp; Local SQLite WAL Matter in CI and Workstations</h2>
+      <ul>
+        <li><strong>Strict Loopback Default:</strong> AgentOps Guard v1.1.0 binds strictly to <code>127.0.0.1</code> and refuses <code>0.0.0.0</code> LAN exposure unless an operator passes an explicit opt-in flag.</li>
+        <li><strong>PII-Scrubbed Audit Trail:</strong> Every blocked <code>403</code> and rate-capped <code>429</code> decision writes a structured record into local SQLite WAL after redacting bearer tokens, emails, and private keys.</li>
+        <li><strong>Defense in Depth with AgentShield Pro:</strong> Pair runtime proxy enforcement in AgentOps Guard ($129/$299) with pre-merge OWASP LLM01-LLM10 and MCP schema linting in AgentShield Pro ($19/$49/$149).</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive MCP Tool-Loop Blast-Radius &amp; Velocity Breaker Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="aoCostCall">Average Cost per Tool-Loop Call ($)</label><input id="aoCostCall" type="number" value="0.15" min="0.01" max="10" step="0.01"></div>
+          <div><label for="aoCallsMin">Stuck Worker Call Rate (Calls / Min)</label><input id="aoCallsMin" type="number" value="20" min="1" max="200" step="1"></div>
+          <div><label for="aoUnboundMins">Unattended Loop Duration (Mins)</label><input id="aoUnboundMins" type="number" value="30" min="1" max="480" step="5"></div>
+          <div><label for="aoMaxLoop">Identical-Loop Guard Limit (Calls)</label><input id="aoMaxLoop" type="number" value="5" min="1" max="100" step="1"></div>
+          <div><label for="aoCapMin">Rolling 60s Velocity Cap ($ / Min)</label><input id="aoCapMin" type="number" value="2.00" min="0.10" max="100" step="0.25"></div>
+        </div>
+        <div class="calc-out" id="aoOut">Computing unguarded loop burn vs local HTTP 429 breaker ceiling...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Test MCP Policy &amp; HTTP 429 Velocity Breakers Offline in Browser</strong>
+        <p>Inspect live JSON-RPC 2.0 tool-call blocking inside the AgentOps v1.1.0 sandbox, browse the MIT release on GitHub, or unlock full workstation &amp; team builds on itch.io.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/playgrounds/agentops_firewall_sandbox.html" target="_blank" rel="noopener noreferrer">Open AgentOps Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/agentops-guard/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">GitHub OSS v1.1.0</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentops-guard" target="_blank" rel="noopener noreferrer">AgentOps Guard ($129)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19)</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Activate &amp; SHA-256</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var costCall = Math.max(0.001, parseFloat(document.getElementById('aoCostCall').value) || 0.15);
+    var callsMin = Math.max(1, parseFloat(document.getElementById('aoCallsMin').value) || 20);
+    var mins = Math.max(1, parseFloat(document.getElementById('aoUnboundMins').value) || 30);
+    var maxLoop = Math.max(1, Math.round(parseFloat(document.getElementById('aoMaxLoop').value) || 5));
+    var capMin = Math.max(0.05, parseFloat(document.getElementById('aoCapMin').value) || 2.00);
+    var totalCalls = callsMin * mins;
+    var unboundUsd = totalCalls * costCall;
+    var loopCapUsd = Math.min(totalCalls, maxLoop) * costCall;
+    var velCapUsd = Math.min(unboundUsd, capMin);
+    var effUsd = Math.min(loopCapUsd, velCapUsd);
+    var savedUsd = Math.max(0.0, unboundUsd - effUsd);
+    var cutPct = unboundUsd > 0 ? (savedUsd / unboundUsd) * 100.0 : 0.0;
+    var trigger = loopCapUsd <= velCapUsd ? 'HTTP_429_IDENTICAL_LOOP_GUARD' : 'HTTP_429_SPEND_VELOCITY_CAP';
+    document.getElementById('aoOut').textContent =
+      'Unguarded Burn (' + Math.round(totalCalls) + ' calls): $' + unboundUsd.toFixed(2) +
+      ' -> Capped Exposure: $' + effUsd.toFixed(2) + ' (-' + cutPct.toFixed(1) + '%, saving $' +
+      savedUsd.toFixed(2) + ') | First Trigger: ' + trigger;
+  }
+  ['aoCostCall', 'aoCallsMin', 'aoUnboundMins', 'aoMaxLoop', 'aoCapMin'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

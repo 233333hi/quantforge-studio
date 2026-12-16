@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 打工人与财务报销单离线核对指南：查重复发票号、6 档税率差额与超标提醒</title>
+  <meta name="description" content="月底贴票最怕重复报销、税额算错几块钱或住宿餐饮超标被财务打回。这篇实用清单帮你先在本地浏览器离线核对明细，0 字节上传云端，直达免费报销单核对小工具（不联网查验税务局发票真伪，不构成税务认证）。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-invoice-reimbursement-offline-check-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2026 打工人与财务报销单离线核对指南：查重复发票号、6 档税率差额与超标提醒",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "月底贴票最怕重复报销、税额算错几块钱或住宿餐饮超标被财务打回。这篇实用清单帮你先在本地浏览器离线核对明细，0 字节上传云端，直达免费报销单核对小工具（不联网查验税务局发票真伪，不构成税务认证）。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 中文报销核对指南 / zh-invoice-reimbursement-offline-check-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">报销防踩坑指南 // 纯本地浏览器零上传核对</span>
+      <h1>打工人与财务报销单离线核对：重复票号、税率差额与超标自查</h1>
+      <p class="lead">月底整理差旅和采购发票，最折腾人的往往不是贴票，而是交上去三天被财务打回：一张电子发票不小心报了两遍、13% 税率价税合计差出几块钱，或者酒店住宿超了差标。公司报销单里全是金额和供应商信息，又不敢随便传给陌生在线工具。用纯本地浏览器先过一遍明细，几秒就能把常见低级错误先揪出来。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">支持增值税率</div><div class="val">6 档常用</div><div class="sub">0% / 1% / 3% / 6% / 9% / 13%</div></div>
+        <div class="kpi"><div class="label">尾差容忍边界</div><div class="val">±¥0.02</div><div class="sub">超过 2 分钱立刻标红提示</div></div>
+        <div class="kpi"><div class="label">数据隐私保护</div><div class="val">0 字节上云</div><div class="sub">全部明细留在自己电脑内存</div></div>
+        <div class="kpi"><div class="label">国内访问提示</div><div class="val">DIRECT</div><div class="sub">访问国内站点请走国内直连</div></div>
+      </div>
+      <div class="notice"><strong>合规边界说明：</strong>本指南与对应工具仅用于本地离线表格核对与报销单自查，<strong>不联网查验税务局发票真伪，不构成税务认证或法定报销凭证</strong>；正式入账请以财务制度和税务局官方查验结果为准。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 报销单被打回的 4 个高频低级坑</h2>
+      <table>
+        <thead><tr><th>常见问题</th><th>为什么容易中招</th><th>提交前本地自查办法</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. 电子发票重复报销</strong></td><td>PDF 下载了两次，上个月和这个月混进同一个文件夹</td><td>统一清洗票号空格与横杠后做全表查重，重复票号直接高亮扣减</td></tr>
+          <tr><td><strong>2. 税额或价税合计对不上</strong></td><td>手工抄进 Excel 时小数点敲错，或 6% / 13% 税率选串行</td><td>逐行验算 <code>不含税金额 × (1 + 税率)</code> 与实报总额，差额超过 <code>¥0.02</code> 就复核原票</td></tr>
+          <tr><td><strong>3. 差旅住宿 / 餐饮超标</strong></td><td>没注意不同城市淡旺季或单笔餐费上限，交单后卡审批</td><td>先填好本公司各类目预算上限，超标行提前准备情况说明</td></tr>
+          <tr><td><strong>4. 封面大写金额写错</strong></td><td>阿拉伯数字改了，报销封面上的汉字大写忘了同步改</td><td>核对完直接按去重后的净总额自动生成中文大写并打印 A4 封面</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 极速单张发票税额与超标核对（纯本地算账）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="invPre">不含税金额 (元)</label><input id="invPre" type="number" value="500.00" step="10" min="0"></div>
+          <div><label for="invRate">增值税税率</label><select id="invRate"><option value="0">0%</option><option value="0.01">1%</option><option value="0.03">3%</option><option value="0.06">6%</option><option value="0.09">9%</option><option value="0.13" selected>13%</option></select></div>
+          <div><label for="invTotal">票面价税合计 (元)</label><input id="invTotal" type="number" value="565.00" step="1" min="0"></div>
+          <div><label for="invCap">该类目报销上限 (元)</label><input id="invCap" type="number" value="600.00" step="50" min="0"></div>
+        </div>
+        <div class="calc-out" id="invOut">正在核对...</div>
+      </div>
+      <p style="margin-top:12px;">手头有一整张 Excel / WPS 报销明细想批量查重、导出干净 CSV、自动出 A4 报销封面和 <code>900×1200</code> 核对清单图？直接打开免费离线小工具：<a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer"><strong>打开报销单与发票明细离线核对小工具 &rarr;</strong></a></p>
+    </section>
+
+    <section class="panel">
+      <h2>3. 相关本地零上传工具与支持渠道（请走 `DIRECT` 国内直连）</h2>
+      <ul>
+        <li><strong>报销单离线核对工具（免费）：</strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">https://caliperdev.site/cn-tools/invoice_reimburse_cn.html</a></li>
+        <li><strong>中文 6 合 1 零上传办公工具页（报销 / Offer / 论文 / CSV / 简历 / 合同）：</strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">https://caliperdev.site/cn-tools/index.html</a></li>
+        <li><strong>超大表格批量清洗与本地离线脚本打包：</strong>遇到十万行财务对账乱码表不想手工折腾，可在 <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电（国内直连）</a> 或 <a href="https://www.goofish.com" target="_blank" rel="noopener noreferrer">闲鱼担保</a> 查看 ¥19.9 单次自动清洗与离线工具包。</li>
+      </ul>
+    </section>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function calc() {
+    var pre = Math.max(0, parseFloat(document.getElementById('invPre').value) || 0);
+    var rate = parseFloat(document.getElementById('invRate').value) || 0;
+    var total = Math.max(0, parseFloat(document.getElementById('invTotal').value) || 0);
+    var cap = Math.max(0, parseFloat(document.getElementById('invCap').value) || 0);
+    var expected = pre * (1.0 + rate);
+    var diff = total - expected;
+    var taxOk = Math.abs(diff) <= 0.02 + 1e-9;
+    var capOk = cap <= 0 || total <= cap + 1e-9;
+    var taxMsg = taxOk ? '税额核对通过 (差额 ¥' + diff.toFixed(2) + ')' : '税额异常! 理论价税合计 ¥' + expected.toFixed(2) + ' (差额 ¥' + diff.toFixed(2) + ')';
+    var capMsg = capOk ? '未超标' : '超出报销上限 ¥' + (total - cap).toFixed(2);
+    document.getElementById('invOut').textContent =
+      '理论价税合计: ¥' + expected.toFixed(2) + ' | ' + taxMsg + ' | 差标检查: ' + capMsg;
+  }
+  ['invPre','invRate','invTotal','invCap'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); }
+  });
+  calc();
+})();
+
+</script>
+</body>
+</html>

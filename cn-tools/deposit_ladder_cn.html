@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 定期存款 / 大额存单阶梯存款利息与提前支取罚息纯本地测算器 · 源构工坊 20 合 1</title>
+<meta name="description" content="100% 浏览器纯本地离线运行的 2026 定期存款与大额存单阶梯存款测算器：精确对比 3 年单笔整存、1/2/3 年阶梯存款法与 12 存单滚动法的满期利息与中途突发急用活期罚息保护差额，支持 SVG 图表与 CSV/PNG 导出，0 字节上传。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310263E'/%3E%3Crect x='12' y='38' width='11' height='14' rx='2' fill='%2393C5FD'/%3E%3Crect x='26.5' y='26' width='11' height='26' rx='2' fill='%235EEAD4'/%3E%3Crect x='41' y='14' width='11' height='38' rx='2' fill='%23F59E0B'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --navy: #10263E;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --coral: #BE123C;
+    --coral-soft: #FFF1F2;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #D9D5C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    background-image: radial-gradient(#d8d3c5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 20.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .topbar .sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pill.privacy { background: rgba(15,118,110,0.28); color: #5EEAD4; border: 1px solid #0F766E; }
+  .pill.link { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+  .pill.link:hover { background: rgba(255,255,255,0.2); }
+
+  .wrap { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+  .disclaimer-top {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #92400E;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 5px 5px 0 var(--navy);
+    margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #99F6E4;
+  }
+  .badge.warn { background: var(--amber-soft); color: var(--amber); border-color: #FCD34D; }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--navy); color: #fff; }
+  .chip-btn.yr.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: #FCFBF8;
+  }
+  .field input:focus { outline: none; border-color: var(--teal); background: #fff; }
+  .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
+
+  .hero-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 2px solid var(--teal);
+    background: var(--teal-soft);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-title { font-size: 17.5px; font-weight: 800; color: var(--navy); }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi .s { font-size: 12px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+  .kpi.blue { background: var(--blue-soft); border-color: #93C5FD; }
+  .kpi.amber { background: var(--amber-soft); border-color: #FCD34D; }
+  .kpi.coral { background: var(--coral-soft); border-color: #FECDD3; }
+
+  .svg-box {
+    background: #FCFBF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.teal { background: var(--teal); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .status-msg { font-size: 12.5px; color: var(--teal); font-weight: 700; }
+
+  .tbl-wrap { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #F1EFE8;
+    color: var(--navy);
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1.5px solid var(--border);
+    font-weight: 800;
+  }
+  td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #ECEAE2;
+    font-variant-numeric: tabular-nums;
+  }
+  tr.hl-row td { background: #F0FDFA; font-weight: 800; }
+
+  .partner-bar {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .direct-note {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 12.5px;
+    color: #78350F;
+    margin-bottom: 16px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 960px) {
+    .layout-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .btn-row, .partner-bar, .toolbar { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>2026 定期存款 / 大额存单阶梯存款利息纯本地测算器</h1>
+        <div class="sub">3 年单笔整存 vs 1/2/3 年阶梯存款 vs 12 存单滚动 · 满期收益与中途提前支取活期罚息保护对比</div>
+      </div>
+      <div class="nav-pills">
+        <span class="pill privacy">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="pill link" href="mortgage_prepay_cn.html">联动：房贷提前还款</a>
+        <a class="pill link" href="index.html">返回 20 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top">
+      存款测算声明：本工具仅在浏览器本地执行银行定期存款与大额存单利息数学测算，不上传任何家庭储蓄数据，不构成存款产品推荐或银行挂牌利率承诺；实际执行利率、提前支取计息规则及存款保险限额请以各商业银行最新官方公告为准。
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 本金、各期限利率与中途急用罚息压力测试</h2>
+        <span class="badge" id="insBadge">存款保险提示</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="savings_10w">工薪备用金 ¥10万</button>
+          <button type="button" class="chip-btn" data-preset="savings_30w_cd">大额存单 ¥30万</button>
+          <button type="button" class="chip-btn" data-preset="savings_100w_family">家庭储蓄 ¥100万（分银行）</button>
+        </div>
+        <div class="btn-group" id="horizonBar">
+          <button type="button" class="chip-btn yr active" data-yr="3">对比 3 年</button>
+          <button type="button" class="chip-btn yr" data-yr="6">滚存 6 年</button>
+          <button type="button" class="chip-btn yr" data-yr="9">滚存 9 年</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="principal">计划储蓄总本金 (元 CNY)</label>
+              <input id="principal" type="number" min="10000" step="10000" value="100000">
+            </div>
+            <div class="field">
+              <label for="horizonYears">测算总周期 (3 / 6 / 9 年)</label>
+              <input id="horizonYears" type="number" min="3" max="9" step="3" value="3">
+            </div>
+            <div class="field">
+              <label for="rate1y">1 年期定存/存单年利率 (%)</label>
+              <input id="rate1y" type="number" min="0" max="6" step="0.05" value="1.35">
+            </div>
+            <div class="field">
+              <label for="rate2y">2 年期定存/存单年利率 (%)</label>
+              <input id="rate2y" type="number" min="0" max="6" step="0.05" value="1.45">
+            </div>
+            <div class="field">
+              <label for="rate3y">3 年期定存/存单年利率 (%)</label>
+              <input id="rate3y" type="number" min="0" max="6" step="0.05" value="1.95">
+            </div>
+            <div class="field">
+              <label for="demandRate">提前支取活期利率 (%)</label>
+              <input id="demandRate" type="number" min="0" max="2" step="0.05" value="0.15">
+              <span class="hint">提前支取按支取日活期挂牌利率计息</span>
+            </div>
+            <div class="field">
+              <label for="earlyNeed">模拟中途突发用款金额 (元)</label>
+              <input id="earlyNeed" type="number" min="0" step="10000" value="30000">
+            </div>
+            <div class="field">
+              <label for="earlyMonth">突发用款时点 (第 1 至 35 个月)</label>
+              <input id="earlyMonth" type="number" min="1" max="35" step="1" value="18">
+              <span class="hint">例：第 18 个月急用，阶梯第 1 档已于 12 月到期</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即更新测算</button>
+            <button type="button" class="btn" id="btnExportCsv">导出三策略利息明细 CSV</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 测算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 PDF</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-box">
+            <div>
+              <div class="hero-title" id="heroTitle">3 阶梯存款满期利息：¥0</div>
+              <div class="hero-sub" id="heroSub">相对单笔整存提前全额支取，阶梯法少亏活期罚息 ¥0</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">中途急用阶梯保护</div>
+              <div style="font-size:21px;font-weight:800;color:var(--teal);" id="heroProtect">+¥0</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi blue">
+              <div class="k">A. 3 年单笔整存满期利息</div>
+              <div class="v" id="kpiLumpFull">¥0</div>
+              <div class="s" id="kpiLumpSub">等效年化 0% · 若整单早取仅得 ¥0</div>
+            </div>
+            <div class="kpi">
+              <div class="k">B. 1/2/3 年阶梯满期利息</div>
+              <div class="v" id="kpiLadderFull">¥0</div>
+              <div class="s" id="kpiLadderSub">急用情景实得利息 ¥0（罚息 ¥0）</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">C. 12 存单月滚满期利息</div>
+              <div class="v" id="kpiRollingFull">¥0</div>
+              <div class="s" id="kpiRollingSub">每月到期 1/12 本金 ¥0</div>
+            </div>
+            <div class="kpi coral">
+              <div class="k">单笔整存早取罚息损失</div>
+              <div class="v" id="kpiFullLoss">¥0</div>
+              <div class="s" id="kpiPartLoss">支持部分支取时损失 ¥0</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="ladderSvg" viewBox="0 0 560 235" width="100%" height="235" role="img" aria-label="三种存款策略满期利息与中途急用情景实得利息对比图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / 三种存款策略满期收益 vs 中途突发急用实得利息对比表</h2>
+        <span class="badge" id="tblBadge">3 年周期对比</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>储蓄策略结构</th>
+              <th style="text-align:right;">满期本息合计 (元)</th>
+              <th style="text-align:right;">满期累计利息 (元)</th>
+              <th style="text-align:right;">满期等效年化</th>
+              <th style="text-align:right;">急用情景实得利息 (元)</th>
+              <th style="text-align:right;">急用免罚息可用现金 (元)</th>
+              <th>流动性特征</th>
+            </tr>
+          </thead>
+          <tbody id="stratBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">手握存款在纠结买房、提前还贷还是租房？全套 20 合 1 纯本地财务工具</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">搭配使用房贷提前还款 (#11)、买房 vs 租房 (#14)，或前往爱发电解锁 105 款商业离线源码包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="mortgage_prepay_cn.html">房贷提前还款 (#11)</a>
+        <a class="btn ghost" href="rent_vs_buy_cn.html">买房 vs 租房 (#14)</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>) 或国内商业银行官网时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">20 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="mortgage_prepay_cn.html" style="color:var(--navy);font-weight:700;">房贷提前还款</a> ·
+      <a href="lease_audit_cn.html" style="color:var(--navy);font-weight:700;">租房押金核对 (#20)</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a><br>
+      免责声明：本工具仅在浏览器本地执行银行定期存款与大额存单利息数学测算，不上传任何家庭储蓄数据，不构成存款产品推荐或银行挂牌利率承诺；实际执行利率、提前支取计息规则及存款保险限额请以各商业银行最新官方公告为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行银行定期存款与大额存单利息数学测算，不上传任何家庭储蓄数据，不构成存款产品推荐或银行挂牌利率承诺；实际执行利率、提前支取计息规则及存款保险限额请以各商业银行最新官方公告为准。";
+
+  var PRESETS = {
+    savings_10w: {
+      id: "savings_10w",
+      label: "工薪备用金 ¥10万",
+      principal_cny: 100000,
+      horizon_years: 3,
+      rate_1y_pct: 1.35,
+      rate_2y_pct: 1.45,
+      rate_3y_pct: 1.95,
+      demand_rate_pct: 0.15,
+      early_need_cny: 30000,
+      early_need_month: 18
+    },
+    savings_30w_cd: {
+      id: "savings_30w_cd",
+      label: "大额存单 ¥30万",
+      principal_cny: 300000,
+      horizon_years: 3,
+      rate_1y_pct: 1.55,
+      rate_2y_pct: 1.65,
+      rate_3y_pct: 2.15,
+      demand_rate_pct: 0.15,
+      early_need_cny: 100000,
+      early_need_month: 18
+    },
+    savings_100w_family: {
+      id: "savings_100w_family",
+      label: "家庭储蓄 ¥100万",
+      principal_cny: 1000000,
+      horizon_years: 3,
+      rate_1y_pct: 1.55,
+      rate_2y_pct: 1.70,
+      rate_3y_pct: 2.20,
+      demand_rate_pct: 0.15,
+      early_need_cny: 300000,
+      early_need_month: 18
+    }
+  };
+
+  var currentPresetId = "savings_10w";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numVal(v, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    var sign = v < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calculate(params) {
+    var p = params || {};
+    var principal = Math.max(0, numVal(p.principal_cny, 100000));
+    var horizonYrs = Math.max(3, Math.min(9, Math.round(numVal(p.horizon_years, 3) / 3) * 3));
+    var r1 = Math.max(0, numVal(p.rate_1y_pct, 1.35)) / 100;
+    var r2 = Math.max(0, numVal(p.rate_2y_pct, 1.45)) / 100;
+    var r3 = Math.max(0, numVal(p.rate_3y_pct, 1.95)) / 100;
+    var rd = Math.max(0, numVal(p.demand_rate_pct, 0.15)) / 100;
+    var earlyNeed = Math.max(0, Math.min(principal, numVal(p.early_need_cny, 30000)));
+    var earlyMonth = Math.max(1, Math.min(35, Math.round(numVal(p.early_need_month, 18))));
+    var cycles = Math.round(horizonYrs / 3);
+
+    // A. 3-Year Single Lump Sum (simple interest per 3y term, compounding across 3y cycles)
+    var lumpEnd = principal * Math.pow(1 + 3 * r3, cycles);
+    var lumpFullInt = round2(lumpEnd - principal);
+    var lumpEffApr = principal > 0 ? round2(((lumpFullInt / principal) / horizonYrs) * 100) : 0;
+
+    // Early withdrawal in Cycle 1 at earlyMonth:
+    // Full-certificate break (e.g. non-partial CD): entire principal earns demand rate up to earlyMonth, remainder re-deposited is forgone in cycle 1
+    var firstCycleLumpInt = principal * 3 * r3;
+    var lumpFullBreakIntCycle1 = principal * rd * (earlyMonth / 12);
+    var lumpFullBreakLoss = round2(Math.max(0, firstCycleLumpInt - lumpFullBreakIntCycle1));
+    var lumpFullBreakRealizedInt = round2(Math.max(0, lumpFullInt - lumpFullBreakLoss));
+
+    // Partial early withdrawal (bank allows withdrawing only earlyNeed at demand rate, rest keeps 3y rate):
+    var lumpPartialLoss = round2(Math.max(0, earlyNeed * (3 * r3 - rd * (earlyMonth / 12))));
+    var lumpPartialRealizedInt = round2(Math.max(0, lumpFullInt - lumpPartialLoss));
+
+    // B. 3-Rung 1y/2y/3y Deposit Ladder (P/3 each)
+    var rungP = principal / 3;
+    // Cycle 1 (years 1-3): Rung 1 (1y->2y), Rung 2 (2y->1y), Rung 3 (3y)
+    var rung1EndC1 = rungP * (1 + r1) * (1 + 2 * r2);
+    var rung2EndC1 = rungP * (1 + 2 * r2) * (1 + r1);
+    var rung3EndC1 = rungP * (1 + 3 * r3);
+    var ladderEndC1 = rung1EndC1 + rung2EndC1 + rung3EndC1;
+    var ladderEnd = ladderEndC1 * Math.pow(1 + 3 * r3, cycles - 1);
+    var ladderFullInt = round2(ladderEnd - principal);
+    var ladderEffApr = principal > 0 ? round2(((ladderFullInt / principal) / horizonYrs) * 100) : 0;
+
+    // Ladder early liquidity at earlyMonth:
+    // Month >= 12 -> Rung 1 (P/3) already matured; Month >= 24 -> Rung 1 + Rung 2 (2P/3) already matured!
+    var ladderPenaltyFreeCash = 0;
+    if (earlyMonth >= 24) ladderPenaltyFreeCash = round2(rungP * 2);
+    else if (earlyMonth >= 12) ladderPenaltyFreeCash = round2(rungP);
+    var ladderShortfall = Math.max(0, earlyNeed - ladderPenaltyFreeCash);
+    // Any shortfall breaks the next shortest unmatured rung (2y if <24m, else 3y)
+    var brokenTermRate = earlyMonth < 12 ? r1 : (earlyMonth < 24 ? r2 : r3);
+    var brokenTermYrs = earlyMonth < 12 ? 1 : (earlyMonth < 24 ? 2 : 3);
+    var ladderEarlyLoss = round2(Math.max(0, ladderShortfall * (brokenTermYrs * brokenTermRate - rd * (earlyMonth / 12))));
+    // Also subtract missed re-deposit interest on the matured cash used from earlyMonth to Month 36
+    var ladderUsedMatured = Math.min(earlyNeed, ladderPenaltyFreeCash);
+    var ladderMissedReinvest = round2(ladderUsedMatured * r2 * ((36 - earlyMonth) / 12));
+    var ladderEarlyRealizedInt = round2(Math.max(0, ladderFullInt - ladderEarlyLoss - ladderMissedReinvest));
+    var ladderProtectionVsFullBreak = round2(ladderEarlyRealizedInt - lumpFullBreakRealizedInt);
+
+    // C. 12-Month Rolling Deposit (12 tranches x P/12, annually rolling at r1)
+    var rollingEnd = principal * Math.pow(1 + r1, horizonYrs);
+    var rollingFullInt = round2(rollingEnd - principal);
+    var rollingEffApr = principal > 0 ? round2(((rollingFullInt / principal) / horizonYrs) * 100) : 0;
+    var rollingMonthlyMaturing = round2(principal / 12);
+    // At earlyMonth, at least Math.min(earlyMonth, 12) tranches have rolled; within 30 days 1 tranche matures penalty-free
+    var rollingShortfall = Math.max(0, earlyNeed - rollingMonthlyMaturing);
+    var rollingEarlyPenalty = round2(Math.max(0, rollingShortfall * (r1 - rd) * 0.5));
+    var rollingMissedTail = round2(earlyNeed * r1 * ((36 - earlyMonth) / 12));
+    var rollingEarlyRealizedInt = round2(Math.max(0, rollingFullInt - rollingEarlyPenalty - rollingMissedTail));
+
+    var banksRecommended = Math.max(1, Math.ceil(principal / 500000));
+
+    return {
+      params: {
+        principal_cny: principal,
+        horizon_years: horizonYrs,
+        rate_1y_pct: round2(r1 * 100),
+        rate_2y_pct: round2(r2 * 100),
+        rate_3y_pct: round2(r3 * 100),
+        demand_rate_pct: round2(rd * 100),
+        early_need_cny: earlyNeed,
+        early_need_month: earlyMonth
+      },
+      banks_for_500k_insurance: banksRecommended,
+      lump_sum_3y: {
+        end_balance_cny: round2(lumpEnd),
+        full_interest_cny: lumpFullInt,
+        eff_apr_pct: lumpEffApr,
+        early_full_break_loss_cny: lumpFullBreakLoss,
+        early_full_break_realized_int_cny: lumpFullBreakRealizedInt,
+        early_partial_loss_cny: lumpPartialLoss,
+        early_partial_realized_int_cny: lumpPartialRealizedInt,
+        penalty_free_cash_cny: 0
+      },
+      ladder_123y: {
+        end_balance_cny: round2(ladderEnd),
+        full_interest_cny: ladderFullInt,
+        eff_apr_pct: ladderEffApr,
+        penalty_free_cash_cny: ladderPenaltyFreeCash,
+        early_penalty_loss_cny: ladderEarlyLoss,
+        early_realized_int_cny: ladderEarlyRealizedInt,
+        protection_vs_full_break_cny: ladderProtectionVsFullBreak
+      },
+      rolling_12m: {
+        end_balance_cny: round2(rollingEnd),
+        full_interest_cny: rollingFullInt,
+        eff_apr_pct: rollingEffApr,
+        monthly_maturing_cny: rollingMonthlyMaturing,
+        early_realized_int_cny: rollingEarlyRealizedInt
+      },
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = document.getElementById("ladderSvg");
+    var W = 560, H = 235;
+    var rows = [
+      { label: "3年单笔整存", full: res.lump_sum_3y.full_interest_cny, early: res.lump_sum_3y.early_full_break_realized_int_cny, color: "#1D4ED8" },
+      { label: "1/2/3年阶梯法", full: res.ladder_123y.full_interest_cny, early: res.ladder_123y.early_realized_int_cny, color: "#0F766E" },
+      { label: "12存单月滚法", full: res.rolling_12m.full_interest_cny, early: res.rolling_12m.early_realized_int_cny, color: "#B45309" }
+    ];
+    var maxV = Math.max(500, res.lump_sum_3y.full_interest_cny, res.ladder_123y.full_interest_cny, res.rolling_12m.full_interest_cny);
+    var left = 104, right = 116, barW = W - left - right;
+
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">满期累计利息 vs 第 ' + res.params.early_need_month + ' 月急用后实得利息（元）</text>';
+    out += '<rect x="372" y="9" width="80" height="18" rx="9" fill="#EFF6FF" stroke="#93C5FD"/>';
+    out += '<text x="412" y="22" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">满期总息</text>';
+    out += '<rect x="458" y="9" width="88" height="18" rx="9" fill="#F0FDFA" stroke="#5EEAD4"/>';
+    out += '<text x="502" y="22" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E">急用实得息</text>';
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 48 + i * 58;
+      var fw = Math.max(3, (r.full / maxV) * barW);
+      var ew = Math.max(3, (r.early / maxV) * barW);
+      out += '<text x="' + (left - 10) + '" y="' + (y + 22) + '" text-anchor="end" font-size="12" font-weight="800" fill="#10263E">' + r.label + '</text>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + barW + '" height="16" rx="4" fill="#EDEBE3"/>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + fw.toFixed(1) + '" height="16" rx="4" fill="' + r.color + '" opacity="0.4"/>';
+      out += '<rect x="' + left + '" y="' + (y + 20) + '" width="' + barW + '" height="16" rx="4" fill="#EDEBE3"/>';
+      out += '<rect x="' + left + '" y="' + (y + 20) + '" width="' + ew.toFixed(1) + '" height="16" rx="4" fill="' + r.color + '"/>';
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 13) + '" font-size="11" font-weight="700" fill="#475569">满 ¥' + Math.round(r.full).toLocaleString("zh-CN") + '</text>';
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 33) + '" font-size="11.5" font-weight="800" fill="' + r.color + '">急 ¥' + Math.round(r.early).toLocaleString("zh-CN") + '</text>';
+    }
+    svg.innerHTML = out;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    var insEl = document.getElementById("insBadge");
+    if (res.params.principal_cny > 500000) {
+      insEl.textContent = "本金超 ¥50万：建议分散至 " + res.banks_for_500k_insurance + " 家银行（享单行 50 万存款保险）";
+      insEl.className = "badge warn";
+    } else {
+      insEl.textContent = "本金 ≤ ¥50万（处于单家银行存款保险法定保障限额内）";
+      insEl.className = "badge";
+    }
+    document.getElementById("tblBadge").textContent = res.params.horizon_years + " 年周期 · 第 " + res.params.early_need_month + " 月急用 " + fmtCny(res.params.early_need_cny);
+
+    document.getElementById("heroTitle").textContent = "1/2/3 年阶梯满期利息：" + fmtCny(res.ladder_123y.full_interest_cny);
+    document.getElementById("heroSub").textContent = "第 " + res.params.early_need_month + " 月急用 " + fmtCny(res.params.early_need_cny) + " 时，阶梯法实得息 " + fmtCny(res.ladder_123y.early_realized_int_cny) + "（免罚息可用 " + fmtCny(res.ladder_123y.penalty_free_cash_cny) + "）";
+    var prot = res.ladder_123y.protection_vs_full_break_cny;
+    document.getElementById("heroProtect").textContent = (prot >= 0 ? "+" : "") + fmtCny(prot);
+
+    document.getElementById("kpiLumpFull").textContent = fmtCny(res.lump_sum_3y.full_interest_cny);
+    document.getElementById("kpiLumpSub").textContent = "等效年化 " + res.lump_sum_3y.eff_apr_pct.toFixed(2) + "% · 整单早取仅得 " + fmtCny(res.lump_sum_3y.early_full_break_realized_int_cny);
+    document.getElementById("kpiLadderFull").textContent = fmtCny(res.ladder_123y.full_interest_cny);
+    document.getElementById("kpiLadderSub").textContent = "等效年化 " + res.ladder_123y.eff_apr_pct.toFixed(2) + "% · 急用罚息 " + fmtCny(res.ladder_123y.early_penalty_loss_cny);
+    document.getElementById("kpiRollingFull").textContent = fmtCny(res.rolling_12m.full_interest_cny);
+    document.getElementById("kpiRollingSub").textContent = "每月到期 1/12 本金 " + fmtCny(res.rolling_12m.monthly_maturing_cny);
+    document.getElementById("kpiFullLoss").textContent = fmtCny(res.lump_sum_3y.early_full_break_loss_cny);
+    document.getElementById("kpiPartLoss").textContent = "若银行允许部分支取则损失 " + fmtCny(res.lump_sum_3y.early_partial_loss_cny);
+
+    renderSvg(res);
+
+    var rows = [
+      {
+        name: "A. 3 年期单笔整存整取",
+        end: res.lump_sum_3y.end_balance_cny,
+        fullInt: res.lump_sum_3y.full_interest_cny,
+        apr: res.lump_sum_3y.eff_apr_pct,
+        earlyInt: res.lump_sum_3y.early_full_break_realized_int_cny,
+        freeCash: 0,
+        note: "满期收益最高，但不可部分支取存单早取罚息极重",
+        hl: false
+      },
+      {
+        name: "B. 1/2/3 年三档阶梯存款法 ★均衡",
+        end: res.ladder_123y.end_balance_cny,
+        fullInt: res.ladder_123y.full_interest_cny,
+        apr: res.ladder_123y.eff_apr_pct,
+        earlyInt: res.ladder_123y.early_realized_int_cny,
+        freeCash: res.ladder_123y.penalty_free_cash_cny,
+        note: "每年均有 1/3 本金自然到期，兼顾高息与流动性保护",
+        hl: true
+      },
+      {
+        name: "C. 12 存单月度滚动法（每月存 1 年）",
+        end: res.rolling_12m.end_balance_cny,
+        fullInt: res.rolling_12m.full_interest_cny,
+        apr: res.rolling_12m.eff_apr_pct,
+        earlyInt: res.rolling_12m.early_realized_int_cny,
+        freeCash: res.rolling_12m.monthly_maturing_cny,
+        note: "每 30 天有 1/12 到期，最适合月度现金流备用金",
+        hl: false
+      }
+    ];
+    var html = "";
+    for (var i = 0; i < rows.length; i++) {
+      var rw = rows[i];
+      html += '<tr' + (rw.hl ? ' class="hl-row"' : '') + '>';
+      html += "<td>" + rw.name + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(rw.end) + "</td>";
+      html += '<td style="text-align:right;color:#1D4ED8;font-weight:800;">' + fmtCny(rw.fullInt) + "</td>";
+      html += '<td style="text-align:right;">' + rw.apr.toFixed(2) + "%</td>";
+      html += '<td style="text-align:right;color:#0F766E;font-weight:800;">' + fmtCny(rw.earlyInt) + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(rw.freeCash) + "</td>";
+      html += "<td>" + rw.note + "</td>";
+      html += "</tr>";
+    }
+    document.getElementById("stratBody").innerHTML = html;
+  }
+
+  function readForm() {
+    return {
+      principal_cny: Number(document.getElementById("principal").value),
+      horizon_years: Number(document.getElementById("horizonYears").value),
+      rate_1y_pct: Number(document.getElementById("rate1y").value),
+      rate_2y_pct: Number(document.getElementById("rate2y").value),
+      rate_3y_pct: Number(document.getElementById("rate3y").value),
+      demand_rate_pct: Number(document.getElementById("demandRate").value),
+      early_need_cny: Number(document.getElementById("earlyNeed").value),
+      early_need_month: Number(document.getElementById("earlyMonth").value)
+    };
+  }
+
+  function syncHorizonBtns(yr) {
+    var btns = document.querySelectorAll(".chip-btn.yr");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", Number(btns[i].getAttribute("data-yr")) === Number(yr));
+    }
+  }
+
+  function loadPreset(id) {
+    var pr = PRESETS[id];
+    if (!pr) return null;
+    currentPresetId = id;
+    document.getElementById("principal").value = pr.principal_cny;
+    document.getElementById("horizonYears").value = pr.horizon_years;
+    document.getElementById("rate1y").value = pr.rate_1y_pct;
+    document.getElementById("rate2y").value = pr.rate_2y_pct;
+    document.getElementById("rate3y").value = pr.rate_3y_pct;
+    document.getElementById("demandRate").value = pr.demand_rate_pct;
+    document.getElementById("earlyNeed").value = pr.early_need_cny;
+    document.getElementById("earlyMonth").value = pr.early_need_month;
+    var btns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    syncHorizonBtns(pr.horizon_years);
+    var res = calculate(pr);
+    renderUI(res);
+    return res;
+  }
+
+  function buildCsv(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var lines = [
+      "策略结构,满期本息合计(元),满期累计利息(元),满期等效年化(%),急用情景实得利息(元),免罚息可用现金(元)",
+      ["3年期单笔整存整取", r.lump_sum_3y.end_balance_cny.toFixed(2), r.lump_sum_3y.full_interest_cny.toFixed(2), r.lump_sum_3y.eff_apr_pct.toFixed(2), r.lump_sum_3y.early_full_break_realized_int_cny.toFixed(2), "0.00"].join(","),
+      ["1/2/3年阶梯存款法", r.ladder_123y.end_balance_cny.toFixed(2), r.ladder_123y.full_interest_cny.toFixed(2), r.ladder_123y.eff_apr_pct.toFixed(2), r.ladder_123y.early_realized_int_cny.toFixed(2), r.ladder_123y.penalty_free_cash_cny.toFixed(2)].join(","),
+      ["12存单月度滚动法", r.rolling_12m.end_balance_cny.toFixed(2), r.rolling_12m.full_interest_cny.toFixed(2), r.rolling_12m.eff_apr_pct.toFixed(2), r.rolling_12m.early_realized_int_cny.toFixed(2), r.rolling_12m.monthly_maturing_cny.toFixed(2)].join(",")
+    ];
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var cv = document.createElement("canvas");
+    cv.width = 900;
+    cv.height = 1200;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#F6F4EE";
+    ctx.fillRect(0, 0, 900, 1200);
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 174, 900, 8);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 32px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 定期 / 大额存单阶梯存款测算卡", 44, 78);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 20 合 1 对称隐私工具箱 · 0 字节上传", 44, 126);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(44, 212, 812, 185);
+    ctx.strokeRect(44, 212, 812, 185);
+
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("储蓄本金 " + fmtCny(r.params.principal_cny) + " · " + r.params.horizon_years + " 年期对比实测", 70, 260);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("阶梯法满期利息 " + fmtCny(r.ladder_123y.full_interest_cny), 70, 326);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("第 " + r.params.early_need_month + " 月急用时，相对整单早取少亏罚息 " + fmtCny(r.ladder_123y.protection_vs_full_break_cny), 70, 370);
+
+    var cards = [
+      { k: "A. 3 年单笔整存满期息", v: fmtCny(r.lump_sum_3y.full_interest_cny), s: "整单早取仅得 " + fmtCny(r.lump_sum_3y.early_full_break_realized_int_cny), c: "#1D4ED8" },
+      { k: "B. 1/2/3 年阶梯满期息", v: fmtCny(r.ladder_123y.full_interest_cny), s: "急用实得 " + fmtCny(r.ladder_123y.early_realized_int_cny), c: "#0F766E" },
+      { k: "C. 12 存单月滚满期息", v: fmtCny(r.rolling_12m.full_interest_cny), s: "每月到期 " + fmtCny(r.rolling_12m.monthly_maturing_cny), c: "#B45309" },
+      { k: "阶梯免罚息可用现金", v: fmtCny(r.ladder_123y.penalty_free_cash_cny), s: "建议分散 " + r.banks_for_500k_insurance + " 家银行", c: "#10263E" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 44 + col * 418, y = 426 + row * 176;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, 394, 154);
+      ctx.strokeRect(x, y, 394, 154);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].k, x + 24, y + 42);
+      ctx.fillStyle = cards[i].c;
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].v, x + 24, y + 96);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].s, x + 24, y + 132);
+    }
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 804, 812, 168);
+    ctx.strokeRect(44, 804, 812, 168);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("存款测算声明：", 68, 844);
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行银行定期存款与大额存单利息数学测算，不上传任何家庭储蓄数据，不", 68, 882);
+    ctx.fillText("构成存款产品推荐或银行挂牌利率承诺；实际执行利率、提前支取计息规则及存款保险限额请以", 68, 914);
+    ctx.fillText("各商业银行最新官方公告为准。", 68, 946);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(44, 1006, 812, 134);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/deposit_ladder_cn.html", 68, 1060);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "bold 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("爱发电官方店：afdian.com/a/caliperdev（国内直连 DIRECT）", 68, 1106);
+
+    return cv.toDataURL("image/png");
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    var r = calculate(readForm());
+    renderUI(r);
+    syncHorizonBtns(r.params.horizon_years);
+    document.getElementById("actionStatus").textContent = "已按当前参数更新";
+  });
+
+  var inputs = document.querySelectorAll("input");
+  for (var idx = 0; idx < inputs.length; idx++) {
+    inputs[idx].addEventListener("change", function () {
+      var r = calculate(readForm());
+      renderUI(r);
+      syncHorizonBtns(r.params.horizon_years);
+    });
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].addEventListener("click", function () {
+      loadPreset(this.getAttribute("data-preset"));
+      document.getElementById("actionStatus").textContent = "已载入存款方案预设";
+    });
+  }
+
+  var yBtns = document.querySelectorAll("#horizonBar .chip-btn.yr");
+  for (var yi = 0; yi < yBtns.length; yi++) {
+    yBtns[yi].addEventListener("click", function () {
+      var yr = Number(this.getAttribute("data-yr"));
+      document.getElementById("horizonYears").value = yr;
+      syncHorizonBtns(yr);
+      renderUI(calculate(readForm()));
+    });
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "deposit_ladder_2026_cn.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var url = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "deposit_ladder_card_900x1200.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 PNG 测算卡";
+  });
+
+  window.__depositLadderEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return lastResult; }
+  };
+
+  loadPreset("savings_10w");
+})();
+</script>
+</body>
+</html>

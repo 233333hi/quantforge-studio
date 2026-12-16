@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shipping Pure-Python Stdio MCP Servers: server.json, Glama, and awesome-mcp-servers Checklist</title>
+  <meta name="description" content="Field notes from publishing agentshield-mcp v1.1.0 and quantmcp-oss: Windows UTF-8 stdio framing, Official MCP Registry server.json (2025-12-11), Glama badges, and PR #22599 directory tips.">
+  <link rel="canonical" href="https://caliperdev.site/guides/mcp-server-registry-glama-server-json-publishing-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Shipping Pure-Python Stdio MCP Servers: server.json, Glama, and awesome-mcp-servers Checklist",
+  "description": "Field notes from publishing agentshield-mcp v1.1.0 and quantmcp-oss: Windows UTF-8 stdio framing, Official MCP Registry server.json (2025-12-11), Glama badges, and PR #22599 directory tips."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / MCP Publishing &amp; Security / mcp-server-registry-glama-server-json-publishing-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">MCP ENGINEERING FIELD NOTES // OFFICIAL REGISTRY · GLAMA · STDIO</span>
+      <h1>Publishing Pure-Python Stdio MCP Servers Without Wheel Hell or Directory Rejections</h1>
+      <p class="lead">Getting a local Python MCP server to work on your own laptop is easy. Getting it to survive Windows stdio pipes, pass automated checks on Glama, validate against the Official MCP Registry <code>server.json</code> schema (<code>2025-12-11</code>), and pass review on <code>punkpeye/awesome-mcp-servers</code> (PR <code>#22599</code>) takes a few specific habits we learned the hard way while shipping <strong>agentshield-mcp v1.1.0</strong> and <strong>quantmcp-oss</strong>.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Runtime Deps</div><div class="val">0 Wheels</div><div class="sub">Pure Python 3.10+ stdlib only</div></div>
+        <div class="kpi"><div class="label">Registry Schema</div><div class="val">2025-12-11</div><div class="sub">100-char description limit enforced</div></div>
+        <div class="kpi"><div class="label">Live Glama Servers</div><div class="val">2 / 2</div><div class="sub">agentshield-mcp &amp; quantmcp-oss</div></div>
+        <div class="kpi"><div class="label">Awesome-MCP PR</div><div class="val">#22599</div><div class="sub">99k-star directory submission</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Five Concrete Traps That Trip Up Python MCP Submissions</h2>
+      <table>
+        <thead><tr><th>Trap</th><th>What Breaks in Practice</th><th>Minimal Fix</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Windows stdio codepage &amp; CRLF</strong></td><td>Claude Desktop / Cursor silently fail to parse JSON-RPC frames when Windows defaults to GBK/cp1252 or writes stray logs to <code>stdout</code>.</td><td>Call <code>sys.stdin.reconfigure(encoding="utf-8")</code> and <code>sys.stdout.reconfigure(encoding="utf-8", newline="\n")</code>; log only to <code>stderr</code>.</td></tr>
+          <tr><td><strong>2. Replying to notifications</strong></td><td>Sending a JSON-RPC reply to <code>notifications/initialized</code> (no <code>id</code>) desynchronizes strict MCP clients.</td><td>Check <code>if "id" not in msg: continue</code> before dispatching.</td></tr>
+          <tr><td><strong>3. `server.json` description overflow</strong></td><td>The Official MCP Registry schema rejects descriptions over <code>100</code> characters or missing <code>io.github.&lt;user&gt;/&lt;repo&gt;</code> names.</td><td>Keep descriptions crisp, factual, and <code>&lt;= 100</code> chars (ours are <code>87</code> and <code>89</code> chars).</td></tr>
+          <tr><td><strong>4. Missing Glama / inspectable proof</strong></td><td>Community awesome-lists often require a live Glama listing badge and clean MIT license + reproducible tests.</td><td>Claim on Glama first, embed the badge in <code>README.md</code>, and run offline wheel tests.</td></tr>
+          <tr><td><strong>5. Marketing buzzwords in READMEs</strong></td><td>Maintainers and reviewers skip PRs that read like LLM ad copy.</td><td>Lead with exact tool count, transport, runtime latency, and honest limitations.</td></tr>
+        </tbody>
+      </table>
+      <p>Live examples you can inspect directly: <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">agentshield-mcp v1.1.0</a> (<a href="https://glama.ai/mcp/servers/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">Glama</a> · <a href="https://caliperdev.site/reports/apart_judge_report.html" target="_blank" rel="noopener noreferrer">Apart Attribution Report</a>), <a href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">quantmcp-oss</a> (<a href="https://glama.ai/mcp/servers/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Glama</a>), and <a href="https://github.com/punkpeye/awesome-mcp-servers/pull/22599" target="_blank" rel="noopener noreferrer">awesome-mcp-servers PR #22599</a>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive `server.json` Readiness &amp; Description Length Checker</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="mcpName">Registry Server Name</label><input id="mcpName" type="text" value="io.github.233333hi/agentshield-mcp"></div>
+          <div><label for="mcpDesc">One-Line Description (Must be &lt;= 100 chars)</label><input id="mcpDesc" type="text" value="Deterministic pure-Python MCP prompt-injection firewall and operator attribution server."></div>
+          <div><label for="mcpTools">Exposed Tools Count</label><input id="mcpTools" type="number" value="6" min="1" max="100"></div>
+        </div>
+        <div class="calc-out" id="mcpOut">Checking...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect Our Live Attribution Research Report &amp; MCP Repos</strong>
+        <p>Read the complete 120-session Apart Research judge report (98.33% Macro-F1 at 0.606 ms) or clone either MIT server.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/reports/apart_judge_report.html" target="_blank" rel="noopener noreferrer">Read Apart Judge Report</a>
+        <a class="btn alt" href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">agentshield-mcp (MIT)</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">quantmcp-oss (MIT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive &lt;1ms Prompt-Injection &amp; MCP Poisoning Sandbox</h2><p>Test BiDi Trojan Source, invisible Unicode Tags (<code>U+E0000</code>), Base64 smuggling, and MCP <code>&lt;IMPORTANT&gt;</code> shadowing presets directly in your browser: <a href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AgentShield Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/agentshield_live_sandbox.html</code>, zero cloud calls). Full CLI + GitHub Action + 6-tool stdio MCP server at <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT OSS</a> &amp; <a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19 / $49 / $149)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var name = (document.getElementById('mcpName').value || '').trim();
+    var desc = (document.getElementById('mcpDesc').value || '').trim();
+    var tools = Math.max(1, parseInt(document.getElementById('mcpTools').value, 10) || 1);
+    var nameOk = /^io\.github\.[A-Za-z0-9_-]+\/[A-Za-z0-9._-]+$/.test(name);
+    var descLen = desc.length;
+    var descOk = descLen >= 15 && descLen <= 100;
+    var status = (nameOk && descOk) ? 'PASS: Ready for Official MCP Registry server.json' : 'FIX NEEDED: Check namespace or description length';
+    document.getElementById('mcpOut').textContent =
+      'Namespace: ' + (nameOk ? 'OK' : 'Use io.github.<user>/<repo>') +
+      ' | Description: ' + descLen + '/100 chars (' + (descOk ? 'OK' : 'Must be 15..100') + ')' +
+      ' | Tools: ' + tools + ' | ' + status;
+  }
+  ['mcpName','mcpDesc','mcpTools'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', upd);
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

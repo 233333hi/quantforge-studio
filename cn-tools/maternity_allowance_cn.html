@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 生育津贴、产假工资就高不就低补差与税免纯本地测算器 · CaliperDev</title>
+<meta name="description" content="100% 浏览器本地运行的 2026 生育津贴与产假工资补差测算器：按 98 天基础假、各省奖励产假、剖宫产+15天、多胞胎每多1婴+15天精确核算免税生育津贴，自动比对个人产前原工资执行「就高不就低」单位补差与超额归个人测算，支持 SVG 图表、CSV 与 900x1200 长图导出。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Ccircle cx='32' cy='25' r='10' fill='%23F472B6'/%3E%3Cpath d='M16 50c3-10 10-14 16-14s13 4 16 14' fill='none' stroke='%235EEAD4' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #FDF7F9;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --navy: #1E1B4B;
+    --rose: #BE185D;
+    --rose-bg: #FDF2F8;
+    --rose-bd: #FBCFE8;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-bd: #99F6E4;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --blue: #1D4ED8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--rose); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: #0F172A; color: #F8FAFC; border-radius: 12px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .topbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topbar a { color: #F9A8D4; font-weight: 600; }
+  .badge-direct {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34, 197, 94, 0.16); color: #86EFAC;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero {
+    background: linear-gradient(135deg, #311042 0%, #9D174D 58%, #BE185D 100%);
+    color: #FFFFFF; border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(157, 23, 77, 0.16);
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #FCE7F3;
+    background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; font-weight: 800; }
+  .hero p { margin: 0; color: #FCE7F3; font-size: 14px; max-width: 860px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .preset-btn {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: #FFFFFF; color: #9D174D; border-color: #FFFFFF; }
+  .grid-main {
+    display: grid; grid-template-columns: minmax(320px, 415px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 4px;
+  }
+  .field label span.hint { font-weight: 500; color: #64748B; font-size: 12px; }
+  .field input[type="number"] {
+    width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus { outline: 2px solid #F472B6; border-color: var(--rose); }
+  .check-line {
+    display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+    border: 1px solid #CBD5E1; border-radius: 9px; background: #F8FAFC;
+    font-size: 13px; font-weight: 700; color: #0F172A; cursor: pointer; margin-bottom: 10px;
+  }
+  .check-line input { width: 16px; height: 16px; accent-color: var(--rose); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--rose); border-color: var(--rose); color: #FFFFFF; }
+  .btn.primary:hover { background: #9D174D; }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary:hover { background: #9D174D; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .kpi.rose { background: var(--rose-bg); border-color: var(--rose-bd); }
+  .kpi.rose .k-val { color: var(--rose); }
+  .kpi.teal { background: var(--teal-bg); border-color: var(--teal-bd); }
+  .kpi.teal .k-val { color: var(--teal); }
+  .kpi.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .kpi.amber .k-val { color: var(--amber); }
+  .rule-banner {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 14px; border: 1px solid var(--rose-bd); background: var(--rose-bg); color: var(--rose);
+  }
+  .rule-banner.teal { border-color: var(--teal-bd); background: var(--teal-bg); color: var(--teal); }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px; background: #FFFFFF; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #F8FAFC; color: #334155; font-weight: 700; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .cta-box {
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #F8FAFC;
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px;
+  }
+  .cta-box p { margin: 4px 0 0; font-size: 13px; color: #CBD5E1; }
+  .cta-btn {
+    display: inline-block; background: #F472B6; color: #0F172A; font-weight: 800;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+  }
+  .cta-btn:hover { background: #F9A8D4; text-decoration: none; }
+  .disclaimer {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #FFFFFF;
+    border: 1px solid var(--line); font-size: 12px; color: #475569;
+  }
+  .disclaimer strong { color: var(--ink); }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .preset-bar, .btn-row, .cta-box { display: none !important; }
+    body { background: #FFFFFF; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-links">
+      <span class="badge-direct">国内直连 DIRECT · 0 字节上传</span>
+      <a href="index.html">← 返回 28 合 1 工具箱</a>
+      <a href="medical_reimburse_cn.html">职工医保报销</a>
+      <a href="child_education_fund_cn.html">子女教育金复利</a>
+      <a href="social_pension_cn.html">五险一金测算</a>
+    </div>
+    <div class="topbar-links">
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电 CaliperDev 专业版 →</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-kicker">2026 纯本地生育津贴与产假补差核对器 · #27 免费隐私工具</div>
+    <h1>生育津贴、产假工资「就高不就低」补差与税免测算器</h1>
+    <p>按国家法定 98 天基础产假叠加各省延长奖励假、剖宫产难产 +15 天与多胞胎每多 1 婴 +15 天精确折算免税生育津贴；自动比对个人产前工资基准，算清公司必须补足的「就高不就低」差额或高均值单位多出归个人的津贴盈余。</p>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" data-preset="high_salary_topup">一二线高薪白领 · 单位均值偏低需补差</button>
+      <button type="button" class="preset-btn" data-preset="bigtech_high_avg">大厂高均值顺产 · 含 60 天奖励假</button>
+      <button type="button" class="preset-btn" data-preset="csection_twins_188d">剖宫产 + 双胎高天数 · 188 天</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card" aria-label="生育津贴与产假参数输入">
+      <h2>薪资基数与产假天数设置</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="compAvg">单位上年月均工资 <span class="hint">津贴基数 元</span></label>
+          <input id="compAvg" type="number" min="1000" max="500000" step="500" value="11500" />
+        </div>
+        <div class="field">
+          <label for="personalSal">个人产前月均工资 <span class="hint">补差基准 元</span></label>
+          <input id="personalSal" type="number" min="1000" max="500000" step="500" value="22000" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="bonusDays">省市延长奖励产假 <span class="hint">如 60/80 天</span></label>
+          <input id="bonusDays" type="number" min="0" max="150" step="1" value="60" />
+        </div>
+        <div class="field">
+          <label for="extraBabies">多胞胎多生婴儿数 <span class="hint">每多1婴+15天</span></label>
+          <input id="extraBabies" type="number" min="0" max="5" step="1" value="0" />
+        </div>
+      </div>
+
+      <label class="check-line">
+        <input id="isCSection" type="checkbox" />
+        <span>难产 / 剖宫产（依法增加 15 天产假）</span>
+      </label>
+
+      <div class="field">
+        <label for="prenatalFee">定额产检与生育医疗补助 <span class="hint">可选一次性 元</span></label>
+        <input id="prenatalFee" type="number" min="0" max="100000" step="500" value="3000" />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnExportCsv">导出津贴核对表 CSV</button>
+        <button type="button" class="btn" id="btnExportPng">生成 900×1200 测算卡</button>
+        <button type="button" class="btn" id="btnPrint">打印 / 存 A4 PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>产假总天数与就高不就低实得金额</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi rose">
+            <div class="k-label">就高不就低实得权益</div>
+            <div class="k-val" id="kpiFinal">¥115,866.67</div>
+            <div class="k-sub" id="kpiGrand">含产检补助 ¥118,866.67</div>
+          </div>
+          <div class="kpi teal">
+            <div class="k-label">免税生育津贴总额</div>
+            <div class="k-val" id="kpiAllowance">¥60,566.67</div>
+            <div class="k-sub" id="kpiDaysSub">按 158 天折算（免个税）</div>
+          </div>
+          <div class="kpi amber" id="kpiDiffCard">
+            <div class="k-label" id="kpiDiffLabel">单位应补足差额</div>
+            <div class="k-val" id="kpiDiffVal">¥55,300.00</div>
+            <div class="k-sub" id="kpiDiffSub">原工资基准 ¥115,866.67</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">带薪产假合计天数</div>
+            <div class="k-val" id="kpiDays">158 天</div>
+            <div class="k-sub" id="kpiDaysBreak">98基础 + 60奖励</div>
+          </div>
+        </div>
+
+        <div class="rule-banner" id="ruleBanner">
+          触发「就高不就低」单位补差：社保生育津贴 ¥60,566.67 低于个人产前工资基准 ¥115,866.67，单位依法需补足差额 ¥55,300.00！
+        </div>
+
+        <h3>生育津贴 vs 产假原工资基准与补差结构图（SVG 纯本地绘制）</h3>
+        <div class="svg-wrap">
+          <svg id="matSvg" viewBox="0 0 700 176" width="100%" height="176" role="img" aria-label="生育津贴与产假工资补差对比柱状图"></svg>
+        </div>
+
+        <h3>产假天数与资金构成明细表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>核算科目</th>
+              <th class="num">基数 / 天数</th>
+              <th class="num">金额 (元)</th>
+              <th>政策与税免口径</th>
+            </tr>
+          </thead>
+          <tbody id="matTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cta-box">
+    <div>
+      <strong style="font-size:16px;">想离线安全保存孕产检查单、生育备案回执与社保薪资凭证，顺手规划 18 年宝宝教育金？</strong>
+      <p>支持源构工坊 CaliperDev 爱发电专业版与 LocalVault AI NAS 本地隐私套件，家庭重要档案 100% 离线加密保存。</p>
+    </div>
+    <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">前往爱发电支持 CaliperDev →</a>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>本地计算与生育保险免责声明：</strong>
+    <span id="disclaimerText">本工具仅在浏览器本地按公开生育保险津贴折算公式及「就高不就低」差额补足口径执行数学测算，不上传任何薪资与生育信息，不构成医保经办机构核定承诺或正式法律意见；各地延长奖励产假天数、生育津贴发放对象及免征个税执行细则请以参保地医疗保障局最新政策为准。</span>
+    <div style="margin-top:6px;color:#64748B;">
+      国内直连服务（DIRECT）：所有津贴测算、CSV 表格与 900×1200 长图均在当前浏览器内存中完成，零字节上传。
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地按公开生育保险津贴折算公式及「就高不就低」差额补足口径执行数学测算，不上传任何薪资与生育信息，不构成医保经办机构核定承诺或正式法律意见；各地延长奖励产假天数、生育津贴发放对象及免征个税执行细则请以参保地医疗保障局最新政策为准。";
+
+  var PRESETS = {
+    high_salary_topup: {
+      id: "high_salary_topup",
+      label: "一二线高薪白领 · 单位均值偏低需补差",
+      company_avg_salary_cny: 11500,
+      personal_monthly_salary_cny: 22000,
+      provincial_bonus_days: 60,
+      is_c_section: false,
+      extra_babies: 0,
+      prenatal_fixed_allowance_cny: 3000
+    },
+    bigtech_high_avg: {
+      id: "bigtech_high_avg",
+      label: "大厂高均值顺产 · 含 60 天奖励假",
+      company_avg_salary_cny: 26000,
+      personal_monthly_salary_cny: 18000,
+      provincial_bonus_days: 60,
+      is_c_section: false,
+      extra_babies: 0,
+      prenatal_fixed_allowance_cny: 4500
+    },
+    csection_twins_188d: {
+      id: "csection_twins_188d",
+      label: "剖宫产 + 双胎高天数 · 188 天",
+      company_avg_salary_cny: 16000,
+      personal_monthly_salary_cny: 15000,
+      provincial_bonus_days: 60,
+      is_c_section: true,
+      extra_babies: 1,
+      prenatal_fixed_allowance_cny: 4000
+    }
+  };
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numOr(v, fb) {
+    var x = Number(v);
+    return Number.isFinite(x) && x >= 0 ? x : fb;
+  }
+
+  function fmtMoney(n) {
+    return "¥" + round2(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function sanitizeCsvCell(val) {
+    var s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function calculate(rawInput) {
+    var p = rawInput || {};
+    var compAvg = round2(Math.max(100, numOr(p.company_avg_salary_cny, 11500)));
+    var personalSal = round2(Math.max(100, numOr(p.personal_monthly_salary_cny, 22000)));
+    var bonusDays = Math.round(numOr(p.provincial_bonus_days, 60));
+    var isCSection = Boolean(p.is_c_section);
+    var extraBabies = Math.round(numOr(p.extra_babies, 0));
+    var prenatal = round2(numOr(p.prenatal_fixed_allowance_cny, 0));
+
+    var baseDays = 98;
+    var cSectionDays = isCSection ? 15 : 0;
+    var multiBabyDays = extraBabies * 15;
+    var totalDays = baseDays + bonusDays + cSectionDays + multiBabyDays;
+
+    var allowance = round2((compAvg / 30) * totalDays);
+    var salaryEquiv = round2((personalSal / 30) * totalDays);
+    var topup = round2(Math.max(0, salaryEquiv - allowance));
+    var surplus = round2(Math.max(0, allowance - salaryEquiv));
+    var finalEnt = round2(Math.max(allowance, salaryEquiv));
+    var grandTotal = round2(finalEnt + prenatal);
+
+    return {
+      params: {
+        company_avg_salary_cny: compAvg,
+        personal_monthly_salary_cny: personalSal,
+        provincial_bonus_days: bonusDays,
+        is_c_section: isCSection,
+        extra_babies: extraBabies,
+        prenatal_fixed_allowance_cny: prenatal
+      },
+      base_days: baseDays,
+      c_section_days: cSectionDays,
+      multi_baby_days: multiBabyDays,
+      total_days: totalDays,
+      allowance_cny: allowance,
+      salary_equiv_cny: salaryEquiv,
+      employer_topup_cny: topup,
+      surplus_if_company_higher_cny: surplus,
+      final_entitlement_cny: finalEnt,
+      grand_total_with_prenatal_cny: grandTotal,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  var state = { activePreset: "high_salary_topup", lastResult: null };
+  function el(id) { return document.getElementById(id); }
+
+  function readDom() {
+    return {
+      company_avg_salary_cny: el("compAvg").value,
+      personal_monthly_salary_cny: el("personalSal").value,
+      provincial_bonus_days: el("bonusDays").value,
+      is_c_section: el("isCSection").checked,
+      extra_babies: el("extraBabies").value,
+      prenatal_fixed_allowance_cny: el("prenatalFee").value
+    };
+  }
+
+  function renderSvg(r) {
+    var svg = el("matSvg");
+    var rows = [
+      { label: "免税生育津贴", val: r.allowance_cny, color: "#0F766E" },
+      { label: "产假原工资基准", val: r.salary_equiv_cny, color: "#1D4ED8" },
+      { label: r.employer_topup_cny > 0 ? "单位就高补差" : "高均值津贴盈余", val: r.employer_topup_cny > 0 ? r.employer_topup_cny : r.surplus_if_company_higher_cny, color: r.employer_topup_cny > 0 ? "#BE185D" : "#D97706" },
+      { label: "最终实得(含产检)", val: r.grand_total_with_prenatal_cny, color: "#0F172A" }
+    ];
+    var maxVal = Math.max(1, rows[0].val, rows[1].val, rows[2].val, rows[3].val);
+    var parts = [];
+    for (var i = 0; i < rows.length; i++) {
+      var item = rows[i];
+      var y = 12 + i * 40;
+      var bw = item.val > 0 ? Math.max(6, (item.val / maxVal) * 390) : 0;
+      parts.push('<text x="12" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="700">' + item.label + "</text>");
+      parts.push('<rect x="172" y="' + y + '" width="390" height="26" rx="6" fill="#F1F5F9"/>');
+      if (bw > 0) {
+        parts.push('<rect x="172" y="' + y + '" width="' + bw.toFixed(1) + '" height="26" rx="6" fill="' + item.color + '"/>');
+      }
+      parts.push('<text x="572" y="' + (y + 19) + '" fill="#0F172A" font-size="13" font-weight="800">' + fmtMoney(item.val) + "</text>");
+    }
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    var r = calculate(readDom());
+    state.lastResult = r;
+
+    el("kpiFinal").textContent = fmtMoney(r.final_entitlement_cny);
+    el("kpiGrand").textContent = "含产检补助 " + fmtMoney(r.grand_total_with_prenatal_cny);
+    el("kpiAllowance").textContent = fmtMoney(r.allowance_cny);
+    el("kpiDaysSub").textContent = "按 " + r.total_days + " 天折算（免个税）";
+    el("kpiDays").textContent = r.total_days + " 天";
+    var dParts = ["98基础"];
+    if (r.params.provincial_bonus_days > 0) dParts.push(r.params.provincial_bonus_days + "奖励");
+    if (r.c_section_days > 0) dParts.push("15剖宫产");
+    if (r.multi_baby_days > 0) dParts.push(r.multi_baby_days + "多胎");
+    el("kpiDaysBreak").textContent = dParts.join(" + ");
+
+    var rb = el("ruleBanner");
+    if (r.employer_topup_cny > 0) {
+      el("kpiDiffLabel").textContent = "单位应补足差额";
+      el("kpiDiffVal").textContent = fmtMoney(r.employer_topup_cny);
+      el("kpiDiffSub").textContent = "原工资基准 " + fmtMoney(r.salary_equiv_cny);
+      el("kpiDiffCard").className = "kpi amber";
+      rb.className = "rule-banner";
+      rb.textContent = "触发「就高不就低」单位补差：免税生育津贴 " + fmtMoney(r.allowance_cny) + " 低于个人原工资基准 " + fmtMoney(r.salary_equiv_cny) + "，单位依法须补足差额 " + fmtMoney(r.employer_topup_cny) + "！";
+    } else if (r.surplus_if_company_higher_cny > 0) {
+      el("kpiDiffLabel").textContent = "高出原薪归个人";
+      el("kpiDiffVal").textContent = fmtMoney(r.surplus_if_company_higher_cny);
+      el("kpiDiffSub").textContent = "单位社平高于个人原薪";
+      el("kpiDiffCard").className = "kpi teal";
+      rb.className = "rule-banner teal";
+      rb.textContent = "高均值单位红利：社保生育津贴 " + fmtMoney(r.allowance_cny) + " 高出个人原工资基准 " + fmtMoney(r.surplus_if_company_higher_cny) + "，高出部分依法全额归个人且免征个税！";
+    } else {
+      el("kpiDiffLabel").textContent = "津贴与原薪持平";
+      el("kpiDiffVal").textContent = "¥0.00";
+      el("kpiDiffSub").textContent = "无需补差";
+      el("kpiDiffCard").className = "kpi";
+      rb.className = "rule-banner teal";
+      rb.textContent = "津贴与产假工资基准完全持平：" + fmtMoney(r.allowance_cny) + "，全额免征个人所得税。";
+    }
+
+    renderSvg(r);
+
+    var rows = [
+      "<tr><td><strong>带薪产假天数折算</strong></td><td class='num'>" + r.total_days + " 天</td><td class='num'>98+" + r.params.provincial_bonus_days + "+" + r.c_section_days + "+" + r.multi_baby_days + "</td><td>国家基础 98 天 + 省市奖励 + 难产/多胞胎法定增假</td></tr>",
+      "<tr><td><strong>社保免税生育津贴</strong></td><td class='num'>单位均薪 " + fmtMoney(r.params.company_avg_salary_cny) + "</td><td class='num'><strong>" + fmtMoney(r.allowance_cny) + "</strong></td><td>单位上年月均工资 ÷ 30 × 产假天数，依法免征个税</td></tr>",
+      "<tr><td><strong>产假原工资基准</strong></td><td class='num'>个人原薪 " + fmtMoney(r.params.personal_monthly_salary_cny) + "</td><td class='num'>" + fmtMoney(r.salary_equiv_cny) + "</td><td>个人产前月均工资 ÷ 30 × 产假天数</td></tr>",
+      "<tr><td><strong>「就高不就低」差额核算</strong></td><td class='num'>" + (r.employer_topup_cny > 0 ? "单位补差" : "津贴盈余") + "</td><td class='num'><strong>" + fmtMoney(r.employer_topup_cny > 0 ? r.employer_topup_cny : r.surplus_if_company_higher_cny) + "</strong></td><td>" + (r.employer_topup_cny > 0 ? "津贴低于原薪，用人单位须补足差额" : "津贴高于原薪，超额部分依法归女职工个人") + "</td></tr>",
+      "<tr><td><strong>定额产检与医疗补助</strong></td><td class='num'>一次性定额</td><td class='num'>" + fmtMoney(r.params.prenatal_fixed_allowance_cny) + "</td><td>参保地一次性生育医疗费定额补助参考</td></tr>",
+      '<tr style="background:#FDF2F8;font-weight:800;color:#9D174D;"><td>实得总权益（含产检补助）</td><td class="num">' + r.total_days + ' 天</td><td class="num">' + fmtMoney(r.grand_total_with_prenatal_cny) + '</td><td>核心就高权益 ' + fmtMoney(r.final_entitlement_cny) + " + 定额产检 " + fmtMoney(r.params.prenatal_fixed_allowance_cny) + "</td></tr>"
+    ];
+    el("matTbody").innerHTML = rows.join("");
+    return r;
+  }
+
+  function loadPreset(presetId) {
+    var p = PRESETS[presetId];
+    if (!p) return null;
+    state.activePreset = presetId;
+    el("compAvg").value = p.company_avg_salary_cny;
+    el("personalSal").value = p.personal_monthly_salary_cny;
+    el("bonusDays").value = p.provincial_bonus_days;
+    el("isCSection").checked = p.is_c_section;
+    el("extraBabies").value = p.extra_babies;
+    el("prenatalFee").value = p.prenatal_fixed_allowance_cny;
+    var btns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === presetId);
+    }
+    return render();
+  }
+
+  function buildCsv(resInput) {
+    var r = resInput || state.lastResult || render();
+    var lines = [];
+    lines.push(["核算项目", "参数/天数", "金额(元)", "说明"].map(sanitizeCsvCell).join(","));
+    lines.push(["免税生育津贴", r.total_days + "天", r.allowance_cny.toFixed(2), "单位月均工资 " + r.params.company_avg_salary_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    lines.push(["产假原工资基准", r.total_days + "天", r.salary_equiv_cny.toFixed(2), "个人产前月薪 " + r.params.personal_monthly_salary_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    lines.push(["单位就高补差额", "就高不就低", r.employer_topup_cny.toFixed(2), "高均值盈余归个人 " + r.surplus_if_company_higher_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    lines.push(["最终实得含产检", r.total_days + "天", r.grand_total_with_prenatal_cny.toFixed(2), "核心权益 " + r.final_entitlement_cny.toFixed(2) + " 含产检 " + r.params.prenatal_fixed_allowance_cny.toFixed(2)].map(sanitizeCsvCell).join(","));
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function renderShareCardDataUrl(resInput) {
+    var r = resInput || state.lastResult || render();
+    var c = document.createElement("canvas");
+    c.width = 900; c.height = 1200;
+    var ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(0, 0, 900, 1200);
+    var g = ctx.createLinearGradient(0, 0, 900, 260);
+    g.addColorStop(0, "#311042"); g.addColorStop(1, "#BE185D");
+    ctx.fillStyle = g;
+    ctx.fillRect(36, 36, 828, 220);
+
+    ctx.fillStyle = "#FCE7F3";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 生育津贴与产假工资补差测算单 · CaliperDev", 68, 92);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("就高实得 " + fmtMoney(r.final_entitlement_cny) + " (" + r.total_days + "天)", 68, 158);
+
+    ctx.fillStyle = "#FBCFE8";
+    ctx.font = "600 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免税津贴 " + fmtMoney(r.allowance_cny) + " · 含定额产检补助共 " + fmtMoney(r.grand_total_with_prenatal_cny), 68, 212);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 282, 828, 430);
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "800 26px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("核心资金与就高不就低明细", 68, 336);
+
+    var rows = [
+      ["单位上年月均工资", fmtMoney(r.params.company_avg_salary_cny)],
+      ["个人产前月均工资", fmtMoney(r.params.personal_monthly_salary_cny)],
+      ["社保免税生育津贴", fmtMoney(r.allowance_cny)],
+      ["产假原工资基准", fmtMoney(r.salary_equiv_cny)],
+      [r.employer_topup_cny > 0 ? "单位依法应补差额" : "高均值津贴归个人盈余", fmtMoney(r.employer_topup_cny > 0 ? r.employer_topup_cny : r.surplus_if_company_higher_cny)],
+      ["含产检实得总计", fmtMoney(r.grand_total_with_prenatal_cny)]
+    ];
+    var y = 392;
+    for (var i = 0; i < rows.length; i++) {
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 23px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(rows[i][0], 68, y);
+      ctx.fillStyle = i === 4 || i === 5 ? "#BE185D" : "#0F172A";
+      ctx.textAlign = "right";
+      ctx.fillText(rows[i][1], 830, y);
+      ctx.textAlign = "left";
+      y += 52;
+    }
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(36, 738, 828, 230);
+    ctx.fillStyle = "#F9A8D4";
+    ctx.font = "800 25px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("产假天数构成与免税提示", 68, 792);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("基础 98 天 + 省市奖励 " + r.params.provincial_bonus_days + " 天 + 剖宫产 " + r.c_section_days + " 天 + 多胎 " + r.multi_baby_days + " 天 = " + r.total_days + " 天", 68, 854);
+    ctx.fillText("按国家规定发放的生育津贴免征个人所得税", 68, 910);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("100% 浏览器本地数学测算 · 0 字节上传 · caliperdev.site/cn-tools/", 68, 1068);
+    ctx.fillText("各地奖励产假天数与津贴核定细则请以参保地医疗保障局最新政策为准。", 68, 1106);
+    return c.toDataURL("image/png");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindEvents() {
+    var ids = ["compAvg", "personalSal", "bonusDays", "extraBabies", "isCSection", "prenatalFee"];
+    for (var i = 0; i < ids.length; i++) {
+      el(ids[i]).addEventListener("input", render);
+      el(ids[i]).addEventListener("change", render);
+    }
+    el("presetBar").addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".preset-btn");
+      if (btn) loadPreset(btn.getAttribute("data-preset"));
+    });
+    el("btnExportCsv").addEventListener("click", function () {
+      downloadBlob(buildCsv(state.lastResult), "maternity_allowance_2026_cn.csv", "text/csv;charset=utf-8;");
+    });
+    el("btnExportPng").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = renderShareCardDataUrl(state.lastResult);
+      a.download = "maternity_allowance_card_2026.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    el("btnPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  window.__maternityAllowanceEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return state.lastResult; }
+  };
+
+  bindEvents();
+  loadPreset("high_salary_topup");
+})();
+</script>
+</body>
+</html>

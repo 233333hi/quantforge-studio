@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 大额存单与定期阶梯存款利息、提前支取活期罚息保护纯本地测算指南</title>
+  <meta name="description" content="讲清 30 万家庭备用金一次性存 3 年定期遇急用全取按活期计息的真实利息损失，对比 1/2/3 年三阶梯滚存保护方案与 50 万存款保险红线，附纯本地阶梯存款 vs 一次性定存提前支取速算器。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-china-bank-cd-deposit-ladder-early-withdrawal-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2026 大额存单与定期阶梯存款利息、提前支取活期罚息保护纯本地测算指南",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "讲清 30 万家庭备用金一次性存 3 年定期遇急用全取按活期计息的真实利息损失，对比 1/2/3 年三阶梯滚存保护方案与 50 万存款保险红线，附纯本地阶梯存款 vs 一次性定存提前支取速算器。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 2026 银行定期阶梯存款精算 / zh-china-bank-cd-deposit-ladder-early-withdrawal-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">2026 家庭储蓄防罚息 · 1/2/3 年阶梯存款法 · 纯浏览器 0 上传</span>
+      <h1>2026 大额存单与定期阶梯存款：如何避免突发用钱时利息瞬间归零？</h1>
+      <p>很多家庭习惯把 30 万积蓄一次性存成 3 年定期或不可转让大额存单，只盯着较高的满期挂牌利率，却忽略了“提前支取按活期（约 0.15%）倒算”的隐性罚息。按 1 年期 <strong>1.35%</strong>、2 年期 <strong>1.45%</strong>、3 年期 <strong>1.90%</strong>、活期 <strong>0.15%</strong> 测算：30 万一次性存 3 年满期可得利息 <strong>¥17,100</strong>，但只要在第 <strong>26 个月</strong>遇到医疗、购房或周转急用被迫全取，银行仅按活期给息 <strong>¥975</strong>；若拆成 10 万×3 份做「1 年 + 2 年 + 3 年」阶梯滚存，满期 3 年利息为 <strong>¥14,200</strong>，同样在第 26 个月突发全取时，前两份已到期锁定的定期利息丝毫不受影响，合计可拿到 <strong>¥4,775</strong>，直接多保住 <strong>¥3,800</strong> 实打实的利息。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">满期 3 年利息对比</div><div class="val">¥17,100 vs ¥14,200</div><div class="sub">一次性 3 年 vs 3 阶梯滚存</div></div>
+        <div class="kpi"><div class="label">第 26 月突发全取</div><div class="val">¥975 vs ¥4,775</div><div class="sub">阶梯存款多保住 ¥3,800 利息</div></div>
+        <div class="kpi"><div class="label">存款保险安全线</div><div class="val">¥500,000 / 行</div><div class="sub">单家银行本息合计最高法定赔付</div></div>
+        <div class="kpi"><div class="label">云端上传字节</div><div class="val">0 B</div><div class="sub">纯本机 JS 计算，储蓄隐私不外泄</div></div>
+      </div>
+      <div class="notice"><strong>【储蓄利息测算边界与国内直连提示 · #160】</strong>本工具仅在浏览器本地执行银行定期存款与大额存单利息数学测算，不上传任何家庭储蓄数据，不构成存款产品推荐或银行挂牌利率承诺；实际执行利率、提前支取计息规则及存款保险限额请以各商业银行最新官方公告为准。 访问国内零上传工具中心与爱发电主页请保持 <strong><code>DIRECT</code> 国内直连</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 2026 家庭定期与大额存单实操防坑 4 要点</h2>
+      <table>
+        <thead><tr><th>储蓄策略</th><th>核心运作方式</th><th>流动性与罚息风险</th><th>适用资金属性</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1/2/3 年三阶梯存单</strong></td><td>本金均分 3 份分别存 1/2/3 年，每年都有 1 份自然到期</td><td>急用时只动用刚到期或剩期最短的 1 份，已到期利息全额锁死</td><td>家庭备用金、未来 1-3 年不确定大额开支</td></tr>
+          <tr><td><strong>可转让大额存单</strong></td><td>20 万起存，提前用钱时在手机银行二级转让区挂牌出让</td><td>免按活期计息，但受挂牌折价与买方接盘耗时影响</td><td>单笔 20 万以上且看重中途变现能力</td></tr>
+          <tr><td><strong>单行 50 万分散法则</strong></td><td>同一法人银行（含各支行）本金+预计利息合计不超过 50 万元</td><td>受《存款保险条例》全额保障，避免中小银行信用集中</td><td>大额家庭储蓄与退休养老本金</td></tr>
+          <tr><td><strong>部分提前支取核对</strong></td><td>开户前确认是否支持“按需部分提前支取且剩余部分仍按原定存利率”</td><td>若条款要求“整单销户”，则拆分小额存单比整笔存入更划算</td><td>经常有几万元临时周转需求的储户</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 交互式 2026 阶梯存款 vs 一次性定存提前支取速算器（纯本机运行）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="dlPrincipalW">储蓄本金总额（万元）</label><input id="dlPrincipalW" type="number" value="30" min="1" max="500" step="1"></div>
+          <div><label for="dlR1">1 年期定存利率（%）</label><input id="dlR1" type="number" value="1.35" min="0.2" max="5.0" step="0.05"></div>
+          <div><label for="dlR2">2 年期定存利率（%）</label><input id="dlR2" type="number" value="1.45" min="0.2" max="5.0" step="0.05"></div>
+          <div><label for="dlR3">3 年期定存利率（%）</label><input id="dlR3" type="number" value="1.90" min="0.2" max="5.0" step="0.05"></div>
+          <div><label for="dlRDem">活期利率（%）</label><input id="dlRDem" type="number" value="0.15" min="0.05" max="1.0" step="0.05"></div>
+          <div><label for="dlMonth">突发全部提前支取月份（第 1-36 月）</label><input id="dlMonth" type="number" value="26" min="1" max="36" step="1"></div>
+        </div>
+        <div class="calc-out" id="dlOut">正在本地测算满期 3 年总利息、第 26 个月提前支取实得利息及阶梯存款多保住金额...</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">如需自定义 3/4/5 阶梯份数、50 万元存款保险多行拆分提醒与到期日历 CSV 导出，请直接打开免费页面 <a href="https://caliperdev.site/cn-tools/deposit_ladder_cn.html" target="_blank" rel="noopener noreferrer">2026 大额存单与定期阶梯存款精算器</a>。</p>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>打开完整版 2026 银行阶梯存款精算器（纯本机运行，0 字节上传）</strong>
+        <p>内置国有大行/股份行参考利率预设、50 万存款保险红线预警与多份到期滚动账本，欢迎直连体验全部 20 款中文零上传工具。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/cn-tools/deposit_ladder_cn.html" target="_blank" rel="noopener noreferrer">打开阶梯存款精算器</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">20 合 1 零上传中心</a>
+        <a class="btn alt" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener noreferrer">爱发电主页 (DIRECT)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var pW = Math.max(1, parseFloat(document.getElementById('dlPrincipalW').value) || 30);
+    var r1 = Math.max(0.05, parseFloat(document.getElementById('dlR1').value) || 1.35) / 100.0;
+    var r2 = Math.max(0.05, parseFloat(document.getElementById('dlR2').value) || 1.45) / 100.0;
+    var r3 = Math.max(0.05, parseFloat(document.getElementById('dlR3').value) || 1.90) / 100.0;
+    var rDem = Math.max(0.01, parseFloat(document.getElementById('dlRDem').value) || 0.15) / 100.0;
+    var em = Math.min(36, Math.max(1, Math.round(parseFloat(document.getElementById('dlMonth').value) || 26)));
+
+    var P = pW * 10000.0;
+    var chunk = P / 3.0;
+    var lumpFull = P * r3 * 3.0;
+    var ladderFull = chunk * (r1 * 1.0 + r2 * 2.0) + chunk * (r2 * 2.0 + r1 * 1.0) + chunk * (r3 * 3.0);
+
+    var lumpEarly = em >= 36 ? lumpFull : P * rDem * (em / 12.0);
+    var leg1 = em >= 36 ? chunk * (r1 * 1.0 + r2 * 2.0) : (em >= 12 ? chunk * r1 * 1.0 + chunk * rDem * ((em - 12) / 12.0) : chunk * rDem * (em / 12.0));
+    var leg2 = em >= 36 ? chunk * (r2 * 2.0 + r1 * 1.0) : (em >= 24 ? chunk * r2 * 2.0 + chunk * rDem * ((em - 24) / 12.0) : chunk * rDem * (em / 12.0));
+    var leg3 = em >= 36 ? chunk * r3 * 3.0 : chunk * rDem * (em / 12.0);
+    var ladderEarly = leg1 + leg2 + leg3;
+    var saved = ladderEarly - lumpEarly;
+    var diffTag = saved >= 0
+      ? ('阶梯多保住 ¥' + Math.round(saved).toLocaleString())
+      : ('一次性领先 ¥' + Math.round(-saved).toLocaleString());
+
+    document.getElementById('dlOut').textContent =
+      '满期3年: 一次性 ¥' + Math.round(lumpFull).toLocaleString() +
+      ' vs 阶梯 ¥' + Math.round(ladderFull).toLocaleString() +
+      ' | 第' + em + '个月全取: 一次性 ¥' + Math.round(lumpEarly).toLocaleString() +
+      ' vs 阶梯 ¥' + Math.round(ladderEarly).toLocaleString() +
+      ' (' + diffTag + ')';
+  }
+  ['dlPrincipalW', 'dlR1', 'dlR2', 'dlR3', 'dlRDem', 'dlMonth'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

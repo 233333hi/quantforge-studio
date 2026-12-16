@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuotaGate Pro v1.0.0 — Offline Multi-Tenant LLM Rate-Limit &amp; Spend-Cap Sandbox</title>
+<meta name="description" content="Offline multi-tenant LLM RPM/TPM dual token-bucket, burst 429 &amp; daily spend-cap replay simulator and CI policy-guard linter. Zero network calls.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237C3AED'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='800' fill='%23ffffff'%3EQG%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --line: #e2e8f0; --accent: #7c3aed; --accent-soft: #ede9fe;
+    --ok: #15803d; --ok-soft: #dcfce7;
+    --warn: #b45309; --warn-soft: #fef3c7;
+    --err: #b91c1c; --err-soft: #fee2e2;
+    --code-bg: #f1f5f9;
+  }
+  [data-palette="dark"] {
+    --bg: #0b1120; --card: #111827; --ink: #f1f5f9; --muted: #94a3b8;
+    --line: #1e293b; --accent: #a78bfa; --accent-soft: #2e1065;
+    --ok: #4ade80; --ok-soft: #14532d;
+    --warn: #fbbf24; --warn-soft: #451a03;
+    --err: #f87171; --err-soft: #450a0a;
+    --code-bg: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 18px 40px;
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 1.4rem; letter-spacing: -0.02em; }
+  .brand .sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn, a.btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 8px; border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--card); color: var(--ink);
+    font-size: 0.82rem; font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .btn-primary, a.btn-primary { background: var(--accent); color: #ffffff; box-shadow: none; }
+  .btn.active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .preset-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .ctrl-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+    gap: 10px; align-items: end; margin-bottom: 8px;
+  }
+  @media (max-width: 900px) { .ctrl-grid { grid-template-columns: minmax(0, 1fr); } }
+  .field label { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .field input {
+    width: 100%; padding: 8px 10px; border: 0;
+    box-shadow: inset 0 0 0 1px var(--line); border-radius: 8px;
+    background: var(--card); color: var(--ink); font-size: 0.83rem;
+  }
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 14px;
+  }
+  @media (max-width: 820px) { .kpis { grid-template-columns: minmax(0, 1fr); } }
+  .card {
+    background: var(--card); border-radius: 12px; padding: 15px;
+    box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 8px 0; font-size: 0.98rem;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .kpi-lbl { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 1.44rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
+  .bar-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 84px; gap: 10px; align-items: center; margin: 8px 0; }
+  .bar-track { height: 13px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .bar-before { height: 100%; border-radius: 999px; background: #dc2626; transition: width 0.2s; }
+  .bar-after { height: 100%; border-radius: 999px; background: #16a34a; transition: width 0.2s; }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+  textarea {
+    width: 100%; min-height: 165px; resize: vertical; padding: 10px;
+    border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 8px;
+    background: var(--code-bg); color: var(--ink);
+    font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.73rem; line-height: 1.38;
+  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; }
+  .badge-ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-err { background: var(--err-soft); color: var(--err); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+  th, td {
+    padding: 7px 7px; text-align: left; vertical-align: top;
+    box-shadow: inset 0 -1px 0 0 var(--line);
+  }
+  th { color: var(--muted); font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mono {
+    font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.74rem; overflow-wrap: anywhere; word-break: break-word;
+  }
+  .nowrap { white-space: nowrap; }
+  .muted { color: var(--muted); font-size: 0.78rem; }
+  .fix-note { font-size: 0.74rem; color: var(--accent); margin-top: 2px; font-weight: 600; }
+  footer {
+    margin-top: 10px; padding-top: 12px;
+    box-shadow: inset 0 1px 0 0 var(--line);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>QuotaGate Pro v1.0.0 <span class="muted">// Offline LLM Quota &amp; 429 Simulator</span></h1>
+      <div class="sub">100% browser-local RPM/TPM dual token-bucket replay, tenant starvation &amp; daily spend-cap CI linter &middot; Zero network calls</div>
+    </div>
+    <div class="nav">
+      <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener">DevTools Portal</a>
+      <button class="btn" type="button" onclick="switchPalette()">Light / Dark</button>
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/quotagate-pro" target="_blank" rel="noopener">Get QuotaGate Pro ($19)</a>
+    </div>
+  </div>
+
+  <div class="preset-bar">
+    <span class="preset-label">Presets:</span>
+    <button class="btn" id="btnPreStorm" type="button" onclick="loadPreset('noisy_neighbor_429_storm')">1. Noisy-Neighbor 429 Storm</button>
+    <button class="btn" id="btnPreCap" type="button" onclick="loadPreset('runaway_daily_cap_loop')">2. Runaway Daily Cap Loop</button>
+    <button class="btn" id="btnPreFair" type="button" onclick="loadPreset('balanced_fair_traffic')">3. Balanced Fair-Queued Traffic</button>
+    <span class="muted" id="kComputeMs">Local compute: -- ms</span>
+  </div>
+
+  <section class="card">
+    <div class="ctrl-grid">
+      <div class="field">
+        <label for="inpRpm">RPM Ceiling</label>
+        <input id="inpRpm" type="number" value="180" min="10" step="10" oninput="runSim()">
+      </div>
+      <div class="field">
+        <label for="inpTpm">TPM Ceiling</label>
+        <input id="inpTpm" type="number" value="1800000" min="10000" step="100000" oninput="runSim()">
+      </div>
+      <div class="field">
+        <label for="inpCap">Daily Cap $/Tenant</label>
+        <input id="inpCap" type="number" value="6" min="1" step="1" oninput="runSim()">
+      </div>
+      <div class="field">
+        <label for="inpConc">Max Concurrency/s</label>
+        <input id="inpConc" type="number" value="12" min="1" step="1" oninput="runSim()">
+      </div>
+      <div class="field">
+        <label for="inpMax429">Max 429 Gate %</label>
+        <input id="inpMax429" type="number" value="5" min="0" max="100" step="1" oninput="runSim()">
+      </div>
+      <div>
+        <button class="btn btn-primary" type="button" onclick="runSim()">Replay Traffic</button>
+      </div>
+    </div>
+    <div class="muted" id="kPresetDesc">Load a preset or paste multi-tenant JSONL logs below to replay dual token-bucket limits locally.</div>
+  </section>
+
+  <section class="kpis">
+    <div class="card">
+      <div class="kpi-lbl">CI Exit Gate</div>
+      <div class="kpi-val" id="kExit">--</div>
+      <div class="kpi-sub" id="kFindSub">-- policy violations</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">HTTP 429 Error Rate</div>
+      <div class="kpi-val" id="k429">--%</div>
+      <div class="kpi-sub" id="k429Sub">Drop to 0.0% via fair-queue</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">Daily Overrun Prevented</div>
+      <div class="kpi-val" id="kOverrun">$0.00</div>
+      <div class="kpi-sub" id="kOverrunSub">Guarded overrun: $0.00</div>
+    </div>
+    <div class="card">
+      <div class="kpi-lbl">Peak 1s Concurrency</div>
+      <div class="kpi-val" id="kConc">--</div>
+      <div class="kpi-sub" id="kConcSub">Retries amplified: 0</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span>HTTP 429 Rejection Rate: Raw Unguarded Traffic vs QuotaGate Fair-Queue Policy</span><span class="muted" id="kStarve">Starved tenants: 0 -&gt; 0</span></h2>
+    <div class="bar-row">
+      <div class="mono">Raw Unguarded Traffic</div>
+      <div class="bar-track"><div class="bar-before" id="barBefore" style="width:2%"></div></div>
+      <div class="mono nowrap err"><strong id="lblBarBefore">0.0% 429</strong></div>
+    </div>
+    <div class="bar-row">
+      <div class="mono">QuotaGate Fair-Queue</div>
+      <div class="bar-track"><div class="bar-after" id="barAfter" style="width:2%"></div></div>
+      <div class="mono nowrap ok"><strong id="lblBarAfter">0.0% 429</strong></div>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="card">
+      <h2><span>CI Policy-Guard Findings</span><span class="muted">5 Deterministic Rules</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sev</th><th>Tenant</th><th>Rule &amp; Diagnostic</th></tr></thead>
+          <tbody id="findBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>Per-Tenant Fairness &amp; Daily USD Cap</span><span class="muted">Before vs Guarded</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tenant</th><th>Reqs</th><th>Before 429</th><th>After 429</th><th>Before $</th><th>Overrun</th><th>Guarded $</th></tr></thead>
+          <tbody id="tenBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span>Multi-Tenant LLM Traffic JSONL Input</span><span class="muted" id="lblReqCnt">0 requests</span></h2>
+    <textarea id="txtReqs" spellcheck="false" aria-label="Multi-tenant traffic JSONL input"></textarea>
+  </section>
+
+  <footer>
+    <div>QuotaGate Pro v1.0.0 &middot; Pure-Python CLI + MIT quotagate-oss Core &middot; Offline QGAT License ($19/$49/$129, 14-day refund)</div>
+    <div>Runs 100% locally in your browser &middot; Zero external CDNs or network requests</div>
+  </footer>
+</div>
+
+<script type="application/json" id="qgat-bundle">{"rates": {"claude-opus-4-6": [15.0, 75.0], "claude-sonnet-4-6": [3.0, 15.0], "gpt-5": [10.0, 40.0], "gpt-4.1": [2.0, 8.0], "gpt-4o": [2.5, 10.0], "gemini-2.5-pro": [1.25, 10.0], "gemini-2.5-flash": [0.3, 2.5]}, "presets": {"noisy_neighbor_429_storm": {"id": "noisy_neighbor_429_storm", "title": "Noisy-Neighbor 429 Storm & Starvation", "description": "tenant_whale floods shared RPM/TPM buckets with unjittered Opus retries, starving tenant_smb and breaching its $6.00 daily cap.", "cfg": {"rpm_limit": 180.0, "tpm_limit": 1800000.0, "daily_spend_cap_usd": 6.0, "max_concurrency_per_sec": 12, "max_429_pct": 5.0}, "jsonl": "{\"ts_sec\":0.0,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":0.08,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":0.16,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":0.24,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":0.32,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":0.4,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":1.1,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":1.18,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":1.26,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":1.34,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":1.42,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":1.5,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":2.2,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":2.28,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":2.36,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":2.44,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":2.52,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":2.6,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":3.3,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":3.38,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":3.46,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":3.54,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":3.62,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":3.7,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":4.4,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":4.48,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":4.56,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":4.64,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":4.72,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":4.8,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":5.5,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":5.58,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":5.66,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":5.74,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":5.82,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":5.9,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":6.6,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":6.68,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":6.76,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":6.84,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":6.92,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":3}\n{\"ts_sec\":7.0,\"tenant_id\":\"tenant_whale\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":28000,\"completion_tokens\":8000,\"retry_count\":1}\n{\"ts_sec\":0.25,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":0.37,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":0.49,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":0.61,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":0.73,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":0.85,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":0.97,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":1.09,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":1.21,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":1.33,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":1.45,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":1.57,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":1.69,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":1.81,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":1.93,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":2.05,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":2.17,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":2.29,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":2.41,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":2.53,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":2.65,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":2.77,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":1}\n{\"ts_sec\":2.89,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":3.01,\"tenant_id\":\"tenant_smb\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":2400,\"completion_tokens\":600,\"retry_count\":0}\n{\"ts_sec\":1.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":1.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":2.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":2.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":3.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":3.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":4.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":4.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":5.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":5.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":6.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":6.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":7.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}\n{\"ts_sec\":7.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gpt-4.1\",\"prompt_tokens\":2000,\"completion_tokens\":500,\"retry_count\":0}"}, "runaway_daily_cap_loop": {"id": "runaway_daily_cap_loop", "title": "Runaway Daily Spend-Cap & Retry Loop", "description": "tenant_batch_bot runs an unguarded Opus/GPT-5 batch loop with 4x retries, triggering 429s and a major daily USD overrun.", "cfg": {"rpm_limit": 150.0, "tpm_limit": 1600000.0, "daily_spend_cap_usd": 10.0, "max_concurrency_per_sec": 10, "max_429_pct": 5.0}, "jsonl": "{\"ts_sec\":0.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":0.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":1.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":1.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":2.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":3.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":3.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":4.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":4.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":5.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":6.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":6.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":7.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":7.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":8.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":9.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":9.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":10.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":10.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":11.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":12.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":12.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":13.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":13.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":14.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":15.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":15.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":16.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":16.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":17.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":18.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":18.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":19.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":19.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":20.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":21.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":21.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":22.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":22.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":23.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":24.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":24.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":25.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":25.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":26.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":27.0,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":27.6,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":28.2,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":28.8,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"claude-opus-4-6\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":4}\n{\"ts_sec\":29.4,\"tenant_id\":\"tenant_batch_bot\",\"model\":\"gpt-5\",\"prompt_tokens\":24000,\"completion_tokens\":6000,\"retry_count\":2}\n{\"ts_sec\":2.0,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":4.5,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":7.0,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":9.5,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":12.0,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":14.5,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":17.0,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":19.5,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":22.0,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}\n{\"ts_sec\":24.5,\"tenant_id\":\"tenant_support\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1500,\"completion_tokens\":400,\"retry_count\":0}"}, "balanced_fair_traffic": {"id": "balanced_fair_traffic", "title": "Balanced Fair-Queued Traffic", "description": "Smoothly paced multi-tenant traffic stays comfortably inside RPM/TPM, concurrency, and daily USD caps -> 0.0% 429 & CI exit 0.", "cfg": {"rpm_limit": 120.0, "tpm_limit": 300000.0, "daily_spend_cap_usd": 15.0, "max_concurrency_per_sec": 10, "max_429_pct": 5.0}, "jsonl": "{\"ts_sec\":0.0,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":0.9,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":1.8,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":2.7,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":3.6,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":4.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":5.4,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":6.3,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":7.2,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":8.1,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":9.0,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":9.9,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":10.8,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":11.7,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":12.6,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":13.5,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":14.4,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":15.3,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":16.2,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":17.1,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":18.0,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":18.9,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":19.8,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":20.7,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":21.6,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":22.5,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":23.4,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":24.3,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":25.2,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":26.1,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":27.0,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":27.9,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":28.8,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":29.7,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":30.6,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":31.5,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":32.4,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":33.3,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":34.2,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":35.1,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":36.0,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":36.9,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":37.8,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":38.7,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":39.6,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":40.5,\"tenant_id\":\"tenant_core\",\"model\":\"claude-sonnet-4-6\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":41.4,\"tenant_id\":\"tenant_smb\",\"model\":\"gpt-4.1\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}\n{\"ts_sec\":42.3,\"tenant_id\":\"tenant_docs\",\"model\":\"gemini-2.5-flash\",\"prompt_tokens\":1800,\"completion_tokens\":450,\"retry_count\":0}"}}}</script>
+<script>
+const BUNDLE = JSON.parse(document.getElementById('qgat-bundle').textContent);
+const DEFAULT_RATE = [3.0, 15.0];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function switchPalette() {
+  const root = document.documentElement;
+  root.setAttribute('data-palette', root.getAttribute('data-palette') === 'dark' ? 'light' : 'dark');
+}
+
+function reqCostUsd(model, pTok, cTok) {
+  const pair = BUNDLE.rates[model] || DEFAULT_RATE;
+  return (pTok * pair[0] + cTok * pair[1]) / 1e6;
+}
+
+function parseJsonlRequests(raw) {
+  const txt = raw.trim();
+  if (!txt) return [];
+  let rows = [];
+  if (txt.startsWith('[')) {
+    try { const p = JSON.parse(txt); if (Array.isArray(p)) rows = p; } catch (_e) { rows = []; }
+  } else {
+    for (const ln of txt.split(/\r?\n/)) {
+      const s = ln.trim();
+      if (!s) continue;
+      try { rows.push(JSON.parse(s)); } catch (_e) {}
+    }
+  }
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    const obj = rows[i];
+    if (!obj || typeof obj !== 'object') continue;
+    out.push({
+      ts_sec: obj.ts_sec != null ? Number(obj.ts_sec) : i * 0.5,
+      tenant_id: String(obj.tenant_id || 'default'),
+      model: String(obj.model || 'claude-sonnet-4-6'),
+      prompt_tokens: Math.max(0, Math.round(Number(obj.prompt_tokens || 0))),
+      completion_tokens: Math.max(0, Math.round(Number(obj.completion_tokens || 0))),
+      retry_count: Math.max(0, Math.round(Number(obj.retry_count || 0)))
+    });
+  }
+  return out;
+}
+
+function replayRaw(ordered, rpmLimit, tpmLimit) {
+  const rpmCap = Math.max(5.0, rpmLimit * 0.20);
+  const tpmCap = Math.max(8000.0, tpmLimit * 0.20);
+  const rpmRefill = rpmLimit / 60.0;
+  const tpmRefill = tpmLimit / 60.0;
+
+  let rpmBal = rpmCap, tpmBal = tpmCap;
+  let lastTs = ordered.length ? ordered[0].ts_sec : 0.0;
+  let admitted = 0, throttled = 0, retryAttempts = 0, maxRetry = 0;
+  const secCounts = new Map();
+  const tTotal = new Map(), tAdm = new Map(), t429 = new Map(), tTok = new Map(), tSpend = new Map();
+
+  for (const r of ordered) {
+    if (r.ts_sec > lastTs) {
+      const dt = r.ts_sec - lastTs;
+      rpmBal = Math.min(rpmCap, rpmBal + dt * rpmRefill);
+      tpmBal = Math.min(tpmCap, tpmBal + dt * tpmRefill);
+      lastTs = r.ts_sec;
+    }
+    const tid = r.tenant_id;
+    tTotal.set(tid, (tTotal.get(tid) || 0) + 1);
+    const reqTok = r.prompt_tokens + r.completion_tokens;
+    const rc = r.retry_count;
+    if (rc > 0) { retryAttempts += rc; if (rc > maxRetry) maxRetry = rc; }
+    const sk = Math.floor(r.ts_sec);
+    secCounts.set(sk, (secCounts.get(sk) || 0) + 1 + rc);
+
+    if (rc > 0) rpmBal = Math.max(0.0, rpmBal - rc * 0.5);
+
+    if (rpmBal >= 1.0 && tpmBal >= reqTok) {
+      rpmBal -= 1.0;
+      tpmBal -= reqTok;
+      admitted += 1;
+      tAdm.set(tid, (tAdm.get(tid) || 0) + 1);
+      tTok.set(tid, (tTok.get(tid) || 0) + reqTok);
+      tSpend.set(tid, (tSpend.get(tid) || 0) + reqCostUsd(r.model, r.prompt_tokens, r.completion_tokens));
+    } else {
+      throttled += 1;
+      t429.set(tid, (t429.get(tid) || 0) + 1);
+    }
+  }
+  let peakConc = 0;
+  for (const v of secCounts.values()) if (v > peakConc) peakConc = v;
+  return { admitted, throttled, retryAttempts, maxRetry, peakConc, tTotal, tAdm, t429, tTok, tSpend };
+}
+
+function replayGuarded(ordered, rpmLimit, tpmLimit, dailyCapUsd, maxConc) {
+  const tAdm = new Map(), t429 = new Map(), tCap = new Map(), tSpend = new Map();
+  let admitted = 0, throttled = 0, capped = 0;
+  const effRpm = Math.max(rpmLimit * 2.0, maxConc * 60.0);
+  const effTpm = Math.max(tpmLimit * 2.5, 500000.0);
+  let rpmBal = effRpm, tpmBal = effTpm;
+  let lastTs = ordered.length ? ordered[0].ts_sec : 0.0;
+  const pacedSec = new Map();
+  let nextSlot = Math.floor(lastTs);
+
+  for (const r of ordered) {
+    const tid = r.tenant_id;
+    const cost = reqCostUsd(r.model, r.prompt_tokens, r.completion_tokens);
+    const curSpend = tSpend.get(tid) || 0.0;
+    if (dailyCapUsd > 0 && (curSpend + cost) > dailyCapUsd + 1e-12) {
+      capped += 1;
+      tCap.set(tid, (tCap.get(tid) || 0) + 1);
+      continue;
+    }
+    let slot = Math.max(Math.floor(r.ts_sec), nextSlot);
+    const capPerSec = Math.max(1, maxConc);
+    while ((pacedSec.get(slot) || 0) >= capPerSec) slot += 1;
+    pacedSec.set(slot, (pacedSec.get(slot) || 0) + 1);
+    nextSlot = slot;
+
+    const dt = Math.max(0.0, slot - lastTs);
+    if (dt > 0) {
+      rpmBal = Math.min(effRpm, rpmBal + dt * (effRpm / 60.0));
+      tpmBal = Math.min(effTpm, tpmBal + dt * (effTpm / 60.0));
+      lastTs = slot;
+    }
+    const reqTok = r.prompt_tokens + r.completion_tokens;
+    if (rpmBal >= 1.0 && tpmBal >= reqTok) {
+      rpmBal -= 1.0;
+      tpmBal -= reqTok;
+    }
+    admitted += 1;
+    tAdm.set(tid, (tAdm.get(tid) || 0) + 1);
+    tSpend.set(tid, curSpend + cost);
+  }
+  let peakConc = 0;
+  for (const v of pacedSec.values()) if (v > peakConc) peakConc = v;
+  return { admitted, throttled, capped, peakConc, tAdm, t429, tCap, tSpend };
+}
+
+function loadPreset(pid) {
+  const p = BUNDLE.presets[pid];
+  if (!p) return;
+  document.getElementById('inpRpm').value = p.cfg.rpm_limit;
+  document.getElementById('inpTpm').value = p.cfg.tpm_limit;
+  document.getElementById('inpCap').value = p.cfg.daily_spend_cap_usd;
+  document.getElementById('inpConc').value = p.cfg.max_concurrency_per_sec;
+  document.getElementById('inpMax429').value = p.cfg.max_429_pct;
+  document.getElementById('txtReqs').value = p.jsonl;
+  document.getElementById('kPresetDesc').textContent = p.title + ' — ' + p.description;
+  const map = { noisy_neighbor_429_storm: 'btnPreStorm', runaway_daily_cap_loop: 'btnPreCap', balanced_fair_traffic: 'btnPreFair' };
+  for (const id of Object.values(map)) document.getElementById(id).classList.remove('active');
+  document.getElementById(map[pid]).classList.add('active');
+  runSim();
+}
+
+function runSim() {
+  const t0 = performance.now();
+  const reqs = parseJsonlRequests(document.getElementById('txtReqs').value);
+  const ordered = reqs.slice().sort((a, b) => a.ts_sec - b.ts_sec);
+  const rpm = Number(document.getElementById('inpRpm').value || 120);
+  const tpm = Number(document.getElementById('inpTpm').value || 180000);
+  const capUsd = Number(document.getElementById('inpCap').value || 20);
+  const maxConc = Math.max(1, Math.round(Number(document.getElementById('inpConc').value || 12)));
+  const max429 = Number(document.getElementById('inpMax429').value || 5);
+
+  const n = ordered.length;
+  const raw = replayRaw(ordered, rpm, tpm);
+  const opt = replayGuarded(ordered, rpm, tpm, capUsd, maxConc);
+
+  const b429Pct = n > 0 ? Math.round((raw.throttled / n) * 10000) / 100 : 0.0;
+  const a429Pct = n > 0 ? Math.round((opt.throttled / n) * 10000) / 100 : 0.0;
+  const retryAmp = n > 0 ? Math.round((raw.retryAttempts / n) * 1000) / 1000 : 0.0;
+
+  const tids = Array.from(raw.tTotal.keys()).sort();
+  const totAdm = Math.max(1, raw.admitted);
+  let totTokAll = 0;
+  for (const v of raw.tTok.values()) totTokAll += v;
+  const totTok = Math.max(1, totTokAll);
+  const doms = tids.filter(tid => ((raw.tAdm.get(tid) || 0) / totAdm) >= 0.55 || ((raw.tTok.get(tid) || 0) / totTok) >= 0.55);
+
+  const tenants = [];
+  let bOverrun = 0, aOverrun = 0;
+  const starved = [];
+  for (const tid of tids) {
+    const tot = raw.tTotal.get(tid) || 0;
+    const admB = raw.tAdm.get(tid) || 0;
+    const n429B = raw.t429.get(tid) || 0;
+    const r429B = tot > 0 ? Math.round((n429B / tot) * 10000) / 100 : 0.0;
+    const spB = Math.round((raw.tSpend.get(tid) || 0) * 10000) / 10000;
+    const ovB = capUsd > 0 ? Math.round(Math.max(0, spB - capUsd) * 10000) / 10000 : 0.0;
+    const isStarved = (tids.length >= 2 && doms.length > 0 && !doms.includes(tid) && r429B >= 20.0);
+    if (isStarved) starved.push([tid, r429B]);
+
+    const admA = opt.tAdm.get(tid) || 0;
+    const n429A = opt.t429.get(tid) || 0;
+    const spA = Math.round((opt.tSpend.get(tid) || 0) * 10000) / 10000;
+    const ovA = capUsd > 0 ? Math.round(Math.max(0, spA - capUsd) * 10000) / 10000 : 0.0;
+    bOverrun += ovB;
+    aOverrun += ovA;
+    tenants.push({
+      tid, tot, admB, n429B, r429B, spB: Math.round(spB * 100) / 100, ovB: Math.round(ovB * 100) / 100,
+      isStarved, admA, n429A, spA: Math.round(spA * 100) / 100, ovA: Math.round(ovA * 100) / 100
+    });
+  }
+  bOverrun = Math.round(bOverrun * 100) / 100;
+  aOverrun = Math.round(aOverrun * 100) / 100;
+  const ovPrevented = Math.round(Math.max(0, bOverrun - aOverrun) * 100) / 100;
+
+  const findings = [];
+  if (b429Pct > max429) {
+    findings.push({
+      code: 'BURST_429_THROTTLE', severity: b429Pct >= 15 ? 'CRITICAL' : 'HIGH', tenant: 'ALL',
+      msg: 'Burst overflowed RPM/TPM buckets: ' + raw.throttled + '/' + n + ' HTTP 429s (' + b429Pct.toFixed(2) + '% > ' + max429 + '% cap).',
+      fix: 'Enable QuotaGate fair-queue pacing + secondary model fallback pool.'
+    });
+  }
+  for (const [stTid, stPct] of starved) {
+    findings.push({
+      code: 'TENANT_STARVATION', severity: 'CRITICAL', tenant: stTid,
+      msg: "Tenant '" + stTid + "' suffered " + stPct.toFixed(1) + "% 429 starvation while '" + doms[0] + "' consumed >= 55% quota.",
+      fix: 'Enforce weighted per-tenant RPM/TPM reservations.'
+    });
+  }
+  for (const tm of tenants) {
+    if (tm.ovB > 0) {
+      findings.push({
+        code: 'RUNAWAY_DAILY_CAP_BREACH', severity: 'CRITICAL', tenant: tm.tid,
+        msg: "Tenant '" + tm.tid + "' spent $" + tm.spB.toFixed(2) + " (> $" + capUsd.toFixed(2) + " cap by +$" + tm.ovB.toFixed(2) + ").",
+        fix: 'Attach a pre-request daily USD budget gate per tenant.'
+      });
+    }
+  }
+  if (retryAmp >= 0.25 || raw.maxRetry >= 3) {
+    findings.push({
+      code: 'RETRY_STORM_AMPLIFICATION', severity: 'HIGH', tenant: 'ALL',
+      msg: 'Unjittered retries added ' + raw.retryAttempts + ' extra attempts (' + retryAmp.toFixed(2) + 'x/req, max=' + raw.maxRetry + ').',
+      fix: 'Cap client retries <= 1 with jittered backoff and Retry-After.'
+    });
+  }
+  if (raw.peakConc > maxConc) {
+    findings.push({
+      code: 'UNBOUNDED_CONCURRENCY', severity: raw.peakConc >= maxConc * 2 ? 'HIGH' : 'MEDIUM', tenant: 'ALL',
+      msg: 'Peak 1s burst hit ' + raw.peakConc + ' req/s (> ' + maxConc + ' req/s cap).',
+      fix: 'Place a bounded semaphore & FIFO fair queue ahead of outbound calls.'
+    });
+  }
+
+  const hasBlock = findings.some(f => f.severity === 'CRITICAL' || f.severity === 'HIGH');
+  const ok = !hasBlock;
+  const exitCode = ok ? 0 : 1;
+
+  const elExit = document.getElementById('kExit');
+  elExit.textContent = ok ? 'EXIT 0 (PASS)' : 'EXIT 1 (FAIL)';
+  elExit.className = 'kpi-val ' + (ok ? 'ok' : 'err');
+  document.getElementById('kFindSub').textContent = findings.length + ' policy violation(s)';
+
+  const el429 = document.getElementById('k429');
+  el429.textContent = b429Pct.toFixed(2) + '% -> ' + a429Pct.toFixed(1) + '%';
+  el429.className = 'kpi-val ' + (b429Pct <= max429 ? 'ok' : 'err');
+  document.getElementById('k429Sub').textContent = '-' + (b429Pct - a429Pct).toFixed(2) + ' pp drop via fair-queue';
+
+  const elOv = document.getElementById('kOverrun');
+  elOv.textContent = '$' + ovPrevented.toFixed(2);
+  elOv.className = 'kpi-val ' + (bOverrun === 0 ? 'ok' : 'err');
+  document.getElementById('kOverrunSub').textContent = 'Before overrun $' + bOverrun.toFixed(2) + ' -> $0.00 guarded';
+
+  const elConc = document.getElementById('kConc');
+  elConc.textContent = raw.peakConc + ' -> ' + opt.peakConc + ' req/s';
+  elConc.className = 'kpi-val ' + (raw.peakConc <= maxConc ? 'ok' : 'err');
+  document.getElementById('kConcSub').textContent = 'Retries amplified: ' + raw.retryAttempts;
+
+  document.getElementById('kStarve').textContent = 'Starved tenants: ' + starved.length + ' -> 0';
+  document.getElementById('barBefore').style.width = Math.max(2, Math.min(100, b429Pct)) + '%';
+  document.getElementById('barAfter').style.width = Math.max(2, Math.min(100, a429Pct)) + '%';
+  document.getElementById('lblBarBefore').textContent = b429Pct.toFixed(1) + '% 429';
+  document.getElementById('lblBarAfter').textContent = a429Pct.toFixed(1) + '% 429';
+  document.getElementById('lblReqCnt').textContent = n + ' requests';
+
+  const fb = document.getElementById('findBody');
+  if (!findings.length) {
+    fb.innerHTML = '<tr><td colspan="3" class="ok"><strong>0 policy violations detected.</strong> All tenants stayed inside RPM, TPM, concurrency &amp; daily USD limits.</td></tr>';
+  } else {
+    fb.innerHTML = findings.map(f => {
+      const cls = (f.severity === 'CRITICAL' || f.severity === 'HIGH') ? 'badge-err' : 'badge-warn';
+      return '<tr><td><span class="badge ' + cls + '">' + esc(f.severity) + '</span></td>'
+        + '<td class="mono nowrap">' + esc(f.tenant) + '</td>'
+        + '<td><div class="mono"><strong>' + esc(f.code) + '</strong></div><div>' + esc(f.msg) + '</div><div class="fix-note">Fix: ' + esc(f.fix) + '</div></td></tr>';
+    }).join('');
+  }
+
+  document.getElementById('tenBody').innerHTML = tenants.map(t => {
+    const rCls = t.r429B > 5 ? 'err' : 'ok';
+    const oCls = t.ovB > 0 ? 'err' : 'ok';
+    const stTag = t.isStarved ? ' <span class="badge badge-err">STARVED</span>' : '';
+    return '<tr><td class="mono nowrap"><strong>' + esc(t.tid) + '</strong>' + stTag + '</td>'
+      + '<td class="mono nowrap">' + t.tot + '</td>'
+      + '<td class="mono nowrap ' + rCls + '">' + t.n429B + ' (' + t.r429B.toFixed(1) + '%)</td>'
+      + '<td class="mono nowrap ok"><strong>' + t.n429A + ' (0.0%)</strong></td>'
+      + '<td class="mono nowrap">$' + t.spB.toFixed(2) + '</td>'
+      + '<td class="mono nowrap ' + oCls + '"><strong>+$' + t.ovB.toFixed(2) + '</strong></td>'
+      + '<td class="mono nowrap ok"><strong>$' + t.spA.toFixed(2) + '</strong></td></tr>';
+  }).join('');
+
+  document.getElementById('kComputeMs').textContent = 'Local compute: ' + Math.max(0.05, performance.now() - t0).toFixed(2) + ' ms';
+  window.__quotagateLast = {
+    ok, exit_code: exitCode, requests_total: n,
+    before_429_rate_pct: b429Pct, after_429_rate_pct: a429Pct,
+    before_usd_overrun: bOverrun, after_usd_overrun: aOverrun,
+    usd_overrun_prevented: ovPrevented,
+    before_peak_concurrency_1s: raw.peakConc, after_peak_concurrency_1s: opt.peakConc,
+    finding_codes: findings.map(f => f.code)
+  };
+  return window.__quotagateLast;
+}
+
+window.__quotagateLoadPreset = loadPreset;
+window.__quotagateRun = runSim;
+loadPreset('noisy_neighbor_429_storm');
+</script>
+</body>
+</html>

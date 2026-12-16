@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MCPBench Pro v1.0.0 Interactive Stdio MCP Server Compliance, JSON-Schema Auditor, Fuzz Matrix and Latency Scorecard Workbench — 100% browser-local with zero API calls.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Cpath d='M7 22L12 11L17 18L22 9L25 22' fill='none' stroke='%2314b8a6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>MCPBench Pro v1.0.0 // Interactive MCP Compliance &amp; Fuzz Sandbox</title>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #14171c; --muted: #575f6e;
+    --line: #ded9ce; --accent: #0f766e; --ok: #0d8a55; --warn: #c47600; --bad: #c9332b; --code: #f0ede6;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1116; --card: #161a22; --ink: #eef1f6; --muted: #939ba8;
+    --line: #282f3c; --accent: #2dd4bf; --ok: #22c58b; --warn: #f59e0b; --bad: #f15b50; --code: #1d232e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5; padding: 20px 18px 40px;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+    padding-bottom: 14px; box-shadow: inset 0 -2px 0 0 var(--ink);
+  }
+  .eyebrow { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); }
+  h1 { margin: 4px 0 4px; font-size: 27px; letter-spacing: -0.02em; line-height: 1.15; }
+  .lead { margin: 0; font-size: 14px; color: var(--muted); max-width: 780px; }
+  .nav-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    appearance: none; border: 0; border-radius: 6px; padding: 8px 13px; cursor: pointer;
+    font-size: 12.5px; font-weight: 700; background: var(--card); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .btn-primary { background: var(--accent); color: #ffffff; box-shadow: none; }
+  :root[data-theme="dark"] .btn-primary { color: #0c1416; }
+  .btn-preset.active { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .preset-lbl { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.06em; }
+  .gate {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 12px 16px; border-radius: 8px; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 13px; font-weight: 800;
+  }
+  .gate.pass { background: rgba(13,138,85,0.12); color: var(--ok); box-shadow: inset 0 0 0 1px rgba(13,138,85,0.36); }
+  .gate.fail { background: rgba(201,51,43,0.12); color: var(--bad); box-shadow: inset 0 0 0 1px rgba(201,51,43,0.36); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { background: var(--card); border-radius: 8px; padding: 13px 15px; box-shadow: inset 0 0 0 1px var(--line); }
+  .kv { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 24px; font-weight: 800; color: var(--ink); }
+  .kl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .panel { background: var(--card); border-radius: 10px; padding: 16px 18px; box-shadow: inset 0 0 0 1px var(--line); }
+  .panel h2 {
+    margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; font-family: ui-monospace, "JetBrains Mono", monospace; letter-spacing: 0.02em;
+  }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .field strong { color: var(--ink); font-family: ui-monospace, "JetBrains Mono", monospace; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .chk-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding-top: 4px; }
+  .chk-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .pillar { background: var(--code); border-radius: 8px; padding: 11px 13px; display: flex; flex-direction: column; gap: 7px; }
+  .pillar-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+  .bar-row { display: flex; align-items: center; gap: 8px; }
+  .bar-track { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.15s ease; }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  textarea {
+    width: 100%; min-height: 250px; border: 0; border-radius: 8px; padding: 12px;
+    background: var(--code); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line);
+    font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12px; line-height: 1.45; resize: vertical;
+  }
+  .tbl-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 9px; box-shadow: inset 0 -1px 0 0 var(--line); vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .mono { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; }
+  .muted { color: var(--muted); }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; }
+  .b-ok { background: rgba(13,138,85,0.14); color: var(--ok); }
+  .b-hi { background: rgba(201,51,43,0.14); color: var(--bad); }
+  .b-md { background: rgba(196,118,0,0.15); color: var(--warn); }
+  .b-lo { background: rgba(87,95,110,0.16); color: var(--muted); }
+  .flip-btn {
+    appearance: none; border: 0; border-radius: 4px; padding: 3px 8px; cursor: pointer;
+    font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+  }
+  .svg-box { width: 100%; background: var(--code); border-radius: 8px; padding: 10px; }
+  .svg-box svg { width: 100%; height: auto; display: block; }
+  pre {
+    margin: 0; padding: 12px; border-radius: 8px; background: var(--code); color: var(--ink);
+    font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; line-height: 1.45;
+    overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .cta {
+    background: var(--card); border-radius: 10px; padding: 16px 18px;
+    box-shadow: inset 0 0 0 1px var(--line), inset 4px 0 0 0 var(--accent);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+  .cta h3 { margin: 0 0 4px; font-size: 16px; }
+  .cta p { margin: 0; font-size: 13px; color: var(--muted); max-width: 720px; }
+  footer { font-size: 12px; color: var(--muted); padding-top: 8px; box-shadow: inset 0 1px 0 0 var(--line); }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">MCPBENCH PRO v1.0.0 // OFFLINE STDIO MCP COMPLIANCE &amp; FUZZ WORKBENCH</div>
+      <h1>MCP Server Schema, Fuzz &amp; Latency Simulator</h1>
+      <p class="lead">Inspect MCP tool JSON Schemas, toggle deterministic fuzz probes, adjust warm p95 latency, and preview the exact 0–100 CI compliance score and GitHub PR Markdown right in your browser.</p>
+    </div>
+    <div class="nav-btns">
+      <button class="btn" type="button" onclick="switchPalette()">Light / Dark</button>
+      <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener">DevTools Portal</a>
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/mcpbench-pro" target="_blank" rel="noopener">Get MCPBench Pro ($29+) &rarr;</a>
+    </div>
+  </header>
+
+  <div class="preset-bar">
+    <span class="preset-lbl">LOAD SERVER PROFILE:</span>
+    <button class="btn btn-preset" id="pre_clean_prod" type="button" onclick="loadPreset('clean_prod')">Clean Production MCP Server (98/100 A+)</button>
+    <button class="btn btn-preset" id="pre_broken_crash" type="button" onclick="loadPreset('broken_crash')">Broken Schema &amp; Crash-on-Fuzz Server (42/100 F)</button>
+    <button class="btn btn-preset" id="pre_slow_jitter" type="button" onclick="loadPreset('slow_jitter')">Slow High-Jitter Server (71/100 C)</button>
+  </div>
+
+  <div id="gateBanner" class="gate pass"></div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kv" id="kScore">98/100</div><div class="kl" id="kGrade">Grade A+</div></div>
+    <div class="kpi"><div class="kv" id="kTools">2</div><div class="kl">Inspected MCP Tools</div></div>
+    <div class="kpi"><div class="kv" id="kSchema">2</div><div class="kl">Schema Findings</div></div>
+    <div class="kpi"><div class="kv" id="kFuzz">10/10</div><div class="kl">Fuzz Probes Passed</div></div>
+    <div class="kpi"><div class="kv" id="kP95">0.85 ms</div><div class="kl">Warm p95 Latency</div></div>
+    <div class="kpi"><div class="kv" id="kMs">0.2 ms</div><div class="kl">Local Audit Compute</div></div>
+  </section>
+
+  <section class="panel">
+    <h2><span>01 // CI Gate Threshold, Latency &amp; Process Hygiene Controls</span><span class="mono muted" id="srvMeta">docs-search-mcp v1.4.2</span></h2>
+    <div class="ctrl-grid">
+      <label class="field">
+        <span>CI Minimum Score Gate: <strong id="lblMinScore">80 / 100</strong></span>
+        <input id="rngMinScore" type="range" min="50" max="100" step="1" value="80" oninput="recompute()">
+      </label>
+      <label class="field">
+        <span>Simulated Warm p95 Latency: <strong id="lblWarmP95">0.85 ms</strong></span>
+        <input id="rngWarmP95" type="range" min="0.1" max="400" step="0.05" value="0.85" oninput="recompute()">
+      </label>
+      <div class="field">
+        <span>Runtime Hygiene Flags</span>
+        <div class="chk-row">
+          <label class="chk-item"><input id="chkCap" type="checkbox" checked onchange="recompute()"><span>Capabilities Present</span></label>
+          <label class="chk-item"><input id="chkCrash" type="checkbox" onchange="recompute()"><span>Server Crash</span></label>
+          <label class="chk-item"><input id="chkStderr" type="checkbox" onchange="recompute()"><span>Stderr Leak</span></label>
+        </div>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="pillars" id="pillarsGrid"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="panel">
+      <h2><span>02 // Editable MCP tools/list JSON Schema</span><span class="mono muted" id="schemaParseStat">Valid JSON</span></h2>
+      <textarea id="toolsJsonInput" spellcheck="false" oninput="onSchemaEdit()"></textarea>
+    </section>
+
+    <section class="panel">
+      <h2><span>03 // JSON-Schema Hygiene Findings</span><span class="mono muted" id="schemaFindStat">0 findings</span></h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Sev</th><th>Tool</th><th>Rule &amp; Field</th><th>Detail</th></tr></thead>
+          <tbody id="schemaFindingsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section class="panel">
+      <h2><span>04 // Deterministic Fuzz Matrix (Click Badge to Flip)</span><span class="mono muted" id="fuzzStat">10/10 passed</span></h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>State</th><th>Tool</th><th>Probe Category</th><th>Status</th><th>Detail</th></tr></thead>
+          <tbody id="fuzzMatrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span>05 // Cold + Warm Latency Profile &amp; PR Markdown</span><button class="btn" id="btnCopyPrMd" type="button" onclick="copyPrMd()">Copy PR Markdown</button></h2>
+      <div class="svg-box">
+        <svg id="svgLat" viewBox="0 0 480 124" role="img" aria-label="Cold and warm RPC latency bars"></svg>
+      </div>
+      <div style="height:12px"></div>
+      <pre id="prMdPre"></pre>
+    </section>
+  </div>
+
+  <div class="cta">
+    <div>
+      <h3>Benchmark Any Real Stdio MCP Server Offline in CI with MCPBench Pro v1.0.0</h3>
+      <p>100% pure Python stdlib (zero third-party runtime packages), built-in healthy &amp; crash fixtures, 5 fuzz categories, zero orphan child processes, printable HTML scorecards, and offline MCPB Ed25519 licenses ($29 Indie / $79 Team [5 seats] / $199 Unlimited Org, 14-day refund).</p>
+    </div>
+    <div class="nav-btns">
+      <a class="btn btn-primary" href="https://lllooo165.itch.io/mcpbench-pro" target="_blank" rel="noopener">Get MCPBench Pro ($29+) &rarr;</a>
+      <a class="btn" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener">Pricing &amp; Tiers</a>
+      <a class="btn" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener">All DevTools</a>
+    </div>
+  </div>
+
+  <footer>
+    <strong>MCPBench Pro v1.0.0 Workbench</strong> &middot; 100% browser-local execution, zero external CDNs, zero telemetry. CaliperDev AI Developer Tools (<a href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener">caliperdev.site/devtools.html</a>).
+  </footer>
+</div>
+
+<script type="application/json" id="mcpb-bundle">{"presets":{"clean_prod":{"id":"clean_prod","label":"Clean Production MCP Server (98/100 A+)","serverName":"docs-search-mcp","serverVersion":"1.4.2","protocolVersion":"2024-11-05","handshakeOk":true,"hasCapabilities":true,"toolsListOk":true,"cleanEofExit":true,"serverCrashed":false,"stderrLines":[],"coldInitMs":4.2,"coldListMs":0.9,"warmP50Ms":0.42,"warmP95Ms":0.85,"warmP99Ms":1.18,"tools":[{"name":"search_docs","description":"Search local markdown documentation by keyword and section filter.","inputSchema":{"type":"object","properties":{"query":{"type":"string","description":"Search query string (1-256 chars)."},"limit":{"type":"integer"}},"required":["query"]}},{"name":"get_changelog","description":"Read structured release notes for a package version tag.","inputSchema":{"type":"object","properties":{"tag":{"type":"string","description":"SemVer release tag such as v1.4.2."},"format":{"type":"string","enum":["markdown","json"]}},"required":["tag"]}}],"fuzzProbes":[{"tool":"search_docs","category":"missing_required","passed":true,"status":"rejected_cleanly","latencyMs":0.31,"detail":"Returned -32602 missing required query."},{"tool":"search_docs","category":"wrong_json_type","passed":true,"status":"rejected_cleanly","latencyMs":0.34,"detail":"Rejected integer for string query."},{"tool":"search_docs","category":"oversized_string","passed":true,"status":"rejected_cleanly","latencyMs":0.48,"detail":"Rejected 16 KB string at 4096-byte cap."},{"tool":"search_docs","category":"path_traversal","passed":true,"status":"rejected_cleanly","latencyMs":0.39,"detail":"Rejected ../ traversal token cleanly."},{"tool":"search_docs","category":"null_control_chars","passed":true,"status":"rejected_cleanly","latencyMs":0.36,"detail":"Rejected null byte with -32602."},{"tool":"get_changelog","category":"missing_required","passed":true,"status":"rejected_cleanly","latencyMs":0.29,"detail":"Returned -32602 missing tag."},{"tool":"get_changelog","category":"wrong_json_type","passed":true,"status":"rejected_cleanly","latencyMs":0.33,"detail":"Rejected numeric tag cleanly."},{"tool":"get_changelog","category":"oversized_string","passed":true,"status":"rejected_cleanly","latencyMs":0.44,"detail":"Rejected oversized tag input."},{"tool":"get_changelog","category":"path_traversal","passed":true,"status":"rejected_cleanly","latencyMs":0.37,"detail":"Rejected traversal sequence."},{"tool":"get_changelog","category":"null_control_chars","passed":true,"status":"rejected_cleanly","latencyMs":0.35,"detail":"Rejected control character byte."}]},"broken_crash":{"id":"broken_crash","label":"Broken Schema & Crash-on-Fuzz Server (42/100 F)","serverName":"legacy-files-mcp","serverVersion":"0.3.1","protocolVersion":"2024-11-05","handshakeOk":true,"hasCapabilities":true,"toolsListOk":true,"cleanEofExit":false,"serverCrashed":true,"stderrLines":["FATAL ValueError: embedded null byte crashed legacy-files-mcp worker"],"coldInitMs":18.4,"coldListMs":3.2,"warmP50Ms":1.9,"warmP95Ms":4.4,"warmP99Ms":6.1,"tools":[{"name":"read_file_snippet","description":"Read lines from a project workspace file.","inputSchema":{"properties":{"file_path":{"type":"string"},"mode":{"type":"string","enum":[]}},"required":["file_path","missing_workspace_id"]}}],"fuzzProbes":[{"tool":"read_file_snippet","category":"missing_required","passed":true,"status":"rejected_cleanly","latencyMs":1.1,"detail":"Returned -32602 missing file_path."},{"tool":"read_file_snippet","category":"wrong_json_type","passed":true,"status":"rejected_cleanly","latencyMs":1.2,"detail":"Rejected integer for file_path."},{"tool":"read_file_snippet","category":"oversized_string","passed":true,"status":"rejected_cleanly","latencyMs":1.5,"detail":"Rejected 16 KB filename."},{"tool":"read_file_snippet","category":"path_traversal","passed":true,"status":"rejected_cleanly","latencyMs":1.3,"detail":"Blocked ../ relative escape."},{"tool":"read_file_snippet","category":"null_control_chars","passed":false,"status":"server_crashed","latencyMs":2.8,"detail":"Worker exited code 1 on null byte with stderr trace."},{"tool":"read_file_snippet","category":"missing_required","passed":true,"status":"rejected_cleanly","latencyMs":1.0,"detail":"Repeat check rejected empty object."},{"tool":"read_file_snippet","category":"wrong_json_type","passed":true,"status":"rejected_cleanly","latencyMs":1.1,"detail":"Repeat check rejected array payload."},{"tool":"read_file_snippet","category":"oversized_string","passed":true,"status":"rejected_cleanly","latencyMs":1.4,"detail":"Repeat check capped oversized path."},{"tool":"read_file_snippet","category":"path_traversal","passed":true,"status":"rejected_cleanly","latencyMs":1.3,"detail":"Repeat check rejected backslash traversal."},{"tool":"read_file_snippet","category":"wrong_json_type","passed":true,"status":"rejected_cleanly","latencyMs":1.2,"detail":"Rejected bool passed for string field."}]},"slow_jitter":{"id":"slow_jitter","label":"Slow High-Jitter Server (71/100 C)","serverName":"monolith-sync-mcp","serverVersion":"0.9.4","protocolVersion":"2024-11-05","handshakeOk":true,"hasCapabilities":true,"toolsListOk":true,"cleanEofExit":true,"serverCrashed":false,"stderrLines":[],"coldInitMs":412.0,"coldListMs":195.0,"warmP50Ms":142.5,"warmP95Ms":310.0,"warmP99Ms":428.0,"tools":[{"name":"sync_ticket","description":"","inputSchema":{"type":"object","properties":{"ticket_id":{"type":"string","description":"Issue key identifier."}},"required":["ticket_id"]}},{"name":"export_audit_csv","description":"","inputSchema":{"type":"object","properties":{"days":{"type":"integer","description":"Lookback window in whole days."}},"required":["days"]}}],"fuzzProbes":[{"tool":"sync_ticket","category":"missing_required","passed":true,"status":"rejected_cleanly","latencyMs":124.0,"detail":"Returned -32602 missing ticket_id."},{"tool":"sync_ticket","category":"wrong_json_type","passed":true,"status":"rejected_cleanly","latencyMs":136.0,"detail":"Rejected numeric ticket_id."},{"tool":"sync_ticket","category":"oversized_string","passed":false,"status":"accepted_unsafely","latencyMs":298.0,"detail":"Accepted 16 KB ticket_id without size limit."},{"tool":"sync_ticket","category":"path_traversal","passed":false,"status":"accepted_unsafely","latencyMs":265.0,"detail":"Accepted ../ string without validation error."},{"tool":"sync_ticket","category":"null_control_chars","passed":true,"status":"rejected_cleanly","latencyMs":141.0,"detail":"Rejected control byte cleanly."},{"tool":"export_audit_csv","category":"missing_required","passed":true,"status":"rejected_cleanly","latencyMs":119.0,"detail":"Returned -32602 missing days."},{"tool":"export_audit_csv","category":"wrong_json_type","passed":true,"status":"rejected_cleanly","latencyMs":133.0,"detail":"Rejected string passed to integer days."},{"tool":"export_audit_csv","category":"oversized_string","passed":false,"status":"accepted_unsafely","latencyMs":312.0,"detail":"Accepted oversized string coercion."},{"tool":"export_audit_csv","category":"path_traversal","passed":false,"status":"accepted_unsafely","latencyMs":284.0,"detail":"Accepted traversal string without error."},{"tool":"export_audit_csv","category":"null_control_chars","passed":true,"status":"rejected_cleanly","latencyMs":148.0,"detail":"Rejected null byte cleanly."}]}}}</script>
+<script>
+const BUNDLE = JSON.parse(document.getElementById('mcpb-bundle').textContent);
+const VALID_TYPES = new Set(['string', 'number', 'integer', 'boolean', 'array', 'object', 'null']);
+
+let ACTIVE_ID = 'clean_prod';
+let CURRENT = null;
+let CURRENT_TOOLS = [];
+let CURRENT_PROBES = [];
+let LAST_PR_MD = '';
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function switchPalette() {
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme') || 'light';
+  root.setAttribute('data-theme', cur === 'light' ? 'dark' : 'light');
+}
+
+function matchesJsonType(val, typ) {
+  if (typ === 'string') return typeof val === 'string';
+  if (typ === 'boolean') return typeof val === 'boolean';
+  if (typ === 'integer') return typeof val === 'number' && Number.isInteger(val);
+  if (typ === 'number') return typeof val === 'number' && Number.isFinite(val);
+  if (typ === 'array') return Array.isArray(val);
+  if (typ === 'object') return val !== null && typeof val === 'object' && !Array.isArray(val);
+  if (typ === 'null') return val === null;
+  return false;
+}
+
+function auditToolSchemas(tools) {
+  const findings = [];
+  const seen = new Set();
+  if (!Array.isArray(tools)) return findings;
+  tools.forEach((raw, idx) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      findings.push({ tool: 'tool[' + idx + ']', rule_id: 'SCHEMA_INVALID_TOOL_ENTRY', severity: 'HIGH', field: '$', message: 'Tool entry must be a JSON object.' });
+      return;
+    }
+    const rawName = raw.name;
+    let tlabel = 'tool[' + idx + ']';
+    if (typeof rawName !== 'string' || !rawName.trim()) {
+      findings.push({ tool: tlabel, rule_id: 'SCHEMA_MISSING_NAME', severity: 'HIGH', field: 'name', message: 'Tool is missing a non-empty string name.' });
+    } else {
+      tlabel = rawName.trim();
+      if (seen.has(tlabel)) {
+        findings.push({ tool: tlabel, rule_id: 'SCHEMA_DUPLICATE_TOOL_NAME', severity: 'HIGH', field: 'name', message: "Duplicate tool name '" + tlabel + "'." });
+      }
+      seen.add(tlabel);
+    }
+    if (typeof raw.description !== 'string' || !raw.description.trim()) {
+      findings.push({ tool: tlabel, rule_id: 'SCHEMA_MISSING_TOOL_DESC', severity: 'MEDIUM', field: 'description', message: 'Tool lacks a non-empty description string.' });
+    }
+    const schema = raw.inputSchema;
+    if (!schema || typeof schema !== 'object' || Array.isArray(schema)) {
+      findings.push({ tool: tlabel, rule_id: 'SCHEMA_MISSING_INPUT_SCHEMA', severity: 'HIGH', field: 'inputSchema', message: 'Tool is missing an object inputSchema.' });
+      return;
+    }
+    if (schema.type !== 'object') {
+      findings.push({ tool: tlabel, rule_id: 'SCHEMA_MISSING_OBJECT_TYPE', severity: 'HIGH', field: 'inputSchema.type', message: "inputSchema.type must be 'object'." });
+    }
+    let props = schema.properties == null ? {} : schema.properties;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) {
+      findings.push({ tool: tlabel, rule_id: 'SCHEMA_INVALID_PROPERTIES', severity: 'HIGH', field: 'inputSchema.properties', message: 'inputSchema.properties must be a JSON object.' });
+      props = {};
+    }
+    const req = schema.required == null ? [] : schema.required;
+    if (!Array.isArray(req) || req.some(r => typeof r !== 'string' || !r.trim())) {
+      findings.push({ tool: tlabel, rule_id: 'SCHEMA_INVALID_REQUIRED', severity: 'HIGH', field: 'inputSchema.required', message: 'inputSchema.required must be an array of strings.' });
+    } else {
+      req.forEach(rk => {
+        if (!Object.prototype.hasOwnProperty.call(props, rk)) {
+          findings.push({ tool: tlabel, rule_id: 'SCHEMA_UNDECLARED_REQUIRED', severity: 'HIGH', field: 'inputSchema.required.' + rk, message: "Required field '" + rk + "' is missing from properties." });
+        }
+      });
+    }
+    Object.keys(props).forEach(pname => {
+      const pspec = props[pname];
+      if (!pspec || typeof pspec !== 'object' || Array.isArray(pspec)) {
+        findings.push({ tool: tlabel, rule_id: 'SCHEMA_INVALID_PROPERTY_SPEC', severity: 'HIGH', field: 'properties.' + pname, message: "Property '" + pname + "' must be an object." });
+        return;
+      }
+      const ptype = pspec.type;
+      const hasUnion = pspec.anyOf != null || pspec.oneOf != null;
+      if (ptype == null) {
+        if (!hasUnion) {
+          findings.push({ tool: tlabel, rule_id: 'SCHEMA_PROP_MISSING_TYPE', severity: 'HIGH', field: 'properties.' + pname + '.type', message: "Property '" + pname + "' is missing a JSON-Schema type." });
+        }
+      } else if (typeof ptype !== 'string' || !VALID_TYPES.has(ptype)) {
+        findings.push({ tool: tlabel, rule_id: 'SCHEMA_PROP_INVALID_TYPE', severity: 'HIGH', field: 'properties.' + pname + '.type', message: "Property '" + pname + "' has unsupported type '" + String(ptype) + "'." });
+      }
+      if (typeof pspec.description !== 'string' || !pspec.description.trim()) {
+        findings.push({ tool: tlabel, rule_id: 'SCHEMA_PROP_MISSING_DESC', severity: 'LOW', field: 'properties.' + pname + '.description', message: "Property '" + pname + "' lacks a description string." });
+      }
+      if (Object.prototype.hasOwnProperty.call(pspec, 'enum')) {
+        const ev = pspec.enum;
+        if (!Array.isArray(ev) || ev.length === 0) {
+          findings.push({ tool: tlabel, rule_id: 'SCHEMA_INVALID_ENUM', severity: 'HIGH', field: 'properties.' + pname + '.enum', message: "Property '" + pname + "' enum must be a non-empty array." });
+        } else {
+          const canon = ev.map(x => JSON.stringify(x));
+          if (new Set(canon).size !== canon.length) {
+            findings.push({ tool: tlabel, rule_id: 'SCHEMA_INVALID_ENUM', severity: 'HIGH', field: 'properties.' + pname + '.enum', message: "Property '" + pname + "' enum contains duplicates." });
+          }
+          if (typeof ptype === 'string' && VALID_TYPES.has(ptype) && ev.some(x => !matchesJsonType(x, ptype))) {
+            findings.push({ tool: tlabel, rule_id: 'SCHEMA_INVALID_ENUM', severity: 'HIGH', field: 'properties.' + pname + '.enum', message: "Property '" + pname + "' enum values conflict with type '" + ptype + "'." });
+          }
+        }
+      }
+    });
+  });
+  return findings;
+}
+
+function gradeFromScore(sc) {
+  if (sc >= 95) return 'A+';
+  if (sc >= 90) return 'A';
+  if (sc >= 80) return 'B';
+  if (sc >= 70) return 'C';
+  if (sc >= 60) return 'D';
+  return 'F';
+}
+
+function loadPreset(id) {
+  ACTIVE_ID = id;
+  const src = BUNDLE.presets[id] || BUNDLE.presets.clean_prod;
+  CURRENT = JSON.parse(JSON.stringify(src));
+  CURRENT_TOOLS = CURRENT.tools || [];
+  CURRENT_PROBES = CURRENT.fuzzProbes || [];
+
+  document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+  const ab = document.getElementById('pre_' + id);
+  if (ab) ab.classList.add('active');
+
+  document.getElementById('toolsJsonInput').value = JSON.stringify(CURRENT_TOOLS, null, 2);
+  document.getElementById('schemaParseStat').textContent = 'Valid JSON (' + CURRENT_TOOLS.length + ' tools)';
+  document.getElementById('rngWarmP95').value = String(CURRENT.warmP95Ms);
+  document.getElementById('chkCap').checked = Boolean(CURRENT.hasCapabilities);
+  document.getElementById('chkCrash').checked = Boolean(CURRENT.serverCrashed);
+  document.getElementById('chkStderr').checked = (CURRENT.stderrLines || []).length > 0;
+  recompute();
+}
+
+function onSchemaEdit() {
+  const txt = document.getElementById('toolsJsonInput').value;
+  try {
+    const parsed = JSON.parse(txt);
+    if (!Array.isArray(parsed)) {
+      document.getElementById('schemaParseStat').textContent = 'JSON must be a tools array []';
+      return;
+    }
+    CURRENT_TOOLS = parsed;
+    document.getElementById('schemaParseStat').textContent = 'Valid JSON (' + parsed.length + ' tools)';
+    recompute();
+  } catch (err) {
+    document.getElementById('schemaParseStat').textContent = 'Parse error: ' + err.message;
+  }
+}
+
+function flipProbe(idx) {
+  const p = CURRENT_PROBES[idx];
+  if (!p) return;
+  p.passed = !p.passed;
+  p.status = p.passed ? 'rejected_cleanly' : 'accepted_unsafely';
+  p.detail = p.passed ? 'Clean JSON-RPC error response verified.' : 'Server accepted invalid boundary input without error.';
+  recompute();
+}
+
+function recompute() {
+  const t0 = performance.now();
+  const minScore = parseInt(document.getElementById('rngMinScore').value, 10) || 80;
+  const warmP95 = parseFloat(document.getElementById('rngWarmP95').value) || 0.2;
+  const hasCap = document.getElementById('chkCap').checked;
+  const crashed = document.getElementById('chkCrash').checked;
+  const stderrLeak = document.getElementById('chkStderr').checked;
+
+  document.getElementById('lblMinScore').textContent = minScore + ' / 100';
+  document.getElementById('lblWarmP95').textContent = warmP95.toFixed(2) + ' ms';
+  document.getElementById('srvMeta').textContent = CURRENT.serverName + ' v' + CURRENT.serverVersion + ' · protocol ' + CURRENT.protocolVersion;
+
+  const sFind = auditToolSchemas(CURRENT_TOOLS);
+  const sevPen = { HIGH: 6, MEDIUM: 3, LOW: 1 };
+  const pHandshake = (CURRENT.handshakeOk ? 10 : 0) + (hasCap ? 4 : 0) + (CURRENT_TOOLS.length > 0 ? 6 : 0);
+  const sDeduct = sFind.reduce((acc, f) => acc + (sevPen[f.severity] || 3), 0);
+  const pSchema = Math.max(0, 30 - sDeduct);
+
+  const fuzzTot = CURRENT_PROBES.length;
+  const fuzzPass = CURRENT_PROBES.filter(x => x.passed).length;
+  let fBase = fuzzTot > 0 ? Math.floor(35.0 * (fuzzPass / fuzzTot) + 0.5) : 0;
+  if (crashed) fBase -= 15;
+  if (stderrLeak) fBase -= 5;
+  const pFuzz = Math.max(0, Math.min(35, fBase));
+
+  let pLat = 0;
+  if (!crashed) {
+    let lp = 1;
+    if (warmP95 <= 5.0) lp = 10;
+    else if (warmP95 <= 25.0) lp = 8;
+    else if (warmP95 <= 100.0) lp = 5;
+    else if (warmP95 <= 250.0) lp = 3;
+    const hp = !stderrLeak ? 5 : 2;
+    pLat = Math.min(15, lp + hp);
+  }
+
+  const total = Math.max(0, Math.min(100, pHandshake + pSchema + pFuzz + pLat));
+  const grade = gradeFromScore(total);
+  const ciPass = total >= minScore && !crashed;
+  const elapsed = Math.max(0.05, performance.now() - t0);
+
+  const gb = document.getElementById('gateBanner');
+  gb.className = 'gate ' + (ciPass ? 'pass' : 'fail');
+  gb.innerHTML = '<span>' + (ciPass ? 'CI GATE PASS · EXIT CODE 0' : 'CI GATE FAIL · EXIT CODE 1') + ' (Threshold >= ' + minScore + ')</span>' +
+    '<span>SCORE ' + total + '/100 (' + grade + ') · ' + (crashed ? 'CRASH DETECTED' : '0 CRASHES') + '</span>';
+
+  document.getElementById('kScore').textContent = total + '/100';
+  document.getElementById('kGrade').textContent = 'Compliance Grade ' + grade;
+  document.getElementById('kTools').textContent = String(CURRENT_TOOLS.length);
+  document.getElementById('kSchema').textContent = String(sFind.length);
+  document.getElementById('kFuzz').textContent = fuzzPass + '/' + fuzzTot;
+  document.getElementById('kP95').textContent = warmP95.toFixed(2) + ' ms';
+  document.getElementById('kMs').textContent = elapsed.toFixed(2) + ' ms';
+
+  const pillars = [
+    ['Protocol Handshake', pHandshake, 20],
+    ['Schema Hygiene', pSchema, 30],
+    ['Fuzz Resilience', pFuzz, 35],
+    ['Latency & Hygiene', pLat, 15]
+  ];
+  document.getElementById('pillarsGrid').innerHTML = pillars.map(([lbl, v, mx]) => {
+    const pct = mx > 0 ? Math.max(0, Math.min(100, (v / mx) * 100)) : 0;
+    const col = pct >= 80 ? '#0d8a55' : (pct >= 55 ? '#c47600' : '#c9332b');
+    return '<div class="pillar"><div class="pillar-top"><span>' + esc(lbl) + '</span><span class="mono">' + v + '/' + mx + '</span></div>' +
+      '<div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%;background:' + col + '"></div></div></div></div>';
+  }).join('');
+
+  document.getElementById('schemaFindStat').textContent = sFind.length + ' finding(s)';
+  const sBody = document.getElementById('schemaFindingsBody');
+  if (sFind.length === 0) {
+    sBody.innerHTML = '<tr><td colspan="4" class="muted">Zero JSON-Schema hygiene issues detected across all declared tools.</td></tr>';
+  } else {
+    sBody.innerHTML = sFind.map(f => {
+      const cls = f.severity === 'HIGH' ? 'b-hi' : (f.severity === 'MEDIUM' ? 'b-md' : 'b-lo');
+      return '<tr><td><span class="badge ' + cls + '">' + esc(f.severity) + '</span></td>' +
+        '<td class="mono" style="overflow-wrap:anywhere;">' + esc(f.tool) + '</td>' +
+        '<td class="mono" style="overflow-wrap:anywhere;"><strong>' + esc(f.rule_id) + '</strong><br><span class="muted">' + esc(f.field) + '</span></td>' +
+        '<td>' + esc(f.message) + '</td></tr>';
+    }).join('');
+  }
+
+  document.getElementById('fuzzStat').textContent = fuzzPass + '/' + fuzzTot + ' passed';
+  document.getElementById('fuzzMatrixBody').innerHTML = CURRENT_PROBES.map((r, i) => {
+    const cls = r.passed ? 'b-ok' : 'b-hi';
+    const txt = r.passed ? 'PASS' : 'FAIL';
+    return '<tr><td><button class="flip-btn ' + cls + '" type="button" onclick="flipProbe(' + i + ')">' + txt + '</button></td>' +
+      '<td class="mono">' + esc(r.tool) + '</td><td class="mono">' + esc(r.category) + '</td>' +
+      '<td class="mono">' + esc(r.status) + '</td><td>' + esc(r.detail) + '</td></tr>';
+  }).join('');
+
+  /* Render crisp inline SVG latency profile */
+  const scaleRatio = CURRENT.warmP95Ms > 0 ? (warmP95 / CURRENT.warmP95Ms) : 1.0;
+  const p50Est = Math.max(0.1, (CURRENT.warmP50Ms || 0.4) * scaleRatio);
+  const p99Est = Math.max(warmP95, (CURRENT.warmP99Ms || warmP95 * 1.25) * scaleRatio);
+  const bars = [
+    ['Cold initialize', CURRENT.coldInitMs || 4.0, '#64748b'],
+    ['Warm p50', p50Est, '#0d8a55'],
+    ['Warm p95', warmP95, warmP95 <= 25 ? '#0f766e' : (warmP95 <= 100 ? '#c47600' : '#c9332b')],
+    ['Warm p99', p99Est, p99Est <= 50 ? '#0f766e' : '#c9332b']
+  ];
+  const maxMs = Math.max(10.0, ...bars.map(b => b[1]));
+  document.getElementById('svgLat').innerHTML = bars.map(([lbl, val, col], idx) => {
+    const y = 10 + idx * 28;
+    const w = Math.max(4, Math.round((val / maxMs) * 260));
+    return '<text x="4" y="' + (y + 14) + '" font-family="ui-monospace,monospace" font-size="11" fill="currentColor">' + esc(lbl) + '</text>' +
+      '<rect x="132" y="' + (y + 3) + '" width="260" height="14" rx="3" fill="rgba(128,128,128,0.18)"/>' +
+      '<rect x="132" y="' + (y + 3) + '" width="' + w + '" height="14" rx="3" fill="' + col + '"/>' +
+      '<text x="400" y="' + (y + 14) + '" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="currentColor">' + val.toFixed(2) + ' ms</text>';
+  }).join('');
+
+  LAST_PR_MD = [
+    '## MCPBench CI Scorecard — `' + CURRENT.serverName + '` v' + CURRENT.serverVersion + ' · **' + total + '/100 (' + grade + ')** · `' + (ciPass ? 'PASS (exit 0)' : 'FAIL (exit 1)') + '`',
+    '',
+    '- **Protocol:** `' + CURRENT.protocolVersion + '` · **Tools:** `' + CURRENT_TOOLS.length + '` · **Gate:** `>= ' + minScore + '`',
+    '- **Latency:** `p50=' + p50Est.toFixed(2) + ' ms` · `p95=' + warmP95.toFixed(2) + ' ms` · `p99=' + p99Est.toFixed(2) + ' ms`',
+    '- **Process Hygiene:** `crashed=' + crashed + '` · `stderr_leak=' + stderrLeak + '`',
+    '',
+    '| Pillar | Score | Max |',
+    '|---|---:|---:|',
+    '| Protocol Handshake | ' + pHandshake + ' | 20 |',
+    '| Schema Hygiene (' + sFind.length + ' findings) | ' + pSchema + ' | 30 |',
+    '| Fuzz Resilience (' + fuzzPass + '/' + fuzzTot + ' probes) | ' + pFuzz + ' | 35 |',
+    '| Latency & Hygiene | ' + pLat + ' | 15 |'
+  ].join('\n');
+  document.getElementById('prMdPre').textContent = LAST_PR_MD;
+}
+
+function copyPrMd() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(LAST_PR_MD).catch(() => {});
+  }
+  document.getElementById('btnCopyPrMd').textContent = 'Copied PR Markdown!';
+  setTimeout(() => { document.getElementById('btnCopyPrMd').textContent = 'Copy PR Markdown'; }, 1400);
+}
+
+loadPreset('clean_prod');
+</script>
+</body>
+</html>

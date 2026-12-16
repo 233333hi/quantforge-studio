@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline 3-Cloud LLM Prompt-Cache Prefix-Trie Simulator &amp; Cache-Buster Linter with cachesim-oss</title>
+  <meta name="description" content="Replay multi-turn LLM JSONL logs at 188k+ turns/sec offline across Anthropic 300s, OpenAI 600s, and Gemini 3,600s caches, catch ISO timestamps or shuffled MCP tool schemas breaking prefixes, and recover 0.00% -&gt; 89.29% hit rates.">
+  <link rel="canonical" href="https://caliperdev.site/guides/devtools-llm-prompt-cache-prefix-trie-cost-simulator-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Offline 3-Cloud LLM Prompt-Cache Prefix-Trie Simulator & Cache-Buster Linter with cachesim-oss",
+  "description": "Replay multi-turn LLM JSONL logs at 188k+ turns/sec offline across Anthropic 300s, OpenAI 600s, and Gemini 3,600s caches, catch ISO timestamps or shuffled MCP tool schemas breaking prefixes, and recover 0.00% -> 89.29% hit rates.",
+  "author": {
+    "@type": "Organization",
+    "name": "CaliperDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">CALIPERDEV // CACHESIM OSS</a>
+      <nav class="nav"><a href="https://caliperdev.site/devtools.html">DevTools Suite</a><a href="https://caliperdev.site/activate.html">Offline Activation</a><a href="https://caliperdev.site/changelog.html">Changelog</a><a href="https://caliperdev.site/guides/index.html">All Guides</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 3-Cloud LLM Prompt-Cache Simulator / devtools-llm-prompt-cache-prefix-trie-cost-simulator-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">CALIPERDEV DEVTOOLS // CACHESIM OSS v1.0.0 · 188K+ TURNS/SEC · 3-CLOUD REPLAY</span>
+      <h1>Offline 3-Cloud LLM Prompt-Cache Prefix-Trie Simulator &amp; Cache-Buster Linter</h1>
+      <p>Placing a single live UTC timestamp, per-request UUID, <code>session_id</code>, <code>user_id</code>, or non-deterministically ordered MCP tool list inside the first 1,024 tokens drops prompt-cache hit rates from <strong>89.29% to 0.00%</strong>. On Anthropic 5-minute ephemeral caching (<code>1.25x</code> write rate), a broken static prefix costs <strong>25% more than disabling caching completely</strong>. Pure-stdlib MIT <code>cachesim-oss v1.0.0</code> replays multi-turn JSONL prompt traces offline at <strong>188,000+ turns/sec</strong> across Anthropic (<code>300s</code>), OpenAI (<code>600s</code>), and Gemini (<code>3,600s</code>), pinpoints the exact token offset of prefix breaks, and simulates deterministic static-first reordering with zero prompt uploads.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Offline Replay Speed</div><div class="val">188k+ turns/s</div><div class="sub">Pure Python stdlib · 0 deps</div></div>
+        <div class="kpi"><div class="label">Hit-Rate Recovery</div><div class="val">0.00% -&gt; 89.29%</div><div class="sub">Static-first prefix reordering</div></div>
+        <div class="kpi"><div class="label">3-Cloud TTL Models</div><div class="val">300s / 600s / 3600s</div><div class="sub">Anthropic · OpenAI · Gemini</div></div>
+        <div class="kpi"><div class="label">Linter Diagnostics</div><div class="val">6 CI Rules</div><div class="sub">Timestamps, UUIDs, tool order, TTL</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Three-Cloud Prompt-Cache Mechanics &amp; Early-Prefix Cache-Buster Traps</h2>
+      <table>
+        <thead><tr><th>Cloud / Linter Rule</th><th>Exact Cache Rule / Trigger</th><th>Hit Discount / Write Cost</th><th>Fix in CI Pipeline</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Anthropic Claude (<code>300s</code> TTL)</strong></td><td>5-minute ephemeral prefix cache (<code>&gt;= 1,024</code> tokens)</td><td><code>90%</code> read cut (<code>0.10x</code>) · <code>1.25x</code> write</td><td>Keep system prompt + tools byte-identical across turns</td></tr>
+          <tr><td><strong>OpenAI GPT-5 / 4.1 (<code>600s</code> TTL)</strong></td><td>Automatic prefix cache (<code>&gt;= 1,024</code> tokens)</td><td><code>50%</code>–<code>75%</code> read cut · <code>1.00x</code> write</td><td>Sort MCP tool schemas by name before serializing JSON</td></tr>
+          <tr><td><strong>Google Gemini 2.5 (<code>3,600s</code> TTL)</strong></td><td>Implicit / explicit context cache (<code>&gt;= 1,024</code> tokens)</td><td><code>75%</code>–<code>90%</code> read cut · <code>1.00x</code> write</td><td>Move dynamic turn state strictly after cache breakpoint</td></tr>
+          <tr><td><strong><code>ISO_TIMESTAMP_IN_PREFIX</code> &amp; <code>TOOL_ORDER_VOLATILITY</code></strong></td><td>Volatile timestamps, UUIDs, or shuffled tool maps inside prefix <code>&lt; 1,024</code> tok</td><td>Drops hit rate to <code>0.00%</code></td><td>Fail PR gate (<code>exit 1</code>) via <code>cachesim.cli sim</code></td></tr>
+        </tbody>
+      </table>
+      <pre><code># Clone pure-stdlib MIT cachesim-oss v1.0.0 and audit multi-turn JSONL prompt traces offline:
+git clone https://github.com/233333hi/cachesim-oss.git
+python -m cachesim.cli sim turns.jsonl --min-hit-rate-pct 60 --html-out cache_report.html</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive 3-Cloud Prompt-Cache Savings Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="csPrefixTok">Shared Static Prefix (tokens, &gt;=1024)</label><input id="csPrefixTok" type="number" value="4000" min="512" max="128000" step="500"></div>
+          <div><label for="csTurns">Monthly Multi-Turn Calls</label><input id="csTurns" type="number" value="100000" min="1000" max="10000000" step="10000"></div>
+          <div><label for="csHitPct">Post-Fix Cache Hit Rate (%)</label><input id="csHitPct" type="number" value="89" min="0" max="99" step="1"></div>
+          <div><label for="csProvider">Cloud Model Tier</label><select id="csProvider"><option value="sonnet" selected>Anthropic Sonnet ($3.00/1M, 0.10x read, 1.25x write)</option><option value="opus">Anthropic Opus ($15.00/1M, 0.10x read, 1.25x write)</option><option value="gpt41">OpenAI GPT-4.1 ($2.00/1M, 0.25x read, 1.00x write)</option><option value="gemini">Gemini 2.5 Pro ($1.25/1M, 0.25x read, 1.00x write)</option></select></div>
+        </div>
+        <div class="calc-out" id="csOut">Computing broken 0%-hit bill vs fixed static-prefix bill and monthly USD savings...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect MIT cachesim-oss v1.0.0 or Run Offline CI Scorecards with CacheSim Pro</strong>
+        <p>Test timestamp-busted prefixes, shuffled MCP tool lists, and clean static caches in our zero-upload browser workbench, clone MIT cachesim-oss, or grab CacheSim Pro ($19/$49/$129) for CI HTML scorecards.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://github.com/233333hi/cachesim-oss" target="_blank" rel="noopener noreferrer">MIT cachesim-oss v1.0.0</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/cachesim_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open CacheSim Sandbox</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/cachesim-pro" target="_blank" rel="noopener noreferrer">CacheSim Pro ($19)</a>
+        <a class="btn alt" href="https://caliperdev.site/devtools.html" target="_blank" rel="noopener noreferrer">DevTools Suite</a>
+        <a class="btn alt" href="https://caliperdev.site/activate.html" target="_blank" rel="noopener noreferrer">Offline Activation</a>
+        <a class="btn alt" href="https://caliperdev.site/changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <span>CaliperDev · Local-First Developer Security, CI &amp; FinOps Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var TIERS = {
+    sonnet: { rate: 3.00, readM: 0.10, writeM: 1.25 },
+    opus:   { rate: 15.00, readM: 0.10, writeM: 1.25 },
+    gpt41:  { rate: 2.00, readM: 0.25, writeM: 1.00 },
+    gemini: { rate: 1.25, readM: 0.25, writeM: 1.00 }
+  };
+  function upd() {
+    var prefixTok = Math.max(256, parseFloat(document.getElementById('csPrefixTok').value) || 4000);
+    var turns = Math.max(100, parseFloat(document.getElementById('csTurns').value) || 100000);
+    var hitPct = Math.min(99, Math.max(0, parseFloat(document.getElementById('csHitPct').value) || 0));
+    var prov = document.getElementById('csProvider').value || 'sonnet';
+    var cfg = TIERS[prov] || TIERS.sonnet;
+
+    var millions = (prefixTok * turns) / 1000000.0;
+    var bustedUsd = millions * cfg.rate * cfg.writeM;
+    var effHit = prefixTok >= 1024 ? (hitPct / 100.0) : 0.0;
+    var fixedUsd = millions * cfg.rate * (effHit * cfg.readM + (1.0 - effHit) * cfg.writeM);
+    var savedUsd = Math.max(0.0, bustedUsd - fixedUsd);
+    var cutPct = bustedUsd > 0 ? (savedUsd / bustedUsd) * 100.0 : 0.0;
+    var gate = (prefixTok >= 1024 && hitPct >= 60) ? 'CACHE_OPTIMIZED (EXIT 0)' : 'CACHE_GATE_FAIL (EXIT 1)';
+
+    document.getElementById('csOut').textContent =
+      'Busted 0%-Hit Bill: $' + bustedUsd.toFixed(2) + '/mo -> Fixed ' + Math.round(effHit * 100) +
+      '%-Hit Bill: $' + fixedUsd.toFixed(2) + '/mo | Monthly Savings: $' + savedUsd.toFixed(2) +
+      '/mo (' + cutPct.toFixed(1) + '% cut) | Status: ' + gate;
+  }
+  ['csPrefixTok', 'csTurns', 'csHitPct', 'csProvider'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

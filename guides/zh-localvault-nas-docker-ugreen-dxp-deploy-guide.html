@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>绿联 DXP2800 / DXP4800 / DXP6800 Docker 部署实操：150MB 内存跑 6 合 1 零外联离线办公工具</title>
+  <meta name="description" content="面向普通 ARM64 / x86 绿联 UGOS Pro 的 LocalVault AI NAS v2.1 实操指南：10/10 引擎双层零外联实测（7,748 行源码 0 个网络导入、0 次外连），附 SMB 监听目录权限排查与线上路演页。">
+  <link rel="canonical" href="https://caliperdev.site/guides/zh-localvault-nas-docker-ugreen-dxp-deploy-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "绿联 DXP2800 / DXP4800 / DXP6800 Docker 部署实操：150MB 内存跑 6 合 1 零外联离线办公工具",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "面向普通 ARM64 / x86 绿联 UGOS Pro 的 LocalVault AI NAS v2.1 实操指南：10/10 引擎双层零外联实测（7,748 行源码 0 个网络导入、0 次外连），附 SMB 监听目录权限排查与线上路演页。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">全部指南</a><a href="./roi-advisor.html">选型回本计算器</a><a href="https://caliperdev.site/calculators.html">免费计算器</a><a href="https://caliperdev.site/pricing.html">透明定价</a><a href="https://afdian.com/a/caliperdev">爱发电支持</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / 绿联 NAS 部署实操 / zh-localvault-nas-docker-ugreen-dxp-deploy-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">绿联 NAS 离线部署实操 // LOCALVAULT AI NAS v2.1 (6-IN-1)</span>
+      <h1>绿联 DXP2800 / DXP4800 / DXP6800 零外联 Docker 部署 6 合 1 离线工具实操</h1>
+      <p class="lead">家里或工作室的 4 GB / 8 GB 内存绿联 NAS，装个动辄吃 16 GB 显存的大模型镜像根本带不动。但平时最不敢传公网的那几件事（合同条款初筛、简历 ATS 诊断、国标论文排版、十万行乱码表格清洗、批量报销单查重与税差核对）压根不需要跑大模型。<strong>LocalVault AI NAS v2.1</strong> 用纯 Python CPU 确定性引擎把 6 个功能压进一个 <code>&lt;150 MB</code> 内存的 Docker 容器里，断网也能稳稳跑。</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">双层零外联审计</div><div class="val">10 / 10</div><div class="sub">7,748 行源码 · 0 网络导入 · 0 次外连</div></div>
+        <div class="kpi"><div class="label">容器峰值内存</div><div class="val">&lt; 150 MB</div><div class="sub">Docker mem_limit: 256m，零 GPU 依赖</div></div>
+        <div class="kpi"><div class="label">全套审计耗时</div><div class="val">1414.9 ms</div><div class="sub">PASSED_ZERO_CLOUD_EGRESS</div></div>
+        <div class="kpi"><div class="label">国内网络提示</div><div class="val">DIRECT</div><div class="sub">国内访问与拉镜像请走国内直连</div></div>
+      </div>
+      <div class="notice"><strong>双重合规边界说明：</strong>合同初筛声明：本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。 报销核对模块仅作本地表格明细自查，<strong>不联网查验税务局发票真伪，不构成税务认证或法定报销凭证</strong>。</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 实时 6/6 零外联审计实测表（同步 `ZERO_EGRESS_AUDIT.json`）</h2>
+      <p>每次构建都会跑两道硬检查：静态 AST 扫遍全部 6 个核心脚本（确认零 <code>urllib/http/socket/requests</code> 导入），加上运行时 <code>RuntimeEgressTrap</code> 拦截真实出网 socket（并先用诱饵调用验证陷阱没失效）。</p>
+      <table>
+        <thead><tr><th>引擎源码文件</th><th class="num">代码行数</th><th class="num">网络库导入</th><th class="num">外连 Socket</th><th class="num">实测耗时</th><th>实测摘要</th></tr></thead>
+        <tbody><tr><td><code>doc_formatter.py</code></td><td class='num'>1,029 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>216.42 ms</td><td><code>score 46-&gt;96</code></td></tr><tr><td><code>excel_forge.py</code></td><td class='num'>910 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>589.32 ms</td><td><code>rows 2050-&gt;2000</code></td></tr><tr><td><code>repo_pack_studio.py</code></td><td class='num'>445 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>59.43 ms</td><td><code>packed=2 files, zip=23230B</code></td></tr><tr><td><code>resume_ats_forge.py</code></td><td class='num'>601 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>61.01 ms</td><td><code>ATS score 96/100</code></td></tr><tr><td><code>contract_audit_cn.py</code></td><td class='num'>1,007 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>34.22 ms</td><td><code>rules=38 findings=23</code></td></tr><tr><td><code>reimburse_audit_cn.py</code></td><td class='num'>908 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>29.88 ms</td><td><code>rows=7 total=¥1829.50 dups=1 vat_err=1 cap=2</code></td></tr><tr><td><code>privacy_redact_cn.py</code></td><td class='num'>455 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>43.09 ms</td><td><code>hits=6 unique=6 roundtrip=True</code></td></tr><tr><td><code>bonus_tax_batch_cn.py</code></td><td class='num'>694 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>26.04 ms</td><td><code>emp=12 trapped=7 saved=¥229854</code></td></tr><tr><td><code>freelance_quote_batch_cn.py</code></td><td class='num'>854 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>24.33 ms</td><td><code>proj=10 gross=¥275800 wh=¥54780 net_ref=¥40757</code></td></tr><tr><td><code>invoice_dedup_batch_cn.py</code></td><td class='num'>845 行</td><td class='num'>0</td><td class='num'>0</td><td class='num'>15.00 ms</td><td><code>rows=15 clean=13 dups=2 saved=¥2907</code></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. 绿联 UGOS Pro 三步部署与 SMB 权限避坑</h2>
+      <pre><code>git clone https://github.com/233333hi/localvault-ai-nas
+cd localvault-ai-nas
+docker compose up -d --build
+# 局域网浏览器打开 http://&lt;绿联NAS局域网IP&gt;:8410
+# 或者直接把文件拖进 SMB 共享目录 ./nas_data/inbox/，1 秒内从 ./nas_data/outbox/ 取成品</code></pre>
+      <ul>
+        <li><strong>踩坑提醒 1（SMB 挂载目录权限）：</strong>绿联 UGOS Pro 不同共享文件夹的宿主机 UID/GID 可能和容器内非 root 用户不一致，若发现 <code>/data/outbox</code> 写入报权限错，先核对宿主机目录属主并在 <code>docker-compose.yml</code> 对齐 <code>user: "UID:GID"</code>。</li>
+        <li><strong>踩坑提醒 2（国内直连拉取）：</strong>访问绿联官网 <code>ugreen.com</code>、爱发电 <code>afdian.com</code> 及配置国内镜像源时，务必走 <strong><code>DIRECT</code> 国内直连</strong>，不要挂海外代理。</li>
+        <li><strong>诚实局限：</strong>这套容器专注结构化文档与表格，不带重型 OCR 视觉模型，纯图片扫描件 PDF 需要先在外围做文字识别。</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. 绿联 NAS 内存占用与并发估算（本地试算）</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="nasRamGb">你的 NAS 物理内存 (GB)</label><select id="nasRamGb"><option value="4">4 GB (如 DXP2800 / DH4300)</option><option value="8" selected>8 GB (如 DXP4800)</option><option value="16">16 GB (如 DXP6800 Pro)</option></select></div>
+          <div><label for="nasEngines">平时常用的本地引擎数 (1-6)</label><input id="nasEngines" type="number" value="6" min="1" max="6"></div>
+          <div><label for="nasUsers">局域网常用人数 (家人/同事)</label><input id="nasUsers" type="number" value="5" min="1" max="50"></div>
+        </div>
+        <div class="calc-out" id="nasOut">正在估算...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>先看互动路演页或浏览器 6 合 1 零上传试用版</strong>
+        <p>不想先拉镜像，可以直接在网页端体验 6 个离线工具（含报销单查重与 Offer 时薪精算），或查看完整评委路演页。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/reports/ugreen_judge_pitch_deck.html" target="_blank" rel="noopener noreferrer">打开 UGREEN 互动路演页</a>
+        <a class="btn alt" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">6 合 1 零上传网页工具</a>
+        <a class="btn alt" href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener noreferrer">GitHub MIT 源码</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>零上传免费本地隐私办公 10 件套（在线直接离线运行，满意再按需打包）</h2><ul style="margin:6px 0 8px;padding-left:20px;"><li><strong><a href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener noreferrer">打开统一 10 件套免费中心 &rarr;</a></strong>（<code>china-commerce/free-magnets/index.html</code>）：免注册免登录，100% 浏览器内存离线计算，断网照样跑。</li><li><strong><a href="https://caliperdev.site/cn-tools/freelance_quote_cn.html" target="_blank" rel="noopener noreferrer">独立开发报价单 + 劳务报酬预扣与汇算精算器 &rarr;</a></strong>：精算 20%/30%/40% 预扣税与次年退补税差额，生成 30%/40%/30% 防跑单 A4 报价单。</li><li><strong><a href="https://caliperdev.site/cn-tools/year_end_bonus_tax_cn.html" target="_blank" rel="noopener noreferrer">2026 年终奖单独/合并计税与盲区精算器 &rarr;</a></strong>：对比单独计税、合并计税与最优拆解，避开 6 大“多发 1 元多缴数千元税”盲区（仅本地试算，以个税 App 为准）。</li><li><strong><a href="https://caliperdev.site/cn-tools/privacy_redact_free.html" target="_blank" rel="noopener noreferrer">发给 AI / 发帖前本地一键脱敏打码器 &rarr;</a></strong>（<code>china-commerce/free-magnets/privacy_redact_free.html</code>）：手机号/邮箱/公司名可逆占位替换 + 截图局部马赛克打码，0 字节离开本机。</li><li><strong><a href="https://caliperdev.site/cn-tools/id_watermark_free.html" target="_blank" rel="noopener noreferrer">证件/合同照片离线防盗水印器 &rarr;</a></strong>（<code>china-commerce/free-magnets/id_watermark_free.html</code>）：纯 Canvas 本地斜体平铺防盗水印，0 字节上传云端，一键存图防挪用。</li><li><strong><a href="https://caliperdev.site/cn-tools/invoice_reimburse_cn.html" target="_blank" rel="noopener noreferrer">报销单与发票明细离线核对小工具 &rarr;</a></strong>：本地查重复发票号、6 档税率 ±¥0.02 差额与超标提醒（不联网查验税务局发票真伪，不构成税务认证）。</li><li><strong><a href="https://caliperdev.site/cn-tools/offer_compare_cn.html" target="_blank" rel="noopener noreferrer">Offer 总包税后与真实时薪精算器 &rarr;</a></strong>：同时对比 3 个 Offer 的税后到手、双边公积金和每小时真实时薪。</li><li><strong><a href="https://caliperdev.site/cn-tools/thesis_preflight_free.html" target="_blank" rel="noopener noreferrer">国标论文排版免费体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/thesis_preflight_free.html</code>）：按 GB/T 7713/7714 给出评分与缺陷清单，可衔接 ¥9.9 / ¥19.9 自动修复。</li><li><strong><a href="https://caliperdev.site/cn-tools/csv_doctor_free.html" target="_blank" rel="noopener noreferrer">CSV 脏数据零上传体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/csv_doctor_free.html</code>）：数据不离开浏览器，查重复行、缺失值与 IQR 异常极值。</li><li><strong><a href="https://caliperdev.site/cn-tools/resume_ats_free.html" target="_blank" rel="noopener noreferrer">中英文求职 ATS 简历诊断体检器 &rarr;</a></strong>（<code>china-commerce/free-magnets/resume_ats_free.html</code>）：离线对比岗位 JD 与简历，衔接 ¥19.9 直出 3 套 A4 打印级模板。</li><li><strong><a href="https://caliperdev.site/cn-tools/contract_check_free.html" target="_blank" rel="noopener noreferrer">合同风险离线体检器（38 条规则）&rarr;</a></strong>（<code>china-commerce/free-magnets/contract_check_free.html</code>）：仅作条款阅读辅助，不构成正式法律意见。</li></ul></section>
+<section class="panel"><h2>推荐基础设施与合规云算力参考</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>阿里云大使 / 腾讯云推广者计划（国内独立开发者云服务器）</strong>: <a href="https://promotion.aliyun.com" rel="noopener noreferrer" target="_blank">查看国内轻量云服务器合规部署推荐（支持私有化运行）</a> <span style="color:var(--muted);font-size:12px;">(国内支付宝 / 国内个人银行卡 (CNY))</span></li></ul><div class="notice">透明声明：以下部分云主机或开发者基础设施链接为合规合作伙伴推广链接，您通过链接注册不会产生任何额外费用，且我们的技术评测完全独立、不含虚假承诺。</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var ramGb = parseFloat(document.getElementById('nasRamGb').value) || 8;
+    var eng = Math.max(1, Math.min(6, parseInt(document.getElementById('nasEngines').value, 10) || 6));
+    var users = Math.max(1, parseInt(document.getElementById('nasUsers').value, 10) || 5);
+    var estMb = 88 + eng * 9 + Math.min(30, users * 1.5);
+    var pct = (estMb / (ramGb * 1024.0)) * 100.0;
+    document.getElementById('nasOut').textContent =
+      '预计容器常驻内存: ~' + Math.round(estMb) + ' MB (占 ' + ramGb + ' GB 总内存 ' + pct.toFixed(1) +
+      '%) | 外连云端流量: 0 字节 | SMB 监听目录可支撑 ' + users + ' 人局域网日常投递';
+  }
+  ['nasRamGb','nasEngines','nasUsers'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

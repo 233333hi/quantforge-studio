@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 自由职业/兼职劳务报酬预扣、汇算清缴与个体户开票纯本地算账器 · 源构工坊 16 合 1</title>
+<meta name="description" content="100% 浏览器纯本地离线运行的 2026 自由职业与副业算税工具：精确对比单笔劳务报酬预扣预缴、年度综合所得汇算清缴退补税，以及个体户小规模季度30万免税参考方案，支持SVG图表、UTF-8 CSV与900x1200测算卡导出，0字节上传。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310263E'/%3E%3Crect x='14' y='30' width='9' height='20' rx='3' fill='%23F59E0B'/%3E%3Crect x='27.5' y='20' width='9' height='30' rx='3' fill='%235EEAD4'/%3E%3Crect x='41' y='13' width='9' height='37' rx='3' fill='%2393C5FD'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --navy: #10263E;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --coral: #BE123C;
+    --coral-soft: #FFF1F2;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #D9D5C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    background-image: radial-gradient(#d8d3c5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 20.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .topbar .sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pill.privacy { background: rgba(15,118,110,0.28); color: #5EEAD4; border: 1px solid #0F766E; }
+  .pill.link { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+  .pill.link:hover { background: rgba(255,255,255,0.2); }
+
+  .wrap { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+  .disclaimer-top {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #92400E;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 5px 5px 0 var(--navy);
+    margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #99F6E4;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--navy); color: #fff; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: #FCFBF8;
+  }
+  .field input:focus { outline: none; border-color: var(--teal); background: #fff; }
+  .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
+
+  .hero-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 2px solid var(--blue);
+    background: var(--blue-soft);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-box.sole { border-color: var(--teal); background: var(--teal-soft); }
+  .hero-title { font-size: 17.5px; font-weight: 800; color: var(--navy); }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi .s { font-size: 12px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+  .kpi.teal { background: var(--teal-soft); border-color: #99F6E4; }
+  .kpi.amber { background: var(--amber-soft); border-color: #FCD34D; }
+  .kpi.coral { background: var(--coral-soft); border-color: #FECDD3; }
+
+  .svg-box {
+    background: #FCFBF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.teal { background: var(--teal); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .status-msg { font-size: 12.5px; color: var(--teal); font-weight: 700; }
+
+  .tbl-wrap { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #F1EFE8;
+    color: var(--navy);
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1.5px solid var(--border);
+    font-weight: 800;
+  }
+  td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #ECEAE2;
+    font-variant-numeric: tabular-nums;
+  }
+  tr.win-row td { background: #F0FDFA; font-weight: 800; }
+
+  .partner-bar {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .direct-note {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 12.5px;
+    color: #78350F;
+    margin-bottom: 16px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 960px) {
+    .layout-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .btn-row, .partner-bar, .toolbar { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>2026 自由职业 / 兼职劳务报酬预扣、汇算清缴与个体户开票算账器</h1>
+        <div class="sub">精确对比 20%/30%/40% 预扣预缴 · 次年 7 级综合所得汇算退补税 · 小规模季度 30 万免税参考对比</div>
+      </div>
+      <div class="nav-pills">
+        <span class="pill privacy">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="pill link" href="social_pension_cn.html">联动：社保养老金测算</a>
+        <a class="pill link" href="index.html">返回 16 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top">
+      税务口径声明：本工具仅在浏览器本地按公开个人所得税法及小规模纳税人税收政策口径进行数学测算，不上传任何收入与开票数据，不构成正式税务筹划或涉税鉴证意见；实际预扣预缴、年度汇算清缴与小规模免税政策执行请以国家税务总局及个人所得税 App 核算为准。
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 自由职业与兼职劳务三路径税负精准测算</h2>
+        <span class="badge" id="vatBadge">小规模季度免税判定</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="side_hustle_5k">副业接单 ¥5,000/笔 × 12（有本职）</button>
+          <button type="button" class="chip-btn" data-preset="freelance_20k">全职自由职业 ¥20,000/笔 × 12</button>
+          <button type="button" class="chip-btn" data-preset="studio_80k">独立工作室 ¥80,000/笔 × 12</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="singleGross">单笔 / 月度劳务报酬含税金额 (元)</label>
+              <input id="singleGross" type="number" min="0" step="500" value="5000">
+              <span class="hint">≤800 免预扣；800至4000 减800；＞4000 减20%</span>
+            </div>
+            <div class="field">
+              <label for="ordersPerYear">全年同口径结算笔数 (1 至 24)</label>
+              <input id="ordersPerYear" type="number" min="1" max="24" step="1" value="12">
+            </div>
+            <div class="field">
+              <label for="otherSalary">同期本职全年税前工资 (元/年)</label>
+              <input id="otherSalary" type="number" min="0" step="10000" value="180000">
+              <span class="hint">全职自由职业请填 0</span>
+            </div>
+            <div class="field">
+              <label for="ssHfDeduct">全年三险一金个人专项扣除 (元/年)</label>
+              <input id="ssHfDeduct" type="number" min="0" step="2000" value="36000">
+            </div>
+            <div class="field">
+              <label for="specialAdd">全年专项附加扣除合计 (元/年)</label>
+              <input id="specialAdd" type="number" min="0" step="2000" value="24000">
+              <span class="hint">租房/房贷/子女教育/赡养老人等</span>
+            </div>
+            <div class="field">
+              <label for="soleVatRate">小规模超免税额增值税征收率 (%)</label>
+              <input id="soleVatRate" type="number" min="0" max="6" step="0.5" value="1.0">
+              <span class="hint">季度销售额 ≤30 万按免征增值税参考</span>
+            </div>
+            <div class="field">
+              <label for="soleProfitRate">个体户经营所得税综合参考率 (%)</label>
+              <input id="soleProfitRate" type="number" min="0" max="15" step="0.1" value="0.8">
+            </div>
+            <div class="field">
+              <label for="soleAdminCost">个体户年代理记账与账户维护费 (元)</label>
+              <input id="soleAdminCost" type="number" min="0" step="300" value="2400">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即更新测算</button>
+            <button type="button" class="btn" id="btnExportCsv">导出三路径明细 CSV</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 测算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 PDF</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-box" id="heroBox">
+            <div>
+              <div class="hero-title" id="heroTitle">测算结论</div>
+              <div class="hero-sub" id="heroSub">劳务预扣 vs 年度汇算清缴 vs 个体户小规模参考</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">次年汇算退/补税</div>
+              <div style="font-size:21px;font-weight:800;color:var(--teal);" id="heroRefund">+¥0</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi coral">
+              <div class="k">全年劳务报酬预扣个税</div>
+              <div class="v" id="kpiWithheld">¥0</div>
+              <div class="s" id="kpiWithheldSub">单笔预扣 ¥0 · 预扣率 0%</div>
+            </div>
+            <div class="kpi teal">
+              <div class="k">年度汇算清缴实际应纳税</div>
+              <div class="v" id="kpiReconcileTax">¥0</div>
+              <div class="s" id="kpiReconcileSub">汇算后净到手 ¥0</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">个体户/小规模年度综合成本</div>
+              <div class="v" id="kpiSoleCost">¥0</div>
+              <div class="s" id="kpiSoleSub">季度营收 ¥0 · 免征增值税</div>
+            </div>
+            <div class="kpi">
+              <div class="k">个体户相对个人汇算净差额</div>
+              <div class="v" id="kpiSoleAdv">¥0</div>
+              <div class="s" id="kpiSoleAdvSub">含代理记账与账户成本</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="taxCompareSvg" viewBox="0 0 560 240" width="100%" height="240" role="img" aria-label="劳务报酬预扣、年度汇算清缴与个体户小规模三路径税后到手对比图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / 三路径全年税负与净到手逐项对比明细表</h2>
+        <span class="badge" id="annualGrossBadge">全年劳务总收入 ¥0</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>申报 / 开票路径</th>
+              <th style="text-align:right;">全年劳务总收入 (元)</th>
+              <th style="text-align:right;">应纳税所得额口径 (元)</th>
+              <th style="text-align:right;">税费及合规成本 (元)</th>
+              <th style="text-align:right;">全年净到手 (元)</th>
+              <th style="text-align:right;">综合成本率</th>
+              <th>核心特点说明</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">接外包需要正式 A4 报价单，或批量核验电子发票台账？</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">搭配使用外包报价单 (#10)、电子发票查重 (#12)，或前往爱发电解锁完整商业离线工具包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="freelance_quote_cn.html">外包报价单 (#10)</a>
+        <a class="btn ghost" href="invoice_dedup_audit_cn.html">电子发票查重 (#12)</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>)、电子税务局或闲鱼/小红书/知乎时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">16 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="social_pension_cn.html" style="color:var(--navy);font-weight:700;">社保养老金测算</a> ·
+      <a href="freelance_quote_cn.html" style="color:var(--navy);font-weight:700;">外包报价单</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a><br>
+      免责声明：本工具仅在浏览器本地按公开个人所得税法及小规模纳税人税收政策口径进行数学测算，不上传任何收入与开票数据，不构成正式税务筹划或涉税鉴证意见；实际预扣预缴、年度汇算清缴与小规模免税政策执行请以国家税务总局及个人所得税 App 核算为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地按公开个人所得税法及小规模纳税人税收政策口径进行数学测算，不上传任何收入与开票数据，不构成正式税务筹划或涉税鉴证意见；实际预扣预缴、年度汇算清缴与小规模免税政策执行请以国家税务总局及个人所得税 App 核算为准。";
+
+  var PRESETS = {
+    side_hustle_5k: {
+      id: "side_hustle_5k",
+      label: "副业接单 ¥5,000/笔 × 12",
+      single_order_gross_cny: 5000,
+      orders_per_year: 12,
+      other_salary_annual_cny: 180000,
+      annual_ss_hf_deduct_cny: 36000,
+      annual_special_add_cny: 24000,
+      sole_prop_vat_rate_pct: 1.0,
+      sole_prop_profit_tax_pct: 0.8,
+      sole_prop_annual_admin_cny: 2400
+    },
+    freelance_20k: {
+      id: "freelance_20k",
+      label: "全职自由职业 ¥20,000/笔 × 12",
+      single_order_gross_cny: 20000,
+      orders_per_year: 12,
+      other_salary_annual_cny: 0,
+      annual_ss_hf_deduct_cny: 0,
+      annual_special_add_cny: 18000,
+      sole_prop_vat_rate_pct: 1.0,
+      sole_prop_profit_tax_pct: 0.8,
+      sole_prop_annual_admin_cny: 2400
+    },
+    studio_80k: {
+      id: "studio_80k",
+      label: "独立工作室 ¥80,000/笔 × 12",
+      single_order_gross_cny: 80000,
+      orders_per_year: 12,
+      other_salary_annual_cny: 0,
+      annual_ss_hf_deduct_cny: 0,
+      annual_special_add_cny: 24000,
+      sole_prop_vat_rate_pct: 1.0,
+      sole_prop_profit_tax_pct: 0.8,
+      sole_prop_annual_admin_cny: 2400
+    }
+  };
+
+  var currentPresetId = "side_hustle_5k";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numVal(v, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    var sign = v < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtSignedCny(n) {
+    var v = round2(n);
+    if (v > 0) return "+" + fmtCny(v);
+    return fmtCny(v);
+  }
+
+  function computeSingleLaborWithholding(gross) {
+    if (gross <= 800) {
+      return { taxable: 0, rate: 0, quick: 0, tax: 0 };
+    }
+    var taxable = gross <= 4000 ? (gross - 800) : (gross * 0.8);
+    var rate = 0.20, quick = 0;
+    if (taxable > 50000) {
+      rate = 0.40;
+      quick = 7000;
+    } else if (taxable > 20000) {
+      rate = 0.30;
+      quick = 2000;
+    }
+    var tax = round2(Math.max(0, taxable * rate - quick));
+    return { taxable: round2(taxable), rate: rate, quick: quick, tax: tax };
+  }
+
+  function computeAnnual7TierTax(taxable) {
+    if (taxable <= 0) return 0;
+    var rate = 0.03, qd = 0;
+    if (taxable > 960000) { rate = 0.45; qd = 181920; }
+    else if (taxable > 660000) { rate = 0.35; qd = 85920; }
+    else if (taxable > 420000) { rate = 0.30; qd = 52920; }
+    else if (taxable > 300000) { rate = 0.25; qd = 31920; }
+    else if (taxable > 144000) { rate = 0.20; qd = 16920; }
+    else if (taxable > 36000) { rate = 0.10; qd = 2520; }
+    return round2(Math.max(0, taxable * rate - qd));
+  }
+
+  function calculate(params) {
+    var p = params || {};
+    var singleGross = Math.max(0, numVal(p.single_order_gross_cny, 5000));
+    var ordersPerYear = Math.max(1, Math.min(24, Math.round(numVal(p.orders_per_year, 12))));
+    var otherSalary = Math.max(0, numVal(p.other_salary_annual_cny, 180000));
+    var ssHfDeduct = Math.max(0, numVal(p.annual_ss_hf_deduct_cny, 36000));
+    var specialAdd = Math.max(0, numVal(p.annual_special_add_cny, 24000));
+    var soleVatRate = Math.max(0, Math.min(13, numVal(p.sole_prop_vat_rate_pct, 1.0)));
+    var soleProfitRate = Math.max(0, Math.min(20, numVal(p.sole_prop_profit_tax_pct, 0.8)));
+    var soleAdmin = Math.max(0, numVal(p.sole_prop_annual_admin_cny, 2400));
+
+    var wSingle = computeSingleLaborWithholding(singleGross);
+    var annualGross = round2(singleGross * ordersPerYear);
+    var annualWithheld = round2(wSingle.tax * ordersPerYear);
+    var netAfterWithholding = round2(annualGross - annualWithheld);
+
+    // Annual comprehensive income reconciliation (PRC IIT Law Art. 6: 20% expense deduction on labor income)
+    var laborIncomeBase = round2(annualGross * 0.80);
+    var deductTotal = 60000 + ssHfDeduct + specialAdd;
+    var salaryOnlyTaxable = round2(Math.max(0, otherSalary - deductTotal));
+    var salaryOnlyTax = computeAnnual7TierTax(salaryOnlyTaxable);
+
+    var combinedTaxable = round2(Math.max(0, otherSalary + laborIncomeBase - deductTotal));
+    var combinedAnnualTax = computeAnnual7TierTax(combinedTaxable);
+    var freelanceIncrementalTax = round2(Math.max(0, combinedAnnualTax - salaryOnlyTax));
+
+    var refundOrOwe = round2(annualWithheld - freelanceIncrementalTax);
+    var reconcileStatus = refundOrOwe > 0 ? "REFUND" : (refundOrOwe < 0 ? "OWE" : "BALANCED");
+    var netAfterReconcile = round2(annualGross - freelanceIncrementalTax);
+
+    // Small-scale / sole proprietorship reference (300k/quarter VAT exemption threshold)
+    var quarterlyGross = round2(annualGross / 4);
+    var vatExemptQuarter = quarterlyGross <= 300000;
+    var soleVat = vatExemptQuarter ? 0 : round2((annualGross / (1 + soleVatRate / 100)) * (soleVatRate / 100));
+    var soleIncomeTax = round2(annualGross * (soleProfitRate / 100));
+    var soleTotalCost = round2(soleVat + soleIncomeTax + soleAdmin);
+    var soleNet = round2(annualGross - soleTotalCost);
+
+    var soleAdvVsReconcile = round2(soleNet - netAfterReconcile);
+    var recommendedPath = soleNet > netAfterReconcile ? "SOLE_PROP_INVOICE" : "PERSONAL_RECONCILE";
+
+    var effWithheldPct = annualGross > 0 ? round2((annualWithheld / annualGross) * 100) : 0;
+    var effReconcilePct = annualGross > 0 ? round2((freelanceIncrementalTax / annualGross) * 100) : 0;
+    var effSolePct = annualGross > 0 ? round2((soleTotalCost / annualGross) * 100) : 0;
+
+    return {
+      params: {
+        single_order_gross_cny: singleGross,
+        orders_per_year: ordersPerYear,
+        other_salary_annual_cny: otherSalary,
+        annual_ss_hf_deduct_cny: ssHfDeduct,
+        annual_special_add_cny: specialAdd,
+        sole_prop_vat_rate_pct: soleVatRate,
+        sole_prop_profit_tax_pct: soleProfitRate,
+        sole_prop_annual_admin_cny: soleAdmin
+      },
+      single_withheld_taxable_cny: wSingle.taxable,
+      single_withheld_rate_pct: round2(wSingle.rate * 100),
+      withheld_per_order_cny: wSingle.tax,
+      annual_freelance_gross_cny: annualGross,
+      annual_withheld_total_cny: annualWithheld,
+      net_after_withholding_cny: netAfterWithholding,
+      labor_income_reconcile_base_cny: laborIncomeBase,
+      salary_only_tax_cny: salaryOnlyTax,
+      combined_taxable_cny: combinedTaxable,
+      combined_annual_tax_cny: combinedAnnualTax,
+      freelance_incremental_tax_cny: freelanceIncrementalTax,
+      refund_or_owe_cny: refundOrOwe,
+      reconcile_status: reconcileStatus,
+      net_after_reconcile_cny: netAfterReconcile,
+      quarterly_gross_cny: quarterlyGross,
+      vat_exempt_quarter: vatExemptQuarter,
+      sole_prop_vat_cny: soleVat,
+      sole_prop_income_tax_cny: soleIncomeTax,
+      sole_prop_total_cost_cny: soleTotalCost,
+      sole_prop_net_cny: soleNet,
+      sole_prop_advantage_vs_reconcile_cny: soleAdvVsReconcile,
+      recommended_path: recommendedPath,
+      effective_withheld_rate_pct: effWithheldPct,
+      effective_reconcile_rate_pct: effReconcilePct,
+      effective_sole_prop_rate_pct: effSolePct,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = document.getElementById("taxCompareSvg");
+    var W = 560, H = 240;
+    var rows = [
+      { label: "单笔预扣后到手", net: res.net_after_withholding_cny, cost: res.annual_withheld_total_cny, color: "#64748B" },
+      { label: "年度汇算后到手", net: res.net_after_reconcile_cny, cost: res.freelance_incremental_tax_cny, color: "#1D4ED8" },
+      { label: "个体户小规模参考", net: res.sole_prop_net_cny, cost: res.sole_prop_total_cost_cny, color: "#0F766E" }
+    ];
+    var maxV = Math.max(1000, res.annual_freelance_gross_cny);
+    var left = 116, right = 104, barW = W - left - right;
+
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">三路径全年劳务净到手 vs 税费/合规成本对比（元）</text>';
+    out += '<rect x="380" y="9" width="76" height="18" rx="9" fill="#EFF6FF" stroke="#93C5FD"/>';
+    out += '<text x="418" y="22" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">净到手</text>';
+    out += '<rect x="462" y="9" width="84" height="18" rx="9" fill="#FFF1F2" stroke="#FECDD3"/>';
+    out += '<text x="504" y="22" text-anchor="middle" font-size="10.5" font-weight="800" fill="#BE123C">税费/成本</text>';
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 52 + i * 58;
+      var nw = Math.max(2, (Math.max(0, r.net) / maxV) * barW);
+      var cw = Math.max(0, (Math.max(0, r.cost) / maxV) * barW);
+      if (nw + cw > barW) cw = Math.max(0, barW - nw);
+
+      out += '<text x="' + (left - 10) + '" y="' + (y + 18) + '" text-anchor="end" font-size="12" font-weight="800" fill="#10263E">' + r.label + '</text>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + barW + '" height="26" rx="6" fill="#EDEBE3"/>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + nw.toFixed(1) + '" height="26" rx="6" fill="' + r.color + '"/>';
+      if (cw > 1) {
+        out += '<rect x="' + (left + nw).toFixed(1) + '" y="' + y + '" width="' + cw.toFixed(1) + '" height="26" rx="4" fill="#E11D48"/>';
+      }
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 13) + '" font-size="11.5" font-weight="800" fill="' + r.color + '">净 ¥' + Math.round(r.net).toLocaleString("zh-CN") + '</text>';
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 27) + '" font-size="10.5" font-weight="700" fill="#BE123C">税 ¥' + Math.round(r.cost).toLocaleString("zh-CN") + '</text>';
+    }
+    svg.innerHTML = out;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    document.getElementById("vatBadge").textContent = res.vat_exempt_quarter
+      ? ("季均 " + fmtCny(res.quarterly_gross_cny) + " ≤ 30万（小规模免增值税参考）")
+      : ("季均 " + fmtCny(res.quarterly_gross_cny) + " ＞ 30万（需按征收率计增值税）");
+    document.getElementById("annualGrossBadge").textContent = "全年劳务总收入 " + fmtCny(res.annual_freelance_gross_cny);
+
+    var hBox = document.getElementById("heroBox");
+    if (res.recommended_path === "SOLE_PROP_INVOICE") {
+      hBox.className = "hero-box sole";
+      document.getElementById("heroTitle").textContent = "结论：个体户/小规模合规开票净到手更高";
+      document.getElementById("heroSub").textContent = "扣除代理记账后，比个人汇算清缴多留存 " + fmtCny(res.sole_prop_advantage_vs_reconcile_cny);
+    } else {
+      hBox.className = "hero-box";
+      document.getElementById("heroTitle").textContent = "结论：直接走个人劳务 + 次年汇算清缴更划算";
+      document.getElementById("heroSub").textContent = "无需额外开办主体，比个体户方案净多留存 " + fmtCny(-res.sole_prop_advantage_vs_reconcile_cny);
+    }
+
+    var refundEl = document.getElementById("heroRefund");
+    if (res.reconcile_status === "REFUND") {
+      refundEl.textContent = "退税 " + fmtSignedCny(res.refund_or_owe_cny);
+      refundEl.style.color = "#0F766E";
+    } else if (res.reconcile_status === "OWE") {
+      refundEl.textContent = "补税 " + fmtCny(-res.refund_or_owe_cny);
+      refundEl.style.color = "#BE123C";
+    } else {
+      refundEl.textContent = "不退不补 ¥0.00";
+      refundEl.style.color = "#10263E";
+    }
+
+    document.getElementById("kpiWithheld").textContent = fmtCny(res.annual_withheld_total_cny);
+    document.getElementById("kpiWithheldSub").textContent = "单笔预扣 " + fmtCny(res.withheld_per_order_cny) + " · 预扣率 " + res.effective_withheld_rate_pct.toFixed(2) + "%";
+    document.getElementById("kpiReconcileTax").textContent = fmtCny(res.freelance_incremental_tax_cny);
+    document.getElementById("kpiReconcileSub").textContent = "汇算后净到手 " + fmtCny(res.net_after_reconcile_cny) + "（税负 " + res.effective_reconcile_rate_pct.toFixed(2) + "%）";
+    document.getElementById("kpiSoleCost").textContent = fmtCny(res.sole_prop_total_cost_cny);
+    document.getElementById("kpiSoleSub").textContent = "增值税 " + fmtCny(res.sole_prop_vat_cny) + " + 经营税 " + fmtCny(res.sole_prop_income_tax_cny) + " + 账务 " + fmtCny(res.params.sole_prop_annual_admin_cny);
+    document.getElementById("kpiSoleAdv").textContent = fmtSignedCny(res.sole_prop_advantage_vs_reconcile_cny);
+    document.getElementById("kpiSoleAdvSub").textContent = res.sole_prop_advantage_vs_reconcile_cny > 0 ? "个体户开票路径净节税" : "个人年度汇算路径更省心省钱";
+
+    renderSvg(res);
+
+    var winPersonal = res.recommended_path === "PERSONAL_RECONCILE";
+    var rows = [
+      {
+        name: "A. 劳务报酬单笔预扣预缴（当年现金流）",
+        base: res.single_withheld_taxable_cny * res.params.orders_per_year,
+        cost: res.annual_withheld_total_cny,
+        net: res.net_after_withholding_cny,
+        pct: res.effective_withheld_rate_pct,
+        note: "发薪方按 20%/30%/40% 先扣，当年到手偏少",
+        win: false
+      },
+      {
+        name: "B. 个人年度综合所得汇算清缴（次年 3-6 月）",
+        base: res.combined_taxable_cny,
+        cost: res.freelance_incremental_tax_cny,
+        net: res.net_after_reconcile_cny,
+        pct: res.effective_reconcile_rate_pct,
+        note: res.reconcile_status === "REFUND" ? ("次年预计退税 " + fmtCny(res.refund_or_owe_cny)) : (res.reconcile_status === "OWE" ? ("次年预计补税 " + fmtCny(-res.refund_or_owe_cny)) : "与预扣额持平"),
+        win: winPersonal
+      },
+      {
+        name: "C. 个体户 / 小规模纳税人开票参考（含年账务费）",
+        base: res.annual_freelance_gross_cny,
+        cost: res.sole_prop_total_cost_cny,
+        net: res.sole_prop_net_cny,
+        pct: res.effective_sole_prop_rate_pct,
+        note: res.vat_exempt_quarter ? "季度 ≤30 万免征增值税参考，需合规记账" : "季度超 30 万按征收率计缴增值税，需合规记账",
+        win: !winPersonal
+      }
+    ];
+    var html = "";
+    for (var i = 0; i < rows.length; i++) {
+      var rw = rows[i];
+      html += '<tr' + (rw.win ? ' class="win-row"' : '') + '>';
+      html += "<td>" + rw.name + (rw.win ? " ★更优" : "") + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(res.annual_freelance_gross_cny) + "</td>";
+      html += '<td style="text-align:right;">' + fmtCny(rw.base) + "</td>";
+      html += '<td style="text-align:right;color:#BE123C;">' + fmtCny(rw.cost) + "</td>";
+      html += '<td style="text-align:right;color:#0F766E;font-weight:800;">' + fmtCny(rw.net) + "</td>";
+      html += '<td style="text-align:right;">' + rw.pct.toFixed(2) + "%</td>";
+      html += "<td>" + rw.note + "</td>";
+      html += "</tr>";
+    }
+    document.getElementById("compareBody").innerHTML = html;
+  }
+
+  function readForm() {
+    return {
+      single_order_gross_cny: Number(document.getElementById("singleGross").value),
+      orders_per_year: Number(document.getElementById("ordersPerYear").value),
+      other_salary_annual_cny: Number(document.getElementById("otherSalary").value),
+      annual_ss_hf_deduct_cny: Number(document.getElementById("ssHfDeduct").value),
+      annual_special_add_cny: Number(document.getElementById("specialAdd").value),
+      sole_prop_vat_rate_pct: Number(document.getElementById("soleVatRate").value),
+      sole_prop_profit_tax_pct: Number(document.getElementById("soleProfitRate").value),
+      sole_prop_annual_admin_cny: Number(document.getElementById("soleAdminCost").value)
+    };
+  }
+
+  function loadPreset(id) {
+    var pr = PRESETS[id];
+    if (!pr) return null;
+    currentPresetId = id;
+    document.getElementById("singleGross").value = pr.single_order_gross_cny;
+    document.getElementById("ordersPerYear").value = pr.orders_per_year;
+    document.getElementById("otherSalary").value = pr.other_salary_annual_cny;
+    document.getElementById("ssHfDeduct").value = pr.annual_ss_hf_deduct_cny;
+    document.getElementById("specialAdd").value = pr.annual_special_add_cny;
+    document.getElementById("soleVatRate").value = pr.sole_prop_vat_rate_pct;
+    document.getElementById("soleProfitRate").value = pr.sole_prop_profit_tax_pct;
+    document.getElementById("soleAdminCost").value = pr.sole_prop_annual_admin_cny;
+
+    var btns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    var res = calculate(pr);
+    renderUI(res);
+    return res;
+  }
+
+  function buildCsv(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var lines = [
+      "对比路径,全年劳务总收入(元),税费与合规成本(元),全年净到手(元),综合成本率(%)",
+      ["劳务报酬单笔预扣预缴", r.annual_freelance_gross_cny.toFixed(2), r.annual_withheld_total_cny.toFixed(2), r.net_after_withholding_cny.toFixed(2), r.effective_withheld_rate_pct.toFixed(2)].join(","),
+      ["个人年度综合所得汇算清缴", r.annual_freelance_gross_cny.toFixed(2), r.freelance_incremental_tax_cny.toFixed(2), r.net_after_reconcile_cny.toFixed(2), r.effective_reconcile_rate_pct.toFixed(2)].join(","),
+      ["个体户小规模开票参考", r.annual_freelance_gross_cny.toFixed(2), r.sole_prop_total_cost_cny.toFixed(2), r.sole_prop_net_cny.toFixed(2), r.effective_sole_prop_rate_pct.toFixed(2)].join(","),
+      ["次年汇算清缴退补税(正退负补)", r.annual_freelance_gross_cny.toFixed(2), r.refund_or_owe_cny.toFixed(2), r.net_after_reconcile_cny.toFixed(2), r.reconcile_status].join(",")
+    ];
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var cv = document.createElement("canvas");
+    cv.width = 900;
+    cv.height = 1200;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#F6F4EE";
+    ctx.fillRect(0, 0, 900, 1200);
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 174, 900, 8);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 32px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 自由职业 / 副业算税与个体户对比卡", 44, 78);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 16 合 1 纯本地隐私工具箱 · 0 字节上传", 44, 126);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(44, 212, 812, 185);
+    ctx.strokeRect(44, 212, 812, 185);
+
+    ctx.fillStyle = "#1D4ED8";
+    ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("全年劳务总收入：" + fmtCny(r.annual_freelance_gross_cny) + "（季均 " + fmtCny(r.quarterly_gross_cny) + "）", 70, 260);
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "bold 40px 'Microsoft YaHei', sans-serif";
+    var headline = r.reconcile_status === "REFUND" ? ("次年汇算预计退税 " + fmtSignedCny(r.refund_or_owe_cny)) : ("次年汇算预计补税 " + fmtCny(-r.refund_or_owe_cny));
+    ctx.fillText(headline, 70, 324);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("推荐参考：" + (r.recommended_path === "SOLE_PROP_INVOICE" ? "个体户小规模合规开票更省税" : "个人劳务 + 次年汇算清缴更划算"), 70, 370);
+
+    var cards = [
+      { k: "全年单笔预扣个税", v: fmtCny(r.annual_withheld_total_cny), s: "预扣率 " + r.effective_withheld_rate_pct.toFixed(2) + "%", c: "#BE123C" },
+      { k: "汇算清缴实际个税", v: fmtCny(r.freelance_incremental_tax_cny), s: "净到手 " + fmtCny(r.net_after_reconcile_cny), c: "#1D4ED8" },
+      { k: "个体户小规模总成本", v: fmtCny(r.sole_prop_total_cost_cny), s: r.vat_exempt_quarter ? "季度 ≤30万免增值税参考" : "含小规模增值税", c: "#B45309" },
+      { k: "个体户相对汇算差额", v: fmtSignedCny(r.sole_prop_advantage_vs_reconcile_cny), s: "已扣除代理记账年费", c: "#0F766E" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 44 + col * 418, y = 426 + row * 176;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, 394, 154);
+      ctx.strokeRect(x, y, 394, 154);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].k, x + 24, y + 42);
+      ctx.fillStyle = cards[i].c;
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].v, x + 24, y + 96);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 17px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].s, x + 24, y + 132);
+    }
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 804, 812, 168);
+    ctx.strokeRect(44, 804, 812, 168);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("税务口径声明：", 68, 844);
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地按公开个人所得税法及小规模纳税人税收政策口径进行数学测算，不上传", 68, 882);
+    ctx.fillText("任何收入与开票数据，不构成正式税务筹划或涉税鉴证意见；实际预扣预缴、年度汇算清缴与小", 68, 914);
+    ctx.fillText("规模免税政策执行请以国家税务总局及个人所得税 App 核算为准。", 68, 946);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(44, 1006, 812, 134);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/freelance_tax_cn.html", 68, 1060);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "bold 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("爱发电官方店：afdian.com/a/caliperdev（国内直连 DIRECT）", 68, 1106);
+
+    return cv.toDataURL("image/png");
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    renderUI(calculate(readForm()));
+    document.getElementById("actionStatus").textContent = "已按当前参数更新";
+  });
+
+  var inputs = document.querySelectorAll("input");
+  for (var idx = 0; idx < inputs.length; idx++) {
+    inputs[idx].addEventListener("change", function () {
+      renderUI(calculate(readForm()));
+    });
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].addEventListener("click", function () {
+      loadPreset(this.getAttribute("data-preset"));
+      document.getElementById("actionStatus").textContent = "已载入场景预设";
+    });
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "freelance_tax_2026_cn.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var url = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "freelance_tax_card_900x1200.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 PNG 测算卡";
+  });
+
+  window.__freelanceTaxEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    computeSingleLaborWithholding: computeSingleLaborWithholding,
+    computeAnnual7TierTax: computeAnnual7TierTax,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return lastResult; }
+  };
+
+  loadPreset("side_hustle_5k");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hierarchical Risk Parity (HRP) vs. Inverse-Vol &amp; Equal-Weight Out-of-Sample Guide</title>
+  <meta name="description" content="Live strictly causal López de Prado HRP vs Inverse-Volatility and 1/N walk-forward telemetry across 8 crypto assets: OOS volatility, quasi-diagonal order, Maker/Taker drag, and a 2-cluster calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-hierarchical-risk-parity-hrp-vs-inverse-vol-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Hierarchical Risk Parity (HRP) vs. Inverse-Vol & Equal-Weight Out-of-Sample Guide",
+  "description": "Live strictly causal López de Prado HRP vs Inverse-Volatility and 1/N walk-forward telemetry across 8 crypto assets: OOS volatility, quasi-diagonal order, Maker/Taker drag, and a 2-cluster calculator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Hierarchical Risk Parity (HRP) / quant-hierarchical-risk-parity-hrp-vs-inverse-vol-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL HRP WALK-FORWARD · 8 ASSETS · 2,019 OOS 4H BARS · 49 REBALANCES</span>
+      <h1>Hierarchical Risk Parity (HRP) vs. Inverse-Volatility &amp; Equal-Weight (<code>1/N</code>)</h1>
+      <p>Equal-Weight (<code>1/N</code>) and naive Inverse-Volatility (<code>IVP</code>) treat correlated assets as independent bets, silently concentrating risk whenever four high-beta tokens move in lockstep. Running López de Prado's 3-stage Hierarchical Risk Parity (correlation distance <code>d_ij = sqrt(0.5 * (1 - rho_ij))</code>, single-linkage clustering, quasi-diagonal seriation, and recursive inverse-variance bisection) strictly causally across 2,019 out-of-sample 4h bars (49 weekly rebalances, <code>t -&gt; t+1</code> lag), <strong>HRP</strong> delivers <strong>50.600%</strong> realized annualized volatility versus <strong>52.793%</strong> for IVP and <strong>54.483%</strong> for 1/N (a <strong>+3.883 pp</strong> volatility reduction vs 1/N, with honest bear-window Maker/Taker net returns of <strong>-62.29% / -62.45%</strong>).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">HRP OOS Ann. Vol</div><div class="val">50.600%</div><div class="sub">IVP 52.793% · 1/N 54.483%</div></div>
+        <div class="kpi"><div class="label">Vol Cut vs 1/N</div><div class="val">-3.883 pp</div><div class="sub">Effective N weights: 2.949</div></div>
+        <div class="kpi"><div class="label">Top / Low HRP Weight</div><div class="val">XRP 50.64%</div><div class="sub">Lowest: DOGE 0.63%</div></div>
+        <div class="kpi"><div class="label">Causal &amp; Simplex Err</div><div class="val">0.0</div><div class="sub">9,240 prefix vals · err 1.11e-16</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Quantitative Research Notice:</strong> All walk-forward portfolio metrics and live HRP allocations are strictly read-only statistical research on public OHLCV data. This guide is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live Strictly Causal Out-of-Sample Walk-Forward Scorecard (<code>hrp_allocation_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Allocator</th><th class="num">OOS Ann. Vol</th><th class="num">Maker Net Ann.</th><th class="num">Taker Net Ann.</th><th class="num">Max Drawdown</th><th class="num">Avg Turnover</th><th class="num">Maker / Taker Drag</th><th class="num">Eff. N</th></tr></thead>
+        <tbody><tr><td><strong>Hierarchical Risk Parity (HRP)</strong></td><td class='num'><strong>50.600%</strong></td><td class='num'>-62.29%</td><td class='num'>-62.45%</td><td class='num'>-65.03%</td><td class='num'>19.61%</td><td class='num'>0.313% / 0.730%</td><td class='num'>2.949</td></tr><tr><td><strong>Inverse-Volatility (IVP)</strong></td><td class='num'><strong>52.793%</strong></td><td class='num'>-56.20%</td><td class='num'>-56.24%</td><td class='num'>-59.68%</td><td class='num'>4.66%</td><td class='num'>0.074% / 0.173%</td><td class='num'>7.969</td></tr><tr><td><strong>Equal-Weight (1/N)</strong></td><td class='num'><strong>54.483%</strong></td><td class='num'>-57.80%</td><td class='num'>-57.83%</td><td class='num'>-61.04%</td><td class='num'>3.25%</td><td class='num'>0.052% / 0.121%</td><td class='num'>8.000</td></tr></tbody>
+      </table>
+      <p>Honest bear-market reality check: reducing realized volatility does not turn a negative-drift bear window positive, and hierarchical tree re-sorting raises weekly turnover relative to static 1/N. Measuring both Maker and Taker turnover drag alongside volatility shows the full trade-off without cherry-picking.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Quasi-Diagonal Dendrogram Order &amp; Live 8-Asset Weights</h2>
+      <p>Current strictly causal quasi-diagonal leaf seriation: <code>XRP -&gt; BTC -&gt; ETH -&gt; BNB -&gt; SOL -&gt; LINK -&gt; DOGE -&gt; AVAX</code> (simplex conservation error <code>1.11e-16</code>, <code>all_weights_nonneg = true</code>, adversarial future-shock <code>causal_canary_max_diff = 0.0</code>):</p>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Quasi-Diag Rank</th><th class="num">HRP Weight</th><th class="num">IVP Weight</th><th class="num">1/N Weight</th><th class="num">HRP - 1/N</th></tr></thead>
+        <tbody><tr><td><strong>XRP</strong></td><td class='num'>#1</td><td class='num'><strong>50.64%</strong></td><td class='num'>13.26%</td><td class='num'>12.50%</td><td class='num'>+38.14%</td></tr><tr><td><strong>BTC</strong></td><td class='num'>#2</td><td class='num'><strong>25.21%</strong></td><td class='num'>13.16%</td><td class='num'>12.50%</td><td class='num'>+12.71%</td></tr><tr><td><strong>ETH</strong></td><td class='num'>#3</td><td class='num'><strong>11.45%</strong></td><td class='num'>12.22%</td><td class='num'>12.50%</td><td class='num'>-1.05%</td></tr><tr><td><strong>BNB</strong></td><td class='num'>#4</td><td class='num'><strong>6.93%</strong></td><td class='num'>13.60%</td><td class='num'>12.50%</td><td class='num'>-5.57%</td></tr><tr><td><strong>SOL</strong></td><td class='num'>#5</td><td class='num'><strong>2.76%</strong></td><td class='num'>11.86%</td><td class='num'>12.50%</td><td class='num'>-9.74%</td></tr><tr><td><strong>LINK</strong></td><td class='num'>#6</td><td class='num'><strong>1.58%</strong></td><td class='num'>12.58%</td><td class='num'>12.50%</td><td class='num'>-10.92%</td></tr><tr><td><strong>AVAX</strong></td><td class='num'>#8</td><td class='num'><strong>0.78%</strong></td><td class='num'>12.27%</td><td class='num'>12.50%</td><td class='num'>-11.72%</td></tr><tr><td><strong>DOGE</strong></td><td class='num'>#7</td><td class='num'><strong>0.63%</strong></td><td class='num'>11.04%</td><td class='num'>12.50%</td><td class='num'>-11.87%</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive 2-Cluster HRP vs. <code>1/N</code> Concentration Calculator</h2>
+      <p>Compare Equal-Weight (<code>1/N</code>) against Hierarchical Risk Parity when Cluster A holds <code>k_A</code> tightly correlated duplicate assets and Cluster B holds <code>k_B</code> independent assets:</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="hrpClustA">Cluster A Correlated Assets (k_A)</label><input id="hrpClustA" type="number" value="4" min="1" max="20" step="1"></div>
+          <div><label for="hrpClustB">Cluster B Independent Assets (k_B)</label><input id="hrpClustB" type="number" value="1" min="1" max="20" step="1"></div>
+          <div><label for="hrpVolA">Cluster A Annualized Vol (%)</label><input id="hrpVolA" type="number" value="60" min="5" max="200" step="5"></div>
+          <div><label for="hrpVolB">Cluster B Annualized Vol (%)</label><input id="hrpVolB" type="number" value="60" min="5" max="200" step="5"></div>
+        </div>
+        <div class="calc-out" id="hrpOut">Computing 2-cluster HRP vs 1/N allocation and portfolio vol...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Run Causal HRP, Risk Parity &amp; Zero-Lookahead Backtests Locally</strong>
+        <p>Query 14 stdlib read-only quant tools in QuantMCP Pro v1.1.0 ($39), test strategies in AlphaPulse Pro v1.1.0 ($29), or unlock all 6 v1.1.0 suites in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.1.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro v1.1.0 ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access v1.1.0 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Try 6-in-1 v1.1.0 Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var kA = Math.max(1, Math.round(parseFloat(document.getElementById('hrpClustA').value) || 4));
+    var kB = Math.max(1, Math.round(parseFloat(document.getElementById('hrpClustB').value) || 1));
+    var vA = Math.max(1, parseFloat(document.getElementById('hrpVolA').value) || 60);
+    var vB = Math.max(1, parseFloat(document.getElementById('hrpVolB').value) || 60);
+    var ewA = kA / (kA + kB);
+    var ewB = kB / (kA + kB);
+    var invVarA = 1.0 / (vA * vA);
+    var invVarB = 1.0 / (vB * vB);
+    var hrpA = invVarA / (invVarA + invVarB);
+    var hrpB = 1.0 - hrpA;
+    var ewVol = Math.sqrt(Math.pow(ewA * vA, 2) + Math.pow(ewB * vB, 2));
+    var hrpVol = Math.sqrt(Math.pow(hrpA * vA, 2) + Math.pow(hrpB * vB, 2));
+    var diffPp = ewVol - hrpVol;
+    document.getElementById('hrpOut').textContent =
+      '1/N Cluster Split: ' + (ewA * 100).toFixed(1) + '% / ' + (ewB * 100).toFixed(1) +
+      '% (Port Vol ' + ewVol.toFixed(2) + '%) | HRP Cluster Split: ' + (hrpA * 100).toFixed(1) + '% / ' +
+      (hrpB * 100).toFixed(1) + '% (Port Vol ' + hrpVol.toFixed(2) + '%, ' +
+      (diffPp >= 0 ? '-' : '+') + Math.abs(diffPp).toFixed(2) + 'pp vs 1/N)';
+  }
+  ['hrpClustA', 'hrpClustB', 'hrpVolA', 'hrpVolB'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

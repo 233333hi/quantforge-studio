@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="独立开发与自由职业外包报价单生成器：100% 浏览器离线零上传，精准试算劳务报酬个税预扣预缴与年度综合所得汇算退补税差额，内置 30/40/30 防跑单里程碑排期、一键复制微信报价话术与 A4 正式打印单">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/freelance_quote_cn.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='800' fill='%235EEAD4'%3E%E6%8A%A5%3C/text%3E%3C/svg%3E">
+<title>外包报价单 · 劳务报酬个税预扣与汇算精算 · 防跑单 A4 打印器</title>
+<style>
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --crimson:#B91C1C;
+    --amber:#B45309; --sky:#0369A1; --border:#DDD8CE; --soft:#ECE8DF;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.58;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  header {
+    background:var(--navy); color:#fff; padding:22px 24px;
+    border-bottom:4px solid var(--teal);
+  }
+  .hdr-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:14px;
+  }
+  header h1 { margin:0 0 5px; font-size:22px; font-weight:800; }
+  .sub { font-size:13px; color:#CBD5E1; }
+  .hdr-right { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .nav-back { color:#A7F3D0; text-decoration:none; font-size:12.5px; font-weight:700; }
+  .privacy-pill {
+    background:rgba(16,185,129,.22); border:1px solid rgba(94,234,212,.45);
+    color:#A7F3D0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 54px; }
+
+  .toolbar-card {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:14px 18px; box-shadow:5px 5px 0 var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+    margin-bottom:20px;
+  }
+  .btn-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button {
+    border:none; border-radius:8px; padding:8px 13px; font-size:12.5px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  button:hover { opacity:.92; }
+  .btn-teal { background:var(--teal); color:#fff; }
+  .btn-navy { background:var(--navy); color:#fff; }
+  .btn-coral { background:var(--coral); color:#fff; }
+  .btn-ghost { background:var(--soft); color:var(--navy); border:1px solid var(--border); }
+  .btn-chip { background:#FAF9F5; color:var(--navy); border:1.5px solid var(--border); padding:6px 10px; font-size:12px; }
+  .btn-chip.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .btn-mini { padding:4px 9px; font-size:11.5px; border-radius:6px; background:#FEE2E2; color:#991B1B; }
+  .copy-status { font-size:12px; font-weight:700; color:var(--teal); }
+
+  .layout-main {
+    display:grid; grid-template-columns:minmax(340px, 1.06fr) minmax(360px, 1.34fr);
+    gap:20px; margin-bottom:20px; align-items:start;
+  }
+  @media (max-width: 980px) { .layout-main { grid-template-columns:1fr; } }
+
+  .panel {
+    background:var(--card); border:2px solid var(--navy); border-radius:14px;
+    padding:18px 20px; box-shadow:5px 5px 0 var(--navy); margin-bottom:20px;
+  }
+  .panel h2 {
+    margin:0 0 12px; font-size:16.5px; color:var(--navy);
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;
+  }
+  .kicker {
+    font-size:11.5px; font-weight:700; color:var(--teal); background:#F0FDFA;
+    border:1px solid #99F6E4; padding:3px 9px; border-radius:999px;
+  }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  .form-grid.three { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 560px) { .form-grid, .form-grid.three { grid-template-columns:1fr; } }
+  .fld.full { grid-column:1 / -1; }
+  .fld label { display:block; font-size:12px; color:var(--navy); font-weight:700; margin-bottom:4px; }
+  .fld .hint { font-size:11px; color:var(--muted); margin-top:3px; }
+  .fld input, .fld select {
+    width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px;
+    font-size:13.5px; background:#FCFBF8; color:var(--ink); font-weight:600; font-family:inherit;
+  }
+  .fld input:focus, .fld select:focus { outline:none; border-color:var(--teal); background:#fff; }
+
+  .items-table { width:100%; border-collapse:collapse; margin-top:8px; font-size:12.5px; }
+  .items-table th, .items-table td { padding:7px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .items-table th { background:#FAF9F5; color:var(--navy); font-weight:800; text-align:left; font-size:11.5px; }
+  .items-table input[type="text"], .items-table input[type="number"] {
+    width:100%; padding:6px 7px; border:1px solid var(--border); border-radius:6px;
+    font-size:12.5px; background:#FCFBF8; font-family:inherit;
+  }
+  .items-table .num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; color:var(--navy); white-space:nowrap; }
+  .row-actions { display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:10px; flex-wrap:wrap; }
+  .ratio-warn { font-size:12px; font-weight:700; color:var(--crimson); margin-top:6px; display:none; }
+  .ratio-warn.show { display:block; }
+
+  .kpi-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:11px; margin-bottom:14px; }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns:1fr; } }
+  .kpi-card {
+    background:#FCFBF8; border:2px solid var(--border); border-radius:12px; padding:13px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .kpi-card.accent-teal { background:#F0FDFA; border-color:var(--teal); }
+  .kpi-card.accent-coral { background:#FFF7ED; border-color:var(--coral); }
+  .kpi-lbl { font-size:11.5px; font-weight:700; color:var(--muted); }
+  .kpi-val { font-size:21px; font-weight:800; color:var(--navy); margin:4px 0; font-variant-numeric:tabular-nums; }
+  .kpi-card.accent-teal .kpi-val { color:var(--teal); }
+  .kpi-card.accent-coral .kpi-val { color:var(--coral); }
+  .kpi-sub { font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+  .tax-banner {
+    border-radius:11px; padding:12px 15px; margin-bottom:14px;
+    border:2px solid var(--teal); background:#F0FDFA; color:#115E59; font-size:13px; line-height:1.65;
+  }
+  .tax-banner.is-owe { border-color:var(--amber); background:#FFFBEB; color:#78350F; }
+  .tax-banner strong { color:var(--navy); }
+
+  .svg-box { background:#FCFBF8; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px; overflow-x:auto; }
+  .ref-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .ref-table th, .ref-table td { padding:7px 8px; border-bottom:1px solid var(--border); text-align:left; }
+  .ref-table th { background:#FAF9F5; color:var(--navy); font-weight:800; }
+  .ref-table tr.is-active { background:#F0FDFA; font-weight:700; color:#115E59; }
+  .ref-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+
+  .wechat-box {
+    background:#FAF9F5; border:1.5px dashed var(--navy); border-radius:10px;
+    padding:12px 14px; font-size:12.5px; color:var(--ink); white-space:pre-wrap;
+    line-height:1.65; font-family:inherit; margin-top:10px;
+  }
+
+  /* A4 Printable Quotation Sheet */
+  .a4-shell {
+    background:#fff; border:2px solid var(--navy); border-radius:12px;
+    padding:26px 28px; box-shadow:6px 6px 0 var(--navy);
+  }
+  .a4-top {
+    display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
+    border-bottom:3px solid var(--navy); padding-bottom:14px; margin-bottom:16px;
+  }
+  .a4-title { font-size:22px; font-weight:800; color:var(--navy); margin:0 0 4px; }
+  .a4-meta { font-size:12px; color:var(--muted); line-height:1.7; text-align:right; }
+  .a4-parties {
+    display:grid; grid-template-columns:1fr 1fr; gap:14px;
+    background:#FAF9F5; border:1px solid var(--border); border-radius:8px;
+    padding:12px 14px; margin-bottom:16px; font-size:12.5px;
+  }
+  .a4-parties div strong { color:var(--navy); display:block; margin-bottom:3px; }
+  .a4-sec-title { font-size:14px; font-weight:800; color:var(--navy); margin:16px 0 8px; border-left:4px solid var(--teal); padding-left:8px; }
+  .a4-table { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:10px; }
+  .a4-table th, .a4-table td { border:1px solid #CBD5E1; padding:8px 10px; text-align:left; }
+  .a4-table th { background:#F1F5F9; color:var(--navy); font-weight:800; }
+  .a4-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .a4-total-bar {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+    background:#F0FDFA; border:1.5px solid var(--teal); border-radius:8px;
+    padding:10px 14px; font-size:13px; color:var(--navy); font-weight:700;
+  }
+  .a4-clauses { margin:8px 0 0; padding-left:18px; font-size:12.5px; color:#334155; line-height:1.75; }
+  .a4-sign {
+    display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;
+    padding-top:14px; border-top:1px dashed var(--border); font-size:12.5px; color:var(--muted);
+  }
+  .a4-disc {
+    margin-top:14px; padding:9px 12px; background:#FFFBEB; border:1px solid #F59E0B;
+    border-radius:6px; font-size:11.5px; color:#78350F; line-height:1.6;
+  }
+
+  .cta-banner {
+    background:#fff; border:2px solid var(--teal); border-radius:14px; padding:18px 22px;
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+    margin-top:20px;
+  }
+  .cta-btn {
+    background:var(--teal); color:#fff; text-decoration:none; padding:10px 18px;
+    border-radius:8px; font-size:13.5px; font-weight:700; white-space:nowrap;
+  }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; line-height:1.75; }
+
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    body { background:#fff !important; background-image:none !important; }
+    header, .toolbar-card, .layout-main, .cta-banner, footer, .no-print { display:none !important; }
+    .wrap { max-width:none; padding:0; }
+    .panel.print-host { border:none; box-shadow:none; padding:0; margin:0; }
+    .panel.print-host > h2 { display:none !important; }
+    .a4-shell { border:1.5px solid #10263E; box-shadow:none; border-radius:0; padding:18px 20px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <div>
+        <h1>独立开发 / 自由职业外包报价单 · 劳务个税精算与防跑单 A4 打印器</h1>
+        <div class="sub">100% 浏览器内存离线计算 · 劳务报酬预扣预缴 vs 次年汇算退补税精算 · 30/40/30 里程碑排期与正式 A4 报价单</div>
+      </div>
+      <div class="hdr-right">
+        <a class="nav-back" href="index.html">← 返回 10 合 1 免费工具箱</a>
+        <span class="privacy-pill">0 字节上传 · 断网可用</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="toolbar-card">
+      <div class="btn-group">
+        <span style="font-size:12px;font-weight:800;color:var(--navy);">快捷报价样例：</span>
+        <button type="button" class="btn-chip active" data-preset="mvp30k">全栈 MVP (¥30,000)</button>
+        <button type="button" class="btn-chip" data-preset="landing10k">落地页/小程序 (¥10,000)</button>
+        <button type="button" class="btn-chip" data-preset="script3500">轻量脚本 (¥3,500)</button>
+        <button type="button" class="btn-chip" data-preset="custom80k">大型定制 (¥80,000)</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" id="btnPrintA4" class="btn-navy">打印 / 导出 A4 报价单 PDF</button>
+        <button type="button" id="btnCopyWechat" class="btn-teal">一键复制微信报价话术</button>
+        <button type="button" id="btnExportCard" class="btn-coral">导出 900×1200 避坑卡 PNG</button>
+        <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <div class="layout-main">
+      <!-- Left Column: Project Quote & Anti-Ghosting Controls -->
+      <div>
+        <section class="panel">
+          <h2><span>01 / 项目报价与工作量明细</span><span class="kicker">自动合计工时与人民币大写</span></h2>
+          <div class="form-grid">
+            <div class="fld full">
+              <label for="inProjectName">项目名称</label>
+              <input id="inProjectName" type="text" value="企业内部数据看板与自动化交付系统 MVP">
+            </div>
+            <div class="fld">
+              <label for="inClientName">甲方 / 客户称呼（打印可见）</label>
+              <input id="inClientName" type="text" value="示例科技项目组">
+            </div>
+            <div class="fld">
+              <label for="inVendorName">乙方 / 开发者署名</label>
+              <input id="inVendorName" type="text" value="独立开发者工作台">
+            </div>
+            <div class="fld">
+              <label for="inQuoteDate">报价日期</label>
+              <input id="inQuoteDate" type="date" value="2026-12-11">
+            </div>
+            <div class="fld">
+              <label for="inValidDays">报价有效期（天）</label>
+              <input id="inValidDays" type="number" min="1" max="90" value="14">
+            </div>
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th style="width:44%;">工作交付项</th>
+                <th style="width:16%;">工时(h)</th>
+                <th style="width:18%;">时薪(¥)</th>
+                <th style="width:14%;text-align:right;">小计</th>
+                <th style="width:8%;"></th>
+              </tr>
+            </thead>
+            <tbody id="quoteItemsBody"></tbody>
+          </table>
+          <div class="row-actions">
+            <button type="button" id="btnAddRow" class="btn-ghost">+ 新增工作项</button>
+            <div style="font-size:12.5px;color:var(--navy);font-weight:700;">
+              总计：<span id="lblTotalHours">100</span> 小时 · <span id="lblGrossTotal">¥30,000.00</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2><span>02 / 防跑单里程碑排期与边界条款</span><span class="kicker">先定规矩后写代码</span></h2>
+          <div class="form-grid three">
+            <div class="fld">
+              <label for="inM1Pct">阶段 1 定金启动 (%)</label>
+              <input id="inM1Pct" type="number" min="0" max="100" value="30">
+            </div>
+            <div class="fld">
+              <label for="inM2Pct">阶段 2 演示验收 (%)</label>
+              <input id="inM2Pct" type="number" min="0" max="100" value="40">
+            </div>
+            <div class="fld">
+              <label for="inM3Pct">阶段 3 尾款移交 (%)</label>
+              <input id="inM3Pct" type="number" min="0" max="100" value="30">
+            </div>
+          </div>
+          <div id="ratioWarn" class="ratio-warn">三阶段比例之和需等于 100%，当前已自动按比例归一化显示。</div>
+
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="fld">
+              <label for="inTotalDays">预计总开发工期（工作日）</label>
+              <input id="inTotalDays" type="number" min="1" max="180" value="15">
+            </div>
+            <div class="fld">
+              <label for="inRevisionLimit">免费修改轮次上限（轮）</label>
+              <input id="inRevisionLimit" type="number" min="0" max="10" value="2">
+              <div class="hint">超出约定范围按额外变更单独计价</div>
+            </div>
+            <div class="fld">
+              <label for="inAcceptDays">阶段验收静默确认（工作日）</label>
+              <input id="inAcceptDays" type="number" min="1" max="30" value="5">
+              <div class="hint">逾期无书面异议视为该阶段通过</div>
+            </div>
+            <div class="fld">
+              <label for="inLateFeePct">付款逾期提醒费率 (%/天)</label>
+              <input id="inLateFeePct" type="number" min="0" max="1" step="0.01" value="0.05">
+              <div class="hint">常规参考 0.05%/日，可与甲方协商</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2><span>03 / 个人年度综合所得背景（算次年退补税）</span><span class="kicker">仅留浏览器内存</span></h2>
+          <div class="form-grid">
+            <div class="fld">
+              <label for="inOtherIncome">全年其他综合所得收入（元）</label>
+              <input id="inOtherIncome" type="number" min="0" step="1000" value="120000">
+              <div class="hint">全职自由职业无工资填 0；在职接私活填年薪</div>
+            </div>
+            <div class="fld">
+              <label for="inSocialFund">全年个人五险一金（元）</label>
+              <input id="inSocialFund" type="number" min="0" step="500" value="18000">
+            </div>
+            <div class="fld">
+              <label for="inSpecialDeduct">全年专项附加扣除（元）</label>
+              <input id="inSpecialDeduct" type="number" min="0" step="1000" value="18000">
+              <div class="hint">租房 18,000 / 房贷 12,000 / 赡养老人等</div>
+            </div>
+            <div class="fld">
+              <label for="inAnnualMode">快捷背景切换</label>
+              <select id="inAnnualMode">
+                <option value="side_120k" selected>在职接单（年薪 12 万 + 常规扣除）</option>
+                <option value="fulltime_0">全职自由职业（其他综合所得 0）</option>
+                <option value="high_360k">高薪在职（年薪 36 万 + 常规扣除）</option>
+                <option value="custom">自定义下方数字</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live PRC Labor Tax Engine + SVG Breakdown + WeChat Copy -->
+      <div>
+        <section class="panel">
+          <h2><span>04 / 劳务报酬预扣预缴 vs 次年汇算退补税精算</span><span class="kicker">公开 3 档预扣表 + 7 档综合表</span></h2>
+          <div id="taxBanner" class="tax-banner"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card accent-coral">
+              <div class="kpi-lbl">当次劳务报酬预扣个税</div>
+              <div class="kpi-val" id="kpiWithholdTax">¥5,200.00</div>
+              <div class="kpi-sub" id="kpiWithholdMeta">计税所得 ¥24,000 · 30% 档 · 当次实收 ¥24,800</div>
+            </div>
+            <div class="kpi-card accent-teal">
+              <div class="kpi-lbl" id="kpiRefundLabel">次年 3–6 月汇算预计退税</div>
+              <div class="kpi-val" id="kpiRefundDelta">+¥3,640.00</div>
+              <div class="kpi-sub" id="kpiFinalTaxMeta">并入综合所得新增实际税负 ¥1,560.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">汇算后项目真实净到手</div>
+              <div class="kpi-val" id="kpiFinalNet">¥28,440.00</div>
+              <div class="kpi-sub" id="kpiHourlyNet">真实税后时薪 ¥284.40/h（含汇算）</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="quoteWaterfallSvg" viewBox="0 0 620 156" width="100%" height="156" role="img" aria-label="报价与劳务个税预扣汇算对比图"></svg>
+          </div>
+
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>劳务报酬预扣档位</th>
+                <th>每次收入额区间</th>
+                <th>预扣应纳税所得额公式</th>
+                <th class="num">预扣率</th>
+                <th class="num">速算扣除</th>
+              </tr>
+            </thead>
+            <tbody id="withholdTierBody"></tbody>
+          </table>
+          <div style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.6;">
+            实操提示：个人劳务报酬单次预扣率高达 20% 至 40%，但次年 3 至 6 月在「个人所得税 App」做年度汇算时，会按<strong>收入额 × 80%</strong> 并入综合所得统一套用 3% 至 45% 七级税率，绝大多数中低收入或全职接单者次年都会触发明显退税；若为同一连续项目分期付款，扣缴方可能合并按「一次收入」预扣，请提前与甲方财务确认开票与代扣口径。
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2><span>05 / 微信发客户报价话术（直接复制）</span><span class="kicker">礼貌且有边界感</span></h2>
+          <div id="wechatPreview" class="wechat-box"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Full-Width Section: Formal Printable A4 Quotation Sheet -->
+    <section class="panel print-host">
+      <h2>
+        <span>06 / 正式 A4 项目报价与里程碑确认单（可直接打印存 PDF）</span>
+        <span class="kicker">打印时自动隐藏网页表单与侧栏</span>
+      </h2>
+      <div id="a4QuoteSheet" class="a4-shell">
+        <div class="a4-top">
+          <div>
+            <h3 class="a4-title" id="a4ProjectTitle">企业内部数据看板与自动化交付系统 MVP</h3>
+            <div style="font-size:12.5px;color:var(--teal);font-weight:700;">项目开发报价单与里程碑排期确认书</div>
+          </div>
+          <div class="a4-meta">
+            <div>报价编号：<strong id="a4QuoteNo">QT-20261211-01</strong></div>
+            <div>报价日期：<span id="a4QuoteDate">2026-12-11</span></div>
+            <div>有效期至：<span id="a4ValidUntil">2026-12-25</span></div>
+          </div>
+        </div>
+
+        <div class="a4-parties">
+          <div><strong>甲方（委托方）</strong><span id="a4ClientName">示例科技项目组</span></div>
+          <div><strong>乙方（承接方）</strong><span id="a4VendorName">独立开发者工作台</span></div>
+        </div>
+
+        <div class="a4-sec-title">一、工作范围与报价明细</div>
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th style="width:10%;">序号</th>
+              <th style="width:46%;">交付模块与工作内容</th>
+              <th class="num" style="width:14%;">预估工时</th>
+              <th class="num" style="width:14%;">单价 (元/h)</th>
+              <th class="num" style="width:16%;">小计 (元)</th>
+            </tr>
+          </thead>
+          <tbody id="a4ItemsBody"></tbody>
+        </table>
+        <div class="a4-total-bar">
+          <div>报价总计（小写）：<span id="a4GrossLower" style="font-size:16px;color:var(--teal);">¥30,000.00</span>（共 <span id="a4TotalHours">100</span> 工时）</div>
+          <div>人民币大写：<span id="a4GrossUpper">叁万元整</span></div>
+        </div>
+
+        <div class="a4-sec-title">二、防跑单分阶段里程碑与付款节点（预计总工期 <span id="a4TotalDays">15</span> 个工作日）</div>
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">付款阶段</th>
+              <th style="width:42%;">交付成果与触发条件</th>
+              <th class="num" style="width:12%;">比例</th>
+              <th class="num" style="width:14%;">应付金额</th>
+              <th style="width:14%;">预计节点</th>
+            </tr>
+          </thead>
+          <tbody id="a4MilestonesBody"></tbody>
+        </table>
+
+        <div class="a4-sec-title">三、需求边界、修改上限与源代码移交约定</div>
+        <ol id="a4ClausesList" class="a4-clauses"></ol>
+
+        <div class="a4-sign">
+          <div>甲方确认签字 / 盖章：____________________<br>日期：______ 年 ____ 月 ____ 日</div>
+          <div>乙方确认签字：____________________<br>日期：______ 年 ____ 月 ____ 日</div>
+        </div>
+
+        <div class="a4-disc" id="a4Disclaimer">
+          声明：本工具仅按公开劳务报酬预扣率与常见外包排期模板做本地试算与文档排版，不构成正式税务或法律意见；大额签约与纳税申报请以自然人电子税务局及专业律师为准。
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div>
+        <div style="font-size:15.5px;font-weight:800;color:var(--navy);margin-bottom:4px;">接完外包单签合同前，记得顺手用 38 条规则扫一遍合同暗坑</div>
+        <div style="font-size:12.5px;color:var(--muted);">同站免费提供 10 款离线工具（合同体检 / 发 AI 前脱敏 / 报销核对 / 年终奖精算）；需要 .docx 完整批注报告、105 款商业源码或绿联 NAS 8 合 1 离线套件，可前往爱发电主页（国内直连 DIRECT）。</div>
+      </div>
+      <div class="btn-group">
+        <a class="cta-btn" style="background:var(--navy);" href="contract_check_free.html">免费体检外包合同 →</a>
+        <a class="cta-btn" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">爱发电 5 档货架 →</a>
+      </div>
+    </section>
+
+    <footer>
+      源构工坊 × QuantForge（10 合 1 免费零上传工具箱：<strong>https://caliperdev.site/cn-tools/index.html</strong>）· 访问爱发电/闲鱼请保持国内直连（DIRECT）<br>
+      合规声明：本工具仅按公开劳务报酬预扣率与常见外包排期模板做本地试算与文档排版，不构成正式税务或法律意见；大额签约与纳税申报请以自然人电子税务局及专业律师为准。
+    </footer>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅按公开劳务报酬预扣率与常见外包排期模板做本地试算与文档排版，不构成正式税务或法律意见；大额签约与纳税申报请以自然人电子税务局及专业律师为准。";
+
+  var COMP_BRACKETS = [
+    { max: 36000, rate: 0.03, quick: 0 },
+    { max: 144000, rate: 0.10, quick: 2520 },
+    { max: 300000, rate: 0.20, quick: 16920 },
+    { max: 420000, rate: 0.25, quick: 31920 },
+    { max: 660000, rate: 0.30, quick: 52920 },
+    { max: 960000, rate: 0.35, quick: 85920 },
+    { max: Infinity, rate: 0.45, quick: 181920 }
+  ];
+
+  var PRESETS = {
+    mvp30k: {
+      projectName: "企业内部数据看板与自动化交付系统 MVP",
+      totalDays: 15,
+      items: [
+        { name: "需求梳理、接口原型与数据库架构确认", hours: 16, rate: 300 },
+        { name: "核心前后端业务开发与权限模块实现", hours: 60, rate: 300 },
+        { name: "联调测试、Docker 私有部署与操作文档交付", hours: 24, rate: 300 }
+      ]
+    },
+    landing10k: {
+      projectName: "品牌官网落地页与微信小程序表单系统",
+      totalDays: 8,
+      items: [
+        { name: "响应式页面重构与移动端适配", hours: 14, rate: 400 },
+        { name: "表单提交、飞书通知与部署上线", hours: 11, rate: 400 }
+      ]
+    },
+    script3500: {
+      projectName: "自动化数据清洗与报表生成脚本定制",
+      totalDays: 3,
+      items: [
+        { name: "规则对齐、Python 离线脚本编写与自测交付", hours: 10, rate: 350 }
+      ]
+    },
+    custom80k: {
+      projectName: "多端私有化工作台定制研发与迁移交付",
+      totalDays: 35,
+      items: [
+        { name: "系统架构设计、UI 规范与接口评审", hours: 40, rate: 400 },
+        { name: "Web 管理端、核心算法引擎与数据看板开发", hours: 120, rate: 400 },
+        { name: "压测验收、私有化部署培训与 30 天护航", hours: 40, rate: 400 }
+      ]
+    }
+  };
+
+  function round2(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  }
+
+  function fmtMoney(n) {
+    var v = round2(n || 0);
+    return "¥" + v.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function calcComprehensiveTax(taxable) {
+    var t = Math.max(0, Number(taxable) || 0);
+    if (t <= 0) return { tax: 0, rate: 0, quick: 0 };
+    for (var i = 0; i < COMP_BRACKETS.length; i++) {
+      var b = COMP_BRACKETS[i];
+      if (t <= b.max) {
+        return { tax: round2(t * b.rate - b.quick), rate: b.rate, quick: b.quick };
+      }
+    }
+    return { tax: 0, rate: 0, quick: 0 };
+  }
+
+  /**
+   * Exact PRC Individual Income Tax withholding formula for 劳务报酬所得:
+   * - gross <= 800: taxable = 0, tax = 0
+   * - 800 < gross <= 4000: taxable = gross - 800, rate = 20%, quick = 0
+   * - gross > 4000: taxable = gross * 0.80
+   *   - taxable <= 20,000: 20%, quick 0
+   *   - 20,000 < taxable <= 50,000: 30%, quick 2,000
+   *   - taxable > 50,000: 40%, quick 7,000
+   */
+  function calcLaborWithholding(gross) {
+    var g = Math.max(0, Number(gross) || 0);
+    var taxable = 0;
+    var deductFormula = "不超过 800 元免预扣";
+    if (g <= 800) {
+      taxable = 0;
+    } else if (g <= 4000) {
+      taxable = round2(g - 800);
+      deductFormula = "收入额 - 800 元";
+    } else {
+      taxable = round2(g * 0.8);
+      deductFormula = "收入额 × (1 - 20%)";
+    }
+
+    var rate = 0;
+    var quick = 0;
+    var tierIndex = 0;
+    if (taxable <= 0) {
+      rate = 0;
+      quick = 0;
+      tierIndex = 0;
+    } else if (taxable <= 20000) {
+      rate = 0.20;
+      quick = 0;
+      tierIndex = 1;
+    } else if (taxable <= 50000) {
+      rate = 0.30;
+      quick = 2000;
+      tierIndex = 2;
+    } else {
+      rate = 0.40;
+      quick = 7000;
+      tierIndex = 3;
+    }
+
+    var tax = taxable > 0 ? round2(taxable * rate - quick) : 0;
+    var net = round2(g - tax);
+    return {
+      gross: round2(g),
+      taxable: taxable,
+      deductFormula: deductFormula,
+      rate: rate,
+      quick: quick,
+      tierIndex: tierIndex,
+      withholdTax: tax,
+      withholdNet: net
+    };
+  }
+
+  function analyzeFreelanceQuote(params) {
+    var p = params || {};
+    var gross = Math.max(0, Number(p.gross) || 0);
+    var totalHours = Math.max(1, Number(p.totalHours) || 1);
+    var otherAnnualIncome = Math.max(0, Number(p.otherAnnualIncome) || 0);
+    var annualSocialFund = Math.max(0, Number(p.annualSocialFund) || 0);
+    var annualSpecialDeduct = Math.max(0, Number(p.annualSpecialDeduct) || 0);
+
+    var wh = calcLaborWithholding(gross);
+    var laborAnnualIncluded = round2(gross * 0.8);
+    var baseDeduct = 60000 + annualSocialFund + annualSpecialDeduct;
+    var baseTaxableBefore = Math.max(0, round2(otherAnnualIncome - baseDeduct));
+    var baseTaxableAfter = Math.max(0, round2(otherAnnualIncome + laborAnnualIncluded - baseDeduct));
+
+    var taxBefore = calcComprehensiveTax(baseTaxableBefore).tax;
+    var taxAfterObj = calcComprehensiveTax(baseTaxableAfter);
+    var taxAfter = taxAfterObj.tax;
+    var incrementalFinalTax = round2(taxAfter - taxBefore);
+    var refundDelta = round2(wh.withholdTax - incrementalFinalTax);
+    var finalNet = round2(gross - incrementalFinalTax);
+    var effectiveHourlyNet = round2(finalNet / totalHours);
+
+    return {
+      gross: round2(gross),
+      totalHours: totalHours,
+      withholding: wh,
+      laborAnnualIncluded: laborAnnualIncluded,
+      baseTaxableBefore: baseTaxableBefore,
+      baseTaxableAfter: baseTaxableAfter,
+      incrementalFinalTax: incrementalFinalTax,
+      marginalAnnualRate: taxAfterObj.rate,
+      refundDelta: refundDelta,
+      isRefund: refundDelta >= 0,
+      finalNet: finalNet,
+      effectiveHourlyNet: effectiveHourlyNet
+    };
+  }
+
+  function toRmbUpper(amount) {
+    var n = round2(Math.max(0, Number(amount) || 0));
+    if (n === 0) return "零元整";
+    var digits = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+    var radices = ["", "拾", "佰", "仟"];
+    var bigRadices = ["", "万", "亿"];
+    var intPart = Math.floor(n);
+    var decPart = Math.round((n - intPart) * 100);
+    var out = "";
+
+    if (intPart > 0) {
+      var strInt = String(intPart);
+      var zeroCount = 0;
+      for (var i = 0; i < strInt.length; i++) {
+        var p = strInt.length - i - 1;
+        var d = Number(strInt.charAt(i));
+        var q = Math.floor(p / 4);
+        var m = p % 4;
+        if (d === 0) {
+          zeroCount++;
+        } else {
+          if (zeroCount > 0) out += digits[0];
+          zeroCount = 0;
+          out += digits[d] + radices[m];
+        }
+        if (m === 0 && zeroCount < 4) {
+          out += bigRadices[q];
+        }
+      }
+      out += "元";
+    }
+    if (decPart === 0) {
+      out += "整";
+    } else {
+      var jiao = Math.floor(decPart / 10);
+      var fen = decPart % 10;
+      if (jiao > 0) out += digits[jiao] + "角";
+      else if (intPart > 0) out += "零";
+      if (fen > 0) out += digits[fen] + "分";
+    }
+    return out;
+  }
+
+  function addWorkdays(dateStr, workdays) {
+    var d = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
+    if (isNaN(d.getTime())) d = new Date("2026-12-11T00:00:00");
+    var added = 0;
+    var target = Math.max(0, Math.round(workdays));
+    while (added < target) {
+      d.setDate(d.getDate() + 1);
+      var day = d.getDay();
+      if (day !== 0 && day !== 6) added++;
+    }
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + dd;
+  }
+
+  function addCalendarDays(dateStr, days) {
+    var d = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
+    if (isNaN(d.getTime())) d = new Date("2026-12-11T00:00:00");
+    d.setDate(d.getDate() + Math.max(1, Math.round(days)));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  var stateItems = PRESETS.mvp30k.items.map(function (it) {
+    return { name: it.name, hours: it.hours, rate: it.rate };
+  });
+
+  function getNormalizedMilestones(gross, totalDays, quoteDate) {
+    var p1 = Math.max(0, Number(document.getElementById("inM1Pct").value) || 0);
+    var p2 = Math.max(0, Number(document.getElementById("inM2Pct").value) || 0);
+    var p3 = Math.max(0, Number(document.getElementById("inM3Pct").value) || 0);
+    var sum = p1 + p2 + p3;
+    var warnEl = document.getElementById("ratioWarn");
+    if (Math.abs(sum - 100) > 0.01) {
+      warnEl.classList.add("show");
+    } else {
+      warnEl.classList.remove("show");
+    }
+    if (sum <= 0) { p1 = 30; p2 = 40; p3 = 30; sum = 100; }
+    var r1 = round2((p1 / sum) * 100);
+    var r2 = round2((p2 / sum) * 100);
+    var r3 = round2(100 - r1 - r2);
+    var a1 = round2(gross * (r1 / 100));
+    var a2 = round2(gross * (r2 / 100));
+    var a3 = round2(gross - a1 - a2);
+    var midDay = Math.max(1, Math.round(totalDays * 0.65));
+    return [
+      { stage: "阶段 1 · 启动定金", trigger: "确认需求范围并启动开发（定金到账排期生效）", pct: r1, amount: a1, eta: quoteDate || "签约当日" },
+      { stage: "阶段 2 · 演示验收", trigger: "核心功能完成并在测试环境联调演示确认", pct: r2, amount: a2, eta: addWorkdays(quoteDate, midDay) },
+      { stage: "阶段 3 · 尾款交付", trigger: "付清尾款后移交全量源码、部署脚本与使用文档", pct: r3, amount: a3, eta: addWorkdays(quoteDate, totalDays) }
+    ];
+  }
+
+  function buildWechatQuoteText(ctx) {
+    var lines = [
+      ctx.clientName + "您好，【" + ctx.projectName + "】的正式工作量与报价排期整理好了，供确认：",
+      "1. 总工作量与报价：预计 " + ctx.totalHours + " 工时（约 " + ctx.totalDays + " 个工作日），总价 " + fmtMoney(ctx.gross) + "（" + ctx.grossUpper + "）；",
+      "2. 付款与防跑单里程碑：",
+      "   - 阶段 1 启动定金 (" + ctx.milestones[0].pct + "%)：" + fmtMoney(ctx.milestones[0].amount) + "（到账即排期开工）",
+      "   - 阶段 2 演示验收 (" + ctx.milestones[1].pct + "%)：" + fmtMoney(ctx.milestones[1].amount) + "（测试环境验收通过）",
+      "   - 阶段 3 尾款交付 (" + ctx.milestones[2].pct + "%)：" + fmtMoney(ctx.milestones[2].amount) + "（结清后移交全量源码与部署文档）",
+      "3. 边界约定：包含 " + ctx.revisionLimit + " 轮需求范围内免费微调，超出范围的需求变更按工作量另行评估；阶段交付后 " + ctx.acceptDays + " 个工作日内请反馈确认。本报价有效期至 " + ctx.validUntil + "。",
+      "若无异议，我把正式 A4 PDF 报价单发您留档确认。"
+    ];
+    return lines.join("\n");
+  }
+
+  function renderItemsEditor() {
+    var tbody = document.getElementById("quoteItemsBody");
+    tbody.innerHTML = "";
+    stateItems.forEach(function (it, idx) {
+      var sub = round2((Number(it.hours) || 0) * (Number(it.rate) || 0));
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><input type="text" data-idx="' + idx + '" data-k="name" value="' + escHtml(it.name) + '"></td>' +
+        '<td><input type="number" min="0" step="1" data-idx="' + idx + '" data-k="hours" value="' + Number(it.hours) + '"></td>' +
+        '<td><input type="number" min="0" step="10" data-idx="' + idx + '" data-k="rate" value="' + Number(it.rate) + '"></td>' +
+        '<td class="num">' + fmtMoney(sub) + '</td>' +
+        '<td><button type="button" class="btn-mini" data-del="' + idx + '" title="删除此项">×</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderWaterfallSvg(res) {
+    var svg = document.getElementById("quoteWaterfallSvg");
+    var maxVal = Math.max(1, res.gross);
+    var rows = [
+      { label: "合同报价总额", val: res.gross, color: "#10263E" },
+      { label: "当次预扣后实收", val: res.withholding.withholdNet, color: "#C2410C" },
+      { label: "次年汇算后实得", val: res.finalNet, color: "#0F766E" }
+    ];
+    var parts = [];
+    rows.forEach(function (r, i) {
+      var y = 16 + i * 44;
+      var w = Math.max(16, Math.round((r.val / maxVal) * 355));
+      parts.push('<text x="6" y="' + (y + 20) + '" font-size="13" font-weight="700" fill="#0F172A">' + r.label + '</text>');
+      parts.push('<rect x="130" y="' + y + '" width="355" height="28" rx="6" fill="#ECE8DF"/>');
+      parts.push('<rect x="130" y="' + y + '" width="' + w + '" height="28" rx="6" fill="' + r.color + '"/>');
+      parts.push('<text x="496" y="' + (y + 20) + '" font-size="13" font-weight="800" fill="' + r.color + '">' + fmtMoney(r.val) + '</text>');
+    });
+    svg.innerHTML = parts.join("");
+  }
+
+  function renderWithholdTable(activeTier) {
+    var tbody = document.getElementById("withholdTierBody");
+    var rows = [
+      { idx: 0, name: "免预扣", range: "≤ ¥800", formula: "应纳税所得额 = 0", rate: "0%", quick: "¥0" },
+      { idx: 1, name: "第 1 档", range: "¥800.01 至 ¥25,000", formula: "≤4千减800；>4千乘80%（≤2万）", rate: "20%", quick: "¥0" },
+      { idx: 2, name: "第 2 档", range: "¥25,000.01 至 ¥62,500", formula: "收入×80%（2万至5万）", rate: "30%", quick: "¥2,000" },
+      { idx: 3, name: "第 3 档", range: "> ¥62,500", formula: "收入×80%（超过5万）", rate: "40%", quick: "¥7,000" }
+    ];
+    tbody.innerHTML = rows.map(function (r) {
+      var cls = r.idx === activeTier ? ' class="is-active"' : "";
+      return "<tr" + cls + "><td>" + r.name + "</td><td>" + r.range + "</td><td>" + r.formula + "</td><td class=\"num\">" + r.rate + "</td><td class=\"num\">" + r.quick + "</td></tr>";
+    }).join("");
+  }
+
+  var lastContext = null;
+
+  function recomputeAll() {
+    var totalHours = 0;
+    var gross = 0;
+    stateItems.forEach(function (it) {
+      var h = Math.max(0, Number(it.hours) || 0);
+      var r = Math.max(0, Number(it.rate) || 0);
+      totalHours += h;
+      gross += round2(h * r);
+    });
+    gross = round2(gross);
+
+    document.getElementById("lblTotalHours").textContent = String(totalHours);
+    document.getElementById("lblGrossTotal").textContent = fmtMoney(gross);
+
+    var otherInc = Math.max(0, Number(document.getElementById("inOtherIncome").value) || 0);
+    var socFund = Math.max(0, Number(document.getElementById("inSocialFund").value) || 0);
+    var specDed = Math.max(0, Number(document.getElementById("inSpecialDeduct").value) || 0);
+
+    var res = analyzeFreelanceQuote({
+      gross: gross,
+      totalHours: Math.max(1, totalHours),
+      otherAnnualIncome: otherInc,
+      annualSocialFund: socFund,
+      annualSpecialDeduct: specDed
+    });
+
+    // Update KPI cards & banner
+    document.getElementById("kpiWithholdTax").textContent = fmtMoney(res.withholding.withholdTax);
+    document.getElementById("kpiWithholdMeta").textContent =
+      "预扣所得 " + fmtMoney(res.withholding.taxable) + " · 预扣率 " + Math.round(res.withholding.rate * 100) +
+      "% · 当次实收 " + fmtMoney(res.withholding.withholdNet);
+
+    var banner = document.getElementById("taxBanner");
+    var lblRef = document.getElementById("kpiRefundLabel");
+    var valRef = document.getElementById("kpiRefundDelta");
+    if (res.refundDelta >= 0) {
+      banner.className = "tax-banner";
+      lblRef.textContent = "次年 3–6 月汇算预计退税";
+      valRef.textContent = "+" + fmtMoney(res.refundDelta);
+      banner.innerHTML =
+        "<strong>预扣高、汇算可退税：</strong>按单次劳务报酬发薪，甲方需先代扣 <strong>" + fmtMoney(res.withholding.withholdTax) +
+        "</strong>（预扣率 " + Math.round(res.withholding.rate * 100) + "%）；次年汇算按 80%（" + fmtMoney(res.laborAnnualIncluded) +
+        "）并入综合所得后，本项目新增实际税负为 <strong>" + fmtMoney(res.incrementalFinalTax) +
+        "</strong>，预计可在个税 App 申请退税 <strong>" + fmtMoney(res.refundDelta) + "</strong>。";
+    } else {
+      banner.className = "tax-banner is-owe";
+      lblRef.textContent = "次年 3–6 月汇算预计补税";
+      valRef.textContent = "-" + fmtMoney(Math.abs(res.refundDelta));
+      banner.innerHTML =
+        "<strong>高薪档位需预留补税：</strong>您其他综合所得边际税率较高（" + Math.round(res.marginalAnnualRate * 100) +
+        "%），当次预扣 <strong>" + fmtMoney(res.withholding.withholdTax) +
+        "</strong> 低于年度并入后的新增实际税负 <strong>" + fmtMoney(res.incrementalFinalTax) +
+        "</strong>，建议提前预留 <strong>" + fmtMoney(Math.abs(res.refundDelta)) + "</strong> 用于次年汇算补税。";
+    }
+    document.getElementById("kpiFinalTaxMeta").textContent =
+      "并入综合所得新增实际税负 " + fmtMoney(res.incrementalFinalTax) + "（按 80% 计入收入额）";
+    document.getElementById("kpiFinalNet").textContent = fmtMoney(res.finalNet);
+    document.getElementById("kpiHourlyNet").textContent =
+      "真实税后时薪 " + fmtMoney(res.effectiveHourlyNet) + "/h（按 " + Math.max(1, totalHours) + " 工时计）";
+
+    renderWaterfallSvg(res);
+    renderWithholdTable(res.withholding.tierIndex);
+
+    // Update A4 Printable Sheet
+    var projectName = document.getElementById("inProjectName").value.trim() || "软件定制开发项目";
+    var clientName = document.getElementById("inClientName").value.trim() || "甲方客户";
+    var vendorName = document.getElementById("inVendorName").value.trim() || "独立开发者";
+    var quoteDate = document.getElementById("inQuoteDate").value || "2026-12-11";
+    var validDays = Math.max(1, Number(document.getElementById("inValidDays").value) || 14);
+    var totalDays = Math.max(1, Number(document.getElementById("inTotalDays").value) || 15);
+    var revisionLimit = Math.max(0, Number(document.getElementById("inRevisionLimit").value) || 2);
+    var acceptDays = Math.max(1, Number(document.getElementById("inAcceptDays").value) || 5);
+    var lateFeePct = Math.max(0, Number(document.getElementById("inLateFeePct").value) || 0.05);
+    var validUntil = addCalendarDays(quoteDate, validDays);
+    var grossUpper = toRmbUpper(gross);
+    var milestones = getNormalizedMilestones(gross, totalDays, quoteDate);
+
+    document.getElementById("a4ProjectTitle").textContent = projectName;
+    document.getElementById("a4QuoteNo").textContent = "QT-" + quoteDate.replace(/-/g, "") + "-01";
+    document.getElementById("a4QuoteDate").textContent = quoteDate;
+    document.getElementById("a4ValidUntil").textContent = validUntil;
+    document.getElementById("a4ClientName").textContent = clientName;
+    document.getElementById("a4VendorName").textContent = vendorName;
+    document.getElementById("a4GrossLower").textContent = fmtMoney(gross);
+    document.getElementById("a4TotalHours").textContent = String(totalHours);
+    document.getElementById("a4GrossUpper").textContent = grossUpper;
+    document.getElementById("a4TotalDays").textContent = String(totalDays);
+
+    var a4Body = document.getElementById("a4ItemsBody");
+    a4Body.innerHTML = stateItems.map(function (it, i) {
+      var sub = round2((Number(it.hours) || 0) * (Number(it.rate) || 0));
+      return "<tr><td>0" + (i + 1) + "</td><td>" + escHtml(it.name) + "</td><td class=\"num\">" +
+        Number(it.hours) + " h</td><td class=\"num\">" + fmtMoney(it.rate) + "</td><td class=\"num\">" + fmtMoney(sub) + "</td></tr>";
+    }).join("");
+
+    var msBody = document.getElementById("a4MilestonesBody");
+    msBody.innerHTML = milestones.map(function (m) {
+      return "<tr><td><strong>" + escHtml(m.stage) + "</strong></td><td>" + escHtml(m.trigger) +
+        "</td><td class=\"num\">" + m.pct + "%</td><td class=\"num\"><strong>" + fmtMoney(m.amount) +
+        "</strong></td><td>" + escHtml(m.eta) + "</td></tr>";
+    }).join("");
+
+    var clauses = [
+      "<strong>需求范围与免费修改上限：</strong>本报价覆盖上述确认清单中的功能模块，含 <strong>" + revisionLimit + " 轮</strong>原定需求范围内的免费微调；新增功能模块或重大交互改版须双方书面确认新增工时与费用。",
+      "<strong>阶段验收静默确认机制：</strong>乙方提交阶段可运行演示后，甲方应在 <strong>" + acceptDays + " 个工作日</strong>内给出书面验收意见；逾期未反馈且未提出明确缺陷清单的，视为该阶段验收通过，进入下一节点。",
+      "<strong>源代码与知识产权移交前提：</strong>尾款结清前，乙方提供测试环境在线体验与功能核验；甲方付清全部约定款项后，乙方一次性移交完整项目源代码、部署文档及约定使用授权。",
+      "<strong>工期顺延与逾期付款约定：</strong>因甲方资料、接口或验收反馈延迟导致停工的，交付日期按实际延迟工作日顺延；若无正当理由逾期支付阶段款项，可按逾期未付金额每日 <strong>" + lateFeePct.toFixed(2) + "%</strong> 提示违约责任（具体比例以双方正式签署协议为准）。",
+      "<strong>税费与报酬口径说明：</strong>本报价金额默认为税前/不含额外增税约定口径；若需由乙方代开增值税发票或由甲方按个人劳务报酬代扣代缴个税，双方应在启动前书面明确承担方式。"
+    ];
+    document.getElementById("a4ClausesList").innerHTML = clauses.map(function (c) {
+      return "<li>" + c + "</li>";
+    }).join("");
+
+    lastContext = {
+      projectName: projectName,
+      clientName: clientName,
+      vendorName: vendorName,
+      quoteDate: quoteDate,
+      validUntil: validUntil,
+      totalDays: totalDays,
+      totalHours: totalHours,
+      gross: gross,
+      grossUpper: grossUpper,
+      revisionLimit: revisionLimit,
+      acceptDays: acceptDays,
+      lateFeePct: lateFeePct,
+      milestones: milestones,
+      taxAnalysis: res
+    };
+    document.getElementById("wechatPreview").textContent = buildWechatQuoteText(lastContext);
+  }
+
+  function renderQuoteShareCardDataUrl() {
+    var canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 1200;
+    var ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#F5F3EE";
+    ctx.fillRect(0, 0, 900, 1200);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 195);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 195, 900, 10);
+
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 24px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("独立开发 / 自由职业接单必存 · 0 上传离线工具", 48, 62);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 42px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("劳务报酬预扣 3 档速查 + 防跑单口诀", 48, 125);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("不含个人真实项目信息 · 放心保存转发 · 断网可用", 48, 168);
+
+    // Card 1: 3-tier withholding quick reference
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(48, 240, 804, 420);
+    ctx.strokeRect(48, 240, 804, 420);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 28px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("01 / 劳务报酬单次预扣速查样例（公开税率表）", 76, 294);
+
+    var examples = [
+      ["单次 ¥3,500", "减800后×20%", "预扣 ¥540", "当次实收 ¥2,960"],
+      ["单次 ¥10,000", "×80%后×20%", "预扣 ¥1,600", "当次实收 ¥8,400"],
+      ["单次 ¥30,000", "×80%×30%-2千", "预扣 ¥5,200", "当次实收 ¥24,800"],
+      ["单次 ¥80,000", "×80%×40%-7千", "预扣 ¥18,600", "当次实收 ¥61,400"]
+    ];
+    examples.forEach(function (ex, idx) {
+      var y = 352 + idx * 72;
+      ctx.fillStyle = idx % 2 === 0 ? "#FAF9F5" : "#F0FDFA";
+      ctx.fillRect(72, y - 34, 756, 54);
+      ctx.fillStyle = "#10263E";
+      ctx.font = "bold 24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(ex[0], 90, y);
+      ctx.fillStyle = "#475569";
+      ctx.font = "21px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(ex[1], 270, y);
+      ctx.fillStyle = "#C2410C";
+      ctx.font = "bold 24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(ex[2], 470, y);
+      ctx.fillStyle = "#0F766E";
+      ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(ex[3], 632, y);
+    });
+
+    // Card 2: Anti-ghosting checklist
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(48, 694, 804, 370);
+    ctx.strokeRect(48, 694, 804, 370);
+
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 28px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("02 / 外包防跑单与防无限改稿 4 条底线", 76, 748);
+
+    var rules = [
+      "① 30% 定金到账再开工：零定金启动的项目跑单率最高",
+      "② 40% 演示验收 + 30% 尾款移交源码：付清前只给测试预览",
+      "③ 明确 2 轮免费微调上限：新增页面和接口一律另行报价",
+      "④ 5 个工作日静默确认：次年 3-6 月别忘在个税 App 汇算退税"
+    ];
+    ctx.font = "23px 'Microsoft YaHei', sans-serif";
+    rules.forEach(function (r, idx) {
+      ctx.fillStyle = "#1E293B";
+      ctx.fillText(r, 76, 814 + idx * 60);
+    });
+
+    // Footer bar
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 1094, 900, 106);
+    ctx.fillStyle = "#FDE047";
+    ctx.font = "bold 21px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/freelance_quote_cn.html", 48, 1138);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("仅作公开预扣率本地试算与排期排版参考，不构成正式税务或法律意见", 48, 1174);
+
+    return canvas.toDataURL("image/png");
+  }
+
+  // Event listeners
+  document.getElementById("quoteItemsBody").addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (!el || !el.dataset || el.dataset.idx === undefined) return;
+    var idx = Number(el.dataset.idx);
+    var k = el.dataset.k;
+    if (!stateItems[idx]) return;
+    if (k === "name") {
+      stateItems[idx].name = el.value;
+    } else {
+      stateItems[idx][k] = Math.max(0, Number(el.value) || 0);
+      var subCell = el.closest("tr").querySelector(".num");
+      if (subCell) subCell.textContent = fmtMoney(stateItems[idx].hours * stateItems[idx].rate);
+    }
+    recomputeAll();
+  });
+
+  document.getElementById("quoteItemsBody").addEventListener("click", function (ev) {
+    var btn = ev.target.closest("button[data-del]");
+    if (!btn) return;
+    if (stateItems.length <= 1) return;
+    var idx = Number(btn.dataset.del);
+    stateItems.splice(idx, 1);
+    renderItemsEditor();
+    recomputeAll();
+  });
+
+  document.getElementById("btnAddRow").addEventListener("click", function () {
+    stateItems.push({ name: "新增功能模块 / 联调支持", hours: 8, rate: 300 });
+    renderItemsEditor();
+    recomputeAll();
+  });
+
+  document.querySelectorAll(".btn-chip[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".btn-chip[data-preset]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var key = btn.dataset.preset;
+      var pr = PRESETS[key];
+      if (!pr) return;
+      document.getElementById("inProjectName").value = pr.projectName;
+      document.getElementById("inTotalDays").value = String(pr.totalDays);
+      stateItems = pr.items.map(function (it) { return { name: it.name, hours: it.hours, rate: it.rate }; });
+      renderItemsEditor();
+      recomputeAll();
+    });
+  });
+
+  document.getElementById("inAnnualMode").addEventListener("change", function (ev) {
+    var mode = ev.target.value;
+    if (mode === "side_120k") {
+      document.getElementById("inOtherIncome").value = "120000";
+      document.getElementById("inSocialFund").value = "18000";
+      document.getElementById("inSpecialDeduct").value = "18000";
+    } else if (mode === "fulltime_0") {
+      document.getElementById("inOtherIncome").value = "0";
+      document.getElementById("inSocialFund").value = "0";
+      document.getElementById("inSpecialDeduct").value = "18000";
+    } else if (mode === "high_360k") {
+      document.getElementById("inOtherIncome").value = "360000";
+      document.getElementById("inSocialFund").value = "42000";
+      document.getElementById("inSpecialDeduct").value = "24000";
+    }
+    recomputeAll();
+  });
+
+  [
+    "inProjectName", "inClientName", "inVendorName", "inQuoteDate", "inValidDays",
+    "inM1Pct", "inM2Pct", "inM3Pct", "inTotalDays", "inRevisionLimit",
+    "inAcceptDays", "inLateFeePct", "inOtherIncome", "inSocialFund", "inSpecialDeduct"
+  ].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", function () {
+        if (id === "inOtherIncome" || id === "inSocialFund" || id === "inSpecialDeduct") {
+          document.getElementById("inAnnualMode").value = "custom";
+        }
+        recomputeAll();
+      });
+    }
+  });
+
+  document.getElementById("btnPrintA4").addEventListener("click", function () {
+    window.print();
+  });
+
+  document.getElementById("btnCopyWechat").addEventListener("click", function () {
+    var txt = document.getElementById("wechatPreview").textContent || "";
+    document.body.dataset.lastCopiedWechat = txt;
+    var st = document.getElementById("copyStatus");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        st.textContent = "已复制微信报价话术";
+      }, function () {
+        st.textContent = "已生成微信报价话术（可直接选中复制）";
+      });
+    } else {
+      st.textContent = "已生成微信报价话术（可直接选中复制）";
+    }
+  });
+
+  document.getElementById("btnExportCard").addEventListener("click", function () {
+    var dataUrl = renderQuoteShareCardDataUrl();
+    document.body.dataset.lastShareCardLen = String(dataUrl.length);
+    var a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "freelance_quote_labor_tax_card.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("copyStatus").textContent = "已导出 900×1200 劳务避坑卡 PNG";
+  });
+
+  window.__freelanceQuoteEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    calcLaborWithholding: calcLaborWithholding,
+    calcComprehensiveTax: calcComprehensiveTax,
+    analyzeFreelanceQuote: analyzeFreelanceQuote,
+    toRmbUpper: toRmbUpper,
+    buildWechatQuoteText: buildWechatQuoteText,
+    renderQuoteShareCardDataUrl: renderQuoteShareCardDataUrl,
+    getState: function () { return lastContext; }
+  };
+
+  renderItemsEditor();
+  recomputeAll();
+})();
+</script>
+</body>
+</html>

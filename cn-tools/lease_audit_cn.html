@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 租房押金扣费、水电差价与退租核对纯本地算账器 · 源构工坊 20 合 1</title>
+<meta name="description" content="100% 浏览器纯本地离线运行的 2026 租房防坑算账器：精确计算押一付三资金占用、商水商电/城中村电价年度隐性多付差价、退租剔除自然折旧后的应退押金，内置 8 步入住退租录视频清单与 CSV/PNG 导出，0 字节上传。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310263E'/%3E%3Cpath d='M14 31L32 16l18 15v20H37V39H27v12H14z' fill='none' stroke='%235EEAD4' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --navy: #10263E;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --coral: #BE123C;
+    --coral-soft: #FFF1F2;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #D9D5C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    background-image: radial-gradient(#d8d3c5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 20.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .topbar .sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pill.privacy { background: rgba(15,118,110,0.28); color: #5EEAD4; border: 1px solid #0F766E; }
+  .pill.link { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+  .pill.link:hover { background: rgba(255,255,255,0.2); }
+
+  .wrap { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+  .disclaimer-top {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #92400E;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 5px 5px 0 var(--navy);
+    margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #99F6E4;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--navy); color: #fff; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    background: #FCFBF8;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--teal); background: #fff; }
+
+  .hero-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 2px solid var(--teal);
+    background: var(--teal-soft);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-title { font-size: 17.5px; font-weight: 800; color: var(--navy); }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi .s { font-size: 12px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+  .kpi.coral { background: var(--coral-soft); border-color: #FECDD3; }
+  .kpi.amber { background: var(--amber-soft); border-color: #FCD34D; }
+  .kpi.blue { background: var(--blue-soft); border-color: #93C5FD; }
+
+  .svg-box {
+    background: #FCFBF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.teal { background: var(--teal); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .status-msg { font-size: 12.5px; color: var(--teal); font-weight: 700; }
+
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    margin-top: 8px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: #FAF9F5;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .check-item input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--teal); flex-shrink: 0; }
+  .check-item.checked { background: var(--teal-soft); border-color: #5EEAD4; }
+
+  .partner-bar {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .direct-note {
+    background: var(--amber-soft);
+    border: 1.5px solid #D97706;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 12.5px;
+    color: #78350F;
+    margin-bottom: 16px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 960px) {
+    .layout-2, .check-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .btn-row, .partner-bar, .toolbar { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>2026 租房押金扣费、水电差价与退租核对纯本地算账器</h1>
+        <div class="sub">押一付三资金占用 · 商水商电 vs 民水民电隐性差价 · 剔除自然折旧精算应退押金 · 8 步防坑录视频清单</div>
+      </div>
+      <div class="nav-pills">
+        <span class="pill privacy">100% 浏览器纯本地 · 0 字节上传</span>
+        <a class="pill link" href="id_watermark_free.html">联动：身份证防盗水印</a>
+        <a class="pill link" href="index.html">返回 20 合 1 工具中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer-top">
+      租房核对声明：本工具仅在浏览器本地执行租房押金、水电差价与退租结算数学核对，不上传任何租约与账单数据，不构成正式法律意见或物业计费仲裁结论；具体民水民电标准、房屋正常损耗界定及押金退还争议请以当地发改委水电价公告、租赁合同及住建部门调解为准。
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>01 / 押金、水电刺客差价与退租结算精准算账</h2>
+        <span class="badge" id="effRentBadge">真实等效月租</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" id="presetBar">
+          <button type="button" class="chip-btn active" data-preset="hangzhou_1br_2800">杭州一居室 ¥2,800（押一付三）</button>
+          <button type="button" class="chip-btn" data-preset="shanghai_studio_4500">上海精装单间 ¥4,500（折旧争议）</button>
+          <button type="button" class="chip-btn" data-preset="shenzhen_urban_2200">深圳城中村 ¥2,200（高价水电）</button>
+        </div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="monthlyRent">合同约定月租金 (元/月)</label>
+              <input id="monthlyRent" type="number" min="300" step="100" value="2800">
+            </div>
+            <div class="field">
+              <label for="depositMonths">押金月数 (押一填 1 / 押二填 2)</label>
+              <input id="depositMonths" type="number" min="0" max="6" step="1" value="1">
+            </div>
+            <div class="field">
+              <label for="payCycle">付款周期 (月付/季付/半年付)</label>
+              <select id="payCycle">
+                <option value="1">押一付一（月付）</option>
+                <option value="3" selected>押一付三（季付）</option>
+                <option value="6">半年付（6 个月）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="oppYield">资金年化机会成本 (%)</label>
+              <input id="oppYield" type="number" min="0" max="8" step="0.1" value="2.5">
+            </div>
+            <div class="field">
+              <label for="monthlyKwh">月均用电量 (度/月)</label>
+              <input id="monthlyKwh" type="number" min="0" step="20" value="220">
+            </div>
+            <div class="field">
+              <label for="landlordElec">实收电价 (元/度 · 商电/城中村)</label>
+              <input id="landlordElec" type="number" min="0.2" max="5" step="0.05" value="1.10">
+            </div>
+            <div class="field">
+              <label for="civilElec">当地民电基准价 (元/度)</label>
+              <input id="civilElec" type="number" min="0.2" max="2" step="0.01" value="0.538">
+            </div>
+            <div class="field">
+              <label for="monthlyWater">月均用水量 (吨/月)</label>
+              <input id="monthlyWater" type="number" min="0" step="1" value="6">
+            </div>
+            <div class="field">
+              <label for="landlordWater">实收水价 (元/吨)</label>
+              <input id="landlordWater" type="number" min="1" max="20" step="0.1" value="6.0">
+            </div>
+            <div class="field">
+              <label for="civilWater">当地民水基准价 (元/吨)</label>
+              <input id="civilWater" type="number" min="1" max="10" step="0.05" value="3.45">
+            </div>
+            <div class="field">
+              <label for="unpaidDays">退租超期零头天数 (按月租/30算)</label>
+              <input id="unpaidDays" type="number" min="0" max="30" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="unsettledUtil">退租抄表待结水电燃气费 (元)</label>
+              <input id="unsettledUtil" type="number" min="0" step="20" value="180">
+            </div>
+            <div class="field">
+              <label for="claimedDmg">房东主张扣费总额 (元)</label>
+              <input id="claimedDmg" type="number" min="0" step="50" value="650">
+            </div>
+            <div class="field">
+              <label for="normalWear">其中属正常自然折旧/争议溢价 (元)</label>
+              <input id="normalWear" type="number" min="0" step="50" value="500">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn teal" id="btnRecalc">立即更新核算</button>
+            <button type="button" class="btn" id="btnExportCsv">导出退租核算明细 CSV</button>
+            <button type="button" class="btn" id="btnSharePng">导出 900×1200 核算卡 PNG</button>
+            <button type="button" class="btn ghost" onclick="window.print()">打印 / 另存 A4 核对单</button>
+            <span class="status-msg" id="actionStatus"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-box">
+            <div>
+              <div class="hero-title" id="heroTitle">合理应退押金：¥0</div>
+              <div class="hero-sub" id="heroSub">剔除正常自然折旧争议 ¥0 后，比房东方案多追回 ¥0</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">年度水电多付差价</div>
+              <div style="font-size:21px;font-weight:800;color:var(--coral);" id="heroUtilYear">¥0/年</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi coral">
+              <div class="k">商水商电年度隐性多付</div>
+              <div class="v" id="kpiUtilYear">¥0</div>
+              <div class="s" id="kpiUtilSub">每月多付 ¥0（电 ¥0 + 水 ¥0）</div>
+            </div>
+            <div class="kpi blue">
+              <div class="k">押付方式资金占用年成本</div>
+              <div class="v" id="kpiCapCost">¥0</div>
+              <div class="s" id="kpiCapSub">平均占用资金 ¥0 · 押金 ¥0</div>
+            </div>
+            <div class="kpi">
+              <div class="k">合理应退押金（剔除自然折旧）</div>
+              <div class="v" id="kpiExpRefund">¥0</div>
+              <div class="s" id="kpiExpSub">合理扣费 ¥0（水电+折算+实际损毁）</div>
+            </div>
+            <div class="kpi amber">
+              <div class="k">房东原方案实退 / 可协商追回</div>
+              <div class="v" id="kpiRecover">+¥0</div>
+              <div class="s" id="kpiLandlordSub">房东原拟退 ¥0 · 争议折旧 ¥0</div>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <svg id="leaseSvg" viewBox="0 0 560 235" width="100%" height="235" role="img" aria-label="退租押金核算与年度水电差价构成对比图"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>02 / 8 步入住与退租防坑录视频勾选清单（支持 A4 打印随身核验）</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge" id="checkProgress">已核验 0 / 8 项</span>
+          <button type="button" class="chip-btn" id="btnCheckAll">一键全选</button>
+          <button type="button" class="chip-btn" id="btnCheckClear">清空</button>
+        </div>
+      </div>
+      <div class="check-grid" id="checkGrid"></div>
+    </section>
+
+    <section class="partner-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">签约租房合同前，先用离线合同体检 + 身份证防盗水印双重保护！</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">搭配使用合同风险体检 (#04)、证件防盗水印 (#07)，或前往爱发电解锁 20 合 1 商业离线工具包。</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn ghost" href="contract_check_free.html">合同风险体检 (#04)</a>
+        <a class="btn ghost" href="id_watermark_free.html">证件防盗水印 (#07)</a>
+        <a class="btn teal" href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener">前往爱发电官方主页 →</a>
+      </div>
+    </section>
+
+    <div class="direct-note">
+      <strong>国内直连提示 (Domestic Direct Routing #160)：</strong>
+      访问源构工坊爱发电主页 (<code>https://afdian.com/a/caliperdev</code>) 或当地住建局/发改委官网时，请保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免触发风控或连接异常。
+    </div>
+
+    <footer>
+      源构工坊 × QuantForge · <a href="index.html" style="color:var(--teal);font-weight:700;">20 合 1 对称隐私工具中心 (caliperdev.site/cn-tools/)</a> ·
+      <a href="contract_check_free.html" style="color:var(--navy);font-weight:700;">合同风险体检</a> ·
+      <a href="deposit_ladder_cn.html" style="color:var(--navy);font-weight:700;">阶梯存款测算 (#19)</a> ·
+      <a href="https://afdian.com/a/caliperdev" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;">爱发电官方店</a><br>
+      免责声明：本工具仅在浏览器本地执行租房押金、水电差价与退租结算数学核对，不上传任何租约与账单数据，不构成正式法律意见或物业计费仲裁结论；具体民水民电标准、房屋正常损耗界定及押金退还争议请以当地发改委水电价公告、租赁合同及住建部门调解为准。
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DISCLAIMER_ZH = "本工具仅在浏览器本地执行租房押金、水电差价与退租结算数学核对，不上传任何租约与账单数据，不构成正式法律意见或物业计费仲裁结论；具体民水民电标准、房屋正常损耗界定及押金退还争议请以当地发改委水电价公告、租赁合同及住建部门调解为准。";
+
+  var CHECKLIST_ITEMS = [
+    "1. 一镜到底拍摄墙面、地板、门锁、橱柜、卫浴现有划痕与污渍并保留原图时间水印",
+    "2. 核对并拍照留存电表、水表、燃气表初始与退租读数，确认表号与本户一致",
+    "3. 现场测试空调制冷制热、热水器、洗衣机、抽油烟机与下水通畅度并录视频",
+    "4. 确认合同写明民水民电还是商水商电，写清具体单价与物业/宽带/垃圾费归属",
+    "5. 合同补充约定「自然老化与正常使用损耗免责」，拒绝无凭证漫天保洁扣费",
+    "6. 核验房产证/委托书与房东身份证一致，租房身份证复印件务必加「仅限租房」水印",
+    "7. 明确退租提前通知天数、押金退还最晚时限（如验收后 3 个工作日内原路退还）",
+    "8. 退租验收当天签署书面或微信文字确认单，列明水电读数、零损坏及应退押金数额"
+  ];
+
+  var PRESETS = {
+    hangzhou_1br_2800: {
+      id: "hangzhou_1br_2800",
+      label: "杭州一居室 ¥2,800",
+      monthly_rent_cny: 2800,
+      deposit_months: 1,
+      pay_cycle_months: 3,
+      opportunity_yield_pct: 2.5,
+      monthly_kwh: 220,
+      landlord_elec_price: 1.10,
+      civil_elec_price: 0.538,
+      monthly_water_tons: 6,
+      landlord_water_price: 6.0,
+      civil_water_price: 3.45,
+      unpaid_days: 0,
+      unsettled_utility_cny: 180,
+      claimed_damage_cny: 650,
+      normal_wear_cny: 500,
+      early_breach_penalty_cny: 0
+    },
+    shanghai_studio_4500: {
+      id: "shanghai_studio_4500",
+      label: "上海精装单间 ¥4,500",
+      monthly_rent_cny: 4500,
+      deposit_months: 1,
+      pay_cycle_months: 3,
+      opportunity_yield_pct: 2.5,
+      monthly_kwh: 280,
+      landlord_elec_price: 1.25,
+      civil_elec_price: 0.617,
+      monthly_water_tons: 7,
+      landlord_water_price: 6.5,
+      civil_water_price: 4.09,
+      unpaid_days: 2,
+      unsettled_utility_cny: 260,
+      claimed_damage_cny: 1200,
+      normal_wear_cny: 800,
+      early_breach_penalty_cny: 0
+    },
+    shenzhen_urban_2200: {
+      id: "shenzhen_urban_2200",
+      label: "深圳城中村 ¥2,200",
+      monthly_rent_cny: 2200,
+      deposit_months: 2,
+      pay_cycle_months: 1,
+      opportunity_yield_pct: 2.5,
+      monthly_kwh: 320,
+      landlord_elec_price: 1.50,
+      civil_elec_price: 0.68,
+      monthly_water_tons: 8,
+      landlord_water_price: 8.0,
+      civil_water_price: 3.77,
+      unpaid_days: 0,
+      unsettled_utility_cny: 240,
+      claimed_damage_cny: 700,
+      normal_wear_cny: 600,
+      early_breach_penalty_cny: 0
+    }
+  };
+
+  var currentPresetId = "hangzhou_1br_2800";
+  var lastResult = null;
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round((n >= 0 ? n + 1e-12 : n - 1e-12) * 100) / 100;
+    return Math.abs(r) < 0.005 ? 0 : r;
+  }
+
+  function numVal(v, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function fmtCny(n) {
+    var v = round2(n);
+    var sign = v < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calculate(params) {
+    var p = params || {};
+    var rent = Math.max(0, numVal(p.monthly_rent_cny, 2800));
+    var depM = Math.max(0, Math.min(6, numVal(p.deposit_months, 1)));
+    var payCycle = Math.max(1, Math.min(12, Math.round(numVal(p.pay_cycle_months, 3))));
+    var oppYield = Math.max(0, Math.min(15, numVal(p.opportunity_yield_pct, 2.5)));
+
+    var kwh = Math.max(0, numVal(p.monthly_kwh, 220));
+    var lElec = Math.max(0, numVal(p.landlord_elec_price, 1.10));
+    var cElec = Math.max(0, numVal(p.civil_elec_price, 0.538));
+    var water = Math.max(0, numVal(p.monthly_water_tons, 6));
+    var lWater = Math.max(0, numVal(p.landlord_water_price, 6.0));
+    var cWater = Math.max(0, numVal(p.civil_water_price, 3.45));
+
+    var unpaidDays = Math.max(0, Math.min(30, numVal(p.unpaid_days, 0)));
+    var unsettledUtil = Math.max(0, numVal(p.unsettled_utility_cny, 180));
+    var claimedDmg = Math.max(0, numVal(p.claimed_damage_cny, 650));
+    var normalWear = Math.max(0, numVal(p.normal_wear_cny, 500));
+    var breachPen = Math.max(0, numVal(p.early_breach_penalty_cny, 0));
+
+    var depositCny = round2(rent * depM);
+    var avgTiedCapital = round2(depositCny + rent * ((payCycle - 1) / 2.0));
+    var annualCapCost = round2(avgTiedCapital * (oppYield / 100.0));
+
+    var mElecOver = round2(Math.max(0, lElec - cElec) * kwh);
+    var mWaterOver = round2(Math.max(0, lWater - cWater) * water);
+    var mUtilOver = round2(mElecOver + mWaterOver);
+    var annualUtilOver = round2(mUtilOver * 12);
+    var effMonthlyRent = round2(rent + mUtilOver + annualCapCost / 12.0);
+
+    var proratedRent = round2((rent / 30.0) * unpaidDays);
+    var disputedOver = round2(Math.min(claimedDmg, normalWear));
+    var reasonableDmg = round2(Math.max(0, claimedDmg - disputedOver));
+
+    var reasonableDeduct = round2(proratedRent + unsettledUtil + reasonableDmg + breachPen);
+    var landlordDeduct = round2(proratedRent + unsettledUtil + claimedDmg + breachPen);
+    var expectedRefund = round2(depositCny - reasonableDeduct);
+    var landlordRefund = round2(depositCny - landlordDeduct);
+    var recovery = round2(expectedRefund - landlordRefund);
+
+    return {
+      params: {
+        monthly_rent_cny: rent,
+        deposit_months: depM,
+        pay_cycle_months: payCycle,
+        opportunity_yield_pct: oppYield,
+        monthly_kwh: kwh,
+        landlord_elec_price: lElec,
+        civil_elec_price: cElec,
+        monthly_water_tons: water,
+        landlord_water_price: lWater,
+        civil_water_price: cWater,
+        unpaid_days: unpaidDays,
+        unsettled_utility_cny: unsettledUtil,
+        claimed_damage_cny: claimedDmg,
+        normal_wear_cny: normalWear,
+        early_breach_penalty_cny: breachPen
+      },
+      deposit_cny: depositCny,
+      avg_tied_capital_cny: avgTiedCapital,
+      annual_capital_cost_cny: annualCapCost,
+      monthly_elec_overpay_cny: mElecOver,
+      monthly_water_overpay_cny: mWaterOver,
+      monthly_utility_overpay_cny: mUtilOver,
+      annual_utility_overpay_cny: annualUtilOver,
+      effective_monthly_rent_cny: effMonthlyRent,
+      prorated_rent_cny: proratedRent,
+      disputed_overcharge_cny: disputedOver,
+      reasonable_damage_cny: reasonableDmg,
+      reasonable_total_deduct_cny: reasonableDeduct,
+      landlord_claimed_deduct_cny: landlordDeduct,
+      expected_refund_cny: expectedRefund,
+      landlord_proposed_refund_cny: landlordRefund,
+      negotiation_recovery_cny: recovery,
+      disclaimer_zh: DISCLAIMER_ZH
+    };
+  }
+
+  function renderSvg(res) {
+    var svg = document.getElementById("leaseSvg");
+    var W = 560, H = 235;
+    var rows = [
+      { label: "原交押金总额", val: res.deposit_cny, color: "#10263E" },
+      { label: "合理应退押金", val: Math.max(0, res.expected_refund_cny), color: "#0F766E" },
+      { label: "房东原拟退押金", val: Math.max(0, res.landlord_proposed_refund_cny), color: "#1D4ED8" },
+      { label: "自然折旧争议项", val: res.disputed_overcharge_cny, color: "#B45309" },
+      { label: "全年水电多付差价", val: res.annual_utility_overpay_cny, color: "#BE123C" }
+    ];
+    var maxV = 500;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].val > maxV) maxV = rows[i].val;
+    }
+    var left = 118, right = 94, barW = W - left - right;
+    var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#FCFBF8"/>';
+    out += '<text x="14" y="22" font-size="12.5" font-weight="800" fill="#10263E">押金退还核对 vs 年度商水商电隐性多付差价（元）</text>';
+
+    for (var j = 0; j < rows.length; j++) {
+      var r = rows[j];
+      var y = 40 + j * 37;
+      var bw = Math.max(4, (r.val / maxV) * barW);
+      out += '<text x="' + (left - 10) + '" y="' + (y + 16) + '" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">' + r.label + '</text>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + barW + '" height="22" rx="5" fill="#EDEBE3"/>';
+      out += '<rect x="' + left + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="22" rx="5" fill="' + r.color + '"/>';
+      out += '<text x="' + (left + barW + 8) + '" y="' + (y + 16) + '" font-size="11.5" font-weight="800" fill="' + r.color + '">¥' + Math.round(r.val).toLocaleString("zh-CN") + '</text>';
+    }
+    svg.innerHTML = out;
+  }
+
+  function renderUI(res) {
+    lastResult = res;
+    document.getElementById("effRentBadge").textContent = "真实等效月租 " + fmtCny(res.effective_monthly_rent_cny) + "（合同 " + fmtCny(res.params.monthly_rent_cny) + "）";
+    document.getElementById("heroTitle").textContent = "合理应退押金：" + fmtCny(res.expected_refund_cny);
+    document.getElementById("heroSub").textContent = "剔除正常自然折旧争议 " + fmtCny(res.disputed_overcharge_cny) + " 后，比房东方案多追回 " + fmtCny(res.negotiation_recovery_cny);
+    document.getElementById("heroUtilYear").textContent = fmtCny(res.annual_utility_overpay_cny) + "/年";
+
+    document.getElementById("kpiUtilYear").textContent = fmtCny(res.annual_utility_overpay_cny);
+    document.getElementById("kpiUtilSub").textContent = "每月多付 " + fmtCny(res.monthly_utility_overpay_cny) + "（电 " + fmtCny(res.monthly_elec_overpay_cny) + " + 水 " + fmtCny(res.monthly_water_overpay_cny) + "）";
+    document.getElementById("kpiCapCost").textContent = fmtCny(res.annual_capital_cost_cny);
+    document.getElementById("kpiCapSub").textContent = "平均占用 " + fmtCny(res.avg_tied_capital_cny) + " · 押金 " + fmtCny(res.deposit_cny);
+    document.getElementById("kpiExpRefund").textContent = fmtCny(res.expected_refund_cny);
+    document.getElementById("kpiExpSub").textContent = "合理扣费 " + fmtCny(res.reasonable_total_deduct_cny) + "（水电 " + fmtCny(res.params.unsettled_utility_cny) + " + 折算 " + fmtCny(res.prorated_rent_cny) + "）";
+    document.getElementById("kpiRecover").textContent = "+" + fmtCny(res.negotiation_recovery_cny);
+    document.getElementById("kpiLandlordSub").textContent = "房东原拟退 " + fmtCny(res.landlord_proposed_refund_cny) + " · 争议折旧 " + fmtCny(res.disputed_overcharge_cny);
+
+    renderSvg(res);
+  }
+
+  function initChecklist() {
+    var grid = document.getElementById("checkGrid");
+    var html = "";
+    for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+      html += '<label class="check-item"><input type="checkbox" data-idx="' + i + '"><span>' + CHECKLIST_ITEMS[i] + "</span></label>";
+    }
+    grid.innerHTML = html;
+    var boxes = grid.querySelectorAll('input[type="checkbox"]');
+    function updateCount() {
+      var c = 0;
+      for (var k = 0; k < boxes.length; k++) {
+        var on = boxes[k].checked;
+        if (on) c++;
+        boxes[k].parentElement.classList.toggle("checked", on);
+      }
+      document.getElementById("checkProgress").textContent = "已核验 " + c + " / " + boxes.length + " 项";
+    }
+    for (var j = 0; j < boxes.length; j++) {
+      boxes[j].addEventListener("change", updateCount);
+    }
+    document.getElementById("btnCheckAll").addEventListener("click", function () {
+      for (var k = 0; k < boxes.length; k++) boxes[k].checked = true;
+      updateCount();
+    });
+    document.getElementById("btnCheckClear").addEventListener("click", function () {
+      for (var k = 0; k < boxes.length; k++) boxes[k].checked = false;
+      updateCount();
+    });
+  }
+
+  function readForm() {
+    return {
+      monthly_rent_cny: Number(document.getElementById("monthlyRent").value),
+      deposit_months: Number(document.getElementById("depositMonths").value),
+      pay_cycle_months: Number(document.getElementById("payCycle").value),
+      opportunity_yield_pct: Number(document.getElementById("oppYield").value),
+      monthly_kwh: Number(document.getElementById("monthlyKwh").value),
+      landlord_elec_price: Number(document.getElementById("landlordElec").value),
+      civil_elec_price: Number(document.getElementById("civilElec").value),
+      monthly_water_tons: Number(document.getElementById("monthlyWater").value),
+      landlord_water_price: Number(document.getElementById("landlordWater").value),
+      civil_water_price: Number(document.getElementById("civilWater").value),
+      unpaid_days: Number(document.getElementById("unpaidDays").value),
+      unsettled_utility_cny: Number(document.getElementById("unsettledUtil").value),
+      claimed_damage_cny: Number(document.getElementById("claimedDmg").value),
+      normal_wear_cny: Number(document.getElementById("normalWear").value),
+      early_breach_penalty_cny: 0
+    };
+  }
+
+  function loadPreset(id) {
+    var pr = PRESETS[id];
+    if (!pr) return null;
+    currentPresetId = id;
+    document.getElementById("monthlyRent").value = pr.monthly_rent_cny;
+    document.getElementById("depositMonths").value = pr.deposit_months;
+    document.getElementById("payCycle").value = String(pr.pay_cycle_months);
+    document.getElementById("oppYield").value = pr.opportunity_yield_pct;
+    document.getElementById("monthlyKwh").value = pr.monthly_kwh;
+    document.getElementById("landlordElec").value = pr.landlord_elec_price;
+    document.getElementById("civilElec").value = pr.civil_elec_price;
+    document.getElementById("monthlyWater").value = pr.monthly_water_tons;
+    document.getElementById("landlordWater").value = pr.landlord_water_price;
+    document.getElementById("civilWater").value = pr.civil_water_price;
+    document.getElementById("unpaidDays").value = pr.unpaid_days;
+    document.getElementById("unsettledUtil").value = pr.unsettled_utility_cny;
+    document.getElementById("claimedDmg").value = pr.claimed_damage_cny;
+    document.getElementById("normalWear").value = pr.normal_wear_cny;
+
+    var btns = document.querySelectorAll("#presetBar .chip-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === id);
+    }
+    var res = calculate(pr);
+    renderUI(res);
+    return res;
+  }
+
+  function buildCsv(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var lines = [
+      "核对项目,金额(元),说明",
+      ["原交押金总额", r.deposit_cny.toFixed(2), "押金月数 " + r.params.deposit_months],
+      ["商水商电年度隐性多付", r.annual_utility_overpay_cny.toFixed(2), "每月电差 " + r.monthly_elec_overpay_cny.toFixed(2) + " 水差 " + r.monthly_water_overpay_cny.toFixed(2)],
+      ["押付方式资金占用年成本", r.annual_capital_cost_cny.toFixed(2), "平均占用资金 " + r.avg_tied_capital_cny.toFixed(2)],
+      ["合理扣费合计", r.reasonable_total_deduct_cny.toFixed(2), "水电待结+超期折算+合理损毁"],
+      ["正常自然折旧争议剔除", r.disputed_overcharge_cny.toFixed(2), "可协商追回部分"],
+      ["合理应退押金", r.expected_refund_cny.toFixed(2), "剔除自然折旧后应退金额"],
+      ["房东原方案实退押金", r.landlord_proposed_refund_cny.toFixed(2), "未剔除争议折旧前"]
+    ];
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+
+  function renderShareCardDataUrl(resObj) {
+    var r = resObj || lastResult || calculate(readForm());
+    var cv = document.createElement("canvas");
+    cv.width = 900;
+    cv.height = 1200;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#F6F4EE";
+    ctx.fillRect(0, 0, 900, 1200);
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = "#0F766E";
+    ctx.fillRect(0, 174, 900, 8);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 32px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("2026 租房押金与水电差价退租核对卡", 44, 78);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("源构工坊 20 合 1 对称隐私工具箱 · 0 字节上传", 44, 126);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#10263E";
+    ctx.lineWidth = 3;
+    ctx.fillRect(44, 212, 812, 185);
+    ctx.strokeRect(44, 212, 812, 185);
+
+    ctx.fillStyle = "#0F766E";
+    ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("合同月租 " + fmtCny(r.params.monthly_rent_cny) + " · 真实等效月租 " + fmtCny(r.effective_monthly_rent_cny), 70, 260);
+    ctx.fillStyle = "#10263E";
+    ctx.font = "bold 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("合理应退押金 " + fmtCny(r.expected_refund_cny), 70, 326);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("剔除自然折旧争议多追回 " + fmtCny(r.negotiation_recovery_cny) + "  |  年度水电多付 " + fmtCny(r.annual_utility_overpay_cny), 70, 370);
+
+    var cards = [
+      { k: "年度商水商电隐性多付", v: fmtCny(r.annual_utility_overpay_cny), s: "每月多付 " + fmtCny(r.monthly_utility_overpay_cny), c: "#BE123C" },
+      { k: "押付方式资金年成本", v: fmtCny(r.annual_capital_cost_cny), s: "原交押金 " + fmtCny(r.deposit_cny), c: "#1D4ED8" },
+      { k: "合理应退押金", v: fmtCny(r.expected_refund_cny), s: "合理扣费 " + fmtCny(r.reasonable_total_deduct_cny), c: "#0F766E" },
+      { k: "自然折旧争议可追回", v: "+" + fmtCny(r.negotiation_recovery_cny), s: "房东原拟退 " + fmtCny(r.landlord_proposed_refund_cny), c: "#B45309" }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 44 + col * 418, y = 426 + row * 176;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, 394, 154);
+      ctx.strokeRect(x, y, 394, 154);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].k, x + 24, y + 42);
+      ctx.fillStyle = cards[i].c;
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].v, x + 24, y + 96);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(cards[i].s, x + 24, y + 132);
+    }
+
+    ctx.fillStyle = "#FFFBEB";
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 804, 812, 168);
+    ctx.strokeRect(44, 804, 812, 168);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("租房核对声明：", 68, 844);
+    ctx.font = "17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("本工具仅在浏览器本地执行租房押金、水电差价与退租结算数学核对，不上传任何租约与账单数据，", 68, 882);
+    ctx.fillText("不构成正式法律意见或物业计费仲裁结论；具体民水民电标准、房屋正常损耗界定及押金退还争议", 68, 914);
+    ctx.fillText("请以当地发改委水电价公告、租赁合同及住建部门调解为准。", 68, 946);
+
+    ctx.fillStyle = "#10263E";
+    ctx.fillRect(44, 1006, 812, 134);
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "bold 23px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("免费离线版：caliperdev.site/cn-tools/lease_audit_cn.html", 68, 1060);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "bold 19px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("爱发电官方店：afdian.com/a/caliperdev（国内直连 DIRECT）", 68, 1106);
+
+    return cv.toDataURL("image/png");
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", function () {
+    renderUI(calculate(readForm()));
+    document.getElementById("actionStatus").textContent = "已按当前参数更新";
+  });
+
+  var inputs = document.querySelectorAll("input[type='number'], select");
+  for (var idx = 0; idx < inputs.length; idx++) {
+    inputs[idx].addEventListener("change", function () {
+      renderUI(calculate(readForm()));
+    });
+  }
+
+  var pBtns = document.querySelectorAll("#presetBar .chip-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].addEventListener("click", function () {
+      loadPreset(this.getAttribute("data-preset"));
+      document.getElementById("actionStatus").textContent = "已载入租房场景预设";
+    });
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var csv = buildCsv(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lease_audit_2026_cn.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 UTF-8 CSV";
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", function () {
+    var url = renderShareCardDataUrl(lastResult);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "lease_audit_card_900x1200.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById("actionStatus").textContent = "已导出 900×1200 PNG 核算卡";
+  });
+
+  window.__leaseAuditEngine = {
+    DISCLAIMER_ZH: DISCLAIMER_ZH,
+    PRESETS: PRESETS,
+    CHECKLIST_ITEMS: CHECKLIST_ITEMS,
+    calculate: calculate,
+    loadPreset: loadPreset,
+    buildCsv: buildCsv,
+    renderShareCardDataUrl: renderShareCardDataUrl,
+    getLastResult: function () { return lastResult; }
+  };
+
+  initChecklist();
+  loadPreset("hangzhou_1br_2800");
+})();
+</script>
+</body>
+</html>

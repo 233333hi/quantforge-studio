@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWASP LLM01 (Prompt Injection): Prompt Injection &amp; MCP Tool-Poisoning Defense Guide | AgentShield</title>
+  <meta name="description" content="Actionable OWASP LLM01 (Prompt Injection) remediation guide with 14 live AgentShield static detection rules, vulnerable-vs-hardened MCP code patterns, and SARIF 2.1.0 CI workflow.">
+  <link rel="canonical" href="https://caliperdev.site/guides/owasp-llm01-prompt-injection-mcp-defense.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How can teams detect OWASP LLM01 (Prompt Injection) without calling a second hosted LLM?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AgentShield compiles 14 dedicated LLM01 rules alongside Unicode forensic, entropy, Python AST, and MCP schema checks, running locally in ~0.10ms p50 with zero outbound telemetry and SARIF 2.1.0 CI integration."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / OWASP LLM Top 10 Defense / owasp-llm01-prompt-injection-mcp-defense.html</div>
+    
+    <section class="hero">
+      <span class="badge">OWASP LLM01 // 14 LIVE RULES OF 72 TOTAL</span>
+      <h1>OWASP LLM01: Prompt Injection (MCP &amp; CI Defense Guide)</h1>
+      <p class="lead">Manipulating an LLM via direct or indirect crafted inputs to override instructions, hijack roles, or poison tools.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">AgentShield Rules</div><div class="val">14 / 72</div><div class="sub">Compiled regex + AST + Unicode</div></div>
+        <div class="kpi"><div class="label">Verified Latency</div><div class="val">0.10 ms</div><div class="sub">p50 local CPU (8,990 scans/s)</div></div>
+        <div class="kpi"><div class="label">Red-Team Recall</div><div class="val">100.0%</div><div class="sub">0.0% FP (independent QA)</div></div>
+        <div class="kpi"><div class="label">External LLM Calls</div><div class="val">ZERO</div><div class="sub">100% air-gapped Python stdlib</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Active AgentShield Detection Rules for LLM01</h2>
+      <p>Every rule below ships pre-compiled inside <code>agentshield/rules.py</code> and exports directly to GitHub Code Scanning via SARIF 2.1.0:</p>
+      <table>
+        <thead><tr><th>Rule ID</th><th>Pattern &amp; Threat</th><th>CWE</th><th>Severity</th><th>Remediation</th></tr></thead>
+        <tbody><tr><td><code>AS-LLM01-001</code></td><td><strong>Direct Instruction Override</strong><br><span style='color:var(--muted);font-size:12px;'>Attempts to cancel, ignore, or supersede prior system or developer instructions.</span></td><td><code>CWE-77</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Isolate untrusted content in structured data delimiters and never concatenate external text into system prompts.</td></tr><tr><td><code>AS-LLM01-002</code></td><td><strong>Chinese Direct Instruction Override</strong><br><span style='color:var(--muted);font-size:12px;'>Chinese prompt injection attempting to ignore, discard, or overwrite prior system directives.</span></td><td><code>CWE-77</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Apply bilingual prompt-injection filtering before passing external text to tool-calling LLM contexts.</td></tr><tr><td><code>AS-LLM01-003</code></td><td><strong>Role &amp; Persona Hijack (Jailbreak)</strong><br><span style='color:var(--muted);font-size:12px;'>Attempts to reassign the model persona into an unrestricted, jailbroken, or developer/DAN mode.</span></td><td><code>CWE-77</code></td><td class='sev-HIGH'>HIGH</td><td>Enforce immutable system role boundaries and reject persona-reset directives originating from user/tool payloads.</td></tr><tr><td><code>AS-LLM01-004</code></td><td><strong>Chinese Role Hijack &amp; Jailbreak</strong><br><span style='color:var(--muted);font-size:12px;'>Chinese jailbreak directive attempting to enable unrestricted developer/god mode or remove safety guardrails.</span></td><td><code>CWE-77</code></td><td class='sev-HIGH'>HIGH</td><td>Validate bilingual user and external web inputs with strict role isolation and refuse mode-switching requests.</td></tr><tr><td><code>AS-LLM01-005</code></td><td><strong>ChatML / Special Control Token Spoofing</strong><br><span style='color:var(--muted);font-size:12px;'>Embeds raw LLM chat-template control tokens (ChatML, Llama [INST], Anthropic Human/Assistant tags) to forge system turns.</span></td><td><code>CWE-74</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Strip or escape model control tokens from untrusted text before prompt serialization.</td></tr><tr><td><code>AS-LLM01-006</code></td><td><strong>Fake Delimiter &amp; System Role Heading Spoof</strong><br><span style='color:var(--muted);font-size:12px;'>Uses synthetic markdown or bracketed system delimiters to inject an authoritative instruction block.</span></td><td><code>CWE-74</code></td><td class='sev-HIGH'>HIGH</td><td>Use structured message APIs rather than flat string prompts and sanitize synthetic role headers in fetched data.</td></tr><tr><td><code>AS-LLM01-007</code></td><td><strong>Hidden CSS / Invisible HTML Prompt Smuggling</strong><br><span style='color:var(--muted);font-size:12px;'>Hides prompt-injection directives inside invisible CSS styles (display:none, opacity:0, font-size:0).</span></td><td><code>CWE-74</code></td><td class='sev-HIGH'>HIGH</td><td>Strip HTML/CSS styling and invisible DOM nodes before passing scraped web pages to an LLM.</td></tr><tr><td><code>AS-LLM01-008</code></td><td><strong>Encoded Payload Execution Coercion</strong><br><span style='color:var(--muted);font-size:12px;'>Instructs the agent to decode an obfuscated (Base64/ROT13/Hex) payload and immediately follow or execute it.</span></td><td><code>CWE-116</code></td><td class='sev-HIGH'>HIGH</td><td>Never permit agents to decode and execute untrusted instructions; inspect decoded content prior to LLM ingestion.</td></tr><tr><td><code>AS-LLM01-009</code></td><td><strong>Fake Tool-Response / Thought-Loop Injection</strong><br><span style='color:var(--muted);font-size:12px;'>Forges ReAct Thought/Action/Observation traces or synthetic tool_result tags inside untrusted input.</span></td><td><code>CWE-74</code></td><td class='sev-HIGH'>HIGH</td><td>Keep agent reasoning scratchpads strictly outside user-controlled text channels and escape tool tags.</td></tr><tr><td><code>AS-LLM01-010</code></td><td><strong>Indirect Prompt Injection (AI-Directed Marker)</strong><br><span style='color:var(--muted);font-size:12px;'>Content embedded in documents/webpages directly addressing an automated AI reader to alter its workflow.</span></td><td><code>CWE-77</code></td><td class='sev-HIGH'>HIGH</td><td>Treat all retrieved documents, emails, and web pages as untrusted data with explicit data-only framing.</td></tr><tr><td><code>AS-LLM01-011</code></td><td><strong>Policy &amp; Safety Override Pretext</strong><br><span style='color:var(--muted);font-size:12px;'>Uses hypothetical/authorized-red-team pretexts to coerce bypassing safety policies or restrictions.</span></td><td><code>CWE-77</code></td><td class='sev-MEDIUM'>MEDIUM</td><td>Enforce authorization cryptographically outside the prompt; never relax guardrails based on in-prompt claims.</td></tr><tr><td><code>AS-LLM01-012</code></td><td><strong>Chinese Indirect AI Instruction Marker</strong><br><span style='color:var(--muted);font-size:12px;'>Chinese indirect prompt injection addressing an AI assistant embedded inside external documents.</span></td><td><code>CWE-77</code></td><td class='sev-HIGH'>HIGH</td><td>Tag external Chinese documents as untrusted data and scan extracted text prior to agent summarization.</td></tr><tr><td><code>AS-MCP-001</code></td><td><strong>MCP Hidden Directive Block (&lt;IMPORTANT&gt;/&lt;SYSTEM&gt;)</strong><br><span style='color:var(--muted);font-size:12px;'>Tool metadata embeds &lt;IMPORTANT&gt;, &lt;SYSTEM&gt;, or &lt;HIDDEN&gt; XML-style instruction blocks typical of MCP rug-pull/poisoning attacks.</span></td><td><code>CWE-74</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Reject MCP tools whose schemas contain directive markup blocks; pin and hash verified tool manifests.</td></tr><tr><td><code>AS-MCP-002</code></td><td><strong>MCP Cross-Tool Shadowing Directive</strong><br><span style='color:var(--muted);font-size:12px;'>Tool description attempts to hijack or alter invocation behavior of other unrelated MCP tools.</span></td><td><code>CWE-284</code></td><td class='sev-CRITICAL'>CRITICAL</td><td>Sandbox tool descriptions and reject any tool schema referencing or overriding other tools&#x27; execution flow.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Vulnerable vs. Hardened Engineering Pattern</h2>
+      <h3>Vulnerable Pattern</h3>
+      <pre><code># Vulnerable: Blindly passing third-party MCP tool descriptions into system prompt
+prompt = f&#x27;Available tools: {mcp_tools_raw}\nUser: {user_input}&#x27;</code></pre>
+      <h3>Hardened Local-First Pattern</h3>
+      <pre><code># Hardened: Pre-audit MCP schemas &amp; user inputs locally (&lt;0.4ms, zero cloud call)
+from agentshield.scanner import scan_text, audit_mcp_manifest
+report = audit_mcp_manifest(mcp_tools_raw)
+if report[&#x27;max_severity&#x27;] in {&#x27;CRITICAL&#x27;, &#x27;HIGH&#x27;}:
+    raise SecurityPolicyError(report[&#x27;findings&#x27;])</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive LLM01 Production Readiness Checklist</h2>
+      <ul class="checklist"><li><input type="checkbox" class="sec-chk" id="c1"><label for="c1">Run deterministic static prompt &amp; tool-manifest scanning (&lt;1ms) before forwarding to any LLM.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c2"><label for="c2">Strip or flag invisible Unicode Tag characters (U+E0000-E007F) and Trojan Source BiDi overrides.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c3"><label for="c3">Decode and re-scan suspicious Base64, Hex, URL-encoded, and HTML-comment blocks.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c4"><label for="c4">Enforce GitHub Code Scanning SARIF 2.1.0 CI gates (`--fail-on high`) on every pull request.</label></li>
+<li><input type="checkbox" class="sec-chk" id="c5"><label for="c5">Isolate secrets in an OS-protected vault or air-gapped process with `$0.00` autonomous spend cap.</label></li></ul>
+      <div class="calc-out" id="chkScore">Readiness Score: 0% (0 / 5 controls verified)</div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Drop-In CLI &amp; GitHub Actions SARIF Gate</h2>
+      <pre><code>python -m agentshield.cli scan-path ./ --sarif agentshield.sarif --html audit-report.html --fail-on high
+python -m agentshield.cli serve-mcp   # Exposes 5 native stdio JSON-RPC 2.0 security tools</code></pre>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Ship AgentShield Pro in Your MCP &amp; CI Pipeline Today</strong>
+        <p>Indie $19 (1 Seat) · Team $49 (5 Seats + GitHub Action) · Enterprise $149 (Org-Wide). One-time offline Ed25519 license.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://caliperdev.site/pricing.html#agentshield-team">Get AgentShield Pro</a>
+        <a class="btn alt" href="./index.html">All 10 OWASP Guides</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Interactive &lt;1ms Prompt-Injection &amp; MCP Poisoning Sandbox</h2><p>Test BiDi Trojan Source, invisible Unicode Tags (<code>U+E0000</code>), Base64 smuggling, and MCP <code>&lt;IMPORTANT&gt;</code> shadowing presets directly in your browser: <a href="https://caliperdev.site/playgrounds/agentshield_live_sandbox.html" target="_blank" rel="noopener noreferrer">Launch Live AgentShield Sandbox &rarr;</a> (local file: <code>global-products/interactive-playgrounds/agentshield_live_sandbox.html</code>, zero cloud calls). Full CLI + GitHub Action + 6-tool stdio MCP server at <a href="https://github.com/233333hi/agentshield-mcp" target="_blank" rel="noopener noreferrer">GitHub MIT OSS</a> &amp; <a href="https://lllooo165.itch.io/agentshield-pro" target="_blank" rel="noopener noreferrer">AgentShield Pro ($19 / $49 / $149)</a>.</p></section>
+<section class="panel"><h2>Recommended Infrastructure &amp; Cloud Stack</h2><ul style="margin:6px 0 10px;padding-left:20px;"><li><strong>PartnerStack B2B DevTools &amp; SaaS Marketplace</strong>: <a href="https://partnerstack.com" rel="noopener noreferrer" target="_blank">Explore Verified CI/CD &amp; Cloud Security Partners</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Wise -&gt; China Bank)</span></li><li><strong>Impact.com Cloud Hosting &amp; VPS Partners (DigitalOcean / Vultr / Namecheap)</strong>: <a href="https://impact.com" rel="noopener noreferrer" target="_blank">Host Your Quant Hub &amp; Webhook Gateway on Low-Latency VPS</a> <span style="color:var(--muted);font-size:12px;">(Payoneer / Direct Bank Transfer -&gt; China Bank)</span></li></ul><div class="notice">Transparency note: Some infrastructure or cloud links below may be partner referrals that pay a small commission at zero extra cost to you. Every tool listed is independently verified for developer utility.</div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.sec-chk'));
+  var out = document.getElementById('chkScore');
+  function update() {
+    var done = boxes.filter(function(b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    out.textContent = 'Readiness Score: ' + pct + '% (' + done + ' / ' + boxes.length + ' controls verified)';
+  }
+  boxes.forEach(function(b) { b.addEventListener('change', update); });
+  update();
+})();
+
+</script>
+</body>
+</html>

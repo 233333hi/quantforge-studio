@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volatility-of-Volatility Stability, Downside Crash-Beta &amp; Lower-Tail Contagion Guide</title>
+  <meta name="description" content="Live 8-asset strictly causal audit across 2,200 4h bars combining 24h Volatility-of-Volatility (VoV) squeeze percentiles with BTC-benchmarked downside crash-beta and 10% lower-tail co-crash contagion.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-vol-of-vol-crash-beta-tail-contagion-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Volatility-of-Volatility Stability, Downside Crash-Beta & Lower-Tail Contagion Guide",
+  "description": "Live 8-asset strictly causal audit across 2,200 4h bars combining 24h Volatility-of-Volatility (VoV) squeeze percentiles with BTC-benchmarked downside crash-beta and 10% lower-tail co-crash contagion."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / Vol-of-Vol &amp; Crash-Beta Tail Contagion / quant-vol-of-vol-crash-beta-tail-contagion-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE 46/46 QUANT MCP TOOLS #44 &amp; #45 · VOL-OF-VOL STABILITY + CRASH-BETA CONTAGION</span>
+      <h1>Volatility-of-Volatility Stability &amp; Asymmetric Downside Crash-Beta Tail Contagion</h1>
+      <p>Static full-sample betas and average volatility hide the exact moments portfolios take unhedged hits: when volatility itself destabilizes (high Vol-of-Vol CV) and correlations snap toward 1.0 during benchmark selloffs. Across <strong>8 aligned assets</strong> (2,200 4h bars), 24h realized vol averages <strong>48.05%</strong> with rolling 30d VoV CV <strong>0.5725</strong>, absolute-return clustering <strong>+0.2352</strong>, and causal squeeze percentile <strong>60.2%</strong> (highest VoV in <strong>BNB</strong> at <strong>0.7163</strong>; tightest squeeze in <strong>AVAX</strong> at <strong>46.0%</strong>). Against BTC, altcoins average downside crash-beta <strong>0.8601</strong> vs upside beta <strong>1.0256</strong> (asymmetry <strong>-0.1655</strong>) and 10% lower-tail co-crash probability <strong>76.2%</strong>, led by highest crash-beta <strong>DOGE</strong> (<strong>1.0008</strong>) down to most defensive <strong>XRP</strong> (<strong>0.7377</strong>), with bit-exact causal canaries (<strong>0.0</strong> / <strong>0.0</strong>).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Mean 30d VoV CV / Vol</div><div class="val">0.5725 / 48.05%</div><div class="sub">Highest VoV: BNB (0.7163) · Squeeze: AVAX</div></div>
+        <div class="kpi"><div class="label">Alt Crash-Beta (Down / Up)</div><div class="val">0.8601 / 1.0256</div><div class="sub">Asymmetry -0.1655 · Co-crash 76.2%</div></div>
+        <div class="kpi"><div class="label">Highest Crash / Defensive</div><div class="val">DOGE / XRP</div><div class="sub">1.0008 vs 0.7377</div></div>
+        <div class="kpi"><div class="label">Dual Causal Canary</div><div class="val">0.0 / 0.0</div><div class="sub">Zero lookahead leakage verified</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Quantitative Risk Notice:</strong> Volatility-of-Volatility stability, expanding squeeze percentiles, and downside crash-beta co-crash contagion metrics are strictly read-only historical OHLCV diagnostics. This page is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 8-Asset Crash-Beta &amp; VoV Stability Table (<code>crash_beta_contagion_report.json</code> + <code>vol_of_vol_stability_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Beta Down</th><th class="num">Beta Up</th><th class="num">Asym</th><th class="num">Co-Crash</th><th>Contagion Regime</th><th class="num">VoV CV 30d</th><th class="num">Vol Pctile</th><th>VoV Regime</th></tr></thead>
+        <tbody><tr><td><strong>DOGE</strong></td><td class='num'><strong>1.0008</strong></td><td class='num'>1.1167</td><td class='num'>-0.1159</td><td class='num'>72.2%</td><td><code>SYMMETRIC_BETA</code></td><td class='num'><strong>0.6092</strong></td><td class='num'>53.8%</td><td><code>STABLE_VOL_REGIME</code></td></tr><tr><td><strong>BTC</strong></td><td class='num'><strong>1.0000</strong></td><td class='num'>1.0000</td><td class='num'>+0.0000</td><td class='num'>100.0%</td><td><code>SYMMETRIC_BETA</code></td><td class='num'><strong>0.6101</strong></td><td class='num'>67.6%</td><td><code>STABLE_VOL_REGIME</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'><strong>0.9498</strong></td><td class='num'>0.8865</td><td class='num'>+0.0633</td><td class='num'>83.3%</td><td><code>SYMMETRIC_BETA</code></td><td class='num'><strong>0.7163</strong></td><td class='num'>59.4%</td><td><code>UNSTABLE_VOL_OF_VOL</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'><strong>0.8718</strong></td><td class='num'>1.0938</td><td class='num'>-0.2219</td><td class='num'>83.3%</td><td><code>SYMMETRIC_BETA</code></td><td class='num'><strong>0.5954</strong></td><td class='num'>64.7%</td><td><code>STABLE_VOL_REGIME</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'><strong>0.8506</strong></td><td class='num'>1.2029</td><td class='num'>-0.3523</td><td class='num'>66.7%</td><td><code>SYMMETRIC_BETA</code></td><td class='num'><strong>0.5256</strong></td><td class='num'>81.6%</td><td><code>STABLE_VOL_REGIME</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'><strong>0.8098</strong></td><td class='num'>1.0100</td><td class='num'>-0.2002</td><td class='num'>72.2%</td><td><code>DEFENSIVE_LOW_CRASH_BETA</code></td><td class='num'><strong>0.5078</strong></td><td class='num'>59.9%</td><td><code>STABLE_VOL_REGIME</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'><strong>0.8002</strong></td><td class='num'>1.0692</td><td class='num'>-0.2690</td><td class='num'>72.2%</td><td><code>DEFENSIVE_LOW_CRASH_BETA</code></td><td class='num'><strong>0.4802</strong></td><td class='num'>46.0%</td><td><code>STABLE_VOL_REGIME</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'><strong>0.7377</strong></td><td class='num'>0.8000</td><td class='num'>-0.0623</td><td class='num'>83.3%</td><td><code>DEFENSIVE_LOW_CRASH_BETA</code></td><td class='num'><strong>0.5357</strong></td><td class='num'>48.3%</td><td><code>STABLE_VOL_REGIME</code></td></tr></tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Source feeds: <code>vol_of_vol_stability_report.json</code> (Tool #44 <code>get_vol_of_vol_stability</code>) and <code>crash_beta_contagion_report.json</code> (Tool #45 <code>get_crash_beta_contagion</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Interactive Crash-Beta Downside Contagion &amp; Stress Drawdown Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="vbShockPct">Benchmark Stress Drop (%)</label><input id="vbShockPct" type="number" value="-15" min="-60" max="-1" step="1"></div>
+          <div><label for="vbBetaDown">Asset Downside Beta (<code>beta_down</code>)</label><input id="vbBetaDown" type="number" value="1.25" min="0.1" max="3.0" step="0.05"></div>
+          <div><label for="vbBetaUp">Asset Upside Beta (<code>beta_up</code>)</label><input id="vbBetaUp" type="number" value="0.90" min="0.1" max="3.0" step="0.05"></div>
+          <div><label for="vbCoCrash">Lower-Tail Co-Crash Probability (%)</label><input id="vbCoCrash" type="number" value="75" min="0" max="100" step="5"></div>
+          <div><label for="vbPosition">Sleeve Notional (USD)</label><input id="vbPosition" type="number" value="50000" min="1000" max="5000000" step="5000"></div>
+        </div>
+        <div class="calc-out" id="vbOut">Computing beta asymmetry, conditional stress drawdown, and contagion regime...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Query All 46 Strictly Causal Quant MCP Tools Offline</strong>
+        <p>Start with MIT quantmcp-oss, run offline tail-risk pipelines in QuantMCP Pro ($39), or unlock all 14 commercial suites in CaliperDev All-Access v1.3.0 ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">QuantMCP Sandbox</a>
+        <a class="btn alt" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">MIT quantmcp-oss</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access v1.3.0 ($249)</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var shockPct = Math.min(-0.5, parseFloat(document.getElementById('vbShockPct').value) || -15);
+    var bDown = Math.max(0.05, parseFloat(document.getElementById('vbBetaDown').value) || 1.25);
+    var bUp = Math.max(0.05, parseFloat(document.getElementById('vbBetaUp').value) || 0.90);
+    var coCrash = Math.min(100, Math.max(0, parseFloat(document.getElementById('vbCoCrash').value) || 75));
+    var pos = Math.max(100, parseFloat(document.getElementById('vbPosition').value) || 50000);
+
+    var asym = bDown - bUp;
+    var dropPct = Math.abs(shockPct) * bDown;
+    var lossUsd = pos * (dropPct / 100.0);
+    var regime = (asym >= 0.25 || (bDown >= 1.35 && coCrash >= 65.0))
+      ? 'ASYMMETRIC_CRASH_CONTAGION'
+      : (bDown <= 0.85 ? 'DEFENSIVE_LOW_CRASH_BETA' : 'SYMMETRIC_BETA');
+
+    document.getElementById('vbOut').textContent =
+      'Beta Asymmetry: ' + (asym >= 0 ? '+' : '') + asym.toFixed(2) +
+      ' | Est. Stress Drop: -' + dropPct.toFixed(2) + '% (-$' + Math.round(lossUsd).toLocaleString() +
+      ') | Co-Crash: ' + Math.round(coCrash) + '% | Regime: ' + regime;
+  }
+  ['vbShockPct', 'vbBetaDown', 'vbBetaUp', 'vbCoCrash', 'vbPosition'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>

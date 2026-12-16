@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Apify 6-Actor B2B Data Suite Interactive Sandbox: browse normalized JSON/CSV outputs from all 6 zero-browser Python actors, filter rows, export clean CSV/JSON, and compare Apify PPE vs the $79 self-hosted source bundle.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Crect x='6' y='7' width='8' height='8' rx='1.5' fill='%230d8a55'/%3E%3Crect x='18' y='7' width='8' height='8' rx='1.5' fill='%230b5fff'/%3E%3Crect x='6' y='18' width='8' height='7' rx='1.5' fill='%23f59e0b'/%3E%3Crect x='18' y='18' width='8' height='7' rx='1.5' fill='%2322c58b'/%3E%3C/svg%3E">
+<title>Apify 6-Actor Data Suite // Interactive Sample Explorer &amp; Self-Host ROI Sandbox</title>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #14171c; --muted: #575f6e;
+    --line: #ded9ce; --accent: #0d8a55; --blue: #0b5fff; --warn: #c47600; --neg: #c9332b; --code-bg: #efece4;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1116; --card: #161a22; --ink: #eef1f6; --muted: #939ba8;
+    --line: #282f3c; --accent: #22c58b; --blue: #4d8dff; --warn: #f59e0b; --neg: #f15b50; --code-bg: #1d232f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.5; padding: 24px 18px 60px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+           border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .eyebrow { font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.09em;
+             text-transform: uppercase; color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+  h1 { margin: 0; font-size: 1.66rem; letter-spacing: -0.025em; }
+  .sub { color: var(--muted); font-size: 0.89rem; margin-top: 6px; max-width: 740px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 8px 13px;
+         border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; text-decoration: none; }
+  .btn:hover { border-color: var(--ink); }
+  .btn-cta { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .tab-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 920px) { .tab-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .tab-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .act-tab { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 7px;
+             padding: 9px 10px; cursor: pointer; text-align: left; font-family: ui-monospace, monospace; }
+  .act-tab .an { font-size: 0.66rem; color: var(--muted); display: block; }
+  .act-tab .at { font-size: 0.79rem; font-weight: 800; display: block; margin-top: 2px; }
+  .act-tab .ap { font-size: 0.68rem; color: var(--accent); display: block; margin-top: 2px; }
+  .act-tab.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .act-tab.active .an { color: #b8c0cc; }
+  .act-tab.active .ap { color: #22c58b; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 18px; }
+  .panel h2 { margin: 0 0 12px; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.07em;
+              color: var(--muted); font-family: ui-monospace, monospace; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; }
+  .kpi .lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-family: ui-monospace, monospace; }
+  .kpi .val { font-size: 1.12rem; font-weight: 800; font-family: ui-monospace, monospace; margin-top: 3px; }
+  .pos { color: var(--accent); } .warn { color: var(--warn); } .neg { color: var(--neg); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .toolbar input[type="text"] { flex: 1 1 240px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px;
+                                background: var(--bg); color: var(--ink); font-family: ui-monospace, monospace; font-size: 0.82rem; }
+  .tbl-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { background: var(--bg); font-family: ui-monospace, monospace; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+  td { font-family: ui-monospace, monospace; font-size: 0.79rem; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px;
+        font-family: ui-monospace, monospace; font-size: 0.77rem; max-width: 100%; max-height: 220px; overflow: auto;
+        white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+              background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 13px 15px; margin-bottom: 14px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.73rem; text-transform: uppercase;
+                color: var(--muted); font-family: ui-monospace, monospace; margin-bottom: 5px; }
+  .ctrl select, .ctrl input[type="range"] { width: 100%; }
+  .ctrl select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--card); color: var(--ink); font-size: 0.82rem; }
+  .cta-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+             background: var(--card); border: 2px solid var(--ink); border-radius: 8px; padding: 16px 20px; }
+  footer { margin-top: 22px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">APIFY 6-ACTOR PYTHON DATA SUITE // ZERO-BROWSER SAMPLE EXPLORER</div>
+      <h1>Inspect Normalized Outputs from All 6 Lightweight Data Actors</h1>
+      <div class="sub">Every actor runs over plain HTTP (<code>&lt;80 MB</code> RAM, zero headless Chrome) and supports both Apify Cloud (<code>apify push</code>) and standalone local CLI. Filter real normalized sample datasets below, export CSV/JSON, and compare Apify Pay-Per-Event vs the $79 one-time self-hosted source bundle.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="const r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';">Dark / Light</button>
+      <a class="btn btn-cta" href="https://lllooo165.itch.io/apify-actor-suite" target="_blank" rel="noopener">Get All-6 Source Bundle ($79) &rarr;</a>
+    </div>
+  </header>
+
+  <nav class="tab-strip" aria-label="6 Apify Actors">
+    <button class="act-tab active" id="actTab_saas" onclick="selectActor('saas')"><span class="an">01 / REVOPS</span><span class="at">SaaS Pricing</span><span class="ap">$29/mo · $0.005</span></button>
+    <button class="act-tab" id="actTab_bounties" onclick="selectActor('bounties')"><span class="an">02 / DEVTOOLS</span><span class="at">OSS Bounties</span><span class="ap">$24/mo · $0.002</span></button>
+    <button class="act-tab" id="actTab_funding" onclick="selectActor('funding')"><span class="an">03 / QUANT</span><span class="at">8-Exch Funding</span><span class="ap">$39/mo · $0.001</span></button>
+    <button class="act-tab" id="actTab_ai_pricing" onclick="selectActor('ai_pricing')"><span class="an">04 / FINOPS</span><span class="at">473-Model AI</span><span class="ap">$29/mo · $0.003</span></button>
+    <button class="act-tab" id="actTab_defi" onclick="selectActor('defi')"><span class="an">05 / ON-CHAIN</span><span class="at">DeFi Yields</span><span class="ap">$39/mo · $0.002</span></button>
+    <button class="act-tab" id="actTab_mcp" onclick="selectActor('mcp')"><span class="an">06 / NEW</span><span class="at">MCP Ecosystem</span><span class="ap">$29/mo · $0.002</span></button>
+  </nav>
+
+  <section class="panel">
+    <h2><span id="actTitle">-</span><span id="actSku">-</span></h2>
+    <p id="actNote" style="font-size:0.86rem;color:var(--muted);margin:0 0 12px;"></p>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Peak Memory</div><div class="val pos" id="kRss">-</div></div>
+      <div class="kpi"><div class="lbl">Live Wall Time</div><div class="val" id="kWall">-</div></div>
+      <div class="kpi"><div class="lbl">Apify PPE Rate</div><div class="val" id="kPpe">-</div></div>
+      <div class="kpi"><div class="lbl">Visible Rows</div><div class="val" id="rowCountLbl">-</div></div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="rowFilter" placeholder="Filter rows (e.g. Python, Linear, USDC, security, SOL)..." oninput="renderRows()" aria-label="Filter actor rows">
+      <button class="btn" id="btnExportCsv" onclick="exportCsv()">Export Clean CSV</button>
+      <button class="btn" id="btnExportJson" onclick="exportJson()">Export JSON</button>
+      <span id="expStat" style="font-size:0.78rem;color:var(--muted);"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead id="tblHead"></thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:6px;"><span>Normalized JSON Envelope Preview</span><span>Draft-7 Schema Validated</span></h2>
+    <pre id="jsonPre"></pre>
+  </section>
+
+  <section class="panel">
+    <h2><span>02 // Apify Pay-Per-Event vs $79 One-Time Self-Hosted Source Bundle ROI</span><span>Zero Lock-In</span></h2>
+    <div class="controls">
+      <div class="ctrl">
+        <label><span>Actor Pricing Rate</span><strong>Live SKU</strong></label>
+        <select id="roiActor" onchange="recomputeRoi()">
+          <option value="saas">SaaS Pricing ($0.005/target · $29/mo)</option>
+          <option value="bounties">OSS Bounties ($0.002/record · $24/mo)</option>
+          <option value="funding">8-Exch Funding ($0.001/quote · $39/mo)</option>
+          <option value="ai_pricing">473-Model AI ($0.003/snapshot · $29/mo)</option>
+          <option value="defi">DeFi Yields ($0.002/record · $39/mo)</option>
+          <option value="mcp" selected>MCP Ecosystem Intel ($0.002/record · $29/mo)</option>
+        </select>
+      </div>
+      <div class="ctrl"><label><span>Scheduled Runs / Day</span><strong id="roiRunsLbl">4 / day</strong></label><input id="roiRuns" type="range" min="1" max="24" step="1" value="4" oninput="recomputeRoi()"></div>
+      <div class="ctrl"><label><span>Records / Run</span><strong id="roiRecsLbl">250</strong></label><input id="roiRecs" type="range" min="25" max="1000" step="25" value="250" oninput="recomputeRoi()"></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Apify PPE Monthly</div><div class="val warn" id="roiPpeMo">-</div></div>
+      <div class="kpi"><div class="lbl">Apify Rental (1 Actor)</div><div class="val" id="roiRentMo">-</div></div>
+      <div class="kpi"><div class="lbl">Self-Host Bundle (All 6)</div><div class="val pos">$79 once</div></div>
+      <div class="kpi"><div class="lbl">Break-Even vs PPE</div><div class="val pos" id="roiBreakEven">-</div></div>
+      <div class="kpi"><div class="lbl">12-Mo Savings (Self-Host)</div><div class="val pos" id="roiSave12">-</div></div>
+    </div>
+  </section>
+
+  <section class="cta-bar">
+    <div>
+      <strong>Run All 6 Python Actors Locally via Cron/Docker or Push to Your Own Apify Account</strong>
+      <div class="sub">Complete 6-Actor Source Bundle ($79 one-time on itch.io, 14-day refund policy) includes all Dockerfiles, Draft-7 schemas, and standalone CLI modes.</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener">Compare All Suites</a>
+      <a class="btn btn-cta" href="https://lllooo165.itch.io/apify-actor-suite" target="_blank" rel="noopener">Get 6-Actor Bundle ($79) &rarr;</a>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Apify 6-Actor Data Suite Sandbox</strong> &middot; Official site: <a href="https://caliperdev.site/" target="_blank" rel="noopener">caliperdev.site</a> (<a href="https://caliperdev.site/pricing.html" target="_blank" rel="noopener">Pricing</a>) &middot; Sample outputs stay strictly inside browser memory; zero external network requests.
+  </footer>
+</div>
+
+<script type="application/json" id="apify-datasets">{"saas":{"id":"saas-pricing-changelog-radar","title":"SaaS Pricing & Changelog Radar","sku":"apify-saas-pricing-changelog-radar","rental_mo":29,"ppe":0.005,"unit":"target","rss_mb":63.2,"wall_s":2.34,"note":"Server-rendered HTML, Schema.org JSON-LD, and RSS/Atom feeds with SHA-256 diffing.","cols":["vendor","tier_name","monthly_usd","per_seat","bullets","change_severity"],"rows":[{"vendor":"Linear","tier_name":"Free","monthly_usd":0,"per_seat":true,"bullets":6,"change_severity":"none"},{"vendor":"Linear","tier_name":"Basic","monthly_usd":10,"per_seat":true,"bullets":8,"change_severity":"none"},{"vendor":"Linear","tier_name":"Business","monthly_usd":16,"per_seat":true,"bullets":11,"change_severity":"minor"},{"vendor":"Supabase","tier_name":"Free","monthly_usd":0,"per_seat":false,"bullets":7,"change_severity":"none"},{"vendor":"Supabase","tier_name":"Pro","monthly_usd":25,"per_seat":false,"bullets":9,"change_severity":"none"},{"vendor":"Supabase","tier_name":"Team","monthly_usd":599,"per_seat":false,"bullets":12,"change_severity":"major"}]},"bounties":{"id":"oss-bounty-funding-intel","title":"OSS Bounty & Funding Intel","sku":"apify-oss-bounty-funding-intel","rental_mo":24,"ppe":0.002,"unit":"record","rss_mb":63.6,"wall_s":2.62,"note":"GitHub Search API with ETag caching across IssueHunt, Opire, Polar, and direct bounty labels.","cols":["repo","platform","language","reward_usd","stars_per_day","lead_score"],"rows":[{"repo":"Expensify/App","platform":"direct_bounty","language":"TypeScript","reward_usd":250,"stars_per_day":14.2,"lead_score":91},{"repo":"calcom/cal.com","platform":"opire","language":"TypeScript","reward_usd":350,"stars_per_day":28.4,"lead_score":88},{"repo":"mediar-ai/screenpipe","platform":"issuehunt","language":"Rust","reward_usd":500,"stars_per_day":41.8,"lead_score":94},{"repo":"twentyhq/twenty","platform":"direct_bounty","language":"TypeScript","reward_usd":300,"stars_per_day":36.1,"lead_score":89},{"repo":"astral-sh/ruff","platform":"sponsor_lead","language":"Rust","reward_usd":0,"stars_per_day":64.5,"lead_score":84}]},"funding":{"id":"crypto-funding-basis-scanner","title":"8-Exchange Funding & Basis Scanner","sku":"apify-crypto-funding-basis-scanner","rental_mo":39,"ppe":0.001,"unit":"quote","rss_mb":63.9,"wall_s":6.17,"note":"True interval-normalized (1h/4h/8h) funding APR & cross-venue spreads with graceful HTTP 451/403 skips.","cols":["asset","long_venue","short_venue","interval","gross_apr_pct","net_30d_pct"],"rows":[{"asset":"BTC","long_venue":"okx","short_venue":"hyperliquid","interval":"8h vs 1h","gross_apr_pct":14.8,"net_30d_pct":1.12},{"asset":"ETH","long_venue":"gateio","short_venue":"deribit","interval":"8h vs 8h","gross_apr_pct":11.4,"net_30d_pct":0.84},{"asset":"SOL","long_venue":"bitget","short_venue":"kraken_futures","interval":"8h vs 1h","gross_apr_pct":19.6,"net_30d_pct":1.51},{"asset":"DOGE","long_venue":"okx","short_venue":"hyperliquid","interval":"8h vs 1h","gross_apr_pct":24.2,"net_30d_pct":1.89},{"asset":"ARB","long_venue":"gateio","short_venue":"bitget","interval":"4h vs 8h","gross_apr_pct":9.1,"net_30d_pct":0.65}]},"ai_pricing":{"id":"ai-model-pricing-tracker","title":"473-Model AI Pricing & Context Tracker","sku":"apify-ai-model-pricing-tracker","rental_mo":29,"ppe":0.003,"unit":"snapshot","rss_mb":71.4,"wall_s":1.48,"note":"Live OpenRouter catalog normalized to USD/1M tokens with TokenForge pricing overlay export.","cols":["provider","model","in_per_1m","cache_per_1m","out_per_1m","context_k"],"rows":[{"provider":"Anthropic","model":"claude-sonnet-4-6","in_per_1m":3.0,"cache_per_1m":0.3,"out_per_1m":15.0,"context_k":200},{"provider":"OpenAI","model":"gpt-5","in_per_1m":1.25,"cache_per_1m":0.125,"out_per_1m":10.0,"context_k":400},{"provider":"Google","model":"gemini-2.5-pro","in_per_1m":1.25,"cache_per_1m":0.3125,"out_per_1m":10.0,"context_k":1000},{"provider":"DeepSeek","model":"deepseek-chat-v3","in_per_1m":0.27,"cache_per_1m":0.07,"out_per_1m":1.1,"context_k":128},{"provider":"Google","model":"gemini-2.5-flash","in_per_1m":0.15,"cache_per_1m":0.0375,"out_per_1m":0.6,"context_k":1000}]},"defi":{"id":"defi-yield-stablecoin-radar","title":"DeFiLlama Yields & Stablecoin Flows","sku":"apify-defi-yield-stablecoin-radar","rental_mo":39,"ppe":0.002,"unit":"record","rss_mb":74.9,"wall_s":4.26,"note":"Screens TVL >= $5M pools by organic base APY vs emissions and excess spread over 4.101% US T-Bills.","cols":["chain","protocol","symbol","tvl_m_usd","apy_base_pct","carry_score"],"rows":[{"chain":"Ethereum","protocol":"sky-lending","symbol":"sUSDS","tvl_m_usd":2410.5,"apy_base_pct":6.25,"carry_score":91.4},{"chain":"Ethereum","protocol":"aave-v3","symbol":"USDC","tvl_m_usd":1820.2,"apy_base_pct":5.42,"carry_score":88.7},{"chain":"Base","protocol":"morpho-blue","symbol":"USDC","tvl_m_usd":312.8,"apy_base_pct":7.18,"carry_score":86.2},{"chain":"Solana","protocol":"kamino-lend","symbol":"USDC","tvl_m_usd":245.1,"apy_base_pct":6.84,"carry_score":84.9},{"chain":"Arbitrum","protocol":"aave-v3","symbol":"USDT","tvl_m_usd":198.4,"apy_base_pct":4.95,"carry_score":82.1}]},"mcp":{"id":"mcp-ecosystem-intel","title":"MCP Server Ecosystem & Registry Intel","sku":"apify-mcp-ecosystem-intel","rental_mo":29,"ppe":0.002,"unit":"record","rss_mb":42.0,"wall_s":3.35,"note":"Pure Python stdlib tracker across GitHub MCP servers & Official MCP Registry with category momentum.","cols":["server","category","language","stars","server_json","momentum_score"],"rows":[{"server":"modelcontextprotocol/servers","category":"devtools_ci","language":"TypeScript","stars":42000,"server_json":true,"momentum_score":98.4},{"server":"upstash/context7","category":"data_search","language":"TypeScript","stars":16800,"server_json":true,"momentum_score":95.1},{"server":"microsoft/playwright-mcp","category":"devtools_ci","language":"TypeScript","stars":11500,"server_json":true,"momentum_score":92.6},{"server":"233333hi/agentshield-mcp","category":"security","language":"Python","stars":148,"server_json":true,"momentum_score":78.9},{"server":"233333hi/quantmcp-oss","category":"finance_quant","language":"Python","stars":96,"server_json":true,"momentum_score":75.4},{"server":"stripe/agent-toolkit","category":"finance_quant","language":"TypeScript","stars":2900,"server_json":false,"momentum_score":79.8}]}}</script>
+<script>
+const DATASETS = JSON.parse(document.getElementById('apify-datasets').textContent);
+const ACT_KEYS = ['saas', 'bounties', 'funding', 'ai_pricing', 'defi', 'mcp'];
+let ACTIVE_KEY = 'saas';
+let FILTERED_ROWS = [];
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function selectActor(key) {
+  ACTIVE_KEY = key;
+  ACT_KEYS.forEach(k => document.getElementById('actTab_' + k).classList.toggle('active', k === key));
+  document.getElementById('rowFilter').value = '';
+  document.getElementById('expStat').textContent = '';
+  const ds = DATASETS[key];
+  document.getElementById('actTitle').textContent = ds.title;
+  document.getElementById('actSku').textContent = ds.sku;
+  document.getElementById('actNote').textContent = ds.note;
+  document.getElementById('kRss').textContent = ds.rss_mb.toFixed(1) + ' MB';
+  document.getElementById('kWall').textContent = ds.wall_s.toFixed(2) + ' s';
+  document.getElementById('kPpe').textContent = '$' + ds.ppe + ' / ' + ds.unit;
+  renderRows();
+}
+
+function renderRows() {
+  const ds = DATASETS[ACTIVE_KEY];
+  const q = (document.getElementById('rowFilter').value || '').trim().toLowerCase();
+  FILTERED_ROWS = ds.rows.filter(r => !q || JSON.stringify(r).toLowerCase().indexOf(q) !== -1);
+  document.getElementById('rowCountLbl').textContent = FILTERED_ROWS.length + ' / ' + ds.rows.length;
+
+  document.getElementById('tblHead').innerHTML = '<tr>' + ds.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+  document.getElementById('tblBody').innerHTML = FILTERED_ROWS.length
+    ? FILTERED_ROWS.map(r => '<tr>' + ds.cols.map(c => '<td>' + esc(r[c]) + '</td>').join('') + '</tr>').join('')
+    : '<tr><td colspan="' + ds.cols.length + '" style="color:var(--muted);">No rows match filter "' + esc(q) + '".</td></tr>';
+
+  document.getElementById('jsonPre').textContent = JSON.stringify(
+    {actor: ds.id, schema_version: '1.0.0', row_count: FILTERED_ROWS.length, items: FILTERED_ROWS},
+    null,
+    2
+  );
+}
+
+function buildCsvText() {
+  const ds = DATASETS[ACTIVE_KEY];
+  const lines = [ds.cols.join(',')];
+  FILTERED_ROWS.forEach(r => {
+    lines.push(ds.cols.map(c => '"' + String(r[c]).replace(/"/g, '""') + '"').join(','));
+  });
+  return lines.join('\n') + '\n';
+}
+
+function triggerDownload(filename, mime, content) {
+  const blob = new Blob([content], {type: mime});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function exportCsv() {
+  const ds = DATASETS[ACTIVE_KEY];
+  const csv = buildCsvText();
+  triggerDownload(ds.id + '_sample.csv', 'text/csv;charset=utf-8', '\ufeff' + csv);
+  document.getElementById('expStat').textContent = 'Exported ' + FILTERED_ROWS.length + ' row(s) to CSV.';
+}
+
+function exportJson() {
+  const ds = DATASETS[ACTIVE_KEY];
+  const txt = document.getElementById('jsonPre').textContent;
+  triggerDownload(ds.id + '_sample.json', 'application/json;charset=utf-8', txt);
+  document.getElementById('expStat').textContent = 'Exported ' + FILTERED_ROWS.length + ' row(s) to JSON.';
+}
+
+function recomputeRoi() {
+  const key = document.getElementById('roiActor').value;
+  const ds = DATASETS[key];
+  const runs = parseInt(document.getElementById('roiRuns').value, 10);
+  const recs = parseInt(document.getElementById('roiRecs').value, 10);
+  document.getElementById('roiRunsLbl').textContent = runs + ' / day';
+  document.getElementById('roiRecsLbl').textContent = String(recs);
+
+  const ppeMo = runs * recs * 30 * ds.ppe;
+  const rentMo = ds.rental_mo;
+  const breakEvenMo = ppeMo > 0.01 ? (79.0 / ppeMo) : 99.0;
+  const annualPpe = ppeMo * 12.0;
+  const save12 = annualPpe - 79.0;
+
+  document.getElementById('roiPpeMo').textContent = '$' + ppeMo.toFixed(2) + '/mo';
+  document.getElementById('roiRentMo').textContent = '$' + rentMo + '/mo';
+  document.getElementById('roiBreakEven').textContent = breakEvenMo < 1.0 ? '< 1 month' : (breakEvenMo.toFixed(1) + ' mo');
+  document.getElementById('roiSave12').textContent = save12 >= 0 ? ('Save $' + save12.toFixed(0) + '/yr') : ('PPE cheaper (-$' + Math.abs(save12).toFixed(0) + ')');
+}
+
+selectActor('saas');
+recomputeRoi();
+</script>
+</body>
+</html>

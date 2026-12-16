@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intraday UTC 4h Session Volatility, Liquidity Share &amp; Funding-Window Seasonality Guide</title>
+  <meta name="description" content="Live strictly causal UTC 4h session-hour microstructure telemetry across 8 crypto assets: peak vs trough volatility and volume shares, One-Way ANOVA concentration tests, and an execution slippage calculator.">
+  <link rel="canonical" href="https://caliperdev.site/guides/quant-intraday-utc-session-volatility-liquidity-guide.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F766E'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-size='15' font-weight='bold'%3EQF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./pseo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Intraday UTC 4h Session Volatility, Liquidity Share & Funding-Window Seasonality Guide",
+  "description": "Live strictly causal UTC 4h session-hour microstructure telemetry across 8 crypto assets: peak vs trough volatility and volume shares, One-Way ANOVA concentration tests, and an execution slippage calculator."
+}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">QUANTFORGE STUDIO // RESEARCH &amp; SECURITY GUIDES</a>
+      <nav class="nav"><a href="./index.html">All Guides</a><a href="./roi-advisor.html">ROI Advisor</a><a href="https://caliperdev.site/calculators.html">Calculators</a><a href="https://caliperdev.site/products.html">Products</a><a href="https://caliperdev.site/pricing.html">Pricing</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="crumb"><a href="./index.html">Guides</a> / UTC Session Volatility &amp; Liquidity / quant-intraday-utc-session-volatility-liquidity-guide.html</div>
+    
+    <section class="hero">
+      <span class="badge">LIVE CAUSAL UTC MICROSTRUCTURE · 8 ASSETS · 2,200 4H BARS · 6 UTC SESSIONS</span>
+      <h1>UTC 4h Session-Hour Volatility, Volume Share &amp; Funding-Window Seasonality</h1>
+      <p>Although crypto order books run 24/7, liquidity and realized volatility are far from uniform around the clock. Aggregating 2,200 aligned 4h bars across 8 major assets into 6 canonical UTC sessions shows <strong>8 / 8</strong> assets pass One-Way ANOVA for <code>STRONG_SESSION_CONCENTRATION</code>. Both volatility and volume peak during <strong>12:00 US-EU Overlap</strong> (vol ratio <strong>1.355x</strong>, volume share <strong>24.15%</strong>) and trough during <code>04:00</code> UTC (vol ratio <strong>0.780x</strong>, volume share <strong>13.81%</strong>; peak-to-trough liquidity ratio <strong>1.749x</strong>; 8h funding windows account for <strong>48.12%</strong> of 24h volume).</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Peak Vol &amp; Liquidity</div><div class="val" style="font-size:16px;">12:00 US-EU Overlap</div><div class="sub">1.355x vol · 24.15% 24h share</div></div>
+        <div class="kpi"><div class="label">Peak / Trough Liquidity</div><div class="val">1.749x</div><div class="sub">Trough 04:00: 13.81% share</div></div>
+        <div class="kpi"><div class="label">Funding-Window Share</div><div class="val">48.12%</div><div class="sub">00:00 + 08:00 + 16:00 UTC</div></div>
+        <div class="kpi"><div class="label">ANOVA Strong / Causal</div><div class="val">8/8 · 0.0</div><div class="sub">Share sum err: 6.68e-13%</div></div>
+      </div>
+      <div class="notice"><strong>Read-Only Microstructure Research Notice:</strong> All session-hour volatility, liquidity share, and ANOVA statistics come from live public OHLCV telemetry for statistical research only. This guide is <strong>not financial advice</strong> and executes zero live trades.</div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Live 6-Session UTC Volatility &amp; Liquidity Breakdown (<code>intraday_seasonality_report.json</code>)</h2>
+      <table>
+        <thead><tr><th>UTC 4h Session</th><th>Funding</th><th class="num">Mean Ann. Vol</th><th class="num">Vol Ratio</th><th class="num">24h Vol Share</th><th class="num">Mean 4h Range</th><th class="num">30d Rolling Ratio</th></tr></thead>
+        <tbody><tr><td><strong>00:00 Asia/Funding</strong></td><td><code>FUNDING</code></td><td class='num'><strong>56.64%</strong></td><td class='num'>0.945x</td><td class='num'><strong>15.13%</strong></td><td class='num'>184.8 bps</td><td class='num'>0.940x</td></tr><tr><td><strong>04:00 Asia Late</strong></td><td><code>NON-FUND</code></td><td class='num'><strong>46.67%</strong></td><td class='num'>0.780x</td><td class='num'><strong>13.81%</strong></td><td class='num'>155.1 bps</td><td class='num'>0.760x</td></tr><tr><td><strong>08:00 Europe/Funding</strong></td><td><code>FUNDING</code></td><td class='num'><strong>49.29%</strong></td><td class='num'>0.826x</td><td class='num'><strong>14.91%</strong></td><td class='num'>156.2 bps</td><td class='num'>0.738x</td></tr><tr><td><strong>12:00 US-EU Overlap</strong></td><td><code>NON-FUND</code></td><td class='num'><strong>81.19%</strong></td><td class='num'>1.355x</td><td class='num'><strong>24.15%</strong></td><td class='num'>245.8 bps</td><td class='num'>1.298x</td></tr><tr><td><strong>16:00 US/Funding</strong></td><td><code>FUNDING</code></td><td class='num'><strong>58.62%</strong></td><td class='num'>0.980x</td><td class='num'><strong>18.07%</strong></td><td class='num'>192.9 bps</td><td class='num'>0.918x</td></tr><tr><td><strong>20:00 US Close</strong></td><td><code>NON-FUND</code></td><td class='num'><strong>60.08%</strong></td><td class='num'>1.001x</td><td class='num'><strong>13.92%</strong></td><td class='num'>178.0 bps</td><td class='num'>1.156x</td></tr></tbody>
+      </table>
+      <p>Volume shares strictly sum to <code>100.0%</code> across all 6 UTC buckets (max conservation discrepancy <code>6.68e-13%</code>), and the strictly causal 30d rolling session-vol engine passes adversarial future-shock prefix invariance with <code>causal_canary_max_diff = 0.0</code>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Per-Asset One-Way ANOVA Concentration Scorecard (8 Assets)</h2>
+      <table>
+        <thead><tr><th>Asset</th><th class="num">Overall Vol</th><th>Peak UTC</th><th class="num">Peak Vol Ratio</th><th class="num">Peak Vol Share</th><th class="num">Peak/Trough Liq</th><th class="num">Funding Share</th><th class="num">ANOVA F</th><th class="num">p-Value</th><th>Verdict</th></tr></thead>
+        <tbody><tr><td><strong>BTC</strong></td><td class='num'>45.38%</td><td><code>12:00</code></td><td class='num'>1.391x</td><td class='num'>25.18%</td><td class='num'>1.938x</td><td class='num'>47.56%</td><td class='num'>18.12</td><td class='num'>1.17e-17</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr><tr><td><strong>ETH</strong></td><td class='num'>58.58%</td><td><code>12:00</code></td><td class='num'>1.452x</td><td class='num'>25.32%</td><td class='num'>1.937x</td><td class='num'>47.43%</td><td class='num'>20.58</td><td class='num'>3.86e-20</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr><tr><td><strong>SOL</strong></td><td class='num'>63.29%</td><td><code>12:00</code></td><td class='num'>1.317x</td><td class='num'>23.93%</td><td class='num'>1.788x</td><td class='num'>48.23%</td><td class='num'>16.85</td><td class='num'>2.27e-16</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr><tr><td><strong>BNB</strong></td><td class='num'>45.55%</td><td><code>12:00</code></td><td class='num'>1.255x</td><td class='num'>23.07%</td><td class='num'>1.903x</td><td class='num'>49.57%</td><td class='num'>9.64</td><td class='num'>4.07e-09</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr><tr><td><strong>XRP</strong></td><td class='num'>62.41%</td><td><code>12:00</code></td><td class='num'>1.365x</td><td class='num'>23.83%</td><td class='num'>1.735x</td><td class='num'>47.97%</td><td class='num'>18.76</td><td class='num'>2.68e-18</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr><tr><td><strong>DOGE</strong></td><td class='num'>65.44%</td><td><code>12:00</code></td><td class='num'>1.387x</td><td class='num'>24.60%</td><td class='num'>1.799x</td><td class='num'>47.75%</td><td class='num'>17.88</td><td class='num'>2.05e-17</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr><tr><td><strong>AVAX</strong></td><td class='num'>73.04%</td><td><code>12:00</code></td><td class='num'>1.344x</td><td class='num'>23.60%</td><td class='num'>1.724x</td><td class='num'>47.91%</td><td class='num'>12.57</td><td class='num'>4.64e-12</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr><tr><td><strong>LINK</strong></td><td class='num'>65.39%</td><td><code>12:00</code></td><td class='num'>1.327x</td><td class='num'>23.69%</td><td class='num'>1.806x</td><td class='num'>48.51%</td><td class='num'>16.06</td><td class='num'>1.40e-15</td><td><code>STRONG_SESSION_CONCENTRATION</code></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>3. Interactive UTC Execution Window Slippage &amp; Session-Vol Calculator</h2>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div><label for="utNotional">Order Notional ($ USD)</label><input id="utNotional" type="number" value="100000" min="1000" max="50000000" step="5000"></div>
+          <div><label for="utBaseBps">Baseline Uniform Slippage (bps)</label><input id="utBaseBps" type="number" value="5.0" min="0.5" max="100" step="0.5"></div>
+          <div><label for="utVolRatio">Session Vol Ratio (e.g. 1.35 or 0.78)</label><input id="utVolRatio" type="number" value="1.35" min="0.2" max="3.0" step="0.05"></div>
+          <div><label for="utLiqShare">Session 24h Volume Share (%)</label><input id="utLiqShare" type="number" value="25.0" min="2.0" max="60.0" step="0.5"></div>
+        </div>
+        <div class="calc-out" id="utOut">Computing session-adjusted depth and execution impact...</div>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <div>
+        <strong>Inspect Live UTC Seasonality, L2 Orderbook Depth &amp; Causal Backtests Offline</strong>
+        <p>Query 14 stdlib read-only quant tools in QuantMCP Pro v1.1.0 ($39), run zero-lookahead tests in AlphaPulse Pro v1.1.0 ($29), or unlock all 6 v1.1.0 suites in CaliperDev All-Access ($249).</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro v1.1.0 ($39)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/alphapulse-pro" target="_blank" rel="noopener noreferrer">AlphaPulse Pro v1.1.0 ($29)</a>
+        <a class="btn alt" href="https://lllooo165.itch.io/caliperdev-all-access" target="_blank" rel="noopener noreferrer">All-Access v1.1.0 ($249)</a>
+        <a class="btn alt" href="https://caliperdev.site/playgrounds/caliperdev_all_access_demo.html" target="_blank" rel="noopener noreferrer">Try 6-in-1 v1.1.0 Sandbox</a>
+      </div>
+    </div>
+
+  <section class="panel" style="border-color:var(--accent);background:#F0FDFA;"><h2>Try Live in Browser: QuantMCP 10-Tool JSON-RPC 2.0 Sandbox &amp; MIT OSS Core</h2><p>Test analytical Black-Scholes Greeks/IV (<code>&lt;1e-10</code> parity), 2-leg funding carry breakeven, and inspect all 10 read-only MCP tool schemas locally in your browser (zero signup, zero cloud uploads):</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"><a class="btn" href="https://caliperdev.site/playgrounds/quantmcp_live_sandbox.html" target="_blank" rel="noopener noreferrer">Open QuantMCP Live Sandbox &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://github.com/233333hi/quantmcp-oss" target="_blank" rel="noopener noreferrer">Star quantmcp-oss on GitHub &rarr;</a><a class="btn alt" style="color:var(--ink);border-color:var(--ink);" href="https://lllooo165.itch.io/quantmcp-pro" target="_blank" rel="noopener noreferrer">QuantMCP Pro ($39/$99/$249) &rarr;</a></div></section>
+  </main>
+  <footer>
+    <span>QuantForge Studio · Local-First Research &amp; Security Tooling</span>
+    <span>Zero CDN · Offline-Capable · 14-Day Refund Policy</span>
+  </footer>
+  <script>
+
+(function() {
+  function upd() {
+    var notional = Math.max(100, parseFloat(document.getElementById('utNotional').value) || 100000);
+    var baseBps = Math.max(0.1, parseFloat(document.getElementById('utBaseBps').value) || 5.0);
+    var volRatio = Math.max(0.1, parseFloat(document.getElementById('utVolRatio').value) || 1.35);
+    var liqShare = Math.max(1.0, Math.min(80.0, parseFloat(document.getElementById('utLiqShare').value) || 25.0));
+    var relDepth = liqShare / (100.0 / 6.0);
+    var effBps = baseBps * (volRatio / Math.max(0.2, relDepth));
+    var impactUsd = notional * (effBps / 10000.0);
+    var tag = relDepth >= 1.25 ? 'PEAK_LIQUIDITY_WINDOW' : (relDepth <= 0.88 ? 'THIN_TROUGH_WINDOW' : 'BASELINE_WINDOW');
+    document.getElementById('utOut').textContent =
+      'Relative Session Depth: ' + relDepth.toFixed(2) + 'x uniform | Adjusted Slippage: ' +
+      effBps.toFixed(2) + ' bps ($' + impactUsd.toFixed(2) + ' on $' + Math.round(notional).toLocaleString() +
+      ') | Window Classification: ' + tag;
+  }
+  ['utNotional', 'utBaseBps', 'utVolRatio', 'utLiqShare'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); }
+  });
+  upd();
+})();
+
+</script>
+</body>
+</html>
